@@ -1,0 +1,2733 @@
+{
+ "depth_table": [
+  {
+   "accrue_cu_after_1h": [
+    562998
+   ],
+   "buys": [
+    {
+     "avg_price_incl_fee": 0.029948025501222882,
+     "avg_vs_spot_pct": 199.47956920428416,
+     "cu_pm_amm": [
+      192272
+     ],
+     "spot_after": 0.06076052150401878,
+     "spot_before": 0.010000022899991023,
+     "usdc_in": 10,
+     "yes_out": 333.91183
+    },
+    {
+     "avg_price_incl_fee": 0.07695627420224802,
+     "avg_vs_spot_pct": 669.5609797285274,
+     "cu_pm_amm": [
+      192320
+     ],
+     "spot_after": 0.2082030608170946,
+     "spot_before": 0.010000022899991023,
+     "usdc_in": 50,
+     "yes_out": 649.719604
+    },
+    {
+     "avg_price_incl_fee": 0.1207111914225737,
+     "avg_vs_spot_pct": 1107.109149946867,
+     "cu_pm_amm": [
+      192387
+     ],
+     "spot_after": 0.34592750216130597,
+     "spot_before": 0.010000022899991023,
+     "usdc_in": 100,
+     "yes_out": 828.423602
+    },
+    {
+     "avg_price_incl_fee": 0.22076111994998407,
+     "avg_vs_spot_pct": 2107.6061440837525,
+     "cu_pm_amm": [
+      191423
+     ],
+     "spot_after": 0.6224616539851411,
+     "spot_before": 0.010000022899991023,
+     "usdc_in": 250,
+     "yes_out": 1132.445786
+    }
+   ],
+   "deposit_usdc": 1000,
+   "duration_h": 52,
+   "l_eff_t0": 429.23323137692546,
+   "lp_excess_no": 998.545446,
+   "lp_excess_yes": 0.0,
+   "pool_value_per_deposit": 0.011440030854566853,
+   "pool_value_usdc": 11.440030854566853,
+   "reserve_no": 1.454553523116254,
+   "reserve_yes": 1000.0,
+   "seed_bps": 100
+  },
+  {
+   "accrue_cu_after_1h": [
+    562204
+   ],
+   "buys": [
+    {
+     "avg_price_incl_fee": 0.039137494778275446,
+     "avg_vs_spot_pct": 95.6868220009766,
+     "cu_pm_amm": [
+      192291
+     ],
+     "spot_after": 0.06336567051229025,
+     "spot_before": 0.020000066625886603,
+     "usdc_in": 10,
+     "yes_out": 255.509456
+    },
+    {
+     "avg_price_incl_fee": 0.08620726768887486,
+     "avg_vs_spot_pct": 331.03490254024734,
+     "cu_pm_amm": [
+      192289
+     ],
+     "spot_after": 0.19535789885001265,
+     "spot_before": 0.020000066625886603,
+     "usdc_in": 50,
+     "yes_out": 579.997503
+    },
+    {
+     "avg_price_incl_fee": 0.12959902234852066,
+     "avg_vs_spot_pct": 547.9929530873527,
+     "cu_pm_amm": [
+      192461
+     ],
+     "spot_after": 0.32154326344921813,
+     "spot_before": 0.020000066625886603,
+     "usdc_in": 100,
+     "yes_out": 771.610759
+    },
+    {
+     "avg_price_incl_fee": 0.22768768497375988,
+     "avg_vs_spot_pct": 1038.4346324079631,
+     "cu_pm_amm": [
+      192123
+     ],
+     "spot_after": 0.5829009627070043,
+     "spot_before": 0.020000066625886603,
+     "usdc_in": 250,
+     "yes_out": 1097.995265
+    }
+   ],
+   "deposit_usdc": 1000,
+   "duration_h": 52,
+   "l_eff_t0": 485.1799700141511,
+   "lp_excess_no": 996.437167,
+   "lp_excess_yes": 0.0,
+   "pool_value_per_deposit": 0.02349164249217563,
+   "pool_value_usdc": 23.49164249217563,
+   "reserve_no": 3.5628327588427737,
+   "reserve_yes": 1000.0,
+   "seed_bps": 200
+  },
+  {
+   "accrue_cu_after_1h": [
+    497013
+   ],
+   "buys": [
+    {
+     "avg_price_incl_fee": 0.06620318698169939,
+     "avg_vs_spot_pct": 32.40633717939634,
+     "cu_pm_amm": [
+      191489
+     ],
+     "spot_after": 0.08177327093967435,
+     "spot_before": 0.050000013890574735,
+     "usdc_in": 10,
+     "yes_out": 151.05013
+    },
+    {
+     "avg_price_incl_fee": 0.11015656482057747,
+     "avg_vs_spot_pct": 120.3130684356521,
+     "cu_pm_amm": [
+      192297
+     ],
+     "spot_after": 0.18706277481527778,
+     "spot_before": 0.050000013890574735,
+     "usdc_in": 50,
+     "yes_out": 453.899412
+    },
+    {
+     "avg_price_incl_fee": 0.15151281982468037,
+     "avg_vs_spot_pct": 203.02555546537823,
+     "cu_pm_amm": [
+      192514
+     ],
+     "spot_after": 0.292724128851205,
+     "spot_before": 0.050000013890574735,
+     "usdc_in": 100,
+     "yes_out": 660.010157
+    },
+    {
+     "avg_price_incl_fee": 0.2444458550382634,
+     "avg_vs_spot_pct": 388.89157425682777,
+     "cu_pm_amm": [
+      191082
+     ],
+     "spot_after": 0.5234208122416746,
+     "spot_before": 0.050000013890574735,
+     "usdc_in": 250,
+     "yes_out": 1022.721371
+    }
+   ],
+   "deposit_usdc": 1000,
+   "duration_h": 52,
+   "l_eff_t0": 600.3314498805098,
+   "lp_excess_no": 987.457281,
+   "lp_excess_yes": 0.0,
+   "pool_value_per_deposit": 0.061915595953733485,
+   "pool_value_usdc": 61.91559595373349,
+   "reserve_no": 12.542718144615066,
+   "reserve_yes": 1000.0,
+   "seed_bps": 500
+  },
+  {
+   "accrue_cu_after_1h": [
+    482805
+   ],
+   "buys": [
+    {
+     "avg_price_incl_fee": 0.11309776508976677,
+     "avg_vs_spot_pct": 13.097842672830406,
+     "cu_pm_amm": [
+      191838
+     ],
+     "spot_after": 0.12220141153306585,
+     "spot_before": 0.09999993140181829,
+     "usdc_in": 10,
+     "yes_out": 88.419077
+    },
+    {
+     "avg_price_incl_fee": 0.1496418706405825,
+     "avg_vs_spot_pct": 49.64197329225528,
+     "cu_pm_amm": [
+      191088
+     ],
+     "spot_after": 0.20114825094291788,
+     "spot_before": 0.09999993140181829,
+     "usdc_in": 50,
+     "yes_out": 334.131081
+    },
+    {
+     "avg_price_incl_fee": 0.18627853774857356,
+     "avg_vs_spot_pct": 86.27866553235104,
+     "cu_pm_amm": [
+      191849
+     ],
+     "spot_after": 0.28496296447965364,
+     "spot_before": 0.09999993140181829,
+     "usdc_in": 100,
+     "yes_out": 536.830497
+    },
+    {
+     "avg_price_incl_fee": 0.2704558111434852,
+     "avg_vs_spot_pct": 170.45599667138129,
+     "cu_pm_amm": [
+      191951
+     ],
+     "spot_after": 0.4787992794472018,
+     "spot_before": 0.09999993140181829,
+     "usdc_in": 250,
+     "yes_out": 924.365422
+    }
+   ],
+   "deposit_usdc": 1000,
+   "duration_h": 52,
+   "l_eff_t0": 752.5048979664069,
+   "lp_excess_no": 964.374124,
+   "lp_excess_yes": 0.0,
+   "pool_value_per_deposit": 0.13206322205843643,
+   "pool_value_usdc": 132.06322205843642,
+   "reserve_no": 35.62587579194204,
+   "reserve_yes": 1000.0,
+   "seed_bps": 1000
+  },
+  {
+   "accrue_cu_after_1h": [
+    480263
+   ],
+   "buys": [
+    {
+     "avg_price_incl_fee": 0.21062706203893736,
+     "avg_vs_spot_pct": 5.313505157362219,
+     "cu_pm_amm": [
+      191326
+     ],
+     "spot_after": 0.21291056137753728,
+     "spot_before": 0.20000004911451086,
+     "usdc_in": 10,
+     "yes_out": 47.47728
+    },
+    {
+     "avg_price_incl_fee": 0.23470410135747313,
+     "avg_vs_spot_pct": 17.352021860300802,
+     "cu_pm_amm": [
+      190941
+     ],
+     "spot_after": 0.2615597026956209,
+     "spot_before": 0.20000004911451086,
+     "usdc_in": 50,
+     "yes_out": 213.034198
+    },
+    {
+     "avg_price_incl_fee": 0.26127822480885343,
+     "avg_vs_spot_pct": 30.639080323054067,
+     "cu_pm_amm": [
+      192335
+     ],
+     "spot_after": 0.31676056236033645,
+     "spot_before": 0.20000004911451086,
+     "usdc_in": 100,
+     "yes_out": 382.73377
+    },
+    {
+     "avg_price_incl_fee": 0.3268796319546639,
+     "avg_vs_spot_pct": 63.439775841008725,
+     "cu_pm_amm": [
+      192620
+     ],
+     "spot_after": 0.45518908322186746,
+     "spot_before": 0.20000004911451086,
+     "usdc_in": 250,
+     "yes_out": 764.807518
+    }
+   ],
+   "deposit_usdc": 1000,
+   "duration_h": 52,
+   "l_eff_t0": 1049.0330551750449,
+   "lp_excess_no": 882.888309,
+   "lp_excess_yes": 0.0,
+   "pool_value_per_deposit": 0.2936893954220802,
+   "pool_value_usdc": 293.6893954220802,
+   "reserve_no": 117.11169007431592,
+   "reserve_yes": 1000.0,
+   "seed_bps": 2000
+  },
+  {
+   "accrue_cu_after_1h": [
+    423451
+   ],
+   "buys": [
+    {
+     "avg_price_incl_fee": 0.36040666125215726,
+     "avg_vs_spot_pct": 2.973347962760031,
+     "cu_pm_amm": [
+      192209
+     ],
+     "spot_after": 0.3564015590985825,
+     "spot_before": 0.34999994501732345,
+     "usdc_in": 10,
+     "yes_out": 27.746435
+    },
+    {
+     "avg_price_incl_fee": 0.37302976588778725,
+     "avg_vs_spot_pct": 6.57994985379895,
+     "cu_pm_amm": [
+      192249
+     ],
+     "spot_after": 0.38128699945331235,
+     "spot_before": 0.34999994501732345,
+     "usdc_in": 50,
+     "yes_out": 134.037561
+    },
+    {
+     "avg_price_incl_fee": 0.38795075993947986,
+     "avg_vs_spot_pct": 10.843091681136684,
+     "cu_pm_amm": [
+      192151
+     ],
+     "spot_after": 0.4108785834312201,
+     "spot_before": 0.34999994501732345,
+     "usdc_in": 100,
+     "yes_out": 257.764671
+    },
+    {
+     "avg_price_incl_fee": 0.42815109331515744,
+     "avg_vs_spot_pct": 22.32890302138928,
+     "cu_pm_amm": [
+      191311
+     ],
+     "spot_after": 0.4909056009622077,
+     "spot_before": 0.34999994501732345,
+     "usdc_in": 250,
+     "yes_out": 583.906018
+    }
+   ],
+   "deposit_usdc": 1000,
+   "duration_h": 52,
+   "l_eff_t0": 1610.675861473257,
+   "lp_excess_no": 620.626613,
+   "lp_excess_yes": 0.0,
+   "pool_value_per_deposit": 0.5965926672516286,
+   "pool_value_usdc": 596.5926672516287,
+   "reserve_no": 379.3733867312938,
+   "reserve_yes": 1000.0,
+   "seed_bps": 3500
+  },
+  {
+   "accrue_cu_after_1h": [
+    321453
+   ],
+   "buys": [
+    {
+     "avg_price_incl_fee": 0.5117907111726011,
+     "avg_vs_spot_pct": 2.3581421321609897,
+     "cu_pm_amm": [
+      191683
+     ],
+     "spot_after": 0.5031097352993683,
+     "spot_before": 0.5000000005000054,
+     "usdc_in": 10,
+     "yes_out": 19.539237
+    },
+    {
+     "avg_price_incl_fee": 0.5180404853405266,
+     "avg_vs_spot_pct": 3.6080969644961103,
+     "cu_pm_amm": [
+      192407
+     ],
+     "spot_after": 0.5153574512184278,
+     "spot_before": 0.5000000005000054,
+     "usdc_in": 50,
+     "yes_out": 96.517553
+    },
+    {
+     "avg_price_incl_fee": 0.5256446574412665,
+     "avg_vs_spot_pct": 5.1289313831232475,
+     "cu_pm_amm": [
+      192571
+     ],
+     "spot_after": 0.5302490062421228,
+     "spot_before": 0.5000000005000054,
+     "usdc_in": 100,
+     "yes_out": 190.242588
+    },
+    {
+     "avg_price_incl_fee": 0.54720033659212,
+     "avg_vs_spot_pct": 9.44006720898276,
+     "cu_pm_amm": [
+      191369
+     ],
+     "spot_after": 0.5723126907033951,
+     "spot_before": 0.5000000005000054,
+     "usdc_in": 250,
+     "yes_out": 456.871064
+    }
+   ],
+   "deposit_usdc": 1000,
+   "duration_h": 52,
+   "l_eff_t0": 2506.6282706935654,
+   "lp_excess_no": 0.0,
+   "lp_excess_yes": 3e-06,
+   "pool_value_per_deposit": 0.999999998429184,
+   "pool_value_usdc": 999.999998429184,
+   "reserve_no": 1000.0,
+   "reserve_yes": 999.9999968583679,
+   "seed_bps": 5000
+  }
+ ],
+ "first_deposit_gap_experiment": {
+  "host_predicts_onchain_outcome": "180/180",
+  "note": "gap = seconds between initialize_market and the first deposit_liquidity; probe = seconds after that deposit at which a swap is simulated (it performs the first accrual). obligation_minus_vault > 0 means the swap.rs solvency guard fails (6015).",
+  "rows": [
+   {
+    "gap_s": 0,
+    "probe_s_after_first_deposit": 30,
+    "seed_bps": 500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -1007,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -1006,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -1006,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 0,
+    "probe_s_after_first_deposit": 30,
+    "seed_bps": 1000,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -2856,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -2855,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -2855,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 0,
+    "probe_s_after_first_deposit": 30,
+    "seed_bps": 2500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -14512,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -14512,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -14512,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 0,
+    "probe_s_after_first_deposit": 30,
+    "seed_bps": 3500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -30401,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -30400,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -30400,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 0,
+    "probe_s_after_first_deposit": 30,
+    "seed_bps": 5000,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -80132,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -80132,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -80132,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 1,
+    "probe_s_after_first_deposit": 30,
+    "seed_bps": 500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -875,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -875,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -875,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 1,
+    "probe_s_after_first_deposit": 30,
+    "seed_bps": 1000,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -2598,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -2598,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -2598,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 1,
+    "probe_s_after_first_deposit": 30,
+    "seed_bps": 2500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -13966,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -13965,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -13965,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 1,
+    "probe_s_after_first_deposit": 30,
+    "seed_bps": 3500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -29821,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -29821,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -29821,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 1,
+    "probe_s_after_first_deposit": 30,
+    "seed_bps": 5000,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -80132,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -80132,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -80132,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 30,
+    "probe_s_after_first_deposit": 30,
+    "seed_bps": 500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": 6015,
+      "obligation_minus_vault": 2949,
+      "ok": false
+     },
+     "UsdcToYes_100usdc": {
+      "code": 6015,
+      "obligation_minus_vault": 2950,
+      "ok": false
+     },
+     "UsdcToYes_1usdc": {
+      "code": 6015,
+      "obligation_minus_vault": 2950,
+      "ok": false
+     }
+    }
+   },
+   {
+    "gap_s": 30,
+    "probe_s_after_first_deposit": 30,
+    "seed_bps": 1000,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": 6015,
+      "obligation_minus_vault": 4871,
+      "ok": false
+     },
+     "UsdcToYes_100usdc": {
+      "code": 6015,
+      "obligation_minus_vault": 4872,
+      "ok": false
+     },
+     "UsdcToYes_1usdc": {
+      "code": 6015,
+      "obligation_minus_vault": 4872,
+      "ok": false
+     }
+    }
+   },
+   {
+    "gap_s": 30,
+    "probe_s_after_first_deposit": 30,
+    "seed_bps": 2500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": 6015,
+      "obligation_minus_vault": 1890,
+      "ok": false
+     },
+     "UsdcToYes_100usdc": {
+      "code": 6015,
+      "obligation_minus_vault": 1890,
+      "ok": false
+     },
+     "UsdcToYes_1usdc": {
+      "code": 6015,
+      "obligation_minus_vault": 1890,
+      "ok": false
+     }
+    }
+   },
+   {
+    "gap_s": 30,
+    "probe_s_after_first_deposit": 30,
+    "seed_bps": 3500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -13001,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -13000,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -13000,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 30,
+    "probe_s_after_first_deposit": 30,
+    "seed_bps": 5000,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -80145,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -80145,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -80145,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 300,
+    "probe_s_after_first_deposit": 30,
+    "seed_bps": 500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": 6015,
+      "obligation_minus_vault": 38619,
+      "ok": false
+     },
+     "UsdcToYes_100usdc": {
+      "code": 6015,
+      "obligation_minus_vault": 38620,
+      "ok": false
+     },
+     "UsdcToYes_1usdc": {
+      "code": 6015,
+      "obligation_minus_vault": 38620,
+      "ok": false
+     }
+    }
+   },
+   {
+    "gap_s": 300,
+    "probe_s_after_first_deposit": 30,
+    "seed_bps": 1000,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": 6015,
+      "obligation_minus_vault": 74507,
+      "ok": false
+     },
+     "UsdcToYes_100usdc": {
+      "code": 6015,
+      "obligation_minus_vault": 74508,
+      "ok": false
+     },
+     "UsdcToYes_1usdc": {
+      "code": 6015,
+      "obligation_minus_vault": 74508,
+      "ok": false
+     }
+    }
+   },
+   {
+    "gap_s": 300,
+    "probe_s_after_first_deposit": 30,
+    "seed_bps": 2500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": 6015,
+      "obligation_minus_vault": 149618,
+      "ok": false
+     },
+     "UsdcToYes_100usdc": {
+      "code": 6015,
+      "obligation_minus_vault": 149618,
+      "ok": false
+     },
+     "UsdcToYes_1usdc": {
+      "code": 6015,
+      "obligation_minus_vault": 149618,
+      "ok": false
+     }
+    }
+   },
+   {
+    "gap_s": 300,
+    "probe_s_after_first_deposit": 30,
+    "seed_bps": 3500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": 6015,
+      "obligation_minus_vault": 143688,
+      "ok": false
+     },
+     "UsdcToYes_100usdc": {
+      "code": 6015,
+      "obligation_minus_vault": 143689,
+      "ok": false
+     },
+     "UsdcToYes_1usdc": {
+      "code": 6015,
+      "obligation_minus_vault": 143689,
+      "ok": false
+     }
+    }
+   },
+   {
+    "gap_s": 300,
+    "probe_s_after_first_deposit": 30,
+    "seed_bps": 5000,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -80261,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -80261,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -80261,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 0,
+    "probe_s_after_first_deposit": 300,
+    "seed_bps": 500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -10056,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -10056,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -10056,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 0,
+    "probe_s_after_first_deposit": 300,
+    "seed_bps": 1000,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -28559,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -28559,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -28559,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 0,
+    "probe_s_after_first_deposit": 300,
+    "seed_bps": 2500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -145164,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -145163,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -145163,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 0,
+    "probe_s_after_first_deposit": 300,
+    "seed_bps": 3500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -304108,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -304108,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -304108,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 0,
+    "probe_s_after_first_deposit": 300,
+    "seed_bps": 5000,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -801604,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -801604,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -801604,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 1,
+    "probe_s_after_first_deposit": 300,
+    "seed_bps": 500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -9925,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -9924,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -9924,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 1,
+    "probe_s_after_first_deposit": 300,
+    "seed_bps": 1000,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -28302,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -28301,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -28301,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 1,
+    "probe_s_after_first_deposit": 300,
+    "seed_bps": 2500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -144618,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -144618,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -144618,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 1,
+    "probe_s_after_first_deposit": 300,
+    "seed_bps": 3500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -303530,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -303530,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -303530,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 1,
+    "probe_s_after_first_deposit": 300,
+    "seed_bps": 5000,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -801608,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -801608,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -801608,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 30,
+    "probe_s_after_first_deposit": 300,
+    "seed_bps": 500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -6105,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -6104,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -6104,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 30,
+    "probe_s_after_first_deposit": 300,
+    "seed_bps": 1000,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -20841,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -20841,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -20841,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 30,
+    "probe_s_after_first_deposit": 300,
+    "seed_bps": 2500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -128794,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -128794,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -128794,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 30,
+    "probe_s_after_first_deposit": 300,
+    "seed_bps": 3500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -286764,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -286764,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -286764,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 30,
+    "probe_s_after_first_deposit": 300,
+    "seed_bps": 5000,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -801733,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -801732,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -801732,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 300,
+    "probe_s_after_first_deposit": 300,
+    "seed_bps": 500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": 6015,
+      "obligation_minus_vault": 29527,
+      "ok": false
+     },
+     "UsdcToYes_100usdc": {
+      "code": 6015,
+      "obligation_minus_vault": 29527,
+      "ok": false
+     },
+     "UsdcToYes_1usdc": {
+      "code": 6015,
+      "obligation_minus_vault": 29527,
+      "ok": false
+     }
+    }
+   },
+   {
+    "gap_s": 300,
+    "probe_s_after_first_deposit": 300,
+    "seed_bps": 1000,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": 6015,
+      "obligation_minus_vault": 48707,
+      "ok": false
+     },
+     "UsdcToYes_100usdc": {
+      "code": 6015,
+      "obligation_minus_vault": 48708,
+      "ok": false
+     },
+     "UsdcToYes_1usdc": {
+      "code": 6015,
+      "obligation_minus_vault": 48708,
+      "ok": false
+     }
+    }
+   },
+   {
+    "gap_s": 300,
+    "probe_s_after_first_deposit": 300,
+    "seed_bps": 2500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": 6015,
+      "obligation_minus_vault": 18638,
+      "ok": false
+     },
+     "UsdcToYes_100usdc": {
+      "code": 6015,
+      "obligation_minus_vault": 18638,
+      "ok": false
+     },
+     "UsdcToYes_1usdc": {
+      "code": 6015,
+      "obligation_minus_vault": 18638,
+      "ok": false
+     }
+    }
+   },
+   {
+    "gap_s": 300,
+    "probe_s_after_first_deposit": 300,
+    "seed_bps": 3500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -130584,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -130584,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -130584,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 300,
+    "probe_s_after_first_deposit": 300,
+    "seed_bps": 5000,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -802891,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -802891,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -802891,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 0,
+    "probe_s_after_first_deposit": 3600,
+    "seed_bps": 500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -121190,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -121190,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -121190,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 0,
+    "probe_s_after_first_deposit": 3600,
+    "seed_bps": 1000,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -344220,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -344220,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -344220,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 0,
+    "probe_s_after_first_deposit": 3600,
+    "seed_bps": 2500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -1749710,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -1749710,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -1749710,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 0,
+    "probe_s_after_first_deposit": 3600,
+    "seed_bps": 3500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -3665531,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -3665530,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -3665530,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 0,
+    "probe_s_after_first_deposit": 3600,
+    "seed_bps": 5000,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -9662063,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -9662063,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -9662063,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 1,
+    "probe_s_after_first_deposit": 3600,
+    "seed_bps": 500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -121061,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -121060,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -121060,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 1,
+    "probe_s_after_first_deposit": 3600,
+    "seed_bps": 1000,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -343968,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -343967,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -343967,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 1,
+    "probe_s_after_first_deposit": 3600,
+    "seed_bps": 2500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -1749178,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -1749178,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -1749178,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 1,
+    "probe_s_after_first_deposit": 3600,
+    "seed_bps": 3500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -3664976,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -3664975,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -3664975,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 1,
+    "probe_s_after_first_deposit": 3600,
+    "seed_bps": 5000,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -9662115,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -9662115,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -9662115,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 30,
+    "probe_s_after_first_deposit": 3600,
+    "seed_bps": 500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -117292,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -117291,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -117291,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 30,
+    "probe_s_after_first_deposit": 3600,
+    "seed_bps": 1000,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -336623,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -336622,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -336622,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 30,
+    "probe_s_after_first_deposit": 3600,
+    "seed_bps": 2500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -1733746,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -1733745,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -1733745,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 30,
+    "probe_s_after_first_deposit": 3600,
+    "seed_bps": 3500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -3648883,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -3648882,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -3648882,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 30,
+    "probe_s_after_first_deposit": 3600,
+    "seed_bps": 5000,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -9663619,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -9663619,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -9663619,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 300,
+    "probe_s_after_first_deposit": 3600,
+    "seed_bps": 500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -82138,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -82138,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -82138,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 300,
+    "probe_s_after_first_deposit": 3600,
+    "seed_bps": 1000,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -268150,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -268150,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -268150,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 300,
+    "probe_s_after_first_deposit": 3600,
+    "seed_bps": 2500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -1589955,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -1589955,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -1589955,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 300,
+    "probe_s_after_first_deposit": 3600,
+    "seed_bps": 3500,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -3498976,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -3498976,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -3498976,
+      "ok": true
+     }
+    }
+   },
+   {
+    "gap_s": 300,
+    "probe_s_after_first_deposit": 3600,
+    "seed_bps": 5000,
+    "swaps": {
+     "UsdcToNo_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -9677648,
+      "ok": true
+     },
+     "UsdcToYes_100usdc": {
+      "code": null,
+      "obligation_minus_vault": -9677648,
+      "ok": true
+     },
+     "UsdcToYes_1usdc": {
+      "code": null,
+      "obligation_minus_vault": -9677648,
+      "ok": true
+     }
+    }
+   }
+  ]
+ },
+ "seed_sizing_table": {
+  "assumptions": "52h window, buy at T0+60 s (one accrual), exact-in UsdcToYes with 2% fee, cover X = 2X YES (reflection replication). Host math == program (bit-exact).",
+  "rows": [
+   {
+    "buys": [
+     {
+      "avg_over_spot_pct": 181.42771248145704,
+      "avg_price": 0.05628573,
+      "cover_usdc": 50,
+      "usdc_cost": 5.628573,
+      "yes_bought": 100
+     },
+     {
+      "avg_over_spot_pct": 585.2996670651047,
+      "avg_price": 0.13706039,
+      "cover_usdc": 100,
+      "usdc_cost": 27.412078,
+      "yes_bought": 200
+     },
+     {
+      "avg_over_spot_pct": 2460.1351014364527,
+      "avg_price": 0.512028726,
+      "cover_usdc": 250,
+      "usdc_cost": 256.014363,
+      "yes_bought": 500
+     }
+    ],
+    "deposit_usdc": 250,
+    "l_eff_usdc": 121.29499250353777,
+    "pool_value_over_deposit": 0.023491642492175634,
+    "pool_value_usdc": 5.872910623043908,
+    "seed_bps": 200,
+    "spot_at_buy": 0.020000066625886603
+   },
+   {
+    "buys": [
+     {
+      "avg_over_spot_pct": 31.391162297366005,
+      "avg_price": 0.02627832,
+      "cover_usdc": 50,
+      "usdc_cost": 2.627832,
+      "yes_bought": 100
+     },
+     {
+      "avg_over_spot_pct": 69.78210940582159,
+      "avg_price": 0.033956535,
+      "cover_usdc": 100,
+      "usdc_cost": 6.791307,
+      "yes_bought": 200
+     },
+     {
+      "avg_over_spot_pct": 258.2860664436583,
+      "avg_price": 0.071657452,
+      "cover_usdc": 250,
+      "usdc_cost": 35.828726,
+      "yes_bought": 500
+     }
+    ],
+    "deposit_usdc": 1000,
+    "l_eff_usdc": 485.1799700141511,
+    "pool_value_over_deposit": 0.023491642492175634,
+    "pool_value_usdc": 23.491642492175632,
+    "seed_bps": 200,
+    "spot_at_buy": 0.020000066625886603
+   },
+   {
+    "buys": [
+     {
+      "avg_over_spot_pct": 12.810774194107545,
+      "avg_price": 0.02256223,
+      "cover_usdc": 50,
+      "usdc_cost": 2.256223,
+      "yes_bought": 100
+     },
+     {
+      "avg_over_spot_pct": 24.857784061971877,
+      "avg_price": 0.02497164,
+      "cover_usdc": 100,
+      "usdc_cost": 4.994328,
+      "yes_bought": 200
+     },
+     {
+      "avg_over_spot_pct": 69.78209440587153,
+      "avg_price": 0.033956532,
+      "cover_usdc": 250,
+      "usdc_cost": 16.978266,
+      "yes_bought": 500
+     }
+    ],
+    "deposit_usdc": 2500,
+    "l_eff_usdc": 1212.9499250353776,
+    "pool_value_over_deposit": 0.02349164249217563,
+    "pool_value_usdc": 58.72910623043908,
+    "seed_bps": 200,
+    "spot_at_buy": 0.020000066625886603
+   },
+   {
+    "buys": [
+     {
+      "avg_over_spot_pct": 4.589351582086065,
+      "avg_price": 0.02091794,
+      "cover_usdc": 50,
+      "usdc_cost": 2.091794,
+      "yes_bought": 100
+     },
+     {
+      "avg_over_spot_pct": 7.262317677649266,
+      "avg_price": 0.021452535,
+      "cover_usdc": 100,
+      "usdc_cost": 4.290507,
+      "yes_bought": 200
+     },
+     {
+      "avg_over_spot_pct": 15.700054569064203,
+      "avg_price": 0.023140088,
+      "cover_usdc": 250,
+      "usdc_cost": 11.570044,
+      "yes_bought": 500
+     }
+    ],
+    "deposit_usdc": 10000,
+    "l_eff_usdc": 4851.799700141511,
+    "pool_value_over_deposit": 0.02349164249217563,
+    "pool_value_usdc": 234.91642492175632,
+    "seed_bps": 200,
+    "spot_at_buy": 0.020000066625886603
+   },
+   {
+    "buys": [
+     {
+      "avg_over_spot_pct": 2.9803569421207987,
+      "avg_price": 0.02059614,
+      "cover_usdc": 50,
+      "usdc_cost": 2.059614,
+      "yes_bought": 100
+     },
+     {
+      "avg_over_spot_pct": 4.058578350247943,
+      "avg_price": 0.020811785,
+      "cover_usdc": 100,
+      "usdc_cost": 4.162357,
+      "yes_bought": 200
+     },
+     {
+      "avg_over_spot_pct": 7.2623026776992505,
+      "avg_price": 0.021452532,
+      "cover_usdc": 250,
+      "usdc_cost": 10.726266,
+      "yes_bought": 500
+     }
+    ],
+    "deposit_usdc": 25000,
+    "l_eff_usdc": 12129.499250353778,
+    "pool_value_over_deposit": 0.02349164249217563,
+    "pool_value_usdc": 587.2910623043907,
+    "seed_bps": 200,
+    "spot_at_buy": 0.020000066625886603
+   },
+   {
+    "buys": [
+     {
+      "avg_over_spot_pct": 1.9568103518557534,
+      "avg_price": 0.02039143,
+      "cover_usdc": 50,
+      "usdc_cost": 2.039143,
+      "yes_bought": 100
+     },
+     {
+      "avg_over_spot_pct": 2.3820339353108455,
+      "avg_price": 0.020476475,
+      "cover_usdc": 100,
+      "usdc_cost": 4.095295,
+      "yes_bought": 200
+     },
+     {
+      "avg_over_spot_pct": 3.2551660266508575,
+      "avg_price": 0.020651102,
+      "cover_usdc": 250,
+      "usdc_cost": 10.325551,
+      "yes_bought": 500
+     }
+    ],
+    "deposit_usdc": 100000,
+    "l_eff_usdc": 48517.99700141511,
+    "pool_value_over_deposit": 0.02349164249217563,
+    "pool_value_usdc": 2349.164249217563,
+    "seed_bps": 200,
+    "spot_at_buy": 0.020000066625886603
+   },
+   {
+    "buys": [
+     {
+      "avg_over_spot_pct": 101.80884393516911,
+      "avg_price": 0.10090445,
+      "cover_usdc": 50,
+      "usdc_cost": 10.090445,
+      "yes_bought": 100
+     },
+     {
+      "avg_over_spot_pct": 269.4730073561253,
+      "avg_price": 0.184736555,
+      "cover_usdc": 100,
+      "usdc_cost": 36.947311,
+      "yes_bought": 200
+     },
+     {
+      "avg_over_spot_pct": 932.1272932631006,
+      "avg_price": 0.51606379,
+      "cover_usdc": 250,
+      "usdc_cost": 258.031895,
+      "yes_bought": 500
+     }
+    ],
+    "deposit_usdc": 250,
+    "l_eff_usdc": 150.08286247012745,
+    "pool_value_over_deposit": 0.06191559595373699,
+    "pool_value_usdc": 15.478898988434247,
+    "seed_bps": 500,
+    "spot_at_buy": 0.05000001389057829
+   },
+   {
+    "buys": [
+     {
+      "avg_over_spot_pct": 21.243586317138053,
+      "avg_price": 0.06062181,
+      "cover_usdc": 50,
+      "usdc_cost": 6.062181,
+      "yes_bought": 100
+     },
+     {
+      "avg_over_spot_pct": 44.04871998160979,
+      "avg_price": 0.07202438,
+      "cover_usdc": 100,
+      "usdc_cost": 14.404876,
+      "yes_bought": 200
+     },
+     {
+      "avg_over_spot_pct": 137.2146420990457,
+      "avg_price": 0.118607354,
+      "cover_usdc": 250,
+      "usdc_cost": 59.303677,
+      "yes_bought": 500
+     }
+    ],
+    "deposit_usdc": 1000,
+    "l_eff_usdc": 600.3314498805098,
+    "pool_value_over_deposit": 0.061915595953733485,
+    "pool_value_usdc": 61.91559595373349,
+    "seed_bps": 500,
+    "spot_at_buy": 0.050000013890574735
+   },
+   {
+    "buys": [
+     {
+      "avg_over_spot_pct": 9.314069631294931,
+      "avg_price": 0.05465705,
+      "cover_usdc": 50,
+      "usdc_cost": 5.465705,
+      "yes_bought": 100
+     },
+     {
+      "avg_over_spot_pct": 17.127097460745986,
+      "avg_price": 0.058563565,
+      "cover_usdc": 100,
+      "usdc_cost": 11.712713,
+      "yes_bought": 200
+     },
+     {
+      "avg_over_spot_pct": 44.04871598161091,
+      "avg_price": 0.072024378,
+      "cover_usdc": 250,
+      "usdc_cost": 36.012189,
+      "yes_bought": 500
+     }
+    ],
+    "deposit_usdc": 2500,
+    "l_eff_usdc": 1500.8286247012745,
+    "pool_value_over_deposit": 0.06191559595373348,
+    "pool_value_usdc": 154.7889898843337,
+    "seed_bps": 500,
+    "spot_at_buy": 0.050000013890574735
+   },
+   {
+    "buys": [
+     {
+      "avg_over_spot_pct": 3.8074311611024036,
+      "avg_price": 0.05190373,
+      "cover_usdc": 50,
+      "usdc_cost": 5.190373,
+      "yes_bought": 100
+     },
+     {
+      "avg_over_spot_pct": 5.610670660141737,
+      "avg_price": 0.05280535,
+      "cover_usdc": 100,
+      "usdc_cost": 10.56107,
+      "yes_bought": 200
+     },
+     {
+      "avg_over_spot_pct": 11.21584910295872,
+      "avg_price": 0.05560794,
+      "cover_usdc": 250,
+      "usdc_cost": 27.80397,
+      "yes_bought": 500
+     }
+    ],
+    "deposit_usdc": 10000,
+    "l_eff_usdc": 6003.314498805098,
+    "pool_value_over_deposit": 0.06191559595373348,
+    "pool_value_usdc": 619.1559595373348,
+    "seed_bps": 500,
+    "spot_at_buy": 0.050000013890574735
+   },
+   {
+    "buys": [
+     {
+      "avg_over_spot_pct": 2.73771145828281,
+      "avg_price": 0.05136887,
+      "cover_usdc": 50,
+      "usdc_cost": 5.136887,
+      "yes_bought": 100
+     },
+     {
+      "avg_over_spot_pct": 3.4502612603283023,
+      "avg_price": 0.051725145,
+      "cover_usdc": 100,
+      "usdc_cost": 10.345029,
+      "yes_bought": 200
+     },
+     {
+      "avg_over_spot_pct": 5.610670660141737,
+      "avg_price": 0.05280535,
+      "cover_usdc": 250,
+      "usdc_cost": 26.402675,
+      "yes_bought": 500
+     }
+    ],
+    "deposit_usdc": 25000,
+    "l_eff_usdc": 15008.286247012746,
+    "pool_value_over_deposit": 0.061915595953733485,
+    "pool_value_usdc": 1547.889898843337,
+    "seed_bps": 500,
+    "spot_at_buy": 0.050000013890574735
+   },
+   {
+    "buys": [
+     {
+      "avg_over_spot_pct": 2.1883316109068573,
+      "avg_price": 0.05109418,
+      "cover_usdc": 50,
+      "usdc_cost": 5.109418,
+      "yes_bought": 100
+     },
+     {
+      "avg_over_spot_pct": 2.3781315581782536,
+      "avg_price": 0.05118908,
+      "cover_usdc": 100,
+      "usdc_cost": 10.237816,
+      "yes_bought": 200
+     },
+     {
+      "avg_over_spot_pct": 2.9158914087823673,
+      "avg_price": 0.05145796,
+      "cover_usdc": 250,
+      "usdc_cost": 25.72898,
+      "yes_bought": 500
+     }
+    ],
+    "deposit_usdc": 100000,
+    "l_eff_usdc": 60033.14498805098,
+    "pool_value_over_deposit": 0.061915595953733485,
+    "pool_value_usdc": 6191.559595373348,
+    "seed_bps": 500,
+    "spot_at_buy": 0.050000013890574735
+   },
+   {
+    "buys": [
+     {
+      "avg_over_spot_pct": 60.92695039296186,
+      "avg_price": 0.16092684,
+      "cover_usdc": 50,
+      "usdc_cost": 16.092684,
+      "yes_bought": 100
+     },
+     {
+      "avg_over_spot_pct": 141.77242085148455,
+      "avg_price": 0.241772255,
+      "cover_usdc": 100,
+      "usdc_cost": 48.354451,
+      "yes_bought": 200
+     },
+     {
+      "avg_over_spot_pct": 425.1012282098947,
+      "avg_price": 0.525100868,
+      "cover_usdc": 250,
+      "usdc_cost": 262.550434,
+      "yes_bought": 500
+     }
+    ],
+    "deposit_usdc": 250,
+    "l_eff_usdc": 188.12622449160173,
+    "pool_value_over_deposit": 0.13206322205843643,
+    "pool_value_usdc": 33.015805514609106,
+    "seed_bps": 1000,
+    "spot_at_buy": 0.09999993140181829
+   },
+   {
+    "buys": [
+     {
+      "avg_over_spot_pct": 14.628418633010899,
+      "avg_price": 0.11462834,
+      "cover_usdc": 50,
+      "usdc_cost": 11.462834,
+      "yes_bought": 100
+     },
+     {
+      "avg_over_spot_pct": 28.621328231892452,
+      "avg_price": 0.12862124,
+      "cover_usdc": 100,
+      "usdc_cost": 25.724248,
+      "yes_bought": 200
+     },
+     {
+      "avg_over_spot_pct": 79.21486693814008,
+      "avg_price": 0.179214744,
+      "cover_usdc": 250,
+      "usdc_cost": 89.607372,
+      "yes_bought": 500
+     }
+    ],
+    "deposit_usdc": 1000,
+    "l_eff_usdc": 752.5048979664069,
+    "pool_value_over_deposit": 0.13206322205843643,
+    "pool_value_usdc": 132.06322205843642,
+    "seed_bps": 1000,
+    "spot_at_buy": 0.09999993140181829
+   },
+   {
+    "buys": [
+     {
+      "avg_over_spot_pct": 6.91165333945023,
+      "avg_price": 0.10691158,
+      "cover_usdc": 50,
+      "usdc_cost": 10.691158,
+      "yes_bought": 100
+     },
+     {
+      "avg_over_spot_pct": 12.000186830091675,
+      "avg_price": 0.11200011,
+      "cover_usdc": 100,
+      "usdc_cost": 22.400022,
+      "yes_bought": 200
+     },
+     {
+      "avg_over_spot_pct": 28.621332231895202,
+      "avg_price": 0.128621244,
+      "cover_usdc": 250,
+      "usdc_cost": 64.310622,
+      "yes_bought": 500
+     }
+    ],
+    "deposit_usdc": 2500,
+    "l_eff_usdc": 1881.2622449160174,
+    "pool_value_over_deposit": 0.13206322205843643,
+    "pool_value_usdc": 330.1580551460911,
+    "seed_bps": 1000,
+    "spot_at_buy": 0.09999993140181829
+   },
+   {
+    "buys": [
+     {
+      "avg_over_spot_pct": 3.244410823788546,
+      "avg_price": 0.10324434,
+      "cover_usdc": 50,
+      "usdc_cost": 10.324434,
+      "yes_bought": 100
+     },
+     {
+      "avg_over_spot_pct": 4.451471651810324,
+      "avg_price": 0.1044514,
+      "cover_usdc": 100,
+      "usdc_cost": 20.89028,
+      "yes_bought": 200
+     },
+     {
+      "avg_over_spot_pct": 8.162860197755384,
+      "avg_price": 0.108162786,
+      "cover_usdc": 250,
+      "usdc_cost": 54.081393,
+      "yes_bought": 500
+     }
+    ],
+    "deposit_usdc": 10000,
+    "l_eff_usdc": 7525.0489796640695,
+    "pool_value_over_deposit": 0.13206322205843643,
+    "pool_value_usdc": 1320.6322205843644,
+    "seed_bps": 1000,
+    "spot_at_buy": 0.09999993140181829
+   },
+   {
+    "buys": [
+     {
+      "avg_over_spot_pct": 2.534800337008658,
+      "avg_price": 0.10253473,
+      "cover_usdc": 50,
+      "usdc_cost": 10.253473,
+      "yes_bought": 100
+     },
+     {
+      "avg_over_spot_pct": 3.0056506600034227,
+      "avg_price": 0.10300558,
+      "cover_usdc": 100,
+      "usdc_cost": 20.601116,
+      "yes_bought": 200
+     },
+     {
+      "avg_over_spot_pct": 4.451473651811688,
+      "avg_price": 0.104451402,
+      "cover_usdc": 250,
+      "usdc_cost": 52.225701,
+      "yes_bought": 500
+     }
+    ],
+    "deposit_usdc": 25000,
+    "l_eff_usdc": 18812.62244916017,
+    "pool_value_over_deposit": 0.13206322205843643,
+    "pool_value_usdc": 3301.580551460911,
+    "seed_bps": 1000,
+    "spot_at_buy": 0.09999993140181829
+   },
+   {
+    "buys": [
+     {
+      "avg_over_spot_pct": 2.227380126123979,
+      "avg_price": 0.10222731,
+      "cover_usdc": 50,
+      "usdc_cost": 10.222731,
+      "yes_bought": 100
+     },
+     {
+      "avg_over_spot_pct": 2.312850184754889,
+      "avg_price": 0.10231278,
+      "cover_usdc": 100,
+      "usdc_cost": 20.462556,
+      "yes_bought": 200
+     },
+     {
+      "avg_over_spot_pct": 2.651046416751357,
+      "avg_price": 0.102650976,
+      "cover_usdc": 250,
+      "usdc_cost": 51.325488,
+      "yes_bought": 500
+     }
+    ],
+    "deposit_usdc": 100000,
+    "l_eff_usdc": 75250.48979664069,
+    "pool_value_over_deposit": 0.13206322205843643,
+    "pool_value_usdc": 13206.322205843644,
+    "seed_bps": 1000,
+    "spot_at_buy": 0.09999993140181829
+   },
+   {
+    "buys": [
+     {
+      "avg_over_spot_pct": 32.04599257312599,
+      "avg_price": 0.26409205,
+      "cover_usdc": 50,
+      "usdc_cost": 26.409205,
+      "yes_bought": 100
+     },
+     {
+      "avg_over_spot_pct": 66.62733158089762,
+      "avg_price": 0.333254745,
+      "cover_usdc": 100,
+      "usdc_cost": 66.650949,
+      "yes_bought": 200
+     },
+     {
+      "avg_over_spot_pct": 174.80211351613818,
+      "avg_price": 0.549604362,
+      "cover_usdc": 250,
+      "usdc_cost": 274.802181,
+      "yes_bought": 500
+     }
+    ],
+    "deposit_usdc": 250,
+    "l_eff_usdc": 262.2582637937612,
+    "pool_value_over_deposit": 0.29368939542208333,
+    "pool_value_usdc": 73.42234885552084,
+    "seed_bps": 2000,
+    "spot_at_buy": 0.2000000491145144
+   },
+   {
+    "buys": [
+     {
+      "avg_over_spot_pct": 9.030178225178709,
+      "avg_price": 0.21806041,
+      "cover_usdc": 50,
+      "usdc_cost": 21.806041,
+      "yes_bought": 100
+     },
+     {
+      "avg_over_spot_pct": 16.372418922125775,
+      "avg_price": 0.232744895,
+      "cover_usdc": 100,
+      "usdc_cost": 46.548979,
+      "yes_bought": 200
+     },
+     {
+      "avg_over_spot_pct": 40.33191453833083,
+      "avg_price": 0.280663898,
+      "cover_usdc": 250,
+      "usdc_cost": 140.331949,
+      "yes_bought": 500
+     }
+    ],
+    "deposit_usdc": 1000,
+    "l_eff_usdc": 1049.0330551750449,
+    "pool_value_over_deposit": 0.29368939542208333,
+    "pool_value_usdc": 293.68939542208335,
+    "seed_bps": 2000,
+    "spot_at_buy": 0.2000000491145144
+   },
+   {
+    "buys": [
+     {
+      "avg_over_spot_pct": 4.792964265722244,
+      "avg_price": 0.20958598,
+      "cover_usdc": 50,
+      "usdc_cost": 20.958598,
+      "yes_bought": 100
+     },
+     {
+      "avg_over_spot_pct": 7.603576075513074,
+      "avg_price": 0.215207205,
+      "cover_usdc": 100,
+      "usdc_cost": 43.041441,
+      "yes_bought": 200
+     },
+     {
+      "avg_over_spot_pct": 16.37241842212589,
+      "avg_price": 0.232744894,
+      "cover_usdc": 250,
+      "usdc_cost": 116.372447,
+      "yes_bought": 500
+     }
+    ],
+    "deposit_usdc": 2500,
+    "l_eff_usdc": 2622.582637937612,
+    "pool_value_over_deposit": 0.2936893954220834,
+    "pool_value_usdc": 734.2234885552084,
+    "seed_bps": 2000,
+    "spot_at_buy": 0.2000000491145144
+   },
+   {
+    "buys": [
+     {
+      "avg_over_spot_pct": 2.7213397744563883,
+      "avg_price": 0.20544273,
+      "cover_usdc": 50,
+      "usdc_cost": 20.544273,
+      "yes_bought": 100
+     },
+     {
+      "avg_over_spot_pct": 3.4088146056314272,
+      "avg_price": 0.20681768,
+      "cover_usdc": 100,
+      "usdc_cost": 41.363536,
+      "yes_bought": 200
+     },
+     {
+      "avg_over_spot_pct": 5.490283094479853,
+      "avg_price": 0.210980618,
+      "cover_usdc": 250,
+      "usdc_cost": 105.490309,
+      "yes_bought": 500
+     }
+    ],
+    "deposit_usdc": 10000,
+    "l_eff_usdc": 10490.330551750449,
+    "pool_value_over_deposit": 0.2936893954220834,
+    "pool_value_usdc": 2936.8939542208336,
+    "seed_bps": 2000,
+    "spot_at_buy": 0.2000000491145144
+   },
+   {
+    "buys": [
+     {
+      "avg_over_spot_pct": 2.3079398759760616,
+      "avg_price": 0.20461593,
+      "cover_usdc": 50,
+      "usdc_cost": 20.461593,
+      "yes_bought": 100
+     },
+     {
+      "avg_over_spot_pct": 2.5839473081961994,
+      "avg_price": 0.205167945,
+      "cover_usdc": 100,
+      "usdc_cost": 41.033589,
+      "yes_bought": 200
+     },
+     {
+      "avg_over_spot_pct": 3.4088136056316776,
+      "avg_price": 0.206817678,
+      "cover_usdc": 250,
+      "usdc_cost": 103.408839,
+      "yes_bought": 500
+     }
+    ],
+    "deposit_usdc": 25000,
+    "l_eff_usdc": 26225.82637937612,
+    "pool_value_over_deposit": 0.2936893954220834,
+    "pool_value_usdc": 7342.234885552084,
+    "seed_bps": 2000,
+    "spot_at_buy": 0.2000000491145144
+   },
+   {
+    "buys": [
+     {
+      "avg_over_spot_pct": 2.08680493028075,
+      "avg_price": 0.20417366,
+      "cover_usdc": 50,
+      "usdc_cost": 20.417366,
+      "yes_bought": 100
+     },
+     {
+      "avg_over_spot_pct": 2.1660124108295653,
+      "avg_price": 0.204332075,
+      "cover_usdc": 100,
+      "usdc_cost": 40.866415,
+      "yes_bought": 200
+     },
+     {
+      "avg_over_spot_pct": 2.37730485894192,
+      "avg_price": 0.20475466,
+      "cover_usdc": 250,
+      "usdc_cost": 102.37733,
+      "yes_bought": 500
+     }
+    ],
+    "deposit_usdc": 100000,
+    "l_eff_usdc": 104903.30551750449,
+    "pool_value_over_deposit": 0.2936893954220834,
+    "pool_value_usdc": 29368.939542208336,
+    "seed_bps": 2000,
+    "spot_at_buy": 0.2000000491145144
+   },
+   {
+    "buys": [
+     {
+      "avg_over_spot_pct": 15.817726765625784,
+      "avg_price": 0.40536198,
+      "cover_usdc": 50,
+      "usdc_cost": 40.536198,
+      "yes_bought": 100
+     },
+     {
+      "avg_over_spot_pct": 30.055824716622293,
+      "avg_price": 0.455195315,
+      "cover_usdc": 100,
+      "usdc_cost": 91.039063,
+      "yes_bought": 200
+     },
+     {
+      "avg_over_spot_pct": 71.3078480541846,
+      "avg_price": 0.599577374,
+      "cover_usdc": 250,
+      "usdc_cost": 299.788687,
+      "yes_bought": 500
+     }
+    ],
+    "deposit_usdc": 250,
+    "l_eff_usdc": 402.6689653683143,
+    "pool_value_over_deposit": 0.5965926672516265,
+    "pool_value_usdc": 149.14816681290662,
+    "seed_bps": 3500,
+    "spot_at_buy": 0.3499999450173199
+   },
+   {
+    "buys": [
+     {
+      "avg_over_spot_pct": 5.419522274993915,
+      "avg_price": 0.36896827,
+      "cover_usdc": 50,
+      "usdc_cost": 36.896827,
+      "yes_bought": 100
+     },
+     {
+      "avg_over_spot_pct": 8.845857098962684,
+      "avg_price": 0.38096044,
+      "cover_usdc": 100,
+      "usdc_cost": 76.192088,
+      "yes_bought": 200
+     },
+     {
+      "avg_over_spot_pct": 19.350486749170372,
+      "avg_price": 0.417726638,
+      "cover_usdc": 250,
+      "usdc_cost": 208.863319,
+      "yes_bought": 500
+     }
+    ],
+    "deposit_usdc": 1000,
+    "l_eff_usdc": 1610.675861473257,
+    "pool_value_over_deposit": 0.5965926672516265,
+    "pool_value_usdc": 596.5926672516265,
+    "seed_bps": 3500,
+    "spot_at_buy": 0.3499999450173199
+   },
+   {
+    "buys": [
+     {
+      "avg_over_spot_pct": 3.386401955604179,
+      "avg_price": 0.36185235,
+      "cover_usdc": 50,
+      "usdc_cost": 36.185235,
+      "yes_bought": 100
+     },
+     {
+      "avg_over_spot_pct": 4.739816453930912,
+      "avg_price": 0.3665893,
+      "cover_usdc": 100,
+      "usdc_cost": 73.31786,
+      "yes_bought": 200
+     },
+     {
+      "avg_over_spot_pct": 8.845857098962684,
+      "avg_price": 0.38096044,
+      "cover_usdc": 250,
+      "usdc_cost": 190.48022,
+      "yes_bought": 500
+     }
+    ],
+    "deposit_usdc": 2500,
+    "l_eff_usdc": 4026.689653683143,
+    "pool_value_over_deposit": 0.5965926672516264,
+    "pool_value_usdc": 1491.481668129066,
+    "seed_bps": 3500,
+    "spot_at_buy": 0.3499999450173199
+   },
+   {
+    "buys": [
+     {
+      "avg_over_spot_pct": 2.3773560828040496,
+      "avg_price": 0.35832069,
+      "cover_usdc": 50,
+      "usdc_cost": 35.832069,
+      "yes_bought": 100
+     },
+     {
+      "avg_over_spot_pct": 2.712934706949799,
+      "avg_price": 0.359495215,
+      "cover_usdc": 100,
+      "usdc_cost": 71.899043,
+      "yes_bought": 200
+     },
+     {
+      "avg_over_spot_pct": 3.7239825800644333,
+      "avg_price": 0.363033882,
+      "cover_usdc": 250,
+      "usdc_cost": 181.516941,
+      "yes_bought": 500
+     }
+    ],
+    "deposit_usdc": 10000,
+    "l_eff_usdc": 16106.758614732573,
+    "pool_value_over_deposit": 0.5965926672516264,
+    "pool_value_usdc": 5965.926672516264,
+    "seed_bps": 3500,
+    "spot_at_buy": 0.3499999450173199
+   },
+   {
+    "buys": [
+     {
+      "avg_over_spot_pct": 2.1774560514010943,
+      "avg_price": 0.35762104,
+      "cover_usdc": 50,
+      "usdc_cost": 35.762104,
+      "yes_bought": 100
+     },
+     {
+      "avg_over_spot_pct": 2.310453215151198,
+      "avg_price": 0.35808653,
+      "cover_usdc": 100,
+      "usdc_cost": 71.617306,
+      "yes_bought": 200
+     },
+     {
+      "avg_over_spot_pct": 2.71293499266414,
+      "avg_price": 0.359495216,
+      "cover_usdc": 250,
+      "usdc_cost": 179.747608,
+      "yes_bought": 500
+     }
+    ],
+    "deposit_usdc": 25000,
+    "l_eff_usdc": 40266.89653683143,
+    "pool_value_over_deposit": 0.5965926672516264,
+    "pool_value_usdc": 14914.81668129066,
+    "seed_bps": 3500,
+    "spot_at_buy": 0.3499999450173199
+   },
+   {
+    "buys": [
+     {
+      "avg_over_spot_pct": 2.084287465336354,
+      "avg_price": 0.35729495,
+      "cover_usdc": 50,
+      "usdc_cost": 35.729495,
+      "yes_bought": 100
+     },
+     {
+      "avg_over_spot_pct": 2.112853184109542,
+      "avg_price": 0.35739493,
+      "cover_usdc": 100,
+      "usdc_cost": 71.478986,
+      "yes_bought": 200
+     },
+     {
+      "avg_over_spot_pct": 2.210511485165312,
+      "avg_price": 0.357736734,
+      "cover_usdc": 250,
+      "usdc_cost": 178.868367,
+      "yes_bought": 500
+     }
+    ],
+    "deposit_usdc": 100000,
+    "l_eff_usdc": 161067.58614732572,
+    "pool_value_over_deposit": 0.5965926672516264,
+    "pool_value_usdc": 59659.26672516264,
+    "seed_bps": 3500,
+    "spot_at_buy": 0.3499999450173199
+   }
+  ]
+ },
+ "source": "spikes/pm-amm/harness_results.json (keys depth_table, first_deposit_gap_experiment, stale_quote_demo, seed_sizing_table), produced by the deployed pm-AMM bytecode in LiteSVM 0.16.0; see spikes/pm-amm/INTERFACE.md section 10",
+ "stale_quote_demo": {
+  "hours_since_accrual": 5.983333333333333,
+  "l_eff_last": 902873212.3719219,
+  "l_eff_now": 849324440.4081763,
+  "last_accrual_ts": 1795046460,
+  "note": "USDC-out rows compare gross curve output (before the 2% fee) for naive/pr7/host; onchain column is net user receipt.",
+  "now": 1795068000,
+  "rows": [
+   {
+    "amount_in": 100000000,
+    "direction": "UsdcToYes",
+    "host_exact_output_floor": 302372402,
+    "naive_overstatement_pct": 18.40793046451261,
+    "naive_stored_reserves_output": 358032903.50403655,
+    "onchain_simulated_user_receives": 302372402,
+    "pr7_error_pct": -2.6876987153867223e-05,
+    "pr7_linear_rescale_output": 302372320.73140836
+   },
+   {
+    "amount_in": 50000000,
+    "direction": "YesToUsdc",
+    "host_exact_output_floor": 12635140,
+    "naive_overstatement_pct": 131.30058591227512,
+    "naive_stored_reserves_output": 29225152.85083624,
+    "onchain_simulated_user_receives": 12382438,
+    "pr7_error_pct": -0.00025132319203568956,
+    "pr7_linear_rescale_output": 12635108.244962834
+   },
+   {
+    "amount_in": 20000000,
+    "direction": "NoToYes",
+    "host_exact_output_floor": 52386026,
+    "naive_overstatement_pct": 119.84239000459618,
+    "naive_stored_reserves_output": 115166691.58682916,
+    "onchain_simulated_user_receives": 52386026,
+    "pr7_error_pct": -0.00020963910021610965,
+    "pr7_linear_rescale_output": 52385916.178406455
+   }
+  ]
+ }
+}

@@ -1,0 +1,3152 @@
+[
+  {
+    "label": "initialize_config",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 63598,
+    "size": 1753,
+    "version": "legacy",
+    "static_keys": 12,
+    "alt_keys": 0,
+    "total_keys": 12,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "InitializeConfig",
+        "cu": 63448,
+        "self_cu": 49938
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13510,
+        "self_cu": 13061
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      }
+    ]
+  },
+  {
+    "label": "initialize_vault",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 68446,
+    "size": 824,
+    "version": "legacy",
+    "static_keys": 15,
+    "alt_keys": 0,
+    "total_keys": 15,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_vault",
+        "ix": "InitializeVault",
+        "cu": 68296,
+        "self_cu": 54087
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13510,
+        "self_cu": 13061
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      }
+    ]
+  },
+  {
+    "label": "update_tables",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 32713,
+    "size": 1037,
+    "version": "legacy",
+    "static_keys": 7,
+    "alt_keys": 0,
+    "total_keys": 7,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "UpdateTables",
+        "cu": 32563,
+        "self_cu": 32563
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "init_vol (BTC)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 14586,
+    "size": 359,
+    "version": "legacy",
+    "static_keys": 7,
+    "alt_keys": 0,
+    "total_keys": 7,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "InitVol",
+        "cu": 14436,
+        "self_cu": 14436
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "init_vol (SOL)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 17585,
+    "size": 359,
+    "version": "legacy",
+    "static_keys": 7,
+    "alt_keys": 0,
+    "total_keys": 7,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "InitVol",
+        "cu": 17435,
+        "self_cu": 17435
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "team_deposit",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 13563,
+    "size": 391,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_vault",
+        "ix": "TeamDeposit",
+        "cu": 13413,
+        "self_cu": 13337
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      }
+    ]
+  },
+  {
+    "label": "activate_tables",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 28703,
+    "size": 283,
+    "version": "legacy",
+    "static_keys": 5,
+    "alt_keys": 0,
+    "total_keys": 5,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "ActivateTables",
+        "cu": 28553,
+        "self_cu": 28553
+      }
+    ]
+  },
+  {
+    "label": "set_pause (open sales)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 11330,
+    "size": 286,
+    "version": "legacy",
+    "static_keys": 5,
+    "alt_keys": 0,
+    "total_keys": 5,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "SetPause",
+        "cu": 11180,
+        "self_cu": 11180
+      }
+    ]
+  },
+  {
+    "label": "vol_sample (start)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 15870,
+    "size": 415,
+    "version": "legacy",
+    "static_keys": 9,
+    "alt_keys": 0,
+    "total_keys": 9,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "VolSample",
+        "cu": 15720,
+        "self_cu": 15720
+      }
+    ]
+  },
+  {
+    "label": "create_rung + seed_rung (100 bps, $1000)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 1104886,
+    "size": 1182,
+    "version": "legacy",
+    "static_keys": 28,
+    "alt_keys": 0,
+    "total_keys": 28,
+    "signatures": 2,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "CreateRung",
+        "cu": 172424,
+        "self_cu": 55073
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "InitializeMarket",
+        "cu": 117351,
+        "self_cu": 42051
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 202,
+        "self_cu": 202
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 202,
+        "self_cu": 202
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 3,
+        "program": "Metaplex",
+        "ix": "",
+        "cu": 38131,
+        "self_cu": 38131
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "Metaplex",
+        "ix": "",
+        "cu": 36532,
+        "self_cu": 36532
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_vault",
+        "ix": "SeedRung",
+        "cu": 932312,
+        "self_cu": 44189
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "DepositLiquidity",
+        "cu": 888123,
+        "self_cu": 888047
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      }
+    ]
+  },
+  {
+    "label": "create_rung + seed_rung (100 bps, $10000)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 1096245,
+    "size": 1182,
+    "version": "legacy",
+    "static_keys": 28,
+    "alt_keys": 0,
+    "total_keys": 28,
+    "signatures": 2,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "CreateRung",
+        "cu": 181858,
+        "self_cu": 57007
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "InitializeMarket",
+        "cu": 124851,
+        "self_cu": 46551
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 202,
+        "self_cu": 202
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 202,
+        "self_cu": 202
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 3,
+        "program": "Metaplex",
+        "ix": "",
+        "cu": 38131,
+        "self_cu": 38131
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "Metaplex",
+        "ix": "",
+        "cu": 39532,
+        "self_cu": 39532
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_vault",
+        "ix": "SeedRung",
+        "cu": 914237,
+        "self_cu": 33689
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "DepositLiquidity",
+        "cu": 880548,
+        "self_cu": 880472
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      }
+    ]
+  },
+  {
+    "label": "create_rung + seed_rung (300 bps, $1000)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 969134,
+    "size": 1182,
+    "version": "legacy",
+    "static_keys": 28,
+    "alt_keys": 0,
+    "total_keys": 28,
+    "signatures": 2,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "CreateRung",
+        "cu": 181858,
+        "self_cu": 60007
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "InitializeMarket",
+        "cu": 121851,
+        "self_cu": 46551
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 202,
+        "self_cu": 202
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 202,
+        "self_cu": 202
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 3,
+        "program": "Metaplex",
+        "ix": "",
+        "cu": 38131,
+        "self_cu": 38131
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "Metaplex",
+        "ix": "",
+        "cu": 36532,
+        "self_cu": 36532
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_vault",
+        "ix": "SeedRung",
+        "cu": 787126,
+        "self_cu": 33689
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "DepositLiquidity",
+        "cu": 753437,
+        "self_cu": 753361
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      }
+    ]
+  },
+  {
+    "label": "create_rung + seed_rung (300 bps, $10000)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 1011308,
+    "size": 1182,
+    "version": "legacy",
+    "static_keys": 28,
+    "alt_keys": 0,
+    "total_keys": 28,
+    "signatures": 2,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "CreateRung",
+        "cu": 210358,
+        "self_cu": 70507
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "InitializeMarket",
+        "cu": 139851,
+        "self_cu": 58551
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 202,
+        "self_cu": 202
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 202,
+        "self_cu": 202
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 3,
+        "program": "Metaplex",
+        "ix": "",
+        "cu": 41131,
+        "self_cu": 41131
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "Metaplex",
+        "ix": "",
+        "cu": 39532,
+        "self_cu": 39532
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_vault",
+        "ix": "SeedRung",
+        "cu": 800800,
+        "self_cu": 41189
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "DepositLiquidity",
+        "cu": 759611,
+        "self_cu": 759535
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      }
+    ]
+  },
+  {
+    "label": "create_rung + seed_rung (500 bps, $1000)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 970614,
+    "size": 1182,
+    "version": "legacy",
+    "static_keys": 28,
+    "alt_keys": 0,
+    "total_keys": 28,
+    "signatures": 2,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "CreateRung",
+        "cu": 175858,
+        "self_cu": 57007
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "InitializeMarket",
+        "cu": 118851,
+        "self_cu": 42051
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 202,
+        "self_cu": 202
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 202,
+        "self_cu": 202
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 3,
+        "program": "Metaplex",
+        "ix": "",
+        "cu": 39631,
+        "self_cu": 39631
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "Metaplex",
+        "ix": "",
+        "cu": 36532,
+        "self_cu": 36532
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_vault",
+        "ix": "SeedRung",
+        "cu": 794606,
+        "self_cu": 38189
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "DepositLiquidity",
+        "cu": 756417,
+        "self_cu": 756341
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      }
+    ]
+  },
+  {
+    "label": "create_rung + seed_rung (500 bps, $10000)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 955605,
+    "size": 1182,
+    "version": "legacy",
+    "static_keys": 28,
+    "alt_keys": 0,
+    "total_keys": 28,
+    "signatures": 2,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "CreateRung",
+        "cu": 162358,
+        "self_cu": 51007
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "InitializeMarket",
+        "cu": 111351,
+        "self_cu": 39051
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 202,
+        "self_cu": 202
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 202,
+        "self_cu": 202
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 3,
+        "program": "Metaplex",
+        "ix": "",
+        "cu": 35131,
+        "self_cu": 35131
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "Metaplex",
+        "ix": "",
+        "cu": 36532,
+        "self_cu": 36532
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_vault",
+        "ix": "SeedRung",
+        "cu": 793097,
+        "self_cu": 38189
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "DepositLiquidity",
+        "cu": 754908,
+        "self_cu": 754832
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      }
+    ]
+  },
+  {
+    "label": "create_rung + seed_rung (1000 bps, $1000)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 940791,
+    "size": 1182,
+    "version": "legacy",
+    "static_keys": 28,
+    "alt_keys": 0,
+    "total_keys": 28,
+    "signatures": 2,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "CreateRung",
+        "cu": 177358,
+        "self_cu": 55507
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "InitializeMarket",
+        "cu": 121851,
+        "self_cu": 43551
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 202,
+        "self_cu": 202
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 202,
+        "self_cu": 202
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 3,
+        "program": "Metaplex",
+        "ix": "",
+        "cu": 38131,
+        "self_cu": 38131
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "Metaplex",
+        "ix": "",
+        "cu": 39532,
+        "self_cu": 39532
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_vault",
+        "ix": "SeedRung",
+        "cu": 763283,
+        "self_cu": 33689
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "DepositLiquidity",
+        "cu": 729594,
+        "self_cu": 729518
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      }
+    ]
+  },
+  {
+    "label": "create_rung + seed_rung (1000 bps, $10000)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 937607,
+    "size": 1182,
+    "version": "legacy",
+    "static_keys": 28,
+    "alt_keys": 0,
+    "total_keys": 28,
+    "signatures": 2,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "CreateRung",
+        "cu": 174358,
+        "self_cu": 54007
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "InitializeMarket",
+        "cu": 120351,
+        "self_cu": 43551
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 202,
+        "self_cu": 202
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 202,
+        "self_cu": 202
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 3,
+        "program": "Metaplex",
+        "ix": "",
+        "cu": 39631,
+        "self_cu": 39631
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "Metaplex",
+        "ix": "",
+        "cu": 36532,
+        "self_cu": 36532
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_vault",
+        "ix": "SeedRung",
+        "cu": 763099,
+        "self_cu": 33689
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "DepositLiquidity",
+        "cu": 729410,
+        "self_cu": 729334
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      }
+    ]
+  },
+  {
+    "label": "create_rung + seed_rung (2000 bps, $1000)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 957340,
+    "size": 1182,
+    "version": "legacy",
+    "static_keys": 28,
+    "alt_keys": 0,
+    "total_keys": 28,
+    "signatures": 2,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "CreateRung",
+        "cu": 192358,
+        "self_cu": 60007
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "InitializeMarket",
+        "cu": 132351,
+        "self_cu": 48051
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 202,
+        "self_cu": 202
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 202,
+        "self_cu": 202
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 3,
+        "program": "Metaplex",
+        "ix": "",
+        "cu": 45631,
+        "self_cu": 45631
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "Metaplex",
+        "ix": "",
+        "cu": 38032,
+        "self_cu": 38032
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_vault",
+        "ix": "SeedRung",
+        "cu": 764832,
+        "self_cu": 39689
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "DepositLiquidity",
+        "cu": 725143,
+        "self_cu": 725067
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      }
+    ]
+  },
+  {
+    "label": "create_rung + seed_rung (2000 bps, $10000)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 940838,
+    "size": 1182,
+    "version": "legacy",
+    "static_keys": 28,
+    "alt_keys": 0,
+    "total_keys": 28,
+    "signatures": 2,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "CreateRung",
+        "cu": 181858,
+        "self_cu": 54007
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "InitializeMarket",
+        "cu": 127851,
+        "self_cu": 43551
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 202,
+        "self_cu": 202
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 202,
+        "self_cu": 202
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 3,
+        "program": "Metaplex",
+        "ix": "",
+        "cu": 42631,
+        "self_cu": 42631
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "Metaplex",
+        "ix": "",
+        "cu": 41032,
+        "self_cu": 41032
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_vault",
+        "ix": "SeedRung",
+        "cu": 758830,
+        "self_cu": 33689
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "DepositLiquidity",
+        "cu": 725141,
+        "self_cu": 725065
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      }
+    ]
+  },
+  {
+    "label": "create_rung + seed_rung (3500 bps, $1000)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 847696,
+    "size": 1182,
+    "version": "legacy",
+    "static_keys": 28,
+    "alt_keys": 0,
+    "total_keys": 28,
+    "signatures": 2,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "CreateRung",
+        "cu": 180358,
+        "self_cu": 58507
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "InitializeMarket",
+        "cu": 121851,
+        "self_cu": 45051
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 202,
+        "self_cu": 202
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 202,
+        "self_cu": 202
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 3,
+        "program": "Metaplex",
+        "ix": "",
+        "cu": 39631,
+        "self_cu": 39631
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "Metaplex",
+        "ix": "",
+        "cu": 36532,
+        "self_cu": 36532
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_vault",
+        "ix": "SeedRung",
+        "cu": 667188,
+        "self_cu": 36689
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "DepositLiquidity",
+        "cu": 630499,
+        "self_cu": 630423
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      }
+    ]
+  },
+  {
+    "label": "create_rung + seed_rung (3500 bps, $10000)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 874686,
+    "size": 1182,
+    "version": "legacy",
+    "static_keys": 28,
+    "alt_keys": 0,
+    "total_keys": 28,
+    "signatures": 2,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "CreateRung",
+        "cu": 201358,
+        "self_cu": 66007
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "InitializeMarket",
+        "cu": 135351,
+        "self_cu": 55551
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 202,
+        "self_cu": 202
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 202,
+        "self_cu": 202
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 3,
+        "program": "Metaplex",
+        "ix": "",
+        "cu": 36631,
+        "self_cu": 36631
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "Metaplex",
+        "ix": "",
+        "cu": 42532,
+        "self_cu": 42532
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_vault",
+        "ix": "SeedRung",
+        "cu": 673178,
+        "self_cu": 38189
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "DepositLiquidity",
+        "cu": 634989,
+        "self_cu": 634913
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      }
+    ]
+  },
+  {
+    "label": "create_rung + seed_rung (5000 bps, $1000)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 680039,
+    "size": 1182,
+    "version": "legacy",
+    "static_keys": 28,
+    "alt_keys": 0,
+    "total_keys": 28,
+    "signatures": 2,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "CreateRung",
+        "cu": 184858,
+        "self_cu": 63007
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "InitializeMarket",
+        "cu": 121851,
+        "self_cu": 49551
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 202,
+        "self_cu": 202
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 202,
+        "self_cu": 202
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 3,
+        "program": "Metaplex",
+        "ix": "",
+        "cu": 35131,
+        "self_cu": 35131
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "Metaplex",
+        "ix": "",
+        "cu": 36532,
+        "self_cu": 36532
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_vault",
+        "ix": "SeedRung",
+        "cu": 495031,
+        "self_cu": 35189
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "DepositLiquidity",
+        "cu": 459842,
+        "self_cu": 459766
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      }
+    ]
+  },
+  {
+    "label": "create_rung + seed_rung (5000 bps, $10000)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 665037,
+    "size": 1182,
+    "version": "legacy",
+    "static_keys": 28,
+    "alt_keys": 0,
+    "total_keys": 28,
+    "signatures": 2,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "CreateRung",
+        "cu": 165358,
+        "self_cu": 51007
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "InitializeMarket",
+        "cu": 114351,
+        "self_cu": 39051
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 202,
+        "self_cu": 202
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 202,
+        "self_cu": 202
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 3,
+        "program": "Metaplex",
+        "ix": "",
+        "cu": 38131,
+        "self_cu": 38131
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "Metaplex",
+        "ix": "",
+        "cu": 36532,
+        "self_cu": 36532
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_vault",
+        "ix": "SeedRung",
+        "cu": 499529,
+        "self_cu": 36689
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "DepositLiquidity",
+        "cu": 462840,
+        "self_cu": 462764
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      }
+    ]
+  },
+  {
+    "label": "create_rung + seed_rung (64-byte name + priority fee, legacy)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 970298,
+    "size": 1242,
+    "version": "legacy",
+    "static_keys": 28,
+    "alt_keys": 0,
+    "total_keys": 28,
+    "signatures": 2,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "CreateRung",
+        "cu": 182892,
+        "self_cu": 57061
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "InitializeMarket",
+        "cu": 125831,
+        "self_cu": 45089
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 202,
+        "self_cu": 202
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 202,
+        "self_cu": 202
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 3,
+        "program": "Metaplex",
+        "ix": "",
+        "cu": 34086,
+        "self_cu": 34086
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "Metaplex",
+        "ix": "",
+        "cu": 46019,
+        "self_cu": 46019
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_vault",
+        "ix": "SeedRung",
+        "cu": 787106,
+        "self_cu": 33689
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "DepositLiquidity",
+        "cu": 753417,
+        "self_cu": 753341
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      }
+    ]
+  }
+]

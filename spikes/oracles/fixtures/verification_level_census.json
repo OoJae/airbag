@@ -1,0 +1,36 @@
+{
+  "generated_utc": "2026-11-20T00:07:32.597870Z",
+  "migration_slot": 441901675,
+  "receivers": {
+    "pyth_receiver_core": {
+      "program": "rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ",
+      "partial_accounts": 1638,
+      "counts": {
+        "Partial{5}|before_migration": 1386,
+        "Partial{3}|after_migration": 186,
+        "Partial{3}|before_migration": 20,
+        "Partial{4}|before_migration": 46
+      },
+      "newest": {
+        "Partial{5}": {
+          "posted_slot": 439932341,
+          "account": "CZbrFr7WSWbCMZPEpA6GwPU7mwZL8XELptNUgV9dzSja"
+        },
+        "Partial{3}": {
+          "posted_slot": 471529590,
+          "account": "AE9vdFDuF8LDvjrf3BYu5kLS9dvdbtCMqeGQkaXB9axC"
+        },
+        "Partial{4}": {
+          "posted_slot": 401989319,
+          "account": "G1EZCK7d2owh6vHbA9r7k2ssGgjBuTniJPmBhWA5itJW"
+        }
+      }
+    },
+    "pyth_receiver_pro_compatible": {
+      "program": "rec2HHDDnjLfj4kE7VyEtFA1HPGQLK33259532cRyHp",
+      "partial_accounts": 0,
+      "counts": {},
+      "newest": {}
+    }
+  }
+}

@@ -1,0 +1,36 @@
+[package]
+name = "pm-amm-harness"
+version = "0.1.0"
+edition = "2021"
+publish = false
+# MSRV-aware resolution (resolver 3) keeps every dependency buildable on the local Rust 1.96.
+rust-version = "1.96"
+description = "Host-side LiteSVM harness for the deployed PREDICT pm-AMM (GV1FMG...) bytecode"
+
+# Standalone: never part of a parent workspace.
+[workspace]
+resolver = "3"
+
+[dependencies]
+# litesvm 0.17/0.18 pull agave >= 4.3, which requires rustc >= 1.97.1; 0.16.0 uses agave 4.2.x.
+litesvm = "=0.16.0"
+solana-address = { version = "~2.6.1", features = ["curve25519", "decode"] }
+solana-keypair = "3.1"
+solana-signer = "3.0"
+solana-instruction = "~3.4.0"
+solana-message = "4.2"
+solana-transaction = { version = "4.1", features = ["wincode"] }
+solana-account = "4.3"
+solana-clock = "~3.1.1"
+solana-transaction-error = "~3.3.1"
+solana-instruction-error = "~2.4.0"
+sha2 = "0.10"
+# Same version as the program's anchor/Cargo.lock (fixed 1.28.0) for bit-exact I80F48 math.
+fixed = "=1.28.0"
+serde_json = "1"
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 2

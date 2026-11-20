@@ -1,0 +1,7553 @@
+[
+  {
+    "label": "initialize_config",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 63598,
+    "size": 1753,
+    "version": "legacy",
+    "static_keys": 12,
+    "alt_keys": 0,
+    "total_keys": 12,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "InitializeConfig",
+        "cu": 63448,
+        "self_cu": 49938
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13510,
+        "self_cu": 13061
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      }
+    ]
+  },
+  {
+    "label": "initialize_vault",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 68446,
+    "size": 824,
+    "version": "legacy",
+    "static_keys": 15,
+    "alt_keys": 0,
+    "total_keys": 15,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_vault",
+        "ix": "InitializeVault",
+        "cu": 68296,
+        "self_cu": 54087
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13510,
+        "self_cu": 13061
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      }
+    ]
+  },
+  {
+    "label": "update_tables",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 32713,
+    "size": 1037,
+    "version": "legacy",
+    "static_keys": 7,
+    "alt_keys": 0,
+    "total_keys": 7,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "UpdateTables",
+        "cu": 32563,
+        "self_cu": 32563
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "init_vol (BTC)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 14586,
+    "size": 359,
+    "version": "legacy",
+    "static_keys": 7,
+    "alt_keys": 0,
+    "total_keys": 7,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "InitVol",
+        "cu": 14436,
+        "self_cu": 14436
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "init_vol (SOL)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 17585,
+    "size": 359,
+    "version": "legacy",
+    "static_keys": 7,
+    "alt_keys": 0,
+    "total_keys": 7,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "InitVol",
+        "cu": 17435,
+        "self_cu": 17435
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "team_deposit",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 13563,
+    "size": 391,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_vault",
+        "ix": "TeamDeposit",
+        "cu": 13413,
+        "self_cu": 13337
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      }
+    ]
+  },
+  {
+    "label": "activate_tables",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 28703,
+    "size": 283,
+    "version": "legacy",
+    "static_keys": 5,
+    "alt_keys": 0,
+    "total_keys": 5,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "ActivateTables",
+        "cu": 28553,
+        "self_cu": 28553
+      }
+    ]
+  },
+  {
+    "label": "set_pause (open sales)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 11330,
+    "size": 286,
+    "version": "legacy",
+    "static_keys": 5,
+    "alt_keys": 0,
+    "total_keys": 5,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "SetPause",
+        "cu": 11180,
+        "self_cu": 11180
+      }
+    ]
+  },
+  {
+    "label": "vol_sample (start)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 15870,
+    "size": 415,
+    "version": "legacy",
+    "static_keys": 9,
+    "alt_keys": 0,
+    "total_keys": 9,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "VolSample",
+        "cu": 15720,
+        "self_cu": 15720
+      }
+    ]
+  },
+  {
+    "label": "vol_sample (sample)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 66789,
+    "size": 415,
+    "version": "legacy",
+    "static_keys": 9,
+    "alt_keys": 0,
+    "total_keys": 9,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "VolSample",
+        "cu": 66639,
+        "self_cu": 66639
+      }
+    ]
+  },
+  {
+    "label": "create_rung + seed_rung",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 936324,
+    "size": 1182,
+    "version": "legacy",
+    "static_keys": 28,
+    "alt_keys": 0,
+    "total_keys": 28,
+    "signatures": 2,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "CreateRung",
+        "cu": 164924,
+        "self_cu": 52073
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "InitializeMarket",
+        "cu": 112851,
+        "self_cu": 37551
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 202,
+        "self_cu": 202
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 202,
+        "self_cu": 202
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 3,
+        "program": "Metaplex",
+        "ix": "",
+        "cu": 39631,
+        "self_cu": 39631
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "Metaplex",
+        "ix": "",
+        "cu": 35032,
+        "self_cu": 35032
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 4,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_vault",
+        "ix": "SeedRung",
+        "cu": 771250,
+        "self_cu": 35189
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "DepositLiquidity",
+        "cu": 736061,
+        "self_cu": 735985
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      }
+    ]
+  },
+  {
+    "label": "init_rung_escrow",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 77173,
+    "size": 614,
+    "version": "legacy",
+    "static_keys": 15,
+    "alt_keys": 0,
+    "total_keys": 15,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "InitRungEscrow",
+        "cu": 77023,
+        "self_cu": 36493
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13510,
+        "self_cu": 13061
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13510,
+        "self_cu": 13061
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13510,
+        "self_cu": 13061
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      }
+    ]
+  },
+  {
+    "label": "buy_claim $10 #0",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 877268,
+    "size": 546,
+    "version": "v0",
+    "static_keys": 9,
+    "alt_keys": 24,
+    "total_keys": 33,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "pm-AMM",
+        "ix": "Accrue",
+        "cu": 478969,
+        "self_cu": 478969
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "BuyClaim",
+        "cu": 398149,
+        "self_cu": 147875
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 14909,
+        "self_cu": 14460
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13409,
+        "self_cu": 12960
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "Swap",
+        "cu": 184089,
+        "self_cu": 183741
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 120,
+        "self_cu": 120
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "LockReserve",
+        "cu": 37715,
+        "self_cu": 37715
+      }
+    ]
+  },
+  {
+    "label": "buy_claim $10 #1",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 399613,
+    "size": 503,
+    "version": "v0",
+    "static_keys": 8,
+    "alt_keys": 25,
+    "total_keys": 33,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "BuyClaim",
+        "cu": 399463,
+        "self_cu": 149363
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13409,
+        "self_cu": 12960
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 14909,
+        "self_cu": 14460
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "Swap",
+        "cu": 184007,
+        "self_cu": 183659
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 120,
+        "self_cu": 120
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "LockReserve",
+        "cu": 37623,
+        "self_cu": 37623
+      }
+    ]
+  },
+  {
+    "label": "buy_claim $10 #2",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 392323,
+    "size": 503,
+    "version": "v0",
+    "static_keys": 8,
+    "alt_keys": 25,
+    "total_keys": 33,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "BuyClaim",
+        "cu": 392173,
+        "self_cu": 144790
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13409,
+        "self_cu": 12960
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13409,
+        "self_cu": 12960
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "Swap",
+        "cu": 182703,
+        "self_cu": 182355
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 120,
+        "self_cu": 120
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "LockReserve",
+        "cu": 37710,
+        "self_cu": 37710
+      }
+    ]
+  },
+  {
+    "label": "buy_claim $10 #3",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 889827,
+    "size": 546,
+    "version": "v0",
+    "static_keys": 9,
+    "alt_keys": 24,
+    "total_keys": 33,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "pm-AMM",
+        "ix": "Accrue",
+        "cu": 478944,
+        "self_cu": 478944
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "BuyClaim",
+        "cu": 410733,
+        "self_cu": 157294
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 14909,
+        "self_cu": 14460
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 16409,
+        "self_cu": 15960
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "Swap",
+        "cu": 183664,
+        "self_cu": 183316
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 120,
+        "self_cu": 120
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "LockReserve",
+        "cu": 38305,
+        "self_cu": 38305
+      }
+    ]
+  },
+  {
+    "label": "buy_claim $10 #4",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 399077,
+    "size": 503,
+    "version": "v0",
+    "static_keys": 8,
+    "alt_keys": 25,
+    "total_keys": 33,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "BuyClaim",
+        "cu": 398927,
+        "self_cu": 148479
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 14909,
+        "self_cu": 14460
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13409,
+        "self_cu": 12960
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "Swap",
+        "cu": 183584,
+        "self_cu": 183236
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 120,
+        "self_cu": 120
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "LockReserve",
+        "cu": 38394,
+        "self_cu": 38394
+      }
+    ]
+  },
+  {
+    "label": "buy_claim $10 #5",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 426702,
+    "size": 503,
+    "version": "v0",
+    "static_keys": 8,
+    "alt_keys": 25,
+    "total_keys": 33,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "BuyClaim",
+        "cu": 426552,
+        "self_cu": 167573
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 22409,
+        "self_cu": 21960
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 14909,
+        "self_cu": 14460
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "Swap",
+        "cu": 183171,
+        "self_cu": 182823
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 120,
+        "self_cu": 120
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "LockReserve",
+        "cu": 38338,
+        "self_cu": 38338
+      }
+    ]
+  },
+  {
+    "label": "buy_claim $10 #6",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 882131,
+    "size": 546,
+    "version": "v0",
+    "static_keys": 9,
+    "alt_keys": 24,
+    "total_keys": 33,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "pm-AMM",
+        "ix": "Accrue",
+        "cu": 478952,
+        "self_cu": 478952
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "BuyClaim",
+        "cu": 403029,
+        "self_cu": 151319
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 16409,
+        "self_cu": 15960
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13409,
+        "self_cu": 12960
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "Swap",
+        "cu": 183521,
+        "self_cu": 183173
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 120,
+        "self_cu": 120
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "LockReserve",
+        "cu": 38219,
+        "self_cu": 38219
+      }
+    ]
+  },
+  {
+    "label": "buy_claim $10 #7",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 413232,
+    "size": 503,
+    "version": "v0",
+    "static_keys": 8,
+    "alt_keys": 25,
+    "total_keys": 33,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "BuyClaim",
+        "cu": 413082,
+        "self_cu": 161773
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 14909,
+        "self_cu": 14460
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 14909,
+        "self_cu": 14460
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "Swap",
+        "cu": 183213,
+        "self_cu": 182865
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 120,
+        "self_cu": 120
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "LockReserve",
+        "cu": 38126,
+        "self_cu": 38126
+      }
+    ]
+  },
+  {
+    "label": "buy_claim $10 #8",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 401636,
+    "size": 503,
+    "version": "v0",
+    "static_keys": 8,
+    "alt_keys": 25,
+    "total_keys": 33,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "BuyClaim",
+        "cu": 401486,
+        "self_cu": 151077
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 14909,
+        "self_cu": 14460
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13409,
+        "self_cu": 12960
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "Swap",
+        "cu": 183809,
+        "self_cu": 183461
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 120,
+        "self_cu": 120
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "LockReserve",
+        "cu": 38130,
+        "self_cu": 38130
+      }
+    ]
+  },
+  {
+    "label": "buy_claim $10 #9",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 885290,
+    "size": 546,
+    "version": "v0",
+    "static_keys": 9,
+    "alt_keys": 24,
+    "total_keys": 33,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "pm-AMM",
+        "ix": "Accrue",
+        "cu": 478928,
+        "self_cu": 478928
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "BuyClaim",
+        "cu": 406212,
+        "self_cu": 154045
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13409,
+        "self_cu": 12960
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 17909,
+        "self_cu": 17460
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "Swap",
+        "cu": 182829,
+        "self_cu": 182481
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 120,
+        "self_cu": 120
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "LockReserve",
+        "cu": 37868,
+        "self_cu": 37868
+      }
+    ]
+  },
+  {
+    "label": "buy_claim $10 #10",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 397387,
+    "size": 503,
+    "version": "v0",
+    "static_keys": 8,
+    "alt_keys": 25,
+    "total_keys": 33,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "BuyClaim",
+        "cu": 397237,
+        "self_cu": 147654
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 14909,
+        "self_cu": 14460
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13409,
+        "self_cu": 12960
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "Swap",
+        "cu": 183254,
+        "self_cu": 182906
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 120,
+        "self_cu": 120
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "LockReserve",
+        "cu": 37859,
+        "self_cu": 37859
+      }
+    ]
+  },
+  {
+    "label": "buy_claim $10 #11",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 414568,
+    "size": 503,
+    "version": "v0",
+    "static_keys": 8,
+    "alt_keys": 25,
+    "total_keys": 33,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "BuyClaim",
+        "cu": 414418,
+        "self_cu": 161275
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 17918,
+        "self_cu": 17469
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13409,
+        "self_cu": 12960
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "Swap",
+        "cu": 183842,
+        "self_cu": 183494
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 120,
+        "self_cu": 120
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "LockReserve",
+        "cu": 37822,
+        "self_cu": 37822
+      }
+    ]
+  },
+  {
+    "label": "buy_claim $10 #12",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 884275,
+    "size": 546,
+    "version": "v0",
+    "static_keys": 9,
+    "alt_keys": 24,
+    "total_keys": 33,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "pm-AMM",
+        "ix": "Accrue",
+        "cu": 478986,
+        "self_cu": 478986
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "BuyClaim",
+        "cu": 405139,
+        "self_cu": 154177
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 14909,
+        "self_cu": 14460
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 14909,
+        "self_cu": 14460
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "Swap",
+        "cu": 183077,
+        "self_cu": 182729
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 120,
+        "self_cu": 120
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "LockReserve",
+        "cu": 37915,
+        "self_cu": 37915
+      }
+    ]
+  },
+  {
+    "label": "buy_claim $10 #13",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 425597,
+    "size": 503,
+    "version": "v0",
+    "static_keys": 8,
+    "alt_keys": 25,
+    "total_keys": 33,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "BuyClaim",
+        "cu": 425447,
+        "self_cu": 169294
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 16409,
+        "self_cu": 15960
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 17909,
+        "self_cu": 17460
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "Swap",
+        "cu": 183815,
+        "self_cu": 183467
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 120,
+        "self_cu": 120
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "LockReserve",
+        "cu": 37868,
+        "self_cu": 37868
+      }
+    ]
+  },
+  {
+    "label": "buy_claim $10 #14",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 393326,
+    "size": 503,
+    "version": "v0",
+    "static_keys": 8,
+    "alt_keys": 25,
+    "total_keys": 33,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "BuyClaim",
+        "cu": 393176,
+        "self_cu": 145072
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13409,
+        "self_cu": 12960
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13409,
+        "self_cu": 12960
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "Swap",
+        "cu": 183293,
+        "self_cu": 182945
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 120,
+        "self_cu": 120
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "LockReserve",
+        "cu": 37841,
+        "self_cu": 37841
+      }
+    ]
+  },
+  {
+    "label": "buy_claim $10 #15",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 880545,
+    "size": 546,
+    "version": "v0",
+    "static_keys": 9,
+    "alt_keys": 24,
+    "total_keys": 33,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "pm-AMM",
+        "ix": "Accrue",
+        "cu": 478949,
+        "self_cu": 478949
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "BuyClaim",
+        "cu": 401446,
+        "self_cu": 150859
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 16409,
+        "self_cu": 15960
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13409,
+        "self_cu": 12960
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "Swap",
+        "cu": 182484,
+        "self_cu": 182136
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 120,
+        "self_cu": 120
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "LockReserve",
+        "cu": 38133,
+        "self_cu": 38133
+      }
+    ]
+  },
+  {
+    "label": "buy_claim $10 #16",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 398780,
+    "size": 503,
+    "version": "v0",
+    "static_keys": 8,
+    "alt_keys": 25,
+    "total_keys": 33,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "BuyClaim",
+        "cu": 398630,
+        "self_cu": 148296
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 14909,
+        "self_cu": 14460
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13409,
+        "self_cu": 12960
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "Swap",
+        "cu": 183631,
+        "self_cu": 183283
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 120,
+        "self_cu": 120
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "LockReserve",
+        "cu": 38233,
+        "self_cu": 38233
+      }
+    ]
+  },
+  {
+    "label": "buy_claim $10 #17",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 400324,
+    "size": 503,
+    "version": "v0",
+    "static_keys": 8,
+    "alt_keys": 25,
+    "total_keys": 33,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "BuyClaim",
+        "cu": 400174,
+        "self_cu": 151092
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13409,
+        "self_cu": 12960
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13409,
+        "self_cu": 12960
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "Swap",
+        "cu": 183928,
+        "self_cu": 183580
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 120,
+        "self_cu": 120
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "LockReserve",
+        "cu": 38184,
+        "self_cu": 38184
+      }
+    ]
+  },
+  {
+    "label": "buy_claim $10 #18",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 872235,
+    "size": 546,
+    "version": "v0",
+    "static_keys": 9,
+    "alt_keys": 24,
+    "total_keys": 33,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "pm-AMM",
+        "ix": "Accrue",
+        "cu": 478813,
+        "self_cu": 478813
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "BuyClaim",
+        "cu": 393272,
+        "self_cu": 145086
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13409,
+        "self_cu": 12960
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13409,
+        "self_cu": 12960
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "Swap",
+        "cu": 183363,
+        "self_cu": 183015
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 120,
+        "self_cu": 120
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "LockReserve",
+        "cu": 37853,
+        "self_cu": 37853
+      }
+    ]
+  },
+  {
+    "label": "buy_claim $10 #19",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 398248,
+    "size": 503,
+    "version": "v0",
+    "static_keys": 8,
+    "alt_keys": 25,
+    "total_keys": 33,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "BuyClaim",
+        "cu": 398098,
+        "self_cu": 148333
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 14909,
+        "self_cu": 14460
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13409,
+        "self_cu": 12960
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "Swap",
+        "cu": 183333,
+        "self_cu": 182985
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 120,
+        "self_cu": 120
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "LockReserve",
+        "cu": 37962,
+        "self_cu": 37962
+      }
+    ]
+  },
+  {
+    "label": "buy_claim $10 #20",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 410083,
+    "size": 503,
+    "version": "v0",
+    "static_keys": 8,
+    "alt_keys": 25,
+    "total_keys": 33,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "BuyClaim",
+        "cu": 409933,
+        "self_cu": 157059
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 17909,
+        "self_cu": 17460
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13409,
+        "self_cu": 12960
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "Swap",
+        "cu": 183557,
+        "self_cu": 183209
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 120,
+        "self_cu": 120
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "LockReserve",
+        "cu": 37847,
+        "self_cu": 37847
+      }
+    ]
+  },
+  {
+    "label": "buy_claim $10 #21",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 882574,
+    "size": 546,
+    "version": "v0",
+    "static_keys": 9,
+    "alt_keys": 24,
+    "total_keys": 33,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "pm-AMM",
+        "ix": "Accrue",
+        "cu": 478807,
+        "self_cu": 478807
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "BuyClaim",
+        "cu": 403617,
+        "self_cu": 151492
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13409,
+        "self_cu": 12960
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 16409,
+        "self_cu": 15960
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "Swap",
+        "cu": 184034,
+        "self_cu": 183686
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 120,
+        "self_cu": 120
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "LockReserve",
+        "cu": 38121,
+        "self_cu": 38121
+      }
+    ]
+  },
+  {
+    "label": "buy_claim $10 #22",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 402014,
+    "size": 503,
+    "version": "v0",
+    "static_keys": 8,
+    "alt_keys": 25,
+    "total_keys": 33,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "BuyClaim",
+        "cu": 401864,
+        "self_cu": 151329
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 14909,
+        "self_cu": 14460
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 14909,
+        "self_cu": 14460
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "Swap",
+        "cu": 182429,
+        "self_cu": 182081
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 120,
+        "self_cu": 120
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "LockReserve",
+        "cu": 38136,
+        "self_cu": 38136
+      }
+    ]
+  },
+  {
+    "label": "buy_claim $10 #23",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 412049,
+    "size": 503,
+    "version": "v0",
+    "static_keys": 8,
+    "alt_keys": 25,
+    "total_keys": 33,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "BuyClaim",
+        "cu": 411899,
+        "self_cu": 157338
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 16409,
+        "self_cu": 15960
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 16409,
+        "self_cu": 15960
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "Swap",
+        "cu": 183425,
+        "self_cu": 183077
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 120,
+        "self_cu": 120
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "LockReserve",
+        "cu": 38166,
+        "self_cu": 38166
+      }
+    ]
+  },
+  {
+    "label": "buy_claim $10 #24",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 892297,
+    "size": 546,
+    "version": "v0",
+    "static_keys": 9,
+    "alt_keys": 24,
+    "total_keys": 33,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "pm-AMM",
+        "ix": "Accrue",
+        "cu": 478847,
+        "self_cu": 478847
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "BuyClaim",
+        "cu": 413300,
+        "self_cu": 158699
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 14909,
+        "self_cu": 14460
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 17909,
+        "self_cu": 17460
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "Swap",
+        "cu": 183517,
+        "self_cu": 183169
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 120,
+        "self_cu": 120
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "LockReserve",
+        "cu": 38114,
+        "self_cu": 38114
+      }
+    ]
+  },
+  {
+    "label": "buy_claim $10 #25",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 412538,
+    "size": 503,
+    "version": "v0",
+    "static_keys": 8,
+    "alt_keys": 25,
+    "total_keys": 33,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "BuyClaim",
+        "cu": 412388,
+        "self_cu": 157341
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13409,
+        "self_cu": 12960
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 19409,
+        "self_cu": 18960
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "pm-AMM",
+        "ix": "Swap",
+        "cu": 183944,
+        "self_cu": 183596
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 120,
+        "self_cu": 120
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "LockReserve",
+        "cu": 38133,
+        "self_cu": 38133
+      }
+    ]
+  },
+  {
+    "label": "prove_touch rule (a), 1 claims (distinct owners)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 81845,
+    "size": 378,
+    "version": "v0",
+    "static_keys": 4,
+    "alt_keys": 21,
+    "total_keys": 25,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "ProveTouch",
+        "cu": 81695,
+        "self_cu": 44097
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13510,
+        "self_cu": 13061
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24012,
+        "self_cu": 23936
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      }
+    ]
+  },
+  {
+    "label": "prove_touch rule (a), 2 claims (distinct owners)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 113038,
+    "size": 382,
+    "version": "v0",
+    "static_keys": 4,
+    "alt_keys": 23,
+    "total_keys": 27,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "ProveTouch",
+        "cu": 112888,
+        "self_cu": 51298
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13510,
+        "self_cu": 13061
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24012,
+        "self_cu": 23936
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      }
+    ]
+  },
+  {
+    "label": "prove_touch rule (a), 5 claims (distinct owners)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 206634,
+    "size": 394,
+    "version": "v0",
+    "static_keys": 4,
+    "alt_keys": 29,
+    "total_keys": 33,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "ProveTouch",
+        "cu": 206484,
+        "self_cu": 72901
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13510,
+        "self_cu": 13061
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24012,
+        "self_cu": 23936
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24009,
+        "self_cu": 23933
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      }
+    ]
+  },
+  {
+    "label": "prove_touch rule (a), 8 claims (distinct owners)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 300230,
+    "size": 406,
+    "version": "v0",
+    "static_keys": 4,
+    "alt_keys": 35,
+    "total_keys": 39,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "ProveTouch",
+        "cu": 300080,
+        "self_cu": 94504
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13510,
+        "self_cu": 13061
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24012,
+        "self_cu": 23936
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24009,
+        "self_cu": 23933
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24009,
+        "self_cu": 23933
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      }
+    ]
+  },
+  {
+    "label": "prove_touch rule (a), 9 claims (distinct owners)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 331423,
+    "size": 410,
+    "version": "v0",
+    "static_keys": 4,
+    "alt_keys": 37,
+    "total_keys": 41,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "ProveTouch",
+        "cu": 331273,
+        "self_cu": 101705
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13510,
+        "self_cu": 13061
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24012,
+        "self_cu": 23936
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24009,
+        "self_cu": 23933
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24009,
+        "self_cu": 23933
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      }
+    ]
+  },
+  {
+    "label": "prove_touch rule (a), 10 claims (distinct owners)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 362616,
+    "size": 414,
+    "version": "v0",
+    "static_keys": 4,
+    "alt_keys": 39,
+    "total_keys": 43,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "ProveTouch",
+        "cu": 362466,
+        "self_cu": 108906
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13510,
+        "self_cu": 13061
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24012,
+        "self_cu": 23936
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24009,
+        "self_cu": 23933
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24009,
+        "self_cu": 23933
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      }
+    ]
+  },
+  {
+    "label": "prove_touch rule (a), 11 claims (distinct owners)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 393809,
+    "size": 418,
+    "version": "v0",
+    "static_keys": 4,
+    "alt_keys": 41,
+    "total_keys": 45,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "ProveTouch",
+        "cu": 393659,
+        "self_cu": 116107
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13510,
+        "self_cu": 13061
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24012,
+        "self_cu": 23936
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24009,
+        "self_cu": 23933
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24009,
+        "self_cu": 23933
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      }
+    ]
+  },
+  {
+    "label": "prove_touch rule (a), 12 claims (distinct owners)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 425019,
+    "size": 422,
+    "version": "v0",
+    "static_keys": 4,
+    "alt_keys": 43,
+    "total_keys": 47,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "ProveTouch",
+        "cu": 424869,
+        "self_cu": 123308
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13510,
+        "self_cu": 13061
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24012,
+        "self_cu": 23936
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24009,
+        "self_cu": 23933
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24009,
+        "self_cu": 23933
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24009,
+        "self_cu": 23933
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      }
+    ]
+  },
+  {
+    "label": "prove_touch rule (a), 13 claims (distinct owners)",
+    "ok": false,
+    "custom_code": null,
+    "tx_cu": 423213,
+    "size": 426,
+    "version": "v0",
+    "static_keys": 4,
+    "alt_keys": 45,
+    "total_keys": 49,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "ProveTouch",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13510,
+        "self_cu": 13061
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24012,
+        "self_cu": 23936
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24009,
+        "self_cu": 23933
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24009,
+        "self_cu": 23933
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24009,
+        "self_cu": 23933
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      }
+    ]
+  },
+  {
+    "label": "prove_touch rule (a), 14 claims (distinct owners)",
+    "ok": false,
+    "custom_code": null,
+    "tx_cu": 423536,
+    "size": 430,
+    "version": "v0",
+    "static_keys": 4,
+    "alt_keys": 47,
+    "total_keys": 51,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "ProveTouch",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13510,
+        "self_cu": 13061
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24012,
+        "self_cu": 23936
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24009,
+        "self_cu": 23933
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24009,
+        "self_cu": 23933
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24009,
+        "self_cu": 23933
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      }
+    ]
+  },
+  {
+    "label": "prove_touch rule (a), 16 claims (distinct owners)",
+    "ok": false,
+    "custom_code": null,
+    "tx_cu": 421387,
+    "size": 438,
+    "version": "v0",
+    "static_keys": 4,
+    "alt_keys": 51,
+    "total_keys": 55,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "ProveTouch",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13510,
+        "self_cu": 13061
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24012,
+        "self_cu": 23936
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24009,
+        "self_cu": 23933
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24009,
+        "self_cu": 23933
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24009,
+        "self_cu": 23933
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      }
+    ]
+  },
+  {
+    "label": "prove_touch rule (a), 20 claims (distinct owners)",
+    "ok": false,
+    "custom_code": null,
+    "tx_cu": 396826,
+    "size": 454,
+    "version": "v0",
+    "static_keys": 4,
+    "alt_keys": 59,
+    "total_keys": 63,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "ProveTouch",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13510,
+        "self_cu": 13061
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24012,
+        "self_cu": 23936
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24009,
+        "self_cu": 23933
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 24009,
+        "self_cu": 23933
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "PayClaim",
+        "cu": 23992,
+        "self_cu": 23916
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      }
+    ]
+  },
+  {
+    "label": "prove_touch rule (a), 22 claims (distinct owners)",
+    "ok": false,
+    "custom_code": null,
+    "tx_cu": 0,
+    "size": 462,
+    "version": "v0",
+    "static_keys": 4,
+    "alt_keys": 63,
+    "total_keys": 67,
+    "signatures": 1,
+    "frames": []
+  },
+  {
+    "label": "prove_touch rule (a), 23 claims (distinct owners)",
+    "ok": false,
+    "custom_code": null,
+    "tx_cu": 0,
+    "size": 466,
+    "version": "v0",
+    "static_keys": 4,
+    "alt_keys": 65,
+    "total_keys": 69,
+    "signatures": 1,
+    "frames": []
+  },
+  {
+    "label": "expire_batch, 10 claims",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 86838,
+    "size": 620,
+    "version": "v0",
+    "static_keys": 13,
+    "alt_keys": 18,
+    "total_keys": 31,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "ExpireBatch",
+        "cu": 86688,
+        "self_cu": 57677
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13510,
+        "self_cu": 13061
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "ReleaseReserve",
+        "cu": 15425,
+        "self_cu": 15425
+      }
+    ]
+  },
+  {
+    "label": "expire_batch, 20 claims",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 112188,
+    "size": 950,
+    "version": "v0",
+    "static_keys": 23,
+    "alt_keys": 18,
+    "total_keys": 41,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "ExpireBatch",
+        "cu": 112038,
+        "self_cu": 83027
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13510,
+        "self_cu": 13061
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "ReleaseReserve",
+        "cu": 15425,
+        "self_cu": 15425
+      }
+    ]
+  },
+  {
+    "label": "expire_batch, 26 claims",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 127394,
+    "size": 1148,
+    "version": "v0",
+    "static_keys": 29,
+    "alt_keys": 18,
+    "total_keys": 47,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "ExpireBatch",
+        "cu": 127244,
+        "self_cu": 98233
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13510,
+        "self_cu": 13061
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "ReleaseReserve",
+        "cu": 15425,
+        "self_cu": 15425
+      }
+    ]
+  }
+]

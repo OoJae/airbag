@@ -1,0 +1,62 @@
+{
+  "feed": "SOL/USD",
+  "source_signature": "3SpPFHisM1VyWCZnR9gM9VKaq2SeGvTLXQnnvSZtDDf6noS2nNDPvoijs3ixtw7ToCHK3UTvPekw5WpeZeD72LEW",
+  "source_slot": 471526747,
+  "source_kind": "push_update_price_feed",
+  "source_program_scanned": "pyth_push_oracle_core",
+  "vaa_hex": "010000000103017fb6fb5f5e3b19f77ec8000790a0374ba33e9b5e77e083e362b9acf4df79b4cb7dc02a64d54842b6db6684c4a4e95c4383160e78504e387f3a085f653d9ce8fe0102225a292f2cf18c22a9fb1c05f833c58347edde0dd259d7174e174cffbfc9061528de7fe19f7744a12f5edb8b23d12b26aaa9ecf47bd4d4fa075854a82985eed10104991fdebdc3cbcd9caae328f1ddca7fd4fb3cebef950f6601ea0696c17b50b8356bd2788f764446cb2554853f371b5060786c85b92878416e9105a3f85f027f9b006aff8c0c00000000001a507974686e6574507974686e6574507974686e6574507974686e657450797468000000085bf6f0f0004155575600000000085bf6f0f000000000162ac2ca45e086c59b9571c6f9901f517e5379e2",
+  "vaa": {
+    "version": 1,
+    "guardian_set_index": 1,
+    "num_signatures": 3,
+    "signer_indices": [
+      1,
+      2,
+      4
+    ],
+    "timestamp": 1795132428,
+    "nonce": 0,
+    "emitter_chain": 26,
+    "emitter_hex": "507974686e6574507974686e6574507974686e6574507974686e657450797468",
+    "sequence": 35902648560,
+    "consistency_level": 0,
+    "body_keccak_note": "digest = keccak256(keccak256(body))",
+    "payload": {
+      "magic": "AUWV",
+      "type": 0,
+      "slot": 35902648560,
+      "ring_size": 0,
+      "merkle_root": "162ac2ca45e086c59b9571c6f9901f517e5379e2"
+    }
+  },
+  "merkle_price_update": {
+    "message_hex": "00ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d00000001b3a9686700000000001f50adfffffff8000000006aff8c0c000000006aff8c0b00000001b2ea4e5e00000000002fee71",
+    "message": {
+      "type_tag": 0,
+      "feed_id": "ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d",
+      "feed": "SOL/USD",
+      "price": 7309191271,
+      "conf": 2052269,
+      "exponent": -8,
+      "publish_time": 1795132428,
+      "prev_publish_time": 1795132427,
+      "ema_price": 7296667230,
+      "ema_conf": 3141233
+    },
+    "proof": [
+      "27fa961992e60f91472bdcd0600c9c1112677c97",
+      "7dd69865dbf659b8efb6be2e0846762acab21da6",
+      "389021fa09df60a5daeae8ad522c373725ca95a4",
+      "618cdeeda5cb9993744db2c757d6e2cebc715221",
+      "0bb93e40c7d8d5a3869708c9b80a391dcf2b9156",
+      "4cfb780faa61cae2f51fe2a5380b22e6aa76f19b",
+      "90db09bef50a15a2fe839b7c3eabca7ba8db361b",
+      "57919c3d4970a1139affad2861d6dc6ce19e0d38",
+      "4d441eebd334e889bddd040d71afe3340c307456",
+      "5090e2900ad34b974b2d14d1097535ddf43aff86",
+      "270e29a8f46c20083f886ecdbf98ebdebf21ed35",
+      "544cc0e8b24af457585e3362dace361605247711"
+    ]
+  },
+  "note": "Re-postable: write VAA to an encoded-VAA account on HDwcJ.. (or HDw2E7..), verify_encoded_vaa_v1, then receiver.post_update with this merkle_price_update -> Full. Or post_update_atomic(vaa, update) -> Partial{3} on rec5EKMG."
+}

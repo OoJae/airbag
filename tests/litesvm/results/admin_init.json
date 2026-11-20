@@ -1,0 +1,254 @@
+[
+  {
+    "label": "initialize_config by a non-upgrade-authority",
+    "ok": false,
+    "custom_code": 6021,
+    "tx_cu": 43619,
+    "size": 1753,
+    "version": "legacy",
+    "static_keys": 12,
+    "alt_keys": 0,
+    "total_keys": 12,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "InitializeConfig",
+        "cu": 43469,
+        "self_cu": 29950
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13519,
+        "self_cu": 13070
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      }
+    ]
+  },
+  {
+    "label": "initialize_vault by a non-upgrade-authority",
+    "ok": false,
+    "custom_code": 6019,
+    "tx_cu": 63707,
+    "size": 824,
+    "version": "legacy",
+    "static_keys": 15,
+    "alt_keys": 0,
+    "total_keys": 15,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_vault",
+        "ix": "InitializeVault",
+        "cu": 63557,
+        "self_cu": 49348
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13510,
+        "self_cu": 13061
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      }
+    ]
+  },
+  {
+    "label": "initialize_config with a 1 h timelock",
+    "ok": false,
+    "custom_code": 6021,
+    "tx_cu": 45898,
+    "size": 1753,
+    "version": "legacy",
+    "static_keys": 12,
+    "alt_keys": 0,
+    "total_keys": 12,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "InitializeConfig",
+        "cu": 45748,
+        "self_cu": 32238
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13510,
+        "self_cu": 13061
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      }
+    ]
+  }
+]

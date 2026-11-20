@@ -1,0 +1,79 @@
+# LiteSVM replay of archived mainnet Pyth payloads + a mainnet Chainlink report through the mainnet bytecode
+# litesvm 0.16.0 (agave 4.2.2), rustc 1.96.0, run 2026-11-20T00:22Z
+# programs/accounts dumped by tools/dump_for_replay.py (state/manifest.json: ProgramData, deploy slots, sha256)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test chainlink_verify_clock_sensitivity ... clock=obs+60s: verify OK (165968 CU)
+clock=expiresAt+1d: verify OK (165968 CU)
+ok
+test chainlink_verify_replay_with_random_user ... chainlink verify: total CU 165968 | tx size 932 bytes
+    Gt9S41PtjR58CbG9JhJ3J6vxesqrNAswbWYbLNTMZA3c  165818 CU
+    feed 00039d9e45394f473ab1f050a1b963e6b05351e52d71e507509ada0c95ed75b8 obs_ts 1795105500 price 63097101103144460000000 (1e18) = 63097.10 USD, bid 63095995208181002000000 ask 63098501225815567500000
+    tampered -> InstructionError(1, Custom(6007))
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+
+running 6 tests
+test q1_atomic_core_receiver_records_partial_3 ... [core receiver] post_update_atomic archived_payload.btc_usd.json: total CU 115001 | tx size 1079 bytes (legacy limit 1232)
+    rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ   114851 CU
+[core receiver] post_update_atomic archived_payload.sol_usd.json: total CU 115016 | tx size 1079 bytes (legacy limit 1232)
+    rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ   114866 CU
+ok
+test q1_atomic_pro_compatible_receiver_level ... [pro-compatible receiver] post_update_atomic archived_payload.btc_usd.json: total CU 99424 | tx size 1079 bytes (legacy limit 1232)
+    rec2HHDDnjLfj4kE7VyEtFA1HPGQLK33259532cRyHp    99274 CU
+    -> verification_level = Full
+[pro-compatible receiver] post_update_atomic archived_payload.sol_usd.json: total CU 99444 | tx size 1079 bytes (legacy limit 1232)
+    rec2HHDDnjLfj4kE7VyEtFA1HPGQLK33259532cRyHp    99294 CU
+    -> verification_level = Full
+ok
+test q2_full_post_fits_in_one_transaction ... [one tx, encoded VAA -> core receiver post_update] archived_payload.btc_usd.json: total CU 118229 | tx size 1322 bytes (legacy limit 1232)
+    HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ    1251 CU
+    HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ    1316 CU
+    HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ   81725 CU
+    rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ    32444 CU
+    HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ    1193 CU
+[one tx, encoded VAA -> core receiver post_update] archived_payload.sol_usd.json: total CU 118244 | tx size 1322 bytes (legacy limit 1232)
+    HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ    1251 CU
+    HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ    1316 CU
+    HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ   81725 CU
+    rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ    32459 CU
+    HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ    1193 CU
+ok
+test q3_prover_reuses_one_price_update_account ... [reuse account, post #0]: total CU 118229 | tx size 1322 bytes (legacy limit 1232)
+    HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ    1251 CU
+    HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ    1316 CU
+    HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ   81725 CU
+    rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ    32444 CU
+    HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ    1193 CU
+[reuse account, post #1]: total CU 114540 | tx size 1322 bytes (legacy limit 1232)
+    HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ    1251 CU
+    HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ    1316 CU
+    HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ   81725 CU
+    rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ    28755 CU
+    HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ    1193 CU
+intruder -> ["Program log: AnchorError caused by account: price_update_account. Error Code: WrongWriteAuthority. Error Number: 6012. Error Message: This signer can't write to price update account."]
+ok
+test q3b_atomic_full_on_pro_compatible_reusing_account ... [pro-compatible atomic, reused account] archived_payload.btc_usd.json: total CU 99424 | tx size 1079 bytes (legacy limit 1232)
+    rec2HHDDnjLfj4kE7VyEtFA1HPGQLK33259532cRyHp    99274 CU
+[pro-compatible atomic, reused account] archived_payload.sol_usd.json: total CU 96811 | tx size 1079 bytes (legacy limit 1232)
+    rec2HHDDnjLfj4kE7VyEtFA1HPGQLK33259532cRyHp    96661 CU
+ok
+test rejects_vaa_with_two_signatures ... atomic, 2 signatures -> ["Program log: AnchorError thrown in programs/pyth-solana-receiver/src/lib.rs:140. Error Code: InsufficientGuardianSignatures. Error Number: 6015. Error Message: The number of guardian signatures is below the minimum."]
+encoded VAA, 2 signatures -> ["Program log: AnchorError thrown in programs/core-bridge/src/processor/parse_and_verify_vaa/verify_encoded_vaa_v1.rs:76. Error Code: NoQuorum. Error Number: 6515. Error Message: NoQuorum."]
+ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+
+   Doc-tests oracle_spike_replay
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,37 @@
+[package]
+name = "airbag_vault"
+version = "0.1.0"
+description = "Airbag vault: fully reserved claim backing (reserve >= open cover), sole LP of every rung, band-checked re-anchoring, breakers and an immutable fee split."
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "airbag_vault"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build", "pm_amm_cpi/idl-build", "airbag_rungs/idl-build"]
+anchor-debug = []
+custom-heap = []
+custom-panic = []
+# Tests and devnet only: relaxes the 72 h timelock floor to 0 (review O3), here
+# and in airbag_rungs. Never enable it for a mainnet build.
+devnet = ["airbag_rungs/devnet"]
+
+[dependencies]
+anchor-lang = { workspace = true }
+anchor-spl = { workspace = true }
+airbag_guard = { workspace = true }
+airbag_math = { workspace = true }
+pm_amm_cpi = { workspace = true }
+airbag_rungs = { workspace = true }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

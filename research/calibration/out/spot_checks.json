@@ -1,0 +1,441 @@
+{
+ "rows": [
+  {
+   "label": "SOL 24h -8% touch",
+   "quoted": "6.24% (red team, hourly lows); GBM pitch 2.38% at sigma 70%",
+   "quoted_source": "redteam.txt economics_check; champion.md 4.2",
+   "full": {
+    "n_windows": 17929,
+    "p_touch": 0.0610742,
+    "p_close": 0.0221987,
+    "m": 1.37563,
+    "gbm_ewma_p_touch": 0.0525787,
+    "sigma_ann_median": 0.690512
+   },
+   "last30d": {
+    "n_windows": 721,
+    "p_touch": 0.0638003,
+    "p_close": 0.0152566,
+    "m": 2.09091,
+    "gbm_ewma_p_touch": 0.0128034,
+    "sigma_ann_median": 0.585155
+   }
+  },
+  {
+   "label": "SOL 24h -6.5% touch",
+   "quoted": "10.71%, ratio 1.26",
+   "quoted_source": "redteam.txt",
+   "full": {
+    "n_windows": 17929,
+    "p_touch": 0.105527,
+    "p_close": 0.0415528,
+    "m": 1.2698,
+    "gbm_ewma_p_touch": 0.100247,
+    "sigma_ann_median": 0.690512
+   },
+   "last30d": {
+    "n_windows": 721,
+    "p_touch": 0.113731,
+    "p_close": 0.0471567,
+    "m": 1.20588,
+    "gbm_ewma_p_touch": 0.0395648,
+    "sigma_ann_median": 0.585155
+   }
+  },
+  {
+   "label": "SOL 24h -11.5% touch",
+   "quoted": "1.83%, ratio 1.31",
+   "quoted_source": "redteam.txt",
+   "full": {
+    "n_windows": 17929,
+    "p_touch": 0.0178482,
+    "p_close": 0.00680462,
+    "m": 1.31148,
+    "gbm_ewma_p_touch": 0.0121676,
+    "sigma_ann_median": 0.690512
+   },
+   "last30d": {
+    "n_windows": 721,
+    "p_touch": 0.00970874,
+    "p_close": 0.00277393,
+    "m": 1.75,
+    "gbm_ewma_p_touch": 0.000662369,
+    "sigma_ann_median": 0.585155
+   }
+  },
+  {
+   "label": "SOL 24h -15% touch",
+   "quoted": "ratio 1.64",
+   "quoted_source": "redteam.txt",
+   "full": {
+    "n_windows": 17929,
+    "p_touch": 0.00842211,
+    "p_close": 0.00256568,
+    "m": 1.6413,
+    "gbm_ewma_p_touch": 0.0030963,
+    "sigma_ann_median": 0.690512
+   },
+   "last30d": {
+    "n_windows": 721,
+    "p_touch": 0.0,
+    "p_close": 0.0,
+    "m": null,
+    "gbm_ewma_p_touch": 2.02158e-05,
+    "sigma_ann_median": 0.585155
+   }
+  },
+  {
+   "label": "SOL 24h -5% touch",
+   "quoted": "18.84%, ratio 1.13",
+   "quoted_source": "redteam.txt",
+   "full": {
+    "n_windows": 17929,
+    "p_touch": 0.187796,
+    "p_close": 0.0816554,
+    "m": 1.14993,
+    "gbm_ewma_p_touch": 0.188602,
+    "sigma_ann_median": 0.690512
+   },
+   "last30d": {
+    "n_windows": 721,
+    "p_touch": 0.192788,
+    "p_close": 0.0943135,
+    "m": 1.02206,
+    "gbm_ewma_p_touch": 0.108871,
+    "sigma_ann_median": 0.585155
+   }
+  },
+  {
+   "label": "SOL 52h -11.5% touch",
+   "quoted": "6.72% (pitch ~2.5%)",
+   "quoted_source": "redteam.txt",
+   "full": {
+    "n_windows": 17901,
+    "p_touch": 0.0655271,
+    "p_close": 0.0264231,
+    "m": 1.23996,
+    "gbm_ewma_p_touch": 0.0544182,
+    "sigma_ann_median": 0.690299
+   },
+   "last30d": {
+    "n_windows": 721,
+    "p_touch": 0.0527046,
+    "p_close": 0.0221914,
+    "m": 1.1875,
+    "gbm_ewma_p_touch": 0.0115061,
+    "sigma_ann_median": 0.585053
+   }
+  },
+  {
+   "label": "SOL 7d -8% touch",
+   "quoted": "42.1%, ratio 0.99",
+   "quoted_source": "redteam.txt",
+   "full": {
+    "n_windows": 17785,
+    "p_touch": 0.411133,
+    "p_close": 0.206635,
+    "m": 0.99483,
+    "gbm_ewma_p_touch": 0.467928,
+    "sigma_ann_median": 0.80764
+   },
+   "last30d": {
+    "n_windows": 721,
+    "p_touch": 0.59362,
+    "p_close": 0.371706,
+    "m": 0.798507,
+    "gbm_ewma_p_touch": 0.32679,
+    "sigma_ann_median": 0.597133
+   }
+  },
+  {
+   "label": "SOL 7d -15% touch",
+   "quoted": "15.1% (pitch 10.1%)",
+   "quoted_source": "redteam.txt",
+   "full": {
+    "n_windows": 17785,
+    "p_touch": 0.146247,
+    "p_close": 0.0689907,
+    "m": 1.0599,
+    "gbm_ewma_p_touch": 0.162657,
+    "sigma_ann_median": 0.80764
+   },
+   "last30d": {
+    "n_windows": 721,
+    "p_touch": 0.188627,
+    "p_close": 0.110957,
+    "m": 0.85,
+    "gbm_ewma_p_touch": 0.0536988,
+    "sigma_ann_median": 0.597133
+   }
+  },
+  {
+   "label": "BTC 24h -5% touch",
+   "quoted": "5.47%, ratio 1.27; GBM 2.70%",
+   "quoted_source": "redteam.txt",
+   "full": {
+    "n_windows": 17929,
+    "p_touch": 0.0537119,
+    "p_close": 0.0210274,
+    "m": 1.27719,
+    "gbm_ewma_p_touch": 0.041984,
+    "sigma_ann_median": 0.396218
+   },
+   "last30d": {
+    "n_windows": 721,
+    "p_touch": 0.112344,
+    "p_close": 0.0499307,
+    "m": 1.125,
+    "gbm_ewma_p_touch": 0.0195069,
+    "sigma_ann_median": 0.359199
+   }
+  },
+  {
+   "label": "BTC 24h -6.5% touch",
+   "quoted": "ratio 1.57",
+   "quoted_source": "redteam.txt",
+   "full": {
+    "n_windows": 17929,
+    "p_touch": 0.0277205,
+    "p_close": 0.00881254,
+    "m": 1.57278,
+    "gbm_ewma_p_touch": 0.014522,
+    "sigma_ann_median": 0.396218
+   },
+   "last30d": {
+    "n_windows": 721,
+    "p_touch": 0.0513176,
+    "p_close": 0.0110957,
+    "m": 2.3125,
+    "gbm_ewma_p_touch": 0.00417385,
+    "sigma_ann_median": 0.359199
+   }
+  },
+  {
+   "label": "BTC 24h -8% touch",
+   "quoted": "1.30%, ratio 2.03",
+   "quoted_source": "redteam.txt",
+   "full": {
+    "n_windows": 17929,
+    "p_touch": 0.0126611,
+    "p_close": 0.00312343,
+    "m": 2.02679,
+    "gbm_ewma_p_touch": 0.00511701,
+    "sigma_ann_median": 0.396218
+   },
+   "last30d": {
+    "n_windows": 721,
+    "p_touch": 0.0124827,
+    "p_close": 0.00138696,
+    "m": 4.5,
+    "gbm_ewma_p_touch": 0.000823014,
+    "sigma_ann_median": 0.359199
+   }
+  },
+  {
+   "label": "BTC 7d -8% touch",
+   "quoted": "16.5%, ratio 1.14",
+   "quoted_source": "redteam.txt",
+   "full": {
+    "n_windows": 17785,
+    "p_touch": 0.159741,
+    "p_close": 0.0694968,
+    "m": 1.14927,
+    "gbm_ewma_p_touch": 0.207657,
+    "sigma_ann_median": 0.459623
+   },
+   "last30d": {
+    "n_windows": 721,
+    "p_touch": 0.231623,
+    "p_close": 0.21914,
+    "m": 0.528481,
+    "gbm_ewma_p_touch": 0.107177,
+    "sigma_ann_median": 0.369498
+   }
+  },
+  {
+   "label": "BTC weekend -7% touch",
+   "quoted": "GBM 3.35%; ~5-7% after calibration",
+   "quoted_source": "champion.md 4.2",
+   "full": {
+    "n_windows": 107,
+    "p_touch": 0.046729,
+    "p_close": 0.0186916,
+    "m": 1.25,
+    "gbm_ewma_p_touch": 0.0603115,
+    "sigma_ann_median": 0.435374
+   },
+   "last30d": {
+    "n_windows": 4,
+    "p_touch": 0.25,
+    "p_close": 0.0,
+    "m": null,
+    "gbm_ewma_p_touch": 0.0277978,
+    "sigma_ann_median": 0.436031
+   }
+  },
+  {
+   "label": "BTC 30d -13% touch",
+   "quoted": "GBM 37% (Hit Board month-end)",
+   "quoted_source": "champion.md 4.2",
+   "full": {
+    "n_windows": 719,
+    "p_touch": 0.232267,
+    "p_close": 0.147427,
+    "m": 0.787736,
+    "gbm_ewma_p_touch": 0.321682,
+    "sigma_ann_median": 0.462398
+   },
+   "last30d": {
+    "n_windows": 31,
+    "p_touch": 0.258065,
+    "p_close": 0.225806,
+    "m": 0.571429,
+    "gbm_ewma_p_touch": 0.216835,
+    "sigma_ann_median": 0.381715
+   }
+  },
+  {
+   "label": "SOL 1h -1% touch",
+   "quoted": "12.6% per hour (demo plan; last 30 days)",
+   "quoted_source": "champion.md 4.7; redteam.txt",
+   "full": {
+    "n_windows": 17952,
+    "p_touch": 0.159035,
+    "p_close": 0.0745321,
+    "m": 1.06689,
+    "gbm_ewma_p_touch": 0.168263,
+    "sigma_ann_median": 0.611995
+   },
+   "last30d": {
+    "n_windows": 721,
+    "p_touch": 0.120666,
+    "p_close": 0.0527046,
+    "m": 1.14474,
+    "gbm_ewma_p_touch": 0.122446,
+    "sigma_ann_median": 0.544075
+   }
+  },
+  {
+   "label": "SOL 1h -0.6% touch",
+   "quoted": "28.7% (last 30 days); pitch GBM 42.2%",
+   "quoted_source": "redteam.txt; champion.md 4.2",
+   "full": {
+    "n_windows": 17952,
+    "p_touch": 0.33506,
+    "p_close": 0.157977,
+    "m": 1.06047,
+    "gbm_ewma_p_touch": 0.360246,
+    "sigma_ann_median": 0.611995
+   },
+   "last30d": {
+    "n_windows": 721,
+    "p_touch": 0.28294,
+    "p_close": 0.137309,
+    "m": 1.0303,
+    "gbm_ewma_p_touch": 0.306093,
+    "sigma_ann_median": 0.544075
+   }
+  },
+  {
+   "label": "BTC 1h -1% touch",
+   "quoted": "6.0% (last 30 days)",
+   "quoted_source": "redteam.txt",
+   "full": {
+    "n_windows": 17952,
+    "p_touch": 0.0526961,
+    "p_close": 0.0237857,
+    "m": 1.10773,
+    "gbm_ewma_p_touch": 0.0482563,
+    "sigma_ann_median": 0.345121
+   },
+   "last30d": {
+    "n_windows": 721,
+    "p_touch": 0.0638003,
+    "p_close": 0.0263523,
+    "m": 1.21053,
+    "gbm_ewma_p_touch": 0.0419725,
+    "sigma_ann_median": 0.354002
+   }
+  },
+  {
+   "label": "BTC 1h -0.6% touch",
+   "quoted": "15.2% (last 30 days)",
+   "quoted_source": "redteam.txt",
+   "full": {
+    "n_windows": 17952,
+    "p_touch": 0.139372,
+    "p_close": 0.0655637,
+    "m": 1.06287,
+    "gbm_ewma_p_touch": 0.155965,
+    "sigma_ann_median": 0.345121
+   },
+   "last30d": {
+    "n_windows": 721,
+    "p_touch": 0.152566,
+    "p_close": 0.0665742,
+    "m": 1.14583,
+    "gbm_ewma_p_touch": 0.152683,
+    "sigma_ann_median": 0.354002
+   }
+  },
+  {
+   "label": "SOL 24h -1% touch",
+   "quoted": "83% (last 30 days)",
+   "quoted_source": "redteam.txt",
+   "full": {
+    "n_windows": 17929,
+    "p_touch": 0.755591,
+    "p_close": 0.382676,
+    "m": 0.987247,
+    "gbm_ewma_p_touch": 0.779277,
+    "sigma_ann_median": 0.690512
+   },
+   "last30d": {
+    "n_windows": 721,
+    "p_touch": 0.808599,
+    "p_close": 0.464632,
+    "m": 0.870149,
+    "gbm_ewma_p_touch": 0.748006,
+    "sigma_ann_median": 0.585155
+   }
+  },
+  {
+   "label": "BTC 24h -1% touch",
+   "quoted": "69% (last 30 days)",
+   "quoted_source": "redteam.txt",
+   "full": {
+    "n_windows": 17929,
+    "p_touch": 0.571532,
+    "p_close": 0.277707,
+    "m": 1.02902,
+    "gbm_ewma_p_touch": 0.630324,
+    "sigma_ann_median": 0.396218
+   },
+   "last30d": {
+    "n_windows": 721,
+    "p_touch": 0.674064,
+    "p_close": 0.391123,
+    "m": 0.861702,
+    "gbm_ewma_p_touch": 0.611306,
+    "sigma_ann_median": 0.359199
+   }
+  }
+ ],
+ "period_return": {
+  "BTC": {
+   "start_price": 70311.2,
+   "end_price": 63068.2,
+   "return_pct": -10.3013
+  },
+  "SOL": {
+   "start_price": 168.68,
+   "end_price": 73.64,
+   "return_pct": -56.3434
+  },
+  "ETH": {
+   "start_price": 2518.59,
+   "end_price": 1777.19,
+   "return_pct": -29.4371
+  }
+ }
+}

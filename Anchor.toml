@@ -1,0 +1,57 @@
+# Anchor 1.x workspace configuration for Airbag.
+#
+# Program ids below are PLACEHOLDERS: valid base58 keys with no known keypair.
+# On the deployment machine, generate real deploy keypairs, run
+# `anchor keys sync` (it rewrites every `declare_id!` and this file), and update
+# `crates/airbag_guard/src/ids.rs` and `airbag_vault::constants::CLAIMS_PROGRAM_ID`
+# by hand (the ids unit tests fail if they disagree). Do NOT sync to the
+# throwaway keypairs a local build writes to target/deploy/ (docs/SBF_BUILD.md §4).
+
+[toolchain]
+anchor_version = "1.2.0"
+package_manager = "pnpm"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+airbag_rungs = "AirbagRungs11111111111111111111111111111111"
+airbag_vault = "AirbagVau1t11111111111111111111111111111111"
+airbag_claims = "AirbagC1aims1111111111111111111111111111111"
+
+[programs.mainnet]
+airbag_rungs = "AirbagRungs11111111111111111111111111111111"
+airbag_vault = "AirbagVau1t11111111111111111111111111111111"
+airbag_claims = "AirbagC1aims1111111111111111111111111111111"
+
+[provider]
+cluster = "localnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+# Host-side suite (pure logic, guards, accounting). The LiteSVM/Surfpool suites
+# described in tests/README.md run against the SBF builds below.
+test = "cargo test --workspace"
+# The deployable SBF build is NOT `anchor build` with its defaults (anchor-cli
+# 1.2.0 defaults to platform-tools v1.57 / SBPF v3, and [toolchain] cannot pin
+# either). Run, from the repo root (docs/SBF_BUILD.md §2):
+#   anchor build --ignore-keys --tools-version v1.54 --arch v0
+# (SBPF v0, the same ELF version as the deployed pm-AMM; --ignore-keys because
+# the program ids below are placeholders on purpose). Never add
+# `-- --features devnet`: it lowers the 72 h / 24 h timelock floors. It is not
+# an `anchor run` script: nesting `anchor build` under `anchor run` hung through
+# the avm shim in this environment.
+
+[test]
+startup_wait = 10000
+
+# Mainnet bytecode for a local validator or Surfpool fork (needs Agave; not run
+# here). Dumped and hashed by the P0 spikes; see spikes/pm-amm/INTERFACE.md §1.
+[[test.genesis]]
+address = "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y"
+program = "spikes/pm-amm/pm_amm.so"
+
+[[test.genesis]]
+address = "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s"
+program = "spikes/pm-amm/deps/mpl_token_metadata.so"

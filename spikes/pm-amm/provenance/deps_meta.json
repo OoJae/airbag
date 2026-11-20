@@ -1,0 +1,47 @@
+{
+  "spl_token": {
+    "program_id": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "owner": "BPFLoaderUpgradeab1e11111111111111111111111",
+    "context_slot": 471518502,
+    "programdata": "3gvYRKWyXRR9xKWe1ZjPhLY5ZJRN7KDB4rFZFGoJfFk2",
+    "last_deploy_slot": 419472000,
+    "upgrade_authority": null,
+    "programdata_context_slot": 471518523,
+    "elf_len": 108600,
+    "sbpf_e_flags": 0,
+    "sha256": "8190d3f7ceb6cb7a7a8d8924bff89f9f611e15ce1f806f2b6237f3311a98f697",
+    "sha256_zero_trimmed": "435df1e70f1ca6258eb01a4507701688c7f1a22656e3e4ef361db473bf478075"
+  },
+  "spl_associated_token_account": {
+    "program_id": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+    "owner": "BPFLoader2111111111111111111111111111111111",
+    "context_slot": 471518539,
+    "elf_len": 105032,
+    "sbpf_e_flags": 0,
+    "sha256": "6804554e69fd3a58caa191dc4a58f4c67223d30ca28ab8987f39fc18d2f7374d",
+    "sha256_zero_trimmed": "e93ab1ff110697630b0814bd49980a3b85f8890fa5a574c439eace3120522b5c"
+  },
+  "mpl_token_metadata": {
+    "program_id": "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s",
+    "owner": "BPFLoaderUpgradeab1e11111111111111111111111",
+    "context_slot": 471518566,
+    "programdata": "PwDiXFxQsGra4sFFTT8r1QWRMd4vfumiWC1jfWNfdYT",
+    "last_deploy_slot": 380725176,
+    "upgrade_authority": null,
+    "programdata_context_slot": 471518572,
+    "elf_len": 707448,
+    "sbpf_e_flags": 0,
+    "sha256": "99ee61a5159e15a359b01298b52c9f9f912eb19e47bdfe83987c16de52a4b1ff",
+    "sha256_zero_trimmed": "8fdb14984e4756f3157881754fdc9444646b15cad27a5c78fa249dc5f507e3a7"
+  },
+  "dao_usdc_ata": {
+    "dao": "4qXyczAr5DuBVaHUwmZT5Xt6hgQ6RwqBYcFGtrv8QEph",
+    "dao_usdc_ata": "HdLPMNJ9M65hzrDbzAyeBZAuLz95fq61C9xUCRv65QN6",
+    "exists": true,
+    "context_slot": 471518607,
+    "owner_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "token_owner": "4qXyczAr5DuBVaHUwmZT5Xt6hgQ6RwqBYcFGtrv8QEph",
+    "amount": 7100089998
+  }
+}

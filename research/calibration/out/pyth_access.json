@@ -1,0 +1,46 @@
+{
+ "checked_utc": "2026-11-20T00:17:08Z",
+ "free_1m_ohlc_history_available": false,
+ "probes": [
+  {
+   "name": "benchmarks_tradingview_history_1m",
+   "url": "https://benchmarks.pyth.network/v1/shims/tradingview/history?symbol=Crypto.BTC/USD&resolution=1&from=1794870000&to=1794873600",
+   "http_status": 404,
+   "body_head": ""
+  },
+  {
+   "name": "benchmarks_updates_price_historical",
+   "url": "https://benchmarks.pyth.network/v1/updates/price/1794870000?ids=e62df6c8b4a85fe1a67db44dc12de5db330f7ac66b72dc658afedf0f4a415b43",
+   "http_status": 401,
+   "body_head": "unauthorized"
+  },
+  {
+   "name": "benchmarks_price_feeds_metadata",
+   "url": "https://benchmarks.pyth.network/v1/price_feeds/?query=BTC&asset_type=crypto",
+   "http_status": 200,
+   "body_head": "[{\"id\":\"e62df6c8b4a85fe1a67db44dc12de5db330f7ac66b72dc658afedf0f4a415b43\",\"market_hours\":{\"is_open\":true,\"next_open\":null,\"next_close\":null},\"attributes\":{\"asse"
+  },
+  {
+   "name": "pyth_pro_history_1m",
+   "url": "https://pyth.dourolabs.app/v1/real_time/history?symbol=Crypto.BTC/USD&resolution=1&from=1794870000&to=1794873600",
+   "http_status": 401,
+   "body_head": "Unauthorized: this request requires authorization. See https://docs.pyth.network/price-feeds/pro/api/history#authentication"
+  },
+  {
+   "name": "pyth_pro_tradingview_config",
+   "url": "https://pyth.dourolabs.app/v1/real_time/config",
+   "http_status": 200,
+   "body_head": "{\"supported_resolutions\":[\"1\",\"2\",\"5\",\"15\",\"30\",\"60\",\"120\",\"240\",\"360\",\"720\",\"D\",\"1D\",\"W\",\"1W\",\"M\",\"1M\"],\"supports_group_request\":false,\"supports_marks\":false,\""
+  },
+  {
+   "name": "hermes_updates_price_historical",
+   "url": "https://hermes.pyth.network/v2/updates/price/1794870000?ids%5B%5D=e62df6c8b4a85fe1a67db44dc12de5db330f7ac66b72dc658afedf0f4a415b43",
+   "http_status": 401,
+   "body_head": "unauthorized"
+  }
+ ],
+ "docs": [
+  "https://docs.pyth.network/price-feeds/use-historic-price-data",
+  "https://pyth.dourolabs.app/docs/v1/openapi.json"
+ ]
+}

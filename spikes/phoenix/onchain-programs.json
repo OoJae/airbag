@@ -1,0 +1,718 @@
+{
+ "about": "Phoenix-related program accounts on Solana mainnet: ProgramData, upgrade authority, Squads multisig behind it, and classified upgrade history. Read-only RPC (getAccountInfo, getSignaturesForAddress on each ProgramData account, getTransaction jsonParsed to find BPFLoaderUpgradeable upgrade/extendProgram/setAuthority instructions, including inner instructions executed by Squads).",
+ "rpc": "https://api.mainnet-beta.solana.com",
+ "queried_at_slot": 471514730,
+ "queried_at": "2026-11-19T23:10:37Z",
+ "history_window_classified_from": "2026-08-07 (earlier signatures listed unclassified)",
+ "programs": {
+  "phoenix_eternal": {
+   "program_id": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+   "programdata": "B5ayDaz9HegiNZqYeBtcFqfZBVSGwjB2CJgHshoSfMQg",
+   "programdata_bytes": 3624093,
+   "upgrade_authority": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm",
+   "last_deploy_slot": 471017960,
+   "classified_events_since_2026_08_07": [
+    {
+     "slot": 440727197,
+     "time": "2026-08-21T16:38:29Z",
+     "type": "extendProgram",
+     "via": "direct",
+     "signature": "5UoQK1NBfP29SuHiWpvU4tjpvtaex17G5qFRfrmjfh2YTiy7XNUpBa79dkDEtqMqnEuKokDuUvr5pb6aqRxFGv9r",
+     "additional_bytes": 10240
+    },
+    {
+     "slot": 440735150,
+     "time": "2026-08-21T17:27:13Z",
+     "type": "upgrade",
+     "via": "squads (inner ix)",
+     "signature": "3mAkL6byiQjR8NwnRHWvTNiRvdxFwwK9xe7XoxhQQQ11253ZVD1pHFjMAeD1tYGp5n3RBd1sWRTo56VSjnrSGT3e",
+     "authority": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm"
+    },
+    {
+     "slot": 444034767,
+     "time": "2026-09-03T18:02:32Z",
+     "type": "extendProgram",
+     "via": "direct",
+     "signature": "4qsNGu2J7txRV2CX84EYSdyZT8oqnJncavcGif3QF7gXYvQsG2ArhDeMprqyqM9cawCnwu8LgYRKunxAYXWuJvef",
+     "additional_bytes": 35448
+    },
+    {
+     "slot": 444043696,
+     "time": "2026-09-03T18:49:24Z",
+     "type": "upgrade",
+     "via": "squads (inner ix)",
+     "signature": "hwDW9Z8EiL57JmLqGec1pnDqHTSrrzXASp7EZgXaayqsgeiZpERHAGy42hVbvwhfHpCueZobM78gMKKYp7zfRd7",
+     "authority": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm"
+    },
+    {
+     "slot": 447299234,
+     "time": "2026-09-15T16:47:45Z",
+     "type": "extendProgram",
+     "via": "direct",
+     "signature": "ZsfrbgWCh3iVxHmEJGNRyYpemvkKhFACcqaJNjxzanpU7BYuM7CEzGnT1UJiVYwHxseDnTBp2G6VMwpRfiD1BSR",
+     "additional_bytes": 161896
+    },
+    {
+     "slot": 447323692,
+     "time": "2026-09-15T18:57:02Z",
+     "type": "upgrade",
+     "via": "squads (inner ix)",
+     "signature": "5TJwGT8f9RG2NEDPXzyiNVESHUQyzSKMCTFxBmiXbTzbmeTJUM7ugzCCuMcSiE6gmFVRXN3xf33LqNdCTkmKpYud",
+     "authority": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm"
+    },
+    {
+     "slot": 451692841,
+     "time": "2026-09-29T16:16:17Z",
+     "type": "extendProgram",
+     "via": "direct",
+     "signature": "XWJRcQKkXWkDR8TZcGEZ434wvQo15GfQ65qvSYNC8RAU9vBEU9PaqDuzZ4ukNYrSBowEhmZ3PWe52Yvoorv2bxo",
+     "additional_bytes": 264568
+    },
+    {
+     "slot": 451718798,
+     "time": "2026-09-29T18:12:28Z",
+     "type": "upgrade",
+     "via": "squads (inner ix)",
+     "signature": "vM85GJPoSVsZdh86HkJTDVKTonQ3HAz9omjU7RjNQvxZM3TiEDbDap2kLX86Qjj4Q9AcVCpnukRgeypL6FgPus2",
+     "authority": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm"
+    },
+    {
+     "slot": 453957507,
+     "time": "2026-10-06T16:38:34Z",
+     "type": "upgrade",
+     "via": "squads (inner ix)",
+     "signature": "5RXd3BRATSsKYMqhrACYPoP59E2mLikm91kkfgU6Bm7DLBMYFJvRMdjZx7VQBvGB9CNYo7aT6pqns3HuXsoSe415",
+     "authority": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm"
+    },
+    {
+     "slot": 454907814,
+     "time": "2026-10-09T15:23:54Z",
+     "type": "upgrade",
+     "via": "squads (inner ix)",
+     "signature": "3wSmEsLVA2xTMYSMCy9XaQF5ihh4dWRaS9qE3tUVAFPySkoGHYLAAi9qxJtc4bQ3tHaFiXf3XU96BT7BJ5jRyxhw",
+     "authority": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm"
+    },
+    {
+     "slot": 459695102,
+     "time": "2026-10-21T16:22:54Z",
+     "type": "upgrade",
+     "via": "squads (inner ix)",
+     "signature": "2eUpeLKuzisY7TxLcyZQeWF6vvt5PRqA45bKjZeZ2dDPdNPk1mfoKPi8rEnvnaJXyG211szAzZPzFb4FoaAFKrep",
+     "authority": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm"
+    },
+    {
+     "slot": 463448625,
+     "time": "2026-10-30T22:11:51Z",
+     "type": "upgrade",
+     "via": "squads (inner ix)",
+     "signature": "5CjGmMyVuuQNFjJfF9YzRPGebFnauBV7KdQ3Fnt5zVkkEoN8bxMCn7o29KY2vcGsVkjey1cXBrz1d31k1aK9U8Sq",
+     "authority": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm"
+    },
+    {
+     "slot": 467797957,
+     "time": "2026-11-10T17:04:41Z",
+     "type": "upgrade",
+     "via": "squads (inner ix)",
+     "signature": "66Vh23DA5yGfwwirZrbMpaKd7pjzNrZJncs77ZVSvPQha1znJV8VMryckCL5KD1juNbhbFa3KcbvTm9iEimhVA8J",
+     "authority": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm"
+    },
+    {
+     "slot": 468612424,
+     "time": "2026-11-12T17:40:49Z",
+     "type": "upgrade",
+     "via": "squads (inner ix)",
+     "signature": "5ZrFDvgEPTJtELPkCtV3iaKfFfUs3t8xSjRaz1RosJ67dz7rpAnXo66uEjkzFqxeZ34jrrcWNg4eyk9y6oPueuqP",
+     "authority": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm"
+    },
+    {
+     "slot": 471017960,
+     "time": "2026-11-18T17:28:04Z",
+     "type": "upgrade",
+     "via": "squads (inner ix)",
+     "signature": "3W9Skeh9qpyHsLbLEECY8KUsVxhKEgfVehbVaW7eqHo5W5EpNvUk79hemVVc37wxw533HPDKf7Aos4ys8seBPMv5",
+     "authority": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm"
+    }
+   ],
+   "upgrades_since_2026_08_07": 11,
+   "upgrade_gap_days": [
+    13.1,
+    12.0,
+    14.0,
+    6.9,
+    2.9,
+    12.0,
+    9.2,
+    10.8,
+    2.0,
+    6.0
+   ],
+   "mean_upgrade_gap_days": 8.9,
+   "older_programdata_signatures_unclassified": [
+    {
+     "slot": 437447068,
+     "time": "2026-08-05T20:27:26Z",
+     "signature": "Sm4uRQLxej8U42mE5DaJ9Jce61kVzjVb1YqC6LU2tL8A4DV5kax9CticLaUuti5PN3wza7WQy6e3isGy8SUzbFU"
+    },
+    {
+     "slot": 437429477,
+     "time": "2026-08-05T18:23:37Z",
+     "signature": "Q8bTCGG7Zsz2xy3sv3GrExo4B5jizcYP7eSWwfN8FectrcUWxpNoDZHVP6GtzVzwg4tRoRz9UaJFUJyF59Y5zo8"
+    },
+    {
+     "slot": 436175596,
+     "time": "2026-07-30T15:15:35Z",
+     "signature": "3p5TryXHBxJCD9b7vVpqCqGMFFa4LoL4WPNcNVDZuiWx9moABNUU4PKLNcPp8iJBBzkNuCFq9oqrqtvwfNvkQF7G"
+    },
+    {
+     "slot": 436009432,
+     "time": "2026-07-29T19:47:05Z",
+     "signature": "3uG3UdnehT9cnWSWppdtbegeMgt2CHTBipLrqrohXrvZu1M9d6NHXLVoWJWKoPCAMQEndYuiod8J7bQ8GjdhcAwB"
+    },
+    {
+     "slot": 432725267,
+     "time": "2026-07-13T21:49:57Z",
+     "signature": "i83JAjwpn6bdSxyqtzXVjn4XAaTgM9oD8zshkXarE6FyUcyUwXWZCW1pxhE5EGZj5Q9CsPSAMHxAamSeztpXWpD"
+    },
+    {
+     "slot": 432721882,
+     "time": "2026-07-13T21:26:46Z",
+     "signature": "5FLHLQYNeK1d3B5tynV3GV1VgKU1WNh9uy8oCoqC8NvUPY3gP2bKhBsLG9cwvwftqdrGBmDELZSGd9CqsBzyUxeN"
+    },
+    {
+     "slot": 431654072,
+     "time": "2026-07-08T19:50:47Z",
+     "signature": "2Bqd8NvkoEzHQSMeB1ZTU22x6xWwcZJVTbC81tURGS7z4VrTR66xL3JWKN4DZ5z3ESYnC9RLqMxy36hRJ2bKSHbA"
+    },
+    {
+     "slot": 431652347,
+     "time": "2026-07-08T19:38:53Z",
+     "signature": "4avSFfMfDd5aUbcWKwrnCLr3ymNMxzhVk53XCKhiFiAHAWuuw9x1zpe5LovA8q312ej9MwjbBNNR4Dm4Fr3vkQ6Z"
+    },
+    {
+     "slot": 430141858,
+     "time": "2026-07-01T18:01:06Z",
+     "signature": "2nWedAHHurghcTfxyGMmu4nayZ9GMPD1RipD8QMkNijSG837SaKAtjQgPXfcbGcRsRkvH8houupaJcmEbCEFs551"
+    },
+    {
+     "slot": 429961711,
+     "time": "2026-06-30T21:50:17Z",
+     "signature": "3R2DkGUuFdAkGFePK1MsgMULvj2tSJdtKgU5tjZSL4C9sSt27xm2wC7u9sYGWkvJBKTLjeGVA6oBZQirGw5DXJ47"
+    },
+    {
+     "slot": 427131354,
+     "time": "2026-06-17T19:14:14Z",
+     "signature": "4rgXAqKMyB1rNV2k61fSgaW6EZGe6FysoGCjGSQmS1cL5ZtY9P2DyzRL9coqUJbmY13mf8db5jw5WVSfgpjHwZf1"
+    },
+    {
+     "slot": 427120310,
+     "time": "2026-06-17T18:00:36Z",
+     "signature": "3XikJswrMbhTpWKXAAiPPzWzDuAJMG9Fp9Pm5QnnPqkxbmkiZXMJm5NaxCZV1c4T9GvWdCj4ACdApqWNX5W26MQC"
+    },
+    {
+     "slot": 425630737,
+     "time": "2026-06-10T21:50:59Z",
+     "signature": "4SUGmKFrQMzoaBNTGoGpmfxvj4q8g63bugzcsmdYb5uVqqAMar3TJPjJFpq5aFvY94Mmq7diiKsXQhcwRu28r3qp"
+    },
+    {
+     "slot": 425618247,
+     "time": "2026-06-10T20:28:24Z",
+     "signature": "3MpQHrmBk8uLPfhvXQrKjk4TNFYmqmdx8TVjcLBPFw8L6JAbniF97amUpKPPbngaG7h1BqEmjXC7nkzMYsSv9479"
+    },
+    {
+     "slot": 423855779,
+     "time": "2026-06-02T17:34:43Z",
+     "signature": "4DU5hM3cvd4zhPC4CPAD1vSiyC7HEDxPQ1JTYDGW9ymFJsH61wE8GbT5nDHktkwC96Szc85VL7LV1ekoNG6BrjU"
+    },
+    {
+     "slot": 423840179,
+     "time": "2026-06-02T15:51:27Z",
+     "signature": "54SQ7Gd7mVdSj9kr9W9Pwm5HYhjWoLZcuLYGgBzmVFJbC3KxEsvaLtiGk3UkEiLHsAr8ANHwhojWnHB1J9CDnxKJ"
+    },
+    {
+     "slot": 423033625,
+     "time": "2026-05-29T22:58:10Z",
+     "signature": "naopbWdpes8EymtzJzwViV1MuZUenC2Yo2exhBxxdFSVBu1GDxSdA6QjWaXpm14EgzqjCVENkKuZB2pGohmo2TP"
+    },
+    {
+     "slot": 423022090,
+     "time": "2026-05-29T21:41:53Z",
+     "signature": "GiZD6Etjgbosv3Ct1QrDJ8GtcAcvQ4ZuHwFrpX7BZnc55hMaVuR7P5ZFzY7VhXT8kLNX97GxjZgAckjZdzts68P"
+    },
+    {
+     "slot": 422811207,
+     "time": "2026-05-28T22:29:15Z",
+     "signature": "5G9rCj4hDhm3cYnSKLdK28pEsc3Pyi4nkqWp9RgtAR5z23P75EaQdXGoghm926oPZFy3GY4ZW4BkrdLc7sfjCuve"
+    },
+    {
+     "slot": 422769734,
+     "time": "2026-05-28T17:55:18Z",
+     "signature": "2cLz7XoPnNCK1QJSKDa9yR3fiPuGzoUkgeeUk85MYnzN7p8rWAQjcmmR5GzP88HGhfSFhXViXye4R4d9iK62Qa89"
+    }
+   ]
+  },
+  "hawkeye": {
+   "program_id": "RiSeVw3ZjNfsaXPRb4mgaqYaEEt41pNNJoDvVh7pgQj",
+   "programdata": "Gv1WgG864CQqF5vedJVbpnhpRpRbTW1A7SyARzSw9B4Y",
+   "programdata_bytes": 798565,
+   "upgrade_authority": "GhcyhaiSvr6Sd9FDp5Bpe4LT4ny4WqZfwZEvnFxAgMgE",
+   "last_deploy_slot": 466314629,
+   "classified_events_since_2026_08_07": [
+    {
+     "slot": 443800197,
+     "time": "2026-09-02T21:31:30Z",
+     "type": "extendProgram",
+     "via": "direct",
+     "signature": "4D9DHpRnY9dDnVTJnnejTdBa4J9sjvKyKmyr8gnF5ssjukR16Y9MuFrPhL6vobGcPsf1Gq4QUymEeAFpTnqLJWkX",
+     "additional_bytes": 10240
+    },
+    {
+     "slot": 443800232,
+     "time": "2026-09-02T21:31:41Z",
+     "type": "upgrade",
+     "via": "direct",
+     "signature": "4bmqMtWDY2YLMHYxXeneGYLG53bhErgz5tgWpei3gZJUDmQBcU9X4XLvm3zJZTRNzW5Vn31AJ5kJG9UGQ4iGsN7L",
+     "authority": "8fGW86sH2sSbH3bqsFnyCa2paBY3Fu5HxLcdJGi89KL7"
+    },
+    {
+     "slot": 447084205,
+     "time": "2026-09-14T21:55:45Z",
+     "type": "extendProgram",
+     "via": "direct",
+     "signature": "5zgpGcxHG9wWM5aHPx4kzht8E1hxUeEHu21ykhcymYckdg7i1faHMpRCV2kWzuPqqxVJvWU4jKy462UYhP4sCaUL",
+     "additional_bytes": 10240
+    },
+    {
+     "slot": 447084256,
+     "time": "2026-09-14T21:56:01Z",
+     "type": "upgrade",
+     "via": "direct",
+     "signature": "31bKBuBqqJ3MhdV4VR68W5kfuG4ra9BDNENeBJ8VrDZyv6bWuGbwPMFNcnDwUCfbF8FbQabzgzKuftpTHgt8a9xy",
+     "authority": "8fGW86sH2sSbH3bqsFnyCa2paBY3Fu5HxLcdJGi89KL7"
+    },
+    {
+     "slot": 447316423,
+     "time": "2026-09-15T18:18:32Z",
+     "type": "upgrade",
+     "via": "direct",
+     "signature": "4e4n4CtMqu1k38C4c7aSU4AYpnW3jghJF5scz5sByd8x5w6LcpCVkj75bt68RYaU4hEEFdnSyEGJfu3iwTF7b2JR",
+     "authority": "8fGW86sH2sSbH3bqsFnyCa2paBY3Fu5HxLcdJGi89KL7"
+    },
+    {
+     "slot": 451756629,
+     "time": "2026-09-29T21:01:30Z",
+     "type": "extendProgram",
+     "via": "direct",
+     "signature": "37B4hsNBUM9jKVQixAwsiwR8zcbHWQdwn8vqdghkyzEmbMaBfW2AwiQCL8W2ThKHWkWmaZJLqSwAhyTpbWFSJ1kS",
+     "additional_bytes": 348504
+    },
+    {
+     "slot": 451756664,
+     "time": "2026-09-29T21:01:39Z",
+     "type": "upgrade",
+     "via": "direct",
+     "signature": "5CJHxi4eeFav1jKvZjddiLcY3155JktBYQThnQSEqWuAp5RtTb4GNkbPddHjhcw9KjzfDzGCPRyNLjvtChq7S2cu",
+     "authority": "8fGW86sH2sSbH3bqsFnyCa2paBY3Fu5HxLcdJGi89KL7"
+    },
+    {
+     "slot": 454307760,
+     "time": "2026-10-07T18:48:38Z",
+     "type": "extendProgram",
+     "via": "direct",
+     "signature": "646MPLVAUra8hBY6MNshQCVjWPCpB84F7cWHihmgy9Wyuhz1Vo6y5onbyagtWC3KrZMoSKijHoKrvfuRtV4nGkG7",
+     "additional_bytes": 10240
+    },
+    {
+     "slot": 454307800,
+     "time": "2026-10-07T18:48:49Z",
+     "type": "upgrade",
+     "via": "direct",
+     "signature": "CtZ8p779sQxMZskYfq6Ewq6xtV7DTiaXRPTLVv7jpbsLiy9g5fVKGGKJxeXgmwmZ8qAMFCM6dR7TbxUtqa5e8kX",
+     "authority": "8fGW86sH2sSbH3bqsFnyCa2paBY3Fu5HxLcdJGi89KL7"
+    },
+    {
+     "slot": 459324367,
+     "time": "2026-10-20T18:10:26Z",
+     "type": "upgrade",
+     "via": "direct",
+     "signature": "2Qa2sEKdFpeCaqnHQNcopQ9nEX9WcN2TNUPk4cESg72C2yeEHvX6pYHfTZP2qbU5PyFzAWRn9BCaqMtZe86Wo4FH",
+     "authority": "8fGW86sH2sSbH3bqsFnyCa2paBY3Fu5HxLcdJGi89KL7"
+    },
+    {
+     "slot": 460553109,
+     "time": "2026-10-23T18:56:55Z",
+     "type": "setAuthority",
+     "via": "direct",
+     "signature": "3doXfmB9ztY6SbC8fpTpLFQyhgF3Rqqh7u3oitDU2xyQsNZXqhK5rpCHaQZRHDgW6BXZhE9nCAw9utCT49qKXpTs",
+     "from": "8fGW86sH2sSbH3bqsFnyCa2paBY3Fu5HxLcdJGi89KL7",
+     "to": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm"
+    },
+    {
+     "slot": 462577922,
+     "time": "2026-10-28T18:28:50Z",
+     "type": "extendProgram",
+     "via": "direct",
+     "signature": "VZPaRKtQxdiTQo6pQrL7wmD4GJ3mwBaYbtW8J2a2mzPsYqezqxJiqmKEbpTDoLZFShmrx6UmJnDQwXuLjCt6Sp6",
+     "additional_bytes": 18168
+    },
+    {
+     "slot": 462585663,
+     "time": "2026-10-28T18:56:20Z",
+     "type": "upgrade",
+     "via": "squads (inner ix)",
+     "signature": "2PBzYdu8HWPafSVgD13mfzNQwbF941H4gJavdwhNjADYP6y5DUHKi9AGLX1gJLEUYHY3on2vht7yCVq7PKADPru6",
+     "authority": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm"
+    },
+    {
+     "slot": 462588614,
+     "time": "2026-10-28T19:06:54Z",
+     "type": "setAuthority",
+     "via": "squads (inner ix)",
+     "signature": "5hWw1pdZF8c8BV55UgdAjrLQdbt523Fvr8mcEM9GNrGCq79QBc6kaSFJDgq7tCuzdRuQ9Gr3ehxvGr4NXXxBRt3g",
+     "from": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm",
+     "to": "GhcyhaiSvr6Sd9FDp5Bpe4LT4ny4WqZfwZEvnFxAgMgE"
+    },
+    {
+     "slot": 466313742,
+     "time": "2026-11-07T00:39:19Z",
+     "type": "extendProgram",
+     "via": "direct",
+     "signature": "uwpZHbMy2SKbkn1Wz7yUUjEn9Xieihv2Y2r66g34v7DvcHsqG6VjXXGcRghgdhaeYiDfUxQqUduS5qi1dub3jn6",
+     "additional_bytes": 83208
+    },
+    {
+     "slot": 466314629,
+     "time": "2026-11-07T00:42:28Z",
+     "type": "upgrade",
+     "via": "squads (inner ix)",
+     "signature": "2PzpBAJyKC7a6rtYnHt28uMZdRrgscExmC8cKUhiDS9n5HMPzGzjP7rRS9GCsaMbobQn9NwHDsQHQPJoD1CwnKdC",
+     "authority": "GhcyhaiSvr6Sd9FDp5Bpe4LT4ny4WqZfwZEvnFxAgMgE"
+    }
+   ],
+   "upgrades_since_2026_08_07": 8,
+   "upgrade_gap_days": [
+    12.0,
+    0.8,
+    14.1,
+    7.9,
+    13.0,
+    8.0,
+    9.2
+   ],
+   "mean_upgrade_gap_days": 9.3,
+   "older_programdata_signatures_unclassified": [
+    {
+     "slot": 437434064,
+     "time": "2026-08-05T18:55:59Z",
+     "signature": "3AWkupuCQKsUT18VVZkryLK3taAYsAfCFUTbUGwkKaFpH3Bb6jqZZLJxwL6339Hh9uoBHLRTDoWgXbM42GgfmPPE"
+    },
+    {
+     "slot": 437434049,
+     "time": "2026-08-05T18:55:53Z",
+     "signature": "2dXMjoSm5MxyKAqahdLtCFnE1NdECjKoirceGic444Jc7C6W38DCj9VHjGX2QYuTtBgHDaMsUz9M9u4qwxtg4kZq"
+    },
+    {
+     "slot": 429944546,
+     "time": "2026-06-30T19:54:53Z",
+     "signature": "2qKtty9kaZkYLhsv7tWGbT3gD82Qm5Zw8AzYT1hiwut467sABXbwHSLkzowvokj8ZNqV5tDQmUTDywPGmAaFy6Hq"
+    },
+    {
+     "slot": 429944531,
+     "time": "2026-06-30T19:54:46Z",
+     "signature": "33abvGdx9QBk5Ccpa3yVbUT3QxGqZNevXjicoseFkjzjJviTzgUFoC6v5g8k4ReTFHNZ8Mr22JuTvEZZtpNe87iU"
+    },
+    {
+     "slot": 426980023,
+     "time": "2026-06-17T02:34:05Z",
+     "signature": "31ToGf5egxd6ma5EQ3xYVH3fsdnEbqR9oBN8Pcna4SeYwePsrTxBCJ3vqdr9G398TRaNXVhMWS9Pe7AXJtVekuJJ"
+    },
+    {
+     "slot": 426980013,
+     "time": "2026-06-17T02:34:01Z",
+     "signature": "3EoijF6SFs3Y4A1L3pvaP93JfsvSzhUrNJvFi3FRnz7hN8RSFLDA8dW1ripW1dibW6rRE2qEcviQPV9Ufsm6ZuVK"
+    },
+    {
+     "slot": 426979469,
+     "time": "2026-06-17T02:30:25Z",
+     "signature": "34NyKBdM3FFLRvsX72dToN9zW2LqdJfLwhFDYH2hoDB6rx76evNTZg4dRpDiT5tt5rEaMeeZe4ZQLDNFML4XMuzi"
+    },
+    {
+     "slot": 426979155,
+     "time": "2026-06-17T02:28:22Z",
+     "signature": "4QBa2ZfuZhGEDEf88hMiwgrs9vF4oiAxcj9ZHAukmCzAhXST8q5wTSBysBCjbpWW9e5hzEpvqcrXMfxrL7jC4cCs"
+    },
+    {
+     "slot": 426960863,
+     "time": "2026-06-17T00:27:11Z",
+     "signature": "iwgpjxeDtCUAyNZRk7DTXDt4TAgH3PB4VtxGM538JNQMpXAjE2D7AsyxUVwCxgjqQg7jrvYZf6jKtRWXjYb7EAs"
+    },
+    {
+     "slot": 426960837,
+     "time": "2026-06-17T00:27:00Z",
+     "signature": "cTqRY4XR52Q2v6dc5UrC1K7ntwn2aeiLJokBTHBwwKJE8XRNChgvcX8BXUXUjqMBMWid7Q32HYgHzad5ap1Qq19"
+    },
+    {
+     "slot": 426940727,
+     "time": "2026-06-16T22:13:57Z",
+     "signature": "Z3DoxgYWx4mqxkJEsEkW4yYeYwHko8TiWvo93F19bv6i8Sb7pqwupHG9u53WqRGD45jeALczrjGcfNHyXA8Uuz5"
+    },
+    {
+     "slot": 426940702,
+     "time": "2026-06-16T22:13:47Z",
+     "signature": "3FS5fmdn2g5nKrYNQh34RQM3eQmkvB1bxHooCG2b7HJ7GsmiHMtH2RWkH5GMKZYVmWjvdGXw1eNh81cNBCWkcsm7"
+    },
+    {
+     "slot": 426746632,
+     "time": "2026-06-16T00:51:44Z",
+     "signature": "2onSDzyXJ7TenCthKFv3PLGkMuDGGWJNcn2wdQjbEwyrjEDtZGMs1VhsWoM3fbcstZdH5nwehpqbCJJ22fwALaYF"
+    },
+    {
+     "slot": 426720209,
+     "time": "2026-06-15T21:57:07Z",
+     "signature": "EjeXApn7Jk6HgQzanQDHd6t86vsnxNLft7892YvKoBHHTNZKj8Pc82mT7hGCLXGpeMAjx1xYcrgsjDYi9LPnbR3"
+    },
+    {
+     "slot": 426716056,
+     "time": "2026-06-15T21:29:49Z",
+     "signature": "38ato7gUf2zkm4geFpaGQwm5Jsry64eHp4Wu5CUnVPLz2WodWguUue7ZBquaLBWhVc9SJfNz8w1Vt4n8VVsNho8e"
+    }
+   ]
+  },
+  "flight": {
+   "program_id": "F1ightu9cujFYo34k9CabifLrJT8qzfDVM2Q7BqhJn2W",
+   "programdata": "Do1Vzg6jQ8fGBA32n9NZ4XEjPz4F9H5TLyZUJZyhPk9Y",
+   "programdata_bytes": 162445,
+   "upgrade_authority": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm",
+   "last_deploy_slot": 454308634,
+   "classified_events_since_2026_08_07": [
+    {
+     "slot": 450437421,
+     "time": "2026-09-25T18:47:07Z",
+     "type": "extendProgram",
+     "via": "direct",
+     "signature": "yuc9YpsmxW3mGpiEmv8egeMvrQ7wBQXEvHBpSyZrfUtYcKmnkFfQ8xoWwiyHjBPa5c3FRSEZdXnEzbeUpt6drca",
+     "additional_bytes": 57064
+    },
+    {
+     "slot": 450437439,
+     "time": "2026-09-25T18:47:12Z",
+     "type": "upgrade",
+     "via": "direct",
+     "signature": "5BW5D9ZBVYx3VMak8dY3zDGwEJgCeJqdCUmUYy6iw93rFmudmXkT7tSr7uZb5ZYUYQKsP7p6TQZdQGxwVrCzR6XM",
+     "authority": "8fGW86sH2sSbH3bqsFnyCa2paBY3Fu5HxLcdJGi89KL7"
+    },
+    {
+     "slot": 454308634,
+     "time": "2026-10-07T18:52:32Z",
+     "type": "upgrade",
+     "via": "direct",
+     "signature": "43dJDDhwuKNj6B4T9jwjYgQgKMRpktr6fYS35NCKd6nBPZq5zpm1Kata4ahMfDEFN945Z7auyX7a4GHAAy4t34tv",
+     "authority": "8fGW86sH2sSbH3bqsFnyCa2paBY3Fu5HxLcdJGi89KL7"
+    },
+    {
+     "slot": 460552625,
+     "time": "2026-10-23T18:55:11Z",
+     "type": "setAuthority",
+     "via": "direct",
+     "signature": "3T9d5v5fzjr8yP5FBMov5USJoDRkygeUNP4Vh2forqa4wZyqrrogHkMjSGSiWQtUP4ZJUoV8qf5f27KtLiQXmZH3",
+     "from": "8fGW86sH2sSbH3bqsFnyCa2paBY3Fu5HxLcdJGi89KL7",
+     "to": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm"
+    }
+   ],
+   "upgrades_since_2026_08_07": 2,
+   "upgrade_gap_days": [
+    12.0
+   ],
+   "mean_upgrade_gap_days": 12.0,
+   "older_programdata_signatures_unclassified": [
+    {
+     "slot": 425598404,
+     "time": "2026-06-10T18:17:27Z",
+     "signature": "3A1HByTqWDqAxzHERHr2fufWCHnG4vtgxoaCqPfjbVzNEE5s8Cmd4fJDkUJdwH7AqxVzYxBzZRjNPoasFSaNJSxp"
+    },
+    {
+     "slot": 425598384,
+     "time": "2026-06-10T18:17:20Z",
+     "signature": "2rQD3DrNaJQc1PBcAwf7PdvPicH7LFjSjXZnw75psNN1ujzx21wMbU1XFfRJtjEHiCp6eEwUmpAnRVTyp7STrgtR"
+    },
+    {
+     "slot": 421475082,
+     "time": "2026-05-22T18:45:32Z",
+     "signature": "41HbfZUuiaNzJXDoTWCkDfrJ8vBmqkUZbTQmrmagr2A2PMcbVMtawzxptjvc4B2xmwg5b5XGuVYnpWuQbWUe4862"
+    },
+    {
+     "slot": 421475062,
+     "time": "2026-05-22T18:45:24Z",
+     "signature": "CFvJrvXTaizXwrL92Ems92kcQkj7xY4eGDu21kFui2LFgQuawg5LFzbR1KKD4eFqUdaSBNcXWCwCpBNohDsu496"
+    },
+    {
+     "slot": 420674804,
+     "time": "2026-05-19T01:57:14Z",
+     "signature": "5MBSeBU2TsiJyDh4f7ZvRKDFMciCpWsbA4MRYfEVeSQKG9m7WVNJGvGM5nb6CEnCaadkTV6JZm3CTCwh5nEJtvKW"
+    },
+    {
+     "slot": 420674800,
+     "time": "2026-05-19T01:57:12Z",
+     "signature": "Cz1B7WW634fpkxGqPCaeaofhxvqsdnJUud4XtT1B7ndm382ZZ19sW2YaeXbEaq4dK2RoLN61D4a13kJ3QpazEmV"
+    },
+    {
+     "slot": 413242529,
+     "time": "2026-04-14T21:05:31Z",
+     "signature": "CEr6r4vZPVh24keZdA25xa3MnsN1tCit6vUxRYu1HQZ8aJf5FgdkrDp89bRCd8cmWcsAuDoFfufrRL7pUgEoUCY"
+    },
+    {
+     "slot": 410815059,
+     "time": "2026-04-03T19:24:52Z",
+     "signature": "knuydSPubr5YB9P86BqrKp2TBd1kca3nQgGtXRVKNZMjfwTzvjrWpdSXXmVYqeWv442tvkdSshpCh4AY7BzKp4Z"
+    }
+   ]
+  },
+  "ember": {
+   "program_id": "EMBERpYNE6ehWmXymZZS2skiFmCa9V5dp14e1iduM5qy",
+   "programdata": "FMQDVS8VXVWiDDpLce8XBC7UyUqye4x6nFABARvoKkjS",
+   "programdata_bytes": 91525,
+   "upgrade_authority": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm",
+   "last_deploy_slot": 395020704,
+   "classified_events_since_2026_08_07": [],
+   "upgrades_since_2026_08_07": 0,
+   "upgrade_gap_days": [],
+   "mean_upgrade_gap_days": null,
+   "older_programdata_signatures_unclassified": [
+    {
+     "slot": 395021420,
+     "time": "2026-01-21T18:09:05Z",
+     "signature": "wB5UuBaQDPi6h5Hrx59YhwDHKfbvhG92iegkwvnaDgsbg4hf3ZZMwoHE8EKLwqZbTRBZ9Vx7BavRE9VHWagrMQF"
+    },
+    {
+     "slot": 395020704,
+     "time": "2026-01-21T18:04:22Z",
+     "signature": "31vBs6yyjMLLNzqYC2ZuiwCMgo6Vum3U2aBoa3hNs1SsSeQvvkUijUPmDNai9D1UfJDz26c4jCS5WWqbtGM9e75z"
+    },
+    {
+     "slot": 380797292,
+     "time": "2025-11-18T02:02:11Z",
+     "signature": "38Vo2xLXv7Nsj8tNWQn8ptXiEDEhCNotMVuu7ucbgW6x7EYvEFSSz1TDaEb4ZsBTBegWSYzbpUjNAWFA9KYDucno"
+    },
+    {
+     "slot": 380796957,
+     "time": "2025-11-18T01:59:57Z",
+     "signature": "4aBHx3WZoNAy9vt8QSe5Depm72dpsAWk7VJjKjaZTC6YzHTHx29vq7Un5Et4gUfBVWzkURr1dBRgCJo3ZXEHZFBp"
+    },
+    {
+     "slot": 380796421,
+     "time": "2025-11-18T01:56:28Z",
+     "signature": "5kHDqZR7rz6ScQyTavRGnV9C5jBd7m7ccfdtXfntVBtHrvRCvHSEyhCXoc8Dvsre3J1FsQ6SxKFMzKFYnb6UceM2"
+    },
+    {
+     "slot": 380795149,
+     "time": "2025-11-18T01:48:05Z",
+     "signature": "7XNxExrz4vBXhvaZgF1nuFeVqwQhMM6M6xuYEThXoW2Yd12LQVNcrQ1hXY2ooZgTJ2Kp9ZjgjvRvJi69SpZ7swx"
+    },
+    {
+     "slot": 376863231,
+     "time": "2025-10-30T20:40:29Z",
+     "signature": "3c9vgLq3c1TZvN5wteMqbj5kzWzpbVPc2iZqbDuz44ERUPiPJV9ZtSQpV6kK1KAxrtvGkoobfEYPs9WEH7RQgj5w"
+    },
+    {
+     "slot": 376863225,
+     "time": "2025-10-30T20:40:26Z",
+     "signature": "2APoRdTxsQEonkkWaU7rbQt1jRBP6CbDdRHuGYd7MQ5Mp6hn4kERhceHpSCDXGYBn4ixJ7adabzPwBUaNESud7F"
+    },
+    {
+     "slot": 376863177,
+     "time": "2025-10-30T20:40:08Z",
+     "signature": "2i8otdj6UqdPfLxnQSYmwLz8jEjJxxxmv9yK2WUqXfCmNC42aJcug73ziWUN8buiJSnhqTjeATwuPoeuJAyjKV58"
+    },
+    {
+     "slot": 376863070,
+     "time": "2025-10-30T20:39:24Z",
+     "signature": "2mZoLuws7YiBsh6gyneZ1uYCFjq8mMUo1S6LboS5ypiqDvCn81gcjJjFcN9hkgxCMZpmhGwwBMhn6hcPmJGbVY3M"
+    },
+    {
+     "slot": 376862802,
+     "time": "2025-10-30T20:37:39Z",
+     "signature": "4cLe2xpTbbQaZdTjaVXVQKRzqSYxkyV9fkNiapeTm9Pb12cbKcFKHX6jN8eSYUo1tmLALRvccqiGCkDPnHVSk4ZD"
+    },
+    {
+     "slot": 376862525,
+     "time": "2025-10-30T20:35:50Z",
+     "signature": "2mL7KddHfE22Fx5wd3FqbFU2pADEHN3naFNui4L1iVnTzRd82tu8XcZKMaywpNk6jDZa2uZV9faze7akAd3wzwV9"
+    },
+    {
+     "slot": 376862414,
+     "time": "2025-10-30T20:35:02Z",
+     "signature": "4xNEL3meAffFKq8Ew6CvXSWmMmq9aydZVMi9fzLRggrAjL9F15otbLyZnQzZrjruXiKbYw4Ljq3iTAQBSXEXBNxK"
+    },
+    {
+     "slot": 376862412,
+     "time": "2025-10-30T20:35:01Z",
+     "signature": "5ABBrxybSpckYvk6xSSJ3Ds7cndntYohDUNi84NC3YMmKgeFwxNMekjSTrfHKXPbLNdoPfYVZSRwJVLQdtqchxK9"
+    },
+    {
+     "slot": 376860600,
+     "time": "2025-10-30T20:22:54Z",
+     "signature": "2u2CMmVjmhLXkgAjbGVNyEHzkQNUAcERNVhDU3QqjknnXFPiXNxddqr6eCGtv2hYCA3PuW1sZUJiMDH17HNLBNKV"
+    },
+    {
+     "slot": 376857725,
+     "time": "2025-10-30T20:03:45Z",
+     "signature": "3ZVKJ9tV6ZMixCegm8Yob6inJfE86a1tGHmuj6P8QFwHobq9prn8WG9EdTGCTtuSJXMpCB1SaUDe1PnPUKTU2tk1"
+    },
+    {
+     "slot": 376857172,
+     "time": "2025-10-30T20:00:03Z",
+     "signature": "3atbeHQy4By1kX3gD8j5fN1Z8qiW2xhTWFEP8jRDewf2ontwMdVt5K1cUjADzUokkC3TMxJToJuEe6u5aTawyEVY"
+    },
+    {
+     "slot": 376855235,
+     "time": "2025-10-30T19:46:58Z",
+     "signature": "vGGnpKwTYTqNMcf8aYTGVQTLV27Q8Qeqyihf48BcvRD3P3KSQTdQLfpkwse6V8BaCdjqFELW5eGyHwkUeCTeMrN"
+    },
+    {
+     "slot": 376854954,
+     "time": "2025-10-30T19:45:06Z",
+     "signature": "65HhnBneNg3ndpP1N9E8pZJhPZTkBfjJ6tKpzmdC4WSpzxZ5nhTqhrn1coG3AcnN1SF7xXkXj6HSRQNKtWSnejKM"
+    },
+    {
+     "slot": 376853263,
+     "time": "2025-10-30T19:33:49Z",
+     "signature": "gxWk2Gw1WpEXLVRVFvD7yZB1UZ8beC2CFJi1k22THNAUjeZn4NmbUrAE4huyvxXpNFGFqmDDJiVa3VoUYYP7xFk"
+    }
+   ]
+  }
+ },
+ "squads_multisigs": {
+  "Eq2cke33VYoMpunvbMdeCi44PLX7RLzttgFibvvUjvpc": {
+   "vault": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm",
+   "controls": [
+    "phoenix_eternal",
+    "flight",
+    "ember",
+    "flame"
+   ],
+   "threshold": 3,
+   "members": 9,
+   "time_lock_seconds": 0,
+   "config_authority": "11111111111111111111111111111111 (autonomous)",
+   "transaction_index": 82,
+   "source": "getAccountInfo; layout Squads-Protocol/v4 programs/squads_multisig_program/src/state/multisig.rs @ 887627b3; multisig found as account 0 of the SQDS4 ix in upgrade tx 3W9Skeh9qpyHsLbLEECY8KUsVxhKEgfVehbVaW7eqHo5W5EpNvUk79hemVVc37wxw533HPDKf7Aos4ys8seBPMv5"
+  },
+  "BUqQwPmEZ8vormnD8PjfcFQh6pGwpyW1ohr26qfiMTGb": {
+   "vault": "GhcyhaiSvr6Sd9FDp5Bpe4LT4ny4WqZfwZEvnFxAgMgE",
+   "controls": [
+    "hawkeye"
+   ],
+   "threshold": 1,
+   "members": 9,
+   "time_lock_seconds": 0,
+   "config_authority": "11111111111111111111111111111111 (autonomous)",
+   "transaction_index": 242,
+   "source": "getAccountInfo; multisig found in Hawkeye upgrade tx 2PzpBAJyKC7a6rtYnHt28uMZdRrgscExmC8cKUhiDS9n5HMPzGzjP7rRS9GCsaMbobQn9NwHDsQHQPJoD1CwnKdC"
+  }
+ },
+ "flame": {
+  "program_id": "FLameGi7e6q6oDf4osFqQFtFJureWKKpnMFU4JmiRDvF",
+  "programdata": "25vw7QX4gkDhQGd1hhRfBC14BmUhoUV2cARD89iMumpb",
+  "last_deploy_slot": 431677006,
+  "upgrade_authority": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm"
+ }
+}

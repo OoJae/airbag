@@ -1,0 +1,63 @@
+{
+  "equivocation_check": {
+    "messages_seen": 173,
+    "distinct_keys": 162,
+    "keys_seen_more_than_once": 10,
+    "conflicting_keys": [],
+    "n_conflicting_keys": 0,
+    "same_content_different_vaa_sequence": []
+  },
+  "generated_utc": "2026-11-20T00:09:03.417649Z",
+  "sigs_per_program": 150,
+  "transactions_scanned": 599,
+  "summary": {
+    "BTC/USD": {
+      "distinct_prints": 90,
+      "first_utc": "2026-11-19T23:47:35Z",
+      "last_utc": "2026-11-20T00:04:33Z",
+      "median_gap_s": 5,
+      "max_gap_s": 299,
+      "kinds": {
+        "push_update_price_feed@pyth_push_oracle_pro_compatible": 25,
+        "post_update_atomic@pyth_receiver_core": 40,
+        "push_update_price_feed@pyth_receiver_pro_compatible": 25
+      }
+    },
+    "ETH/USD": {
+      "distinct_prints": 1,
+      "first_utc": "2026-11-20T00:02:23Z",
+      "last_utc": "2026-11-20T00:02:23Z",
+      "median_gap_s": null,
+      "max_gap_s": null,
+      "kinds": {
+        "push_update_price_feed@pyth_receiver_pro_compatible": 1
+      }
+    },
+    "SOL/USD": {
+      "distinct_prints": 71,
+      "first_utc": "2026-11-19T23:46:55Z",
+      "last_utc": "2026-11-20T00:04:33Z",
+      "median_gap_s": 5.0,
+      "max_gap_s": 161,
+      "kinds": {
+        "push_update_price_feed@pyth_push_oracle_pro_compatible": 25,
+        "push_update_price_feed@pyth_push_oracle_core": 10,
+        "push_update_price_feed@pyth_receiver_core": 11,
+        "push_update_price_feed@pyth_receiver_pro_compatible": 25
+      }
+    }
+  },
+  "messages_by_feed_and_kind": {
+    "other|push_update_price_feed": 1485,
+    "BTC/USD|push_update_price_feed": 50,
+    "SOL/USD|push_update_price_feed": 77,
+    "BTC/USD|post_update_atomic": 45,
+    "other|cpi_post_update": 4,
+    "ETH/USD|push_update_price_feed": 1
+  },
+  "cpi_poster_programs": {
+    "atomic-consumer:HnJBHNsB8MpswWYZBnjkVL9YTVZz3XwNWwYgZ9P8Hs4h": 45,
+    "RFLCTEKcjxbMx2s9XJVTX4nWnGiCw3kT6VewvJTzKam": 4
+  },
+  "caveat": "Sample of the most recent N signatures per program; windows differ per program. Density = lower bound for what an indexer that reads every block would recover."
+}

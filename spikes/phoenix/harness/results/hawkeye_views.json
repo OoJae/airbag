@@ -1,0 +1,147 @@
+{
+  "about": "Mainnet Hawkeye bytecode executed in LiteSVM 0.16.0 against a one-slot mainnet snapshot. CU = units charged to Hawkeye as a top-level instruction.",
+  "hawkeye_elf_sha256": "20ce7b3580d8ead7000778c7f1622c9d1e4df0525e68b39bb34ff6822795dd84",
+  "hawkeye_last_deploy_slot": 466314629,
+  "market": "BTC",
+  "phoenix_elf_sha256": "302004ae6d89b08f905ecda265d3fca77ed43ab30475396c150b3b70b91162f4",
+  "phoenix_last_deploy_slot": 471017960,
+  "snapshot_block_time": 1795133526,
+  "snapshot_slot": 471531826,
+  "views": {
+    "view_bbo": {
+      "decoded": {
+        "_padding": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "best_ask_ticks": 62039,
+        "best_bid_ticks": 62038,
+        "flags": 3,
+        "index_price_last_updated_slot": 471531822,
+        "index_price_ticks": 62049,
+        "magic": 17278657705831514481,
+        "mark_price_last_updated_slot": 471531824,
+        "mark_price_ticks": 62040,
+        "version": 1
+      },
+      "hawkeye_cu": 227280,
+      "return_len": 64,
+      "tx_cu_incl_compute_budget_ix": 227430,
+      "usd": {
+        "best_ask": 62039.0,
+        "best_bid": 62038.0,
+        "index": 62049.0,
+        "mark": 62040.0
+      }
+    },
+    "view_funding": {
+      "decoded": {
+        "_padding": 0,
+        "asset_id": 1,
+        "current_funding_rate_micro_bps": 24177,
+        "flags": 3,
+        "magic": 3650558849534319640,
+        "projected_1h_funding_rate_micro_bps": 149903,
+        "total_accumulated_funding_quote_lots": -355828,
+        "total_unsettled_funding_quote_lots": -5928,
+        "version": 1
+      },
+      "hawkeye_cu": 8961,
+      "return_len": 48,
+      "tx_cu": 8961
+    },
+    "view_liquidation_price": {
+      "decoded": {
+        "asset_id": 1,
+        "effective_collateral_quote_lots": 56844114,
+        "entry_price_quote_lots_per_base_lot": 6432889,
+        "liquidation_price_ticks": 55251,
+        "magic": 15149322657984374849,
+        "maintenance_margin_quote_lots": 5893800,
+        "mark_price_ticks": 62040,
+        "side": 1,
+        "status": 1,
+        "version": 1
+      },
+      "hawkeye_cu": 27601,
+      "return_hex": "4168ef60b1343dd20100000001000101d3d700000000000058f20000000000007928620000000000525f630300000000a8ee590000000000",
+      "return_len": 56,
+      "tx_cu": 27601,
+      "usd": {
+        "liquidation_price": 55251.0,
+        "mark_price": 62040.0
+      }
+    },
+    "view_margin": {
+      "decoded": {
+        "_padding": 0,
+        "backstop_margin_quote_lots": 2357520,
+        "cancel_margin_quote_lots": 8251320,
+        "collateral_quote_lots": 74245642,
+        "discounted_unrealized_pnl_quote_lots": -17395600,
+        "effective_collateral_quote_lots": 56844114,
+        "free_collateral_quote_lots": 45056514,
+        "high_risk_margin_quote_lots": 1178760,
+        "initial_margin_quote_lots": 11787600,
+        "is_liquidatable": 0,
+        "magic": 10763422365346899263,
+        "maintenance_margin_quote_lots": 5893800,
+        "position_count": 1,
+        "risk_state": 0,
+        "risk_tier": 0,
+        "unrealized_pnl_quote_lots": -17395600,
+        "unsettled_funding_quote_lots": -5928,
+        "version": 1,
+        "withdrawable_collateral_quote_lots": 45056514
+      },
+      "hawkeye_cu": 13598,
+      "return_hex": "3f25ff3d9d5b5f9501000100000000000ae66c0400000000525f6303000000000282af02000000000282af020000000050ddb30000000000a8ee590000000000b8e77d000000000010f923000000000088fc1100000000007090f6feffffffff7090f6feffffffffd8e8ffffffffffff",
+      "return_len": 112,
+      "tx_cu": 13598,
+      "usd": {
+        "collateral": 74.245642,
+        "effective_collateral": 56.844114,
+        "maintenance_margin": 5.8938,
+        "unrealized_pnl": -17.3956
+      }
+    },
+    "view_margin_for_asset": {
+      "decoded": {
+        "_padding": 0,
+        "_padding1": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "asset_id": 1,
+        "backstop_margin_quote_lots": 2357520,
+        "base_lots": 76,
+        "cancel_margin_quote_lots": 8251320,
+        "discounted_unrealized_pnl_quote_lots": -17395600,
+        "entry_price_quote_lots_per_base_lot": 6432889,
+        "has_position_or_orders": 1,
+        "high_risk_margin_quote_lots": 1178760,
+        "initial_margin_quote_lots": 11787600,
+        "magic": 15805664333550984633,
+        "maintenance_margin_quote_lots": 5893800,
+        "mark_price_ticks": 62040,
+        "position_value_quote_lots": 471504000,
+        "risk_state": 0,
+        "risk_tier": 0,
+        "unrealized_pnl_quote_lots": -17395600,
+        "unsettled_funding_quote_lots": -5928,
+        "version": 1,
+        "virtual_quote_lots": -488899600
+      },
+      "hawkeye_cu": 7821,
+      "return_len": 128,
+      "tx_cu": 7821
+    }
+  }
+}

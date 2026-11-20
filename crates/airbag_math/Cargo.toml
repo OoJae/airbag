@@ -1,0 +1,31 @@
+[package]
+name = "airbag_math"
+version = "0.1.0"
+edition = "2021"
+# `fixed` 1.28 needs Rust 1.79. The host toolchain used for the tests is 1.96.
+rust-version = "1.79"
+license = "MIT"
+publish = false
+description = "Deterministic I80F48 fixed-point math for Airbag: normal distribution, digital and touch pricing, the claim premium, pool helpers, and a bit-exact replica of the deployed PREDICT pm-AMM swap math."
+
+# No [workspace] table on purpose: the repository root will add the workspace.
+
+[dependencies]
+# Same crate and version as the deployed pm-AMM (anchor/Cargo.lock at
+# sparkfun-labs/pm-amm@d5b407b): I80F48 arithmetic must round exactly like the program.
+fixed = { version = "=1.28.0", default-features = false }
+
+[features]
+default = []
+# Thread-local operation counters for the CU proxy (host analysis only; pulls in std).
+opcount = []
+
+[dev-dependencies]
+proptest = "1"
+serde_json = "1"
+# musl-derived libm: the f64 reference for erf/erfc in the property tests.
+libm = "0.2"
+
+[[example]]
+name = "opcount"
+required-features = ["opcount"]

@@ -1,0 +1,20 @@
+# Unauthenticated GETs to Pyth Benchmarks, 2026-11-19T23:46Z (approx; see Date headers)
+# 1) GET https://benchmarks.pyth.network/v1/shims/tradingview/history?symbol=Crypto.SOL/USD&resolution=1&from=<now-3h>&to=<now-3h+600>
+HTTP/2 404 
+date: Thu, 19 Nov 2026 23:46:30 GMT
+content-length: 0
+body: 
+
+# 2) GET https://benchmarks.pyth.network/v1/updates/price/<now-3h>?ids=<SOL/USD>&encoding=hex&parsed=true
+HTTP/2 401 
+date: Thu, 19 Nov 2026 23:46:41 GMT
+content-type: text/plain; charset=utf-8
+content-length: 12
+body: unauthorized
+
+# 3) GET https://benchmarks.pyth.network/docs
+HTTP/2 404 
+date: Thu, 19 Nov 2026 23:46:44 GMT
+content-type: text/plain
+content-length: 9
+body: Not Found

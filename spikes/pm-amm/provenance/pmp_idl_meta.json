@@ -1,0 +1,29 @@
+{
+  "canonical_idl_pda": "E4FmPGpVipftCekwGMMU5Vwtr9dcyDBic2iq3mQtaFtZ",
+  "bump": 254,
+  "context_slot": 471535250,
+  "exists": true,
+  "owner": "ProgM6JCCvbYkfKqJYHePx4xxSUSqJp7rh8Lyv7nk7S",
+  "lamports": 64240800,
+  "account_len": 9102,
+  "discriminator": 1,
+  "kind": "Buffer (never initialized into a Metadata account)",
+  "program": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y",
+  "authority": "2TBg1fasPKnBczbtJpvD6LmEUxNnCoigTDQHB3VnUpv7",
+  "canonical": 1,
+  "seed": "idl",
+  "body_len": 9006,
+  "zlib_decoded_bytes": 19885,
+  "zlib_complete": false,
+  "zlib_error": "zlib error at compressed byte 3736: Error -3 while decompressing data: invalid distance too far back",
+  "zero_runs_ge16_in_body": [
+    [
+      2766,
+      968
+    ]
+  ],
+  "decoded_head": "{\n  \"address\": \"GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y\",\n  \"metadata\": {\n    \"name\": \"pm_amm\",\n    \"version\": \"0.1.0\",\n    \"spec\": \"0.1.0\",\n    \"descripti",
+  "matches_repo_idl_prefix_bytes": 1425,
+  "onchain_next_ix_after_divergence": "cancel_group_market\",\n      \"docs\": [\n        \"Cancel an abandoned GroupMarket past expiration. Marks it resolved with\",",
+  "repo_next_ix_after_divergence": "bet_commit\",\n      \"docs\": [\n        \"Stake on YES or NO until commit_end_ts (allowlist enforced if set).\"\n      ],\n    "
+}

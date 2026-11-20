@@ -1,0 +1,1284 @@
+{
+ "about": "Public Phoenix perps stats for SOL, BTC, ETH. Read-only pull from perp-api.phoenix.trade.",
+ "generated_at": "2026-11-20T00:11:15Z",
+ "window": {
+  "start": "2026-11-19T00:11:15Z",
+  "end": "2026-11-20T00:11:15Z",
+  "hours": 24
+ },
+ "exchange_status": {
+  "active": true,
+  "runningState": "active",
+  "gated": true,
+  "withdrawalsAvailable": true
+ },
+ "totals_sol_btc_eth": {
+  "open_interest_usd_at_mark": 4159035.76,
+  "volume_24h_usd_from_candles": 22827338.05,
+  "volume_24h_usd_from_fills": 23550290.06,
+  "liquidation_fills_24h": 99,
+  "liquidation_transactions_24h": 80,
+  "liquidation_notional_usd_24h": 306309.33
+ },
+ "markets": {
+  "SOL": {
+   "symbol": "SOL",
+   "asset_id": 0,
+   "market_pubkey": "71Si24E4uc3oCaPbPZTozC1ptSNNqygjjebxSmErSsC2",
+   "spline_pubkey": "EVhkquLbfm5rDRXtZu9FoyDSXX5mYq2EYU6yD8zfKEqM",
+   "status": "active",
+   "isolated_only": false,
+   "tick_size_quote_lots_per_base_lot": 100,
+   "base_lots_decimals": 2,
+   "taker_fee": 0.00035,
+   "maker_fee": 5e-05,
+   "leverage_tiers": [
+    {
+     "maxLeverage": 25.0,
+     "maxSizeBaseLots": 32164684,
+     "limitOrderRiskFactor": 100.0,
+     "limitOrderRiskFactorBps": 10000
+    },
+    {
+     "maxLeverage": 1.0,
+     "maxSizeBaseLots": 32164685,
+     "limitOrderRiskFactor": 100.0,
+     "limitOrderRiskFactorBps": 10000
+    },
+    {
+     "maxLeverage": 1.0,
+     "maxSizeBaseLots": 32164686,
+     "limitOrderRiskFactor": 100.0,
+     "limitOrderRiskFactorBps": 10000
+    },
+    {
+     "maxLeverage": 1.0,
+     "maxSizeBaseLots": 32164687,
+     "limitOrderRiskFactor": 100.0,
+     "limitOrderRiskFactorBps": 10000
+    }
+   ],
+   "risk_factors": {
+    "maintenance": 50.0,
+    "maintenanceBps": 5000,
+    "backstop": 20.0,
+    "backstopBps": 2000,
+    "highRisk": 10.0,
+    "highRiskBps": 1000,
+    "upnl": 100.0,
+    "upnlBps": 10000,
+    "upnlForWithdrawals": 70.0,
+    "upnlForWithdrawalsBps": 7000,
+    "cancelOrder": 75.0,
+    "cancelOrderBps": 7500
+   },
+   "first_tier_margins_pct_of_notional": {
+    "initial": 4.0,
+    "cancel": 3.0,
+    "maintenance": 2.0,
+    "backstop": 0.8,
+    "high_risk": 0.4
+   },
+   "funding_interval_seconds": 3600,
+   "funding_period_seconds": 28800,
+   "max_funding_rate_per_interval_pct": 0.21384678410487504,
+   "open_interest_cap_base_lots": "32164684",
+   "max_liquidation_size_base_lots": "500000",
+   "mark_price": 73.19,
+   "mark_price_slot": 471531608,
+   "open_interest_base": 28234.98,
+   "open_interest_usd_at_mark": 2066518.19,
+   "open_interest_slot": 471531604,
+   "open_interest_note": "openInterestBaseLots / 10^baseLotsDecimals; one side of the book (long OI = short OI)",
+   "hourly_stats_last_24h": [
+    {
+     "timestamp": "2026-11-19T00:00:00Z",
+     "open_interest": 22930.98,
+     "mark_price": 73.26,
+     "spot_price": 73.27
+    },
+    {
+     "timestamp": "2026-11-19T01:00:00Z",
+     "open_interest": 23039.81,
+     "mark_price": 73.59,
+     "spot_price": 73.61
+    },
+    {
+     "timestamp": "2026-11-19T02:00:00Z",
+     "open_interest": 23606.4,
+     "mark_price": 73.41,
+     "spot_price": 73.42
+    },
+    {
+     "timestamp": "2026-11-19T03:00:00Z",
+     "open_interest": 22612.11,
+     "mark_price": 73.17,
+     "spot_price": 73.18
+    },
+    {
+     "timestamp": "2026-11-19T04:00:00Z",
+     "open_interest": 23109.47,
+     "mark_price": 74.32,
+     "spot_price": 74.33
+    },
+    {
+     "timestamp": "2026-11-19T05:00:00Z",
+     "open_interest": 22953.1,
+     "mark_price": 74.54,
+     "spot_price": 74.54
+    },
+    {
+     "timestamp": "2026-11-19T06:00:00Z",
+     "open_interest": 22961.83,
+     "mark_price": 74.68,
+     "spot_price": 74.7
+    },
+    {
+     "timestamp": "2026-11-19T07:00:00Z",
+     "open_interest": 23105.87,
+     "mark_price": 75.13,
+     "spot_price": 75.14
+    },
+    {
+     "timestamp": "2026-11-19T08:00:00Z",
+     "open_interest": 26852.59,
+     "mark_price": 74.9,
+     "spot_price": 74.9
+    },
+    {
+     "timestamp": "2026-11-19T09:00:00Z",
+     "open_interest": 26876.13,
+     "mark_price": 74.55,
+     "spot_price": 74.55
+    },
+    {
+     "timestamp": "2026-11-19T10:00:00Z",
+     "open_interest": 26903.29,
+     "mark_price": 74.59,
+     "spot_price": 74.59
+    },
+    {
+     "timestamp": "2026-11-19T11:00:00Z",
+     "open_interest": 24896.36,
+     "mark_price": 74.43,
+     "spot_price": 74.45
+    },
+    {
+     "timestamp": "2026-11-19T12:00:00Z",
+     "open_interest": 24912.23,
+     "mark_price": 74.8,
+     "spot_price": 74.81
+    },
+    {
+     "timestamp": "2026-11-19T13:00:00Z",
+     "open_interest": 24957.08,
+     "mark_price": 74.91,
+     "spot_price": 74.92
+    },
+    {
+     "timestamp": "2026-11-19T14:00:00Z",
+     "open_interest": 24999.07,
+     "mark_price": 75.19,
+     "spot_price": 75.2
+    },
+    {
+     "timestamp": "2026-11-19T15:00:00Z",
+     "open_interest": 24621.77,
+     "mark_price": 74.9,
+     "spot_price": 74.95
+    },
+    {
+     "timestamp": "2026-11-19T16:00:00Z",
+     "open_interest": 30902.91,
+     "mark_price": 73.55,
+     "spot_price": 73.59
+    },
+    {
+     "timestamp": "2026-11-19T17:00:00Z",
+     "open_interest": 33002.1,
+     "mark_price": 73.17,
+     "spot_price": 73.18
+    },
+    {
+     "timestamp": "2026-11-19T18:00:00Z",
+     "open_interest": 29702.41,
+     "mark_price": 73.77,
+     "spot_price": 73.78
+    },
+    {
+     "timestamp": "2026-11-19T19:00:00Z",
+     "open_interest": 26135.18,
+     "mark_price": 74.0,
+     "spot_price": 74.06
+    },
+    {
+     "timestamp": "2026-11-19T20:00:00Z",
+     "open_interest": 26154.08,
+     "mark_price": 73.52,
+     "spot_price": 73.54
+    },
+    {
+     "timestamp": "2026-11-19T21:00:00Z",
+     "open_interest": 27982.96,
+     "mark_price": 73.02,
+     "spot_price": 73.03
+    },
+    {
+     "timestamp": "2026-11-19T22:00:00Z",
+     "open_interest": 27686.55,
+     "mark_price": 72.23,
+     "spot_price": 72.26
+    },
+    {
+     "timestamp": "2026-11-19T23:00:00Z",
+     "open_interest": 28793.04,
+     "mark_price": 73.2,
+     "spot_price": 73.26
+    },
+    {
+     "timestamp": "2026-11-20T00:00:00Z",
+     "open_interest": 28229.81,
+     "mark_price": 73.12,
+     "spot_price": 73.15
+    }
+   ],
+   "volume_24h_from_candles": {
+    "quote_usd": 5996776.76,
+    "base": 81020.1,
+    "trade_count": 8112,
+    "hours": 23,
+    "high": 75.61,
+    "low": 72.08000000000001
+   },
+   "volume_24h_from_fills": {
+    "notional_usd": 6126038.29,
+    "fills": 8379,
+    "transactions": 7144
+   },
+   "fills_by_instruction_type_24h": {
+    "UncrossCrank": {
+     "fills": 704,
+     "transactions": 689,
+     "base_qty": 38200.77,
+     "notional_usd": 2826227.59
+    },
+    "PlaceMarketOrder": {
+     "fills": 7316,
+     "transactions": 6152,
+     "base_qty": 34257.29,
+     "notional_usd": 2534381.74
+    },
+    "PlaceMultiLimitOrder": {
+     "fills": 156,
+     "transactions": 150,
+     "base_qty": 3484.84,
+     "notional_usd": 258918.87
+    },
+    "ExecuteConditionalOrders": {
+     "fills": 70,
+     "transactions": 56,
+     "base_qty": 3411.9,
+     "notional_usd": 254189.99
+    },
+    "PlaceLimitOrder": {
+     "fills": 34,
+     "transactions": 28,
+     "base_qty": 1565.93,
+     "notional_usd": 115442.67
+    },
+    "ExecuteStopLoss": {
+     "fills": 65,
+     "transactions": 45,
+     "base_qty": 1221.07,
+     "notional_usd": 90530.05
+    },
+    "LiquidateViaMarketOrder": {
+     "fills": 31,
+     "transactions": 21,
+     "base_qty": 630.28,
+     "notional_usd": 45856.21
+    },
+    "PlaceLimitOrderWithConditionals": {
+     "fills": 3,
+     "transactions": 3,
+     "base_qty": 6.6,
+     "notional_usd": 491.17
+    }
+   },
+   "liquidations_24h": {
+    "by_type": {
+     "LiquidateViaMarketOrder": {
+      "fills": 31,
+      "transactions": 21,
+      "base_qty": 630.28,
+      "notional_usd": 45856.21
+     }
+    },
+    "fills": 31,
+    "transactions": 21,
+    "notional_usd": 45856.21,
+    "largest_fill_notional_usd": 22292.93,
+    "first": "2026-11-19T04:40:56Z",
+    "last": "2026-11-19T21:48:40Z",
+    "note": "fills emitted by liquidation instructions (instructionType contains 'Liquidat'); backstop transfers and ADL that do not emit fills are not counted"
+   },
+   "orderbook": {
+    "best_bid": 73.19,
+    "best_ask": 73.2,
+    "slot": 471531630,
+    "spread_bps": 1.366,
+    "bid_depth_usd_within_0.1pct": 374744.95,
+    "ask_depth_usd_within_0.1pct": 177033.94,
+    "bid_depth_usd_within_0.5pct": 1902276.98,
+    "ask_depth_usd_within_0.5pct": 1910645.64,
+    "bid_depth_usd_within_1.0pct": 1906367.9,
+    "ask_depth_usd_within_1.0pct": 1914755.31
+   },
+   "funding_rates_last_24h": [
+    {
+     "timestamp": 1795050002,
+     "fundingRatePercentage": "0.001221"
+    },
+    {
+     "timestamp": 1795053600,
+     "fundingRatePercentage": "0.001224"
+    },
+    {
+     "timestamp": 1795057204,
+     "fundingRatePercentage": "0.001230"
+    },
+    {
+     "timestamp": 1795060800,
+     "fundingRatePercentage": "0.001213"
+    },
+    {
+     "timestamp": 1795064400,
+     "fundingRatePercentage": "0.001340"
+    },
+    {
+     "timestamp": 1795068003,
+     "fundingRatePercentage": "0.001206"
+    },
+    {
+     "timestamp": 1795071603,
+     "fundingRatePercentage": "0.001198"
+    },
+    {
+     "timestamp": 1795075200,
+     "fundingRatePercentage": "0.001335"
+    },
+    {
+     "timestamp": 1795078801,
+     "fundingRatePercentage": "0.001207"
+    },
+    {
+     "timestamp": 1795082401,
+     "fundingRatePercentage": "0.001207"
+    },
+    {
+     "timestamp": 1795086000,
+     "fundingRatePercentage": "0.001343"
+    },
+    {
+     "timestamp": 1795089600,
+     "fundingRatePercentage": "0.001202"
+    },
+    {
+     "timestamp": 1795093200,
+     "fundingRatePercentage": "0.001203"
+    },
+    {
+     "timestamp": 1795096800,
+     "fundingRatePercentage": "0.001331"
+    },
+    {
+     "timestamp": 1795100400,
+     "fundingRatePercentage": "0.001201"
+    },
+    {
+     "timestamp": 1795104001,
+     "fundingRatePercentage": "0.001224"
+    },
+    {
+     "timestamp": 1795107602,
+     "fundingRatePercentage": "0.001366"
+    },
+    {
+     "timestamp": 1795111200,
+     "fundingRatePercentage": "0.001220"
+    },
+    {
+     "timestamp": 1795114800,
+     "fundingRatePercentage": "0.001215"
+    },
+    {
+     "timestamp": 1795118400,
+     "fundingRatePercentage": "0.001223"
+    },
+    {
+     "timestamp": 1795122002,
+     "fundingRatePercentage": "0.001232"
+    },
+    {
+     "timestamp": 1795125600,
+     "fundingRatePercentage": "0.001246"
+    },
+    {
+     "timestamp": 1795129200,
+     "fundingRatePercentage": "0.001365"
+    },
+    {
+     "timestamp": 1795132800,
+     "fundingRatePercentage": "0.001231"
+    }
+   ]
+  },
+  "BTC": {
+   "symbol": "BTC",
+   "asset_id": 1,
+   "market_pubkey": "AXFz1MuzMUBHi5UKJuK3FDCQ73o3rSzubGU2mPr4LLU7",
+   "spline_pubkey": "Dh9NrYjzzdvcYgFSbrkATQ1rPkPjDovXWnFVhfWmD2ZF",
+   "status": "active",
+   "isolated_only": false,
+   "tick_size_quote_lots_per_base_lot": 100,
+   "base_lots_decimals": 4,
+   "taker_fee": 0.00035,
+   "maker_fee": 5e-05,
+   "leverage_tiers": [
+    {
+     "maxLeverage": 40.0,
+     "maxSizeBaseLots": 7350672,
+     "limitOrderRiskFactor": 100.0,
+     "limitOrderRiskFactorBps": 10000
+    },
+    {
+     "maxLeverage": 1.0,
+     "maxSizeBaseLots": 7350673,
+     "limitOrderRiskFactor": 100.0,
+     "limitOrderRiskFactorBps": 10000
+    },
+    {
+     "maxLeverage": 1.0,
+     "maxSizeBaseLots": 7350674,
+     "limitOrderRiskFactor": 100.0,
+     "limitOrderRiskFactorBps": 10000
+    },
+    {
+     "maxLeverage": 1.0,
+     "maxSizeBaseLots": 7350675,
+     "limitOrderRiskFactor": 100.0,
+     "limitOrderRiskFactorBps": 10000
+    }
+   ],
+   "risk_factors": {
+    "maintenance": 50.0,
+    "maintenanceBps": 5000,
+    "backstop": 20.0,
+    "backstopBps": 2000,
+    "highRisk": 10.0,
+    "highRiskBps": 1000,
+    "upnl": 100.0,
+    "upnlBps": 10000,
+    "upnlForWithdrawals": 70.0,
+    "upnlForWithdrawalsBps": 7000,
+    "cancelOrder": 70.0,
+    "cancelOrderBps": 7000
+   },
+   "first_tier_margins_pct_of_notional": {
+    "initial": 2.5,
+    "cancel": 1.75,
+    "maintenance": 1.25,
+    "backstop": 0.5,
+    "high_risk": 0.25
+   },
+   "funding_interval_seconds": 3600,
+   "funding_period_seconds": 28800,
+   "max_funding_rate_per_interval_pct": 0.2377728342521843,
+   "open_interest_cap_base_lots": "7350672",
+   "max_liquidation_size_base_lots": "73507",
+   "mark_price": 62034.0,
+   "mark_price_slot": 471531692,
+   "open_interest_base": 26.2185,
+   "open_interest_usd_at_mark": 1626438.43,
+   "open_interest_slot": 471531694,
+   "open_interest_note": "openInterestBaseLots / 10^baseLotsDecimals; one side of the book (long OI = short OI)",
+   "hourly_stats_last_24h": [
+    {
+     "timestamp": "2026-11-19T00:00:00Z",
+     "open_interest": 29.5361,
+     "mark_price": 62734.0,
+     "spot_price": 62732.0
+    },
+    {
+     "timestamp": "2026-11-19T01:00:00Z",
+     "open_interest": 29.8441,
+     "mark_price": 63202.0,
+     "spot_price": 63202.0
+    },
+    {
+     "timestamp": "2026-11-19T02:00:00Z",
+     "open_interest": 29.8983,
+     "mark_price": 62767.0,
+     "spot_price": 62770.0
+    },
+    {
+     "timestamp": "2026-11-19T03:00:00Z",
+     "open_interest": 29.8155,
+     "mark_price": 62568.0,
+     "spot_price": 62579.0
+    },
+    {
+     "timestamp": "2026-11-19T04:00:00Z",
+     "open_interest": 28.5234,
+     "mark_price": 63212.0,
+     "spot_price": 63205.0
+    },
+    {
+     "timestamp": "2026-11-19T05:00:00Z",
+     "open_interest": 17.6289,
+     "mark_price": 63550.0,
+     "spot_price": 63580.0
+    },
+    {
+     "timestamp": "2026-11-19T06:00:00Z",
+     "open_interest": 17.7554,
+     "mark_price": 63335.0,
+     "spot_price": 63359.0
+    },
+    {
+     "timestamp": "2026-11-19T07:00:00Z",
+     "open_interest": 17.7086,
+     "mark_price": 63734.0,
+     "spot_price": 63752.0
+    },
+    {
+     "timestamp": "2026-11-19T08:00:00Z",
+     "open_interest": 18.4271,
+     "mark_price": 63666.0,
+     "spot_price": 63693.0
+    },
+    {
+     "timestamp": "2026-11-19T09:00:00Z",
+     "open_interest": 18.4642,
+     "mark_price": 63706.0,
+     "spot_price": 63735.0
+    },
+    {
+     "timestamp": "2026-11-19T10:00:00Z",
+     "open_interest": 18.5664,
+     "mark_price": 63838.0,
+     "spot_price": 63866.0
+    },
+    {
+     "timestamp": "2026-11-19T11:00:00Z",
+     "open_interest": 18.995,
+     "mark_price": 63781.0,
+     "spot_price": 63810.0
+    },
+    {
+     "timestamp": "2026-11-19T12:00:00Z",
+     "open_interest": 18.5473,
+     "mark_price": 63918.0,
+     "spot_price": 63951.0
+    },
+    {
+     "timestamp": "2026-11-19T13:00:00Z",
+     "open_interest": 18.9472,
+     "mark_price": 63853.0,
+     "spot_price": 63885.0
+    },
+    {
+     "timestamp": "2026-11-19T14:00:00Z",
+     "open_interest": 18.8712,
+     "mark_price": 64016.0,
+     "spot_price": 64051.0
+    },
+    {
+     "timestamp": "2026-11-19T15:00:00Z",
+     "open_interest": 19.1915,
+     "mark_price": 63539.0,
+     "spot_price": 63558.0
+    },
+    {
+     "timestamp": "2026-11-19T16:00:00Z",
+     "open_interest": 17.844,
+     "mark_price": 63100.0,
+     "spot_price": 63103.0
+    },
+    {
+     "timestamp": "2026-11-19T17:00:00Z",
+     "open_interest": 17.9737,
+     "mark_price": 62772.0,
+     "spot_price": 62771.0
+    },
+    {
+     "timestamp": "2026-11-19T18:00:00Z",
+     "open_interest": 20.3421,
+     "mark_price": 62724.0,
+     "spot_price": 62727.0
+    },
+    {
+     "timestamp": "2026-11-19T19:00:00Z",
+     "open_interest": 20.2447,
+     "mark_price": 62886.0,
+     "spot_price": 62885.0
+    },
+    {
+     "timestamp": "2026-11-19T20:00:00Z",
+     "open_interest": 21.2733,
+     "mark_price": 62366.0,
+     "spot_price": 62365.0
+    },
+    {
+     "timestamp": "2026-11-19T21:00:00Z",
+     "open_interest": 25.6553,
+     "mark_price": 62118.0,
+     "spot_price": 62113.0
+    },
+    {
+     "timestamp": "2026-11-19T22:00:00Z",
+     "open_interest": 25.9965,
+     "mark_price": 61522.0,
+     "spot_price": 61532.0
+    },
+    {
+     "timestamp": "2026-11-19T23:00:00Z",
+     "open_interest": 25.8592,
+     "mark_price": 62200.0,
+     "spot_price": 62208.0
+    },
+    {
+     "timestamp": "2026-11-20T00:00:00Z",
+     "open_interest": 26.1316,
+     "mark_price": 61980.0,
+     "spot_price": 61978.0
+    }
+   ],
+   "volume_24h_from_candles": {
+    "quote_usd": 14628140.74,
+    "base": 232.073,
+    "trade_count": 8586,
+    "hours": 23,
+    "high": 64062.00000000001,
+    "low": 61428.00000000001
+   },
+   "volume_24h_from_fills": {
+    "notional_usd": 15131721.57,
+    "fills": 8894,
+    "transactions": 8025
+   },
+   "fills_by_instruction_type_24h": {
+    "PlaceMarketOrder": {
+     "fills": 6629,
+     "transactions": 5834,
+     "base_qty": 193.8246,
+     "notional_usd": 12223398.33
+    },
+    "UncrossCrank": {
+     "fills": 1847,
+     "transactions": 1813,
+     "base_qty": 26.1808,
+     "notional_usd": 1649077.61
+    },
+    "ExecuteStopLoss": {
+     "fills": 84,
+     "transactions": 71,
+     "base_qty": 8.8495,
+     "notional_usd": 555334.72
+    },
+    "LiquidateViaMarketOrder": {
+     "fills": 65,
+     "transactions": 57,
+     "base_qty": 3.9577,
+     "notional_usd": 245385.7
+    },
+    "PlaceLimitOrder": {
+     "fills": 63,
+     "transactions": 57,
+     "base_qty": 3.5396,
+     "notional_usd": 223443.51
+    },
+    "PlaceMultiLimitOrder": {
+     "fills": 109,
+     "transactions": 105,
+     "base_qty": 1.931,
+     "notional_usd": 121712.98
+    },
+    "ExecuteConditionalOrders": {
+     "fills": 32,
+     "transactions": 27,
+     "base_qty": 1.0228,
+     "notional_usd": 64123.32
+    },
+    "PlaceMarketOrderDelegated": {
+     "fills": 64,
+     "transactions": 60,
+     "base_qty": 0.7626,
+     "notional_usd": 48135.28
+    },
+    "PlaceLimitOrderWithConditionals": {
+     "fills": 1,
+     "transactions": 1,
+     "base_qty": 0.0174,
+     "notional_usd": 1110.12
+    }
+   },
+   "liquidations_24h": {
+    "by_type": {
+     "LiquidateViaMarketOrder": {
+      "fills": 65,
+      "transactions": 57,
+      "base_qty": 3.9577,
+      "notional_usd": 245385.7
+     }
+    },
+    "fills": 65,
+    "transactions": 57,
+    "notional_usd": 245385.7,
+    "largest_fill_notional_usd": 145155.96,
+    "first": "2026-11-19T04:01:46Z",
+    "last": "2026-11-19T21:24:30Z",
+    "note": "fills emitted by liquidation instructions (instructionType contains 'Liquidat'); backstop transfers and ADL that do not emit fills are not counted"
+   },
+   "orderbook": {
+    "best_bid": 62054.0,
+    "best_ask": 62055.0,
+    "slot": 471531707,
+    "spread_bps": 0.161,
+    "bid_depth_usd_within_0.1pct": 579660.88,
+    "ask_depth_usd_within_0.1pct": 902199.48,
+    "bid_depth_usd_within_0.5pct": 2399228.28,
+    "ask_depth_usd_within_0.5pct": 2407873.95,
+    "bid_depth_usd_within_1.0pct": 2715439.98,
+    "ask_depth_usd_within_1.0pct": 2853157.85
+   },
+   "funding_rates_last_24h": [
+    {
+     "timestamp": 1795050001,
+     "fundingRatePercentage": "0.001250"
+    },
+    {
+     "timestamp": 1795053600,
+     "fundingRatePercentage": "0.001257"
+    },
+    {
+     "timestamp": 1795057200,
+     "fundingRatePercentage": "0.001246"
+    },
+    {
+     "timestamp": 1795060801,
+     "fundingRatePercentage": "0.001250"
+    },
+    {
+     "timestamp": 1795064400,
+     "fundingRatePercentage": "0.001243"
+    },
+    {
+     "timestamp": 1795068000,
+     "fundingRatePercentage": "0.001263"
+    },
+    {
+     "timestamp": 1795071600,
+     "fundingRatePercentage": "0.001240"
+    },
+    {
+     "timestamp": 1795075200,
+     "fundingRatePercentage": "0.001256"
+    },
+    {
+     "timestamp": 1795078800,
+     "fundingRatePercentage": "0.001256"
+    },
+    {
+     "timestamp": 1795082400,
+     "fundingRatePercentage": "0.001238"
+    },
+    {
+     "timestamp": 1795086000,
+     "fundingRatePercentage": "0.000972"
+    },
+    {
+     "timestamp": 1795089600,
+     "fundingRatePercentage": "0.001220"
+    },
+    {
+     "timestamp": 1795093200,
+     "fundingRatePercentage": "0.000673"
+    },
+    {
+     "timestamp": 1795096800,
+     "fundingRatePercentage": "0.000922"
+    },
+    {
+     "timestamp": 1795100400,
+     "fundingRatePercentage": "0.001070"
+    },
+    {
+     "timestamp": 1795104001,
+     "fundingRatePercentage": "0.001236"
+    },
+    {
+     "timestamp": 1795107600,
+     "fundingRatePercentage": "0.001259"
+    },
+    {
+     "timestamp": 1795111200,
+     "fundingRatePercentage": "0.001243"
+    },
+    {
+     "timestamp": 1795114800,
+     "fundingRatePercentage": "0.001256"
+    },
+    {
+     "timestamp": 1795118400,
+     "fundingRatePercentage": "0.001251"
+    },
+    {
+     "timestamp": 1795122000,
+     "fundingRatePercentage": "0.001255"
+    },
+    {
+     "timestamp": 1795125600,
+     "fundingRatePercentage": "0.001235"
+    },
+    {
+     "timestamp": 1795129200,
+     "fundingRatePercentage": "0.001255"
+    },
+    {
+     "timestamp": 1795132800,
+     "fundingRatePercentage": "0.001258"
+    }
+   ]
+  },
+  "ETH": {
+   "symbol": "ETH",
+   "asset_id": 2,
+   "market_pubkey": "9u7aqptdRFbsnnoHtjK13E5JkeM14EW5fAKTRPidVF88",
+   "spline_pubkey": "DN7uE4FBSs9Uy6V3GNvAbTdUMufY1hBkdy3JV1UfYdg",
+   "status": "active",
+   "isolated_only": false,
+   "tick_size_quote_lots_per_base_lot": 100,
+   "base_lots_decimals": 3,
+   "taker_fee": 0.00035,
+   "maker_fee": 5e-05,
+   "leverage_tiers": [
+    {
+     "maxLeverage": 25.0,
+     "maxSizeBaseLots": 24146424,
+     "limitOrderRiskFactor": 100.0,
+     "limitOrderRiskFactorBps": 10000
+    },
+    {
+     "maxLeverage": 1.0,
+     "maxSizeBaseLots": 24146425,
+     "limitOrderRiskFactor": 100.0,
+     "limitOrderRiskFactorBps": 10000
+    },
+    {
+     "maxLeverage": 1.0,
+     "maxSizeBaseLots": 24146426,
+     "limitOrderRiskFactor": 100.0,
+     "limitOrderRiskFactorBps": 10000
+    },
+    {
+     "maxLeverage": 1.0,
+     "maxSizeBaseLots": 24146427,
+     "limitOrderRiskFactor": 100.0,
+     "limitOrderRiskFactorBps": 10000
+    }
+   ],
+   "risk_factors": {
+    "maintenance": 50.0,
+    "maintenanceBps": 5000,
+    "backstop": 20.0,
+    "backstopBps": 2000,
+    "highRisk": 10.0,
+    "highRiskBps": 1000,
+    "upnl": 100.0,
+    "upnlBps": 10000,
+    "upnlForWithdrawals": 70.0,
+    "upnlForWithdrawalsBps": 7000,
+    "cancelOrder": 70.0,
+    "cancelOrderBps": 7000
+   },
+   "first_tier_margins_pct_of_notional": {
+    "initial": 4.0,
+    "cancel": 2.8,
+    "maintenance": 2.0,
+    "backstop": 0.8,
+    "high_risk": 0.4
+   },
+   "funding_interval_seconds": 3600,
+   "funding_period_seconds": 28800,
+   "max_funding_rate_per_interval_pct": 0.24104808457428664,
+   "open_interest_cap_base_lots": "24146424",
+   "max_liquidation_size_base_lots": "241464",
+   "mark_price": 1759.4,
+   "mark_price_slot": 471531780,
+   "open_interest_base": 264.908,
+   "open_interest_usd_at_mark": 466079.14,
+   "open_interest_slot": 471531787,
+   "open_interest_note": "openInterestBaseLots / 10^baseLotsDecimals; one side of the book (long OI = short OI)",
+   "hourly_stats_last_24h": [
+    {
+     "timestamp": "2026-11-19T00:00:00Z",
+     "open_interest": 240.388,
+     "mark_price": 1772.1,
+     "spot_price": 1772.7
+    },
+    {
+     "timestamp": "2026-11-19T01:00:00Z",
+     "open_interest": 240.105,
+     "mark_price": 1784.4,
+     "spot_price": 1784.8
+    },
+    {
+     "timestamp": "2026-11-19T02:00:00Z",
+     "open_interest": 240.041,
+     "mark_price": 1777.0,
+     "spot_price": 1777.8
+    },
+    {
+     "timestamp": "2026-11-19T03:00:00Z",
+     "open_interest": 294.041,
+     "mark_price": 1768.8,
+     "spot_price": 1769.3
+    },
+    {
+     "timestamp": "2026-11-19T04:00:00Z",
+     "open_interest": 293.626,
+     "mark_price": 1793.3,
+     "spot_price": 1793.8
+    },
+    {
+     "timestamp": "2026-11-19T05:00:00Z",
+     "open_interest": 289.607,
+     "mark_price": 1799.7,
+     "spot_price": 1800.4
+    },
+    {
+     "timestamp": "2026-11-19T06:00:00Z",
+     "open_interest": 289.328,
+     "mark_price": 1800.2,
+     "spot_price": 1800.4
+    },
+    {
+     "timestamp": "2026-11-19T07:00:00Z",
+     "open_interest": 290.27,
+     "mark_price": 1807.5,
+     "spot_price": 1808.1
+    },
+    {
+     "timestamp": "2026-11-19T08:00:00Z",
+     "open_interest": 289.836,
+     "mark_price": 1803.4,
+     "spot_price": 1803.8
+    },
+    {
+     "timestamp": "2026-11-19T09:00:00Z",
+     "open_interest": 290.155,
+     "mark_price": 1803.2,
+     "spot_price": 1803.5
+    },
+    {
+     "timestamp": "2026-11-19T10:00:00Z",
+     "open_interest": 290.688,
+     "mark_price": 1806.8,
+     "spot_price": 1807.1
+    },
+    {
+     "timestamp": "2026-11-19T11:00:00Z",
+     "open_interest": 291.436,
+     "mark_price": 1802.7,
+     "spot_price": 1803.3
+    },
+    {
+     "timestamp": "2026-11-19T12:00:00Z",
+     "open_interest": 291.12,
+     "mark_price": 1806.4,
+     "spot_price": 1807.3
+    },
+    {
+     "timestamp": "2026-11-19T13:00:00Z",
+     "open_interest": 290.902,
+     "mark_price": 1805.7,
+     "spot_price": 1806.5
+    },
+    {
+     "timestamp": "2026-11-19T14:00:00Z",
+     "open_interest": 290.693,
+     "mark_price": 1812.5,
+     "spot_price": 1813.5
+    },
+    {
+     "timestamp": "2026-11-19T15:00:00Z",
+     "open_interest": 288.74,
+     "mark_price": 1804.0,
+     "spot_price": 1804.9
+    },
+    {
+     "timestamp": "2026-11-19T16:00:00Z",
+     "open_interest": 264.482,
+     "mark_price": 1781.0,
+     "spot_price": 1781.8
+    },
+    {
+     "timestamp": "2026-11-19T17:00:00Z",
+     "open_interest": 264.48,
+     "mark_price": 1767.7,
+     "spot_price": 1768.8
+    },
+    {
+     "timestamp": "2026-11-19T18:00:00Z",
+     "open_interest": 264.98,
+     "mark_price": 1768.5,
+     "spot_price": 1769.1
+    },
+    {
+     "timestamp": "2026-11-19T19:00:00Z",
+     "open_interest": 264.481,
+     "mark_price": 1776.7,
+     "spot_price": 1777.4
+    },
+    {
+     "timestamp": "2026-11-19T20:00:00Z",
+     "open_interest": 265.089,
+     "mark_price": 1765.5,
+     "spot_price": 1765.8
+    },
+    {
+     "timestamp": "2026-11-19T21:00:00Z",
+     "open_interest": 265.142,
+     "mark_price": 1761.1,
+     "spot_price": 1761.9
+    },
+    {
+     "timestamp": "2026-11-19T22:00:00Z",
+     "open_interest": 265.265,
+     "mark_price": 1738.7,
+     "spot_price": 1739.3
+    },
+    {
+     "timestamp": "2026-11-19T23:00:00Z",
+     "open_interest": 266.694,
+     "mark_price": 1760.6,
+     "spot_price": 1761.4
+    },
+    {
+     "timestamp": "2026-11-20T00:00:00Z",
+     "open_interest": 265.353,
+     "mark_price": 1756.7,
+     "spot_price": 1757.0
+    }
+   ],
+   "volume_24h_from_candles": {
+    "quote_usd": 2202420.55,
+    "base": 1233.787,
+    "trade_count": 3099,
+    "hours": 23,
+    "high": 1816.0536098310292,
+    "low": 1737.0
+   },
+   "volume_24h_from_fills": {
+    "notional_usd": 2292530.2,
+    "fills": 3234,
+    "transactions": 2937
+   },
+   "fills_by_instruction_type_24h": {
+    "PlaceMarketOrder": {
+     "fills": 3184,
+     "transactions": 2895,
+     "base_qty": 1207.459,
+     "notional_usd": 2155305.89
+    },
+    "UncrossCrank": {
+     "fills": 24,
+     "transactions": 20,
+     "base_qty": 57.693,
+     "notional_usd": 102432.2
+    },
+    "LiquidateViaMarketOrder": {
+     "fills": 3,
+     "transactions": 2,
+     "base_qty": 8.387,
+     "notional_usd": 15067.42
+    },
+    "ExecuteConditionalOrders": {
+     "fills": 6,
+     "transactions": 5,
+     "base_qty": 5.388,
+     "notional_usd": 9626.67
+    },
+    "ExecuteStopLoss": {
+     "fills": 16,
+     "transactions": 14,
+     "base_qty": 4.796,
+     "notional_usd": 8598.61
+    },
+    "PlaceLimitOrder": {
+     "fills": 1,
+     "transactions": 1,
+     "base_qty": 0.84,
+     "notional_usd": 1499.4
+    }
+   },
+   "liquidations_24h": {
+    "by_type": {
+     "LiquidateViaMarketOrder": {
+      "fills": 3,
+      "transactions": 2,
+      "base_qty": 8.387,
+      "notional_usd": 15067.42
+     }
+    },
+    "fills": 3,
+    "transactions": 2,
+    "notional_usd": 15067.42,
+    "largest_fill_notional_usd": 9742.47,
+    "first": "2026-11-19T00:57:34Z",
+    "last": "2026-11-19T04:00:56Z",
+    "note": "fills emitted by liquidation instructions (instructionType contains 'Liquidat'); backstop transfers and ADL that do not emit fills are not counted"
+   },
+   "orderbook": {
+    "best_bid": 1759.7,
+    "best_ask": 1759.8,
+    "slot": 471531799,
+    "spread_bps": 0.568,
+    "bid_depth_usd_within_0.1pct": 115625.19,
+    "ask_depth_usd_within_0.1pct": 96547.62,
+    "bid_depth_usd_within_0.5pct": 1458928.9,
+    "ask_depth_usd_within_0.5pct": 1647976.04,
+    "bid_depth_usd_within_1.0pct": 1458928.9,
+    "ask_depth_usd_within_1.0pct": 1647976.04
+   },
+   "funding_rates_last_24h": [
+    {
+     "timestamp": 1795050001,
+     "fundingRatePercentage": "0.001233"
+    },
+    {
+     "timestamp": 1795053600,
+     "fundingRatePercentage": "0.001293"
+    },
+    {
+     "timestamp": 1795057200,
+     "fundingRatePercentage": "0.001243"
+    },
+    {
+     "timestamp": 1795060801,
+     "fundingRatePercentage": "0.001227"
+    },
+    {
+     "timestamp": 1795064400,
+     "fundingRatePercentage": "0.001278"
+    },
+    {
+     "timestamp": 1795068000,
+     "fundingRatePercentage": "0.001223"
+    },
+    {
+     "timestamp": 1795071600,
+     "fundingRatePercentage": "0.001273"
+    },
+    {
+     "timestamp": 1795075200,
+     "fundingRatePercentage": "0.001220"
+    },
+    {
+     "timestamp": 1795078800,
+     "fundingRatePercentage": "0.001276"
+    },
+    {
+     "timestamp": 1795082400,
+     "fundingRatePercentage": "0.001218"
+    },
+    {
+     "timestamp": 1795086000,
+     "fundingRatePercentage": "0.001276"
+    },
+    {
+     "timestamp": 1795089600,
+     "fundingRatePercentage": "0.001218"
+    },
+    {
+     "timestamp": 1795093200,
+     "fundingRatePercentage": "0.001274"
+    },
+    {
+     "timestamp": 1795096800,
+     "fundingRatePercentage": "0.001269"
+    },
+    {
+     "timestamp": 1795100400,
+     "fundingRatePercentage": "0.001224"
+    },
+    {
+     "timestamp": 1795104001,
+     "fundingRatePercentage": "0.001235"
+    },
+    {
+     "timestamp": 1795107600,
+     "fundingRatePercentage": "0.001301"
+    },
+    {
+     "timestamp": 1795111200,
+     "fundingRatePercentage": "0.001243"
+    },
+    {
+     "timestamp": 1795114800,
+     "fundingRatePercentage": "0.001238"
+    },
+    {
+     "timestamp": 1795118400,
+     "fundingRatePercentage": "0.001243"
+    },
+    {
+     "timestamp": 1795122000,
+     "fundingRatePercentage": "0.001249"
+    },
+    {
+     "timestamp": 1795125600,
+     "fundingRatePercentage": "0.001264"
+    },
+    {
+     "timestamp": 1795129200,
+     "fundingRatePercentage": "0.001250"
+    },
+    {
+     "timestamp": 1795132800,
+     "fundingRatePercentage": "0.001252"
+    }
+   ]
+  }
+ },
+ "sources": [
+  "https://perp-api.phoenix.trade/v1/view/exchange/status",
+  "https://perp-api.phoenix.trade/v1/view/exchange/market/SOL",
+  "https://perp-api.phoenix.trade/v1/market/SOL/mark-price",
+  "https://perp-api.phoenix.trade/v1/market/SOL/stats?timeframe=1h&start_time=2026-11-19T00%3A11%3A15Z&end_time=2026-11-20T00%3A11%3A15Z&limit=100",
+  "https://perp-api.phoenix.trade/v1/candles/SOL?timeframe=1h&startTime=1795047075707&endTime=1795133475707",
+  "https://perp-api.phoenix.trade/v1/view/orderbook/SOL",
+  "https://perp-api.phoenix.trade/v1/funding/SOL/rates?startTime=1795047075707&endTime=1795133475707&limit=100",
+  "https://perp-api.phoenix.trade/v1/trades/SOL/fills?startTime=1795047075707&endTime=1795133475707&limit=10000 (+8 cursor pages)",
+  "https://perp-api.phoenix.trade/v1/view/exchange/market/BTC",
+  "https://perp-api.phoenix.trade/v1/market/BTC/mark-price",
+  "https://perp-api.phoenix.trade/v1/market/BTC/stats?timeframe=1h&start_time=2026-11-19T00%3A11%3A15Z&end_time=2026-11-20T00%3A11%3A15Z&limit=100",
+  "https://perp-api.phoenix.trade/v1/candles/BTC?timeframe=1h&startTime=1795047075707&endTime=1795133475707",
+  "https://perp-api.phoenix.trade/v1/view/orderbook/BTC",
+  "https://perp-api.phoenix.trade/v1/funding/BTC/rates?startTime=1795047075707&endTime=1795133475707&limit=100",
+  "https://perp-api.phoenix.trade/v1/trades/BTC/fills?startTime=1795047075707&endTime=1795133475707&limit=10000 (+8 cursor pages)",
+  "https://perp-api.phoenix.trade/v1/view/exchange/market/ETH",
+  "https://perp-api.phoenix.trade/v1/market/ETH/mark-price",
+  "https://perp-api.phoenix.trade/v1/market/ETH/stats?timeframe=1h&start_time=2026-11-19T00%3A11%3A15Z&end_time=2026-11-20T00%3A11%3A15Z&limit=100",
+  "https://perp-api.phoenix.trade/v1/candles/ETH?timeframe=1h&startTime=1795047075707&endTime=1795133475707",
+  "https://perp-api.phoenix.trade/v1/view/orderbook/ETH",
+  "https://perp-api.phoenix.trade/v1/funding/ETH/rates?startTime=1795047075707&endTime=1795133475707&limit=100",
+  "https://perp-api.phoenix.trade/v1/trades/ETH/fills?startTime=1795047075707&endTime=1795133475707&limit=10000 (+3 cursor pages)"
+ ],
+ "caveats": [
+  "OI is one side, valued at the current mark.",
+  "Candle volume and fill volume should agree; fill volume counts each maker-taker match once.",
+  "Liquidations = fills whose instructionType contains 'Liquidat'. Backstop transfers / ADL without fills are not counted."
+ ]
+}

@@ -1,0 +1,39 @@
+[package]
+name = "airbag_rungs"
+version = "0.1.0"
+description = "Airbag rung factory and resolver: pm-AMM markets owned by a PDA, settled from a 5-checkpoint Pyth fixing with no outcome argument anywhere."
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "airbag_rungs"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build", "pm_amm_cpi/idl-build"]
+anchor-debug = []
+custom-heap = []
+custom-panic = []
+# UNCONFIRMED INTERFACE: Chainlink replacement of voided checkpoints (rule c data).
+chainlink = ["airbag_guard/chainlink"]
+# Tests and devnet only: relaxes the compile-time floors on the config timelock
+# (72 h) and the re-pin delay (24 h) to 0 (review O2/O3). Never enable it for a
+# mainnet build; docs/SBF_BUILD.md builds without it.
+devnet = []
+
+[dependencies]
+anchor-lang = { workspace = true }
+anchor-spl = { workspace = true }
+airbag_guard = { workspace = true }
+airbag_math = { workspace = true }
+pm_amm_cpi = { workspace = true }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

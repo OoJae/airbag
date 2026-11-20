@@ -1,0 +1,11 @@
+# Build output
+target/
+
+# Mainnet binaries and account snapshots are re-dumped with scripts/dump_fixtures.py.
+# They are third-party bytecode and public account data, so they are not committed.
+# fixtures/manifest.json (pubkeys, slot, sha256 of every file) is committed.
+fixtures/programs/
+fixtures/accounts/
+
+# Per-test fragments merged into results/fixture_flows.json
+results/fixture_flows.*.json

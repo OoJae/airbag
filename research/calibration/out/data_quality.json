@@ -1,0 +1,575 @@
+{
+ "BTCUSDT": {
+  "minutes": 1209600,
+  "missing": 0,
+  "duplicates": 0,
+  "inconsistent_bars": 0,
+  "gaps_ge_30min": [],
+  "first_minute": "2024-08-01T00:00Z",
+  "last_minute": "2026-11-18T23:59Z",
+  "files": [
+   {
+    "name": "BTCUSDT-1m-2024-08.zip",
+    "sha256": "6a1cac2a5482132dc5a030534aa028e2becc560877f2b93b7add90194f576c42"
+   },
+   {
+    "name": "BTCUSDT-1m-2024-09.zip",
+    "sha256": "1e30f6091b05eeb7b0449735d749354b81ab429ab1449bae82a21e316db8eac3"
+   },
+   {
+    "name": "BTCUSDT-1m-2024-10.zip",
+    "sha256": "13f7f9f9bed652fd152422246cfbcaefa6223692c5c37fb3ca4e72f45501e607"
+   },
+   {
+    "name": "BTCUSDT-1m-2024-11.zip",
+    "sha256": "c30a63bd0e8a77f2d18a2a019272b907f29a84fd5378796cf9333b041edcb12b"
+   },
+   {
+    "name": "BTCUSDT-1m-2024-12.zip",
+    "sha256": "58fef0b7c7abce7a0201efd04ed3732f236f607f3fcecf228fb8384cad1ae2c1"
+   },
+   {
+    "name": "BTCUSDT-1m-2025-01.zip",
+    "sha256": "8d028b2f91aad57d6b693d44449c93f9c4b7044f55f298c8a3ac40ab676dafac"
+   },
+   {
+    "name": "BTCUSDT-1m-2025-02.zip",
+    "sha256": "26b3795072983a66bdbe8327e0d5e71069bdd5ca831d4da3850ba68ef7a991ef"
+   },
+   {
+    "name": "BTCUSDT-1m-2025-03.zip",
+    "sha256": "e333601b6c721434f3cdd6670ffde2371bef7946572864c49ba6431a690ab1ca"
+   },
+   {
+    "name": "BTCUSDT-1m-2025-04.zip",
+    "sha256": "4103d48887f9f5ec04144b190314ec31db9e3094674e5d53a3436b338854848f"
+   },
+   {
+    "name": "BTCUSDT-1m-2025-05.zip",
+    "sha256": "7f95bf97e3ccfbb55cd002f124a54dc1726ced7cfd54e6fd200e59845ca95d5c"
+   },
+   {
+    "name": "BTCUSDT-1m-2025-06.zip",
+    "sha256": "f95f6169e253d38fb321c87984c827878634250cdcc3ff84fc3507f036bcabbd"
+   },
+   {
+    "name": "BTCUSDT-1m-2025-07.zip",
+    "sha256": "3377e023fe252418cfaf46c9e23b3f0d1e56fb2fd89b4191fc66262b947a0ee2"
+   },
+   {
+    "name": "BTCUSDT-1m-2025-08.zip",
+    "sha256": "11da1c7db8949cbdcbb757531756eda55f2a3d663cfac671c5d1a8a87911318f"
+   },
+   {
+    "name": "BTCUSDT-1m-2025-09.zip",
+    "sha256": "52bb4a4a52afbcc0af77e3eb92c114bf810982ca63bf02f8fe15062e59c5f44b"
+   },
+   {
+    "name": "BTCUSDT-1m-2025-10.zip",
+    "sha256": "985d878cacbfdde85c9e0da2e8830ab913fe01bfdcde6e488563d8194df11f6b"
+   },
+   {
+    "name": "BTCUSDT-1m-2025-11.zip",
+    "sha256": "c54159d1216ab07f040a96d6678748e8746ac4200cba373fb6b758f2cdd1e5e5"
+   },
+   {
+    "name": "BTCUSDT-1m-2025-12.zip",
+    "sha256": "7b47647352b01356dcd678a1438efb8baac03ed798785ed2179d428aab0cca9b"
+   },
+   {
+    "name": "BTCUSDT-1m-2026-01.zip",
+    "sha256": "d28b369da32a6ea84ba0af517b1847ab67b2fcc1e0e111c1b24d56ae07240cb9"
+   },
+   {
+    "name": "BTCUSDT-1m-2026-02.zip",
+    "sha256": "cee2e913ed07e02834e2387c65ca430fe3576f620588bad8a02229238f385407"
+   },
+   {
+    "name": "BTCUSDT-1m-2026-03.zip",
+    "sha256": "a2c1e689d39aa7877e218f436f15162e9a4436778a377d32e9d9b81b081381cd"
+   },
+   {
+    "name": "BTCUSDT-1m-2026-04.zip",
+    "sha256": "318afd4f5acfbcfbb40fbe727a77eee8e9e7b54d8941589c78a32283d90b4a01"
+   },
+   {
+    "name": "BTCUSDT-1m-2026-05.zip",
+    "sha256": "62983d93c35e26ec6c29116c629e443b7ddfe3d301aca83331ff58112199d8d0"
+   },
+   {
+    "name": "BTCUSDT-1m-2026-06.zip",
+    "sha256": "c8e1d5e70b766dd2312fc9cd7085785bb25708e27e75c21a5a5aaba61a6d07f5"
+   },
+   {
+    "name": "BTCUSDT-1m-2026-07.zip",
+    "sha256": "3ef15c84353da48e1c7c5fd99b9751cb036bf8986ed47f7cd1be63359c0d4f6b"
+   },
+   {
+    "name": "BTCUSDT-1m-2026-08.zip",
+    "sha256": "acab442e02745177063031d402929703ae983715010064b40cf811c4beb843d4"
+   },
+   {
+    "name": "BTCUSDT-1m-2026-09.zip",
+    "sha256": "7a021fb5981cfdb1a56457d68fa81360ab27350c981ddfe63112b2322df44b56"
+   },
+   {
+    "name": "BTCUSDT-1m-2026-10.zip",
+    "sha256": "17168f260306752e39177a6c038bb8952f52bf08ff20e36d8da6068732621f1c"
+   },
+   {
+    "name": "BTCUSDT-1m-2026-11-01.zip",
+    "sha256": "166e586106dda5083a32dbcf68108a80465bea04a60ba05ca3327fab7768a208"
+   },
+   {
+    "name": "BTCUSDT-1m-2026-11-02.zip",
+    "sha256": "0e75a73c1642747e22159cfb6a9059dd0556086fa74fabffe4f7f4166a3e7c65"
+   },
+   {
+    "name": "BTCUSDT-1m-2026-11-03.zip",
+    "sha256": "52d48d43d5fe174481b09d7f81eee932739e8b6de41de0b905322dd62ea148fe"
+   },
+   {
+    "name": "BTCUSDT-1m-2026-11-04.zip",
+    "sha256": "44c7dfc10dff28bd3050f0129c201872994f3f09e2b2d00a76bd44fb419e509d"
+   },
+   {
+    "name": "BTCUSDT-1m-2026-11-05.zip",
+    "sha256": "593269bd48415848f3dac0d77d647f65e7a1c089d64af5b5192da1bb1e1079c0"
+   },
+   {
+    "name": "BTCUSDT-1m-2026-11-06.zip",
+    "sha256": "b05f2db64ef66f9ae879525db6a4a4eedf5817bba5ccf4b607dba02b92701ae4"
+   },
+   {
+    "name": "BTCUSDT-1m-2026-11-07.zip",
+    "sha256": "d8e0793619a103b346b362b2192932937c76c50ae9c63dc0aae6833b7b5b2214"
+   },
+   {
+    "name": "BTCUSDT-1m-2026-11-08.zip",
+    "sha256": "c121fa19c503d42c44d73d9fdcee36c9de2e6b901bcefd4c8879f74323ff8926"
+   },
+   {
+    "name": "BTCUSDT-1m-2026-11-09.zip",
+    "sha256": "a15a88522315affc04f617af6e09e5c53d0456f5531c66cabe54b5038222b8f9"
+   },
+   {
+    "name": "BTCUSDT-1m-2026-11-10.zip",
+    "sha256": "8bd3e44fd27277977b0354d745639d37b07da218c0c8983d36bdb75392dc192f"
+   },
+   {
+    "name": "BTCUSDT-1m-2026-11-11.zip",
+    "sha256": "c565c8f8c6c56789de44433ab01deca6d18eb7d1706f294ad09cf7f97b88cb95"
+   },
+   {
+    "name": "BTCUSDT-1m-2026-11-12.zip",
+    "sha256": "01e27f2934eb168869dfb00b7b27c7ef46104702222caa83c562bc0f3cb54bec"
+   },
+   {
+    "name": "BTCUSDT-1m-2026-11-13.zip",
+    "sha256": "b6f16d63c9fb5dba371c2ca005fcc8a0bf1e5d3bbc271932f54055c7d2ee4634"
+   },
+   {
+    "name": "BTCUSDT-1m-2026-11-14.zip",
+    "sha256": "46f5e3dd9d7a3381c1d6e87339aa462f8c9b6677fe82c020abe8768e5d4a327c"
+   },
+   {
+    "name": "BTCUSDT-1m-2026-11-15.zip",
+    "sha256": "8666e3cadcb0ce26a577ed35a05b1294ec8823d8ae0da88c39780d4ee783fc05"
+   },
+   {
+    "name": "BTCUSDT-1m-2026-11-16.zip",
+    "sha256": "7d9412a36208188d6bd1e0ed50d3dabcb0781e571b5dcee70c323428e59debc9"
+   },
+   {
+    "name": "BTCUSDT-1m-2026-11-17.zip",
+    "sha256": "56b6261da7b6a64c648b1113072e2895b24f8482e50ad2d3f29edef1db69d374"
+   },
+   {
+    "name": "BTCUSDT-1m-2026-11-18.zip",
+    "sha256": "777b0aa8a86bb97dcc12ce46e59f57a6abacb614d08d8034abe112f62338826d"
+   }
+  ]
+ },
+ "SOLUSDT": {
+  "minutes": 1209600,
+  "missing": 0,
+  "duplicates": 0,
+  "inconsistent_bars": 0,
+  "gaps_ge_30min": [],
+  "first_minute": "2024-08-01T00:00Z",
+  "last_minute": "2026-11-18T23:59Z",
+  "files": [
+   {
+    "name": "SOLUSDT-1m-2024-08.zip",
+    "sha256": "52d6a02057c08d24eae41a53dede0d8af12b8ef8bf2306ae205593937f53264f"
+   },
+   {
+    "name": "SOLUSDT-1m-2024-09.zip",
+    "sha256": "958f32e0f6ac85f101a7df60d3db315bed43e17029123916e043576219dc044c"
+   },
+   {
+    "name": "SOLUSDT-1m-2024-10.zip",
+    "sha256": "c815560ef2e4cbafa16f8e8c671a9aedca2fcc1553b27bcf58563164ee6df3e8"
+   },
+   {
+    "name": "SOLUSDT-1m-2024-11.zip",
+    "sha256": "623bef1653fe496b04fe96c5629ab6fbb46adcd4a3f2d25d34106beed1aeffa6"
+   },
+   {
+    "name": "SOLUSDT-1m-2024-12.zip",
+    "sha256": "3e9e2d3e525c4afea0d55366354af2ad839424e7104f98b40c847137a45f1376"
+   },
+   {
+    "name": "SOLUSDT-1m-2025-01.zip",
+    "sha256": "17417b784a28ba659dcd6adb3598f67cc1a987ceda7e5048ce20807617d2c603"
+   },
+   {
+    "name": "SOLUSDT-1m-2025-02.zip",
+    "sha256": "1a7e23c61791fe35644b464d9e464d666f3920a2dfd608890ec39b3c01cd5eef"
+   },
+   {
+    "name": "SOLUSDT-1m-2025-03.zip",
+    "sha256": "092baef0e6d61a56b33ea11272651fa4e1a323e012befa67dee193c1eb39550a"
+   },
+   {
+    "name": "SOLUSDT-1m-2025-04.zip",
+    "sha256": "21189f395bd5d7e15f55956139812212e9c5e329eb6eacde552cedaff2b59a6f"
+   },
+   {
+    "name": "SOLUSDT-1m-2025-05.zip",
+    "sha256": "7fdc3b4c5a7440f3967ccf610a50f7476ce08f8d353dbc547da27aa9597acf11"
+   },
+   {
+    "name": "SOLUSDT-1m-2025-06.zip",
+    "sha256": "df0158c33ab9fc73b268f31b5af5b3c22f0be44470f821e8cccf5e99f24d8ca1"
+   },
+   {
+    "name": "SOLUSDT-1m-2025-07.zip",
+    "sha256": "5b7ef20e0fbc11a99f3cd5dcc677f35599723bbc85598de9bf3654a885905e52"
+   },
+   {
+    "name": "SOLUSDT-1m-2025-08.zip",
+    "sha256": "ace20c6d317ff28f70b5b3684afc3ba7bc2099a98ddc6c1bde4f63db46fa571b"
+   },
+   {
+    "name": "SOLUSDT-1m-2025-09.zip",
+    "sha256": "067ddd8e2e2b09f4848175ec04371b67d8c7d2ad5d37460b37cca7b24b0d0b10"
+   },
+   {
+    "name": "SOLUSDT-1m-2025-10.zip",
+    "sha256": "af138c5fae53940a0da3d5af1a296a8ef22ffade83e054e4803a5d7371af3763"
+   },
+   {
+    "name": "SOLUSDT-1m-2025-11.zip",
+    "sha256": "5188939b56b57813d2b39d4d5d184e0a6e3e44fc79206eb25e0c6e958cf3cb3d"
+   },
+   {
+    "name": "SOLUSDT-1m-2025-12.zip",
+    "sha256": "8ff4ac3d9f3411c31a892585e6906a71df701e3febc195e1da685c244125f774"
+   },
+   {
+    "name": "SOLUSDT-1m-2026-01.zip",
+    "sha256": "9d0fbac86d898a8a2b821d2856a5c282dc6b9638d8a83ef47e632edf4541e695"
+   },
+   {
+    "name": "SOLUSDT-1m-2026-02.zip",
+    "sha256": "acfd300f0eabe9f1485e121222d67a03da180c539bd9e43b2afacc602f631120"
+   },
+   {
+    "name": "SOLUSDT-1m-2026-03.zip",
+    "sha256": "b98d056aafa1b4e188a1863855749548ac4e062f5f1002e9da353795863216bc"
+   },
+   {
+    "name": "SOLUSDT-1m-2026-04.zip",
+    "sha256": "259fd7109745c47858ee133cb0e97995f8b6b40cbd0727eefd6301304bac848e"
+   },
+   {
+    "name": "SOLUSDT-1m-2026-05.zip",
+    "sha256": "e5be21fb183cf534a975db77567398f4b1a567c9ed24738bfafa409b7876c6b3"
+   },
+   {
+    "name": "SOLUSDT-1m-2026-06.zip",
+    "sha256": "e165365110140912f07d5e250d0e7511b1b37c93db46ce8b7bb1a2ddf06c4b04"
+   },
+   {
+    "name": "SOLUSDT-1m-2026-07.zip",
+    "sha256": "7980195ca8f511ca8e11d7903c0031f19cd274c034fae7f54768bf235ef64470"
+   },
+   {
+    "name": "SOLUSDT-1m-2026-08.zip",
+    "sha256": "138412edb2c86df6109e0800b7b7399c6f7d2b4483d0e35ddf5921e70c0d08b6"
+   },
+   {
+    "name": "SOLUSDT-1m-2026-09.zip",
+    "sha256": "c18c258e478a84c3d87e88e2e16f17e5675bf087cb11bf789c0ae717c875ee0a"
+   },
+   {
+    "name": "SOLUSDT-1m-2026-10.zip",
+    "sha256": "9e72021632390836accf41e4ae2746d7aae79327404997fcaeaf3740a75a3f96"
+   },
+   {
+    "name": "SOLUSDT-1m-2026-11-01.zip",
+    "sha256": "ad6783ee4da06fda1c838283cee51763511522a9017341afe9a3f057d1f97466"
+   },
+   {
+    "name": "SOLUSDT-1m-2026-11-02.zip",
+    "sha256": "e5b2260b2f331d3e19edae6da0b6506072fc69424816a1fff223f30846b8d964"
+   },
+   {
+    "name": "SOLUSDT-1m-2026-11-03.zip",
+    "sha256": "fbd212450ebfc6ea5945f4ed48d6e05c86619289bfd375bac761cd8b75b7990b"
+   },
+   {
+    "name": "SOLUSDT-1m-2026-11-04.zip",
+    "sha256": "c30722ee735da1e8f91d034d78a815a0f9774d9a2b00305e5b531e842a637835"
+   },
+   {
+    "name": "SOLUSDT-1m-2026-11-05.zip",
+    "sha256": "1761b50819d72e0a3ff3c3b67b4f551ca5084e6dcf9d48aa81780159ac778efc"
+   },
+   {
+    "name": "SOLUSDT-1m-2026-11-06.zip",
+    "sha256": "b7ead59385fb172be6d977b48d2f4fde988690f6259a95b6b1f01385f9ee8241"
+   },
+   {
+    "name": "SOLUSDT-1m-2026-11-07.zip",
+    "sha256": "19d684a6871f13e843033b41bf4109cb6ddcf7135a078ade9da742454ea9770b"
+   },
+   {
+    "name": "SOLUSDT-1m-2026-11-08.zip",
+    "sha256": "f6cb3e45976563858b7b579799b9d6bd5e7f2c26f5711fe06feb4eb87cfb4527"
+   },
+   {
+    "name": "SOLUSDT-1m-2026-11-09.zip",
+    "sha256": "b3073ac44c3add7428f3ab74e4dabe8201f1442e8ad03a481e6032ce231387b1"
+   },
+   {
+    "name": "SOLUSDT-1m-2026-11-10.zip",
+    "sha256": "bc65f9d49d4c4b4ae786299fc4f06ffe54ccf69b925de7f45bfcc756509d7dca"
+   },
+   {
+    "name": "SOLUSDT-1m-2026-11-11.zip",
+    "sha256": "49eb833bc4e70a259c0a5246ec8743076db824105b97c9de1a4f16697341e0d8"
+   },
+   {
+    "name": "SOLUSDT-1m-2026-11-12.zip",
+    "sha256": "587a0a90a07c852fb8050c82e53f9b0d9b47014a92b46c20892da0bdae7c3edd"
+   },
+   {
+    "name": "SOLUSDT-1m-2026-11-13.zip",
+    "sha256": "4b27fc4f585a08426a869e3fc3fd8bf05accb22d19cd4bc166533ad5f670aafc"
+   },
+   {
+    "name": "SOLUSDT-1m-2026-11-14.zip",
+    "sha256": "357557c92296f7fff3798a9ec7b0d7ff988d19377a5d2597d475bfaf28c4fe0a"
+   },
+   {
+    "name": "SOLUSDT-1m-2026-11-15.zip",
+    "sha256": "cb3dcf092ea38258a409cf99a485191ed39d55826a87ad745f7719db756798ce"
+   },
+   {
+    "name": "SOLUSDT-1m-2026-11-16.zip",
+    "sha256": "77bf3b1c45f6ce07e22b42ef5436d77da9e0533d676cd9da48177667e6c52dce"
+   },
+   {
+    "name": "SOLUSDT-1m-2026-11-17.zip",
+    "sha256": "f7f33164ac0dd6531647d50f0011a813cfa46f8e5eef0ad44c34ed3cf5093b11"
+   },
+   {
+    "name": "SOLUSDT-1m-2026-11-18.zip",
+    "sha256": "c7c39918066739fb161cc85615470ea8e105b17eddaaa0938bd86ba8d758446d"
+   }
+  ]
+ },
+ "ETHUSDT": {
+  "minutes": 1209600,
+  "missing": 0,
+  "duplicates": 0,
+  "inconsistent_bars": 0,
+  "gaps_ge_30min": [],
+  "first_minute": "2024-08-01T00:00Z",
+  "last_minute": "2026-11-18T23:59Z",
+  "files": [
+   {
+    "name": "ETHUSDT-1m-2024-08.zip",
+    "sha256": "de64ff8c0e9bd0ff9ca7fc4015948fac94087c7293915a2a7f7bb47780e98e60"
+   },
+   {
+    "name": "ETHUSDT-1m-2024-09.zip",
+    "sha256": "cb2ef3750b2608a871dcc6db479382e33b7d341f89ea17ed58b9fd44db88a793"
+   },
+   {
+    "name": "ETHUSDT-1m-2024-10.zip",
+    "sha256": "99b11df1d79a2408d639cf512f1cfc6a4df4687de9146bd6271f9489ba15a8ba"
+   },
+   {
+    "name": "ETHUSDT-1m-2024-11.zip",
+    "sha256": "2c3e15ae6458707b07d2d8b51ad6634756153bc65f9bbb44d5ddb7ecdbccd0c6"
+   },
+   {
+    "name": "ETHUSDT-1m-2024-12.zip",
+    "sha256": "76e33a1db36f036c1e5866de2ebc54ab825522c801e1f9c487a85be781af4716"
+   },
+   {
+    "name": "ETHUSDT-1m-2025-01.zip",
+    "sha256": "04ab6131e9f8ad979676b72115a8cfaf7e4f827b06f44cdf80c840d95016766d"
+   },
+   {
+    "name": "ETHUSDT-1m-2025-02.zip",
+    "sha256": "5ec2fb4e87e29241745ee7e9449fb86f4f44bad96508a80a1af0e308d73c6f5a"
+   },
+   {
+    "name": "ETHUSDT-1m-2025-03.zip",
+    "sha256": "609346fc0dc8f8f1cf283c5cb373d1bb25f26f1716fc67c3883d2176ce9cf40b"
+   },
+   {
+    "name": "ETHUSDT-1m-2025-04.zip",
+    "sha256": "32505b36565f7c446a3946dc6ea2f511e71d0f72c13cca2b09bb83307f198f8e"
+   },
+   {
+    "name": "ETHUSDT-1m-2025-05.zip",
+    "sha256": "743268912388656e3c53d21e6e4b6c2b155c1b1f67c7bcbdae5e14cc3d9c633c"
+   },
+   {
+    "name": "ETHUSDT-1m-2025-06.zip",
+    "sha256": "eb7641c42f642697524ce45f64c92bcc33a751b6ade791f91f70e3ec52880a70"
+   },
+   {
+    "name": "ETHUSDT-1m-2025-07.zip",
+    "sha256": "b95c721b528260d865585f0723d287c836f2f22bb681ac45e0c56eaaf0047bd9"
+   },
+   {
+    "name": "ETHUSDT-1m-2025-08.zip",
+    "sha256": "aaebc0e2baa7d7dcfcf6eb3eeb681b55a2e746dad86e758be0af7fca4391c480"
+   },
+   {
+    "name": "ETHUSDT-1m-2025-09.zip",
+    "sha256": "2912831352b3e194ac38f7a66a373ea78f138dfd4fe5a3ac25acb80c5ccaa0ec"
+   },
+   {
+    "name": "ETHUSDT-1m-2025-10.zip",
+    "sha256": "a384d1bea37e4f59f7cae491a6f3f2dffe262259a4a0bc9324310a9aef16a843"
+   },
+   {
+    "name": "ETHUSDT-1m-2025-11.zip",
+    "sha256": "30b80de8cbbd68edf2b2bf76154f60e6edb0f8365e08e6d5afc63657e26e0f7c"
+   },
+   {
+    "name": "ETHUSDT-1m-2025-12.zip",
+    "sha256": "57b653e4ff3558fae8d2e6da616c40e6cfad4002f131584f82ae7a80bd228293"
+   },
+   {
+    "name": "ETHUSDT-1m-2026-01.zip",
+    "sha256": "cadd060ab73bd03fee94708b78738144da76d007fc2170d8ad2cec678de7a654"
+   },
+   {
+    "name": "ETHUSDT-1m-2026-02.zip",
+    "sha256": "1ddb64d08739a40b7f66a37bccf5ca5fec58339c7f01e83311086116f41b445f"
+   },
+   {
+    "name": "ETHUSDT-1m-2026-03.zip",
+    "sha256": "5747c9f1f76be7afbf9513d50ea65ff6e979fa9684c75a775b6974e64c751844"
+   },
+   {
+    "name": "ETHUSDT-1m-2026-04.zip",
+    "sha256": "8a2f0a2907764827ca3c52416bd9357c5d6213f3816fadbd0515bf504ea75ffd"
+   },
+   {
+    "name": "ETHUSDT-1m-2026-05.zip",
+    "sha256": "bc0e625d18c0fa5378cecd0119aa20721b8830c24c3a55094f4c4c966ff8f710"
+   },
+   {
+    "name": "ETHUSDT-1m-2026-06.zip",
+    "sha256": "770fdf44aac01dbe136e5b37a10501e57069af4048e76fbb3a3a2de2e9662934"
+   },
+   {
+    "name": "ETHUSDT-1m-2026-07.zip",
+    "sha256": "1ad273218d6c33fd62515198276f00c0656ae002c0d1d9ab10cca0f5d0f7adc2"
+   },
+   {
+    "name": "ETHUSDT-1m-2026-08.zip",
+    "sha256": "f2f2fe8da85467fb8ec8185e07f16f3af9f4ebcb266633ba494e76ac73c40c0c"
+   },
+   {
+    "name": "ETHUSDT-1m-2026-09.zip",
+    "sha256": "827b46043bdc877d542edf8ff178dc0411cfa166a56fa73f2f850ad06c951b50"
+   },
+   {
+    "name": "ETHUSDT-1m-2026-10.zip",
+    "sha256": "bcbfb8f896ba57167f297e6529ce5bb73761500e3affcd47b9045bb0d5d6c833"
+   },
+   {
+    "name": "ETHUSDT-1m-2026-11-01.zip",
+    "sha256": "2a00c3a92769a164d7ecffeffca895bd5d3a06c8ff7059ff6bca0c3ad12e66d8"
+   },
+   {
+    "name": "ETHUSDT-1m-2026-11-02.zip",
+    "sha256": "4d8839d68abb79c1b644b9a337a24d666404ac7cbf88f0d51a1d34eb278c37fe"
+   },
+   {
+    "name": "ETHUSDT-1m-2026-11-03.zip",
+    "sha256": "7468568b38dbf795b0415dbba743351f10a41cf9ba817b10b1470dbc32d8bfb4"
+   },
+   {
+    "name": "ETHUSDT-1m-2026-11-04.zip",
+    "sha256": "424d1b522fb215beddcb6a77b3b17aa9c04033816ac1f1fe8afc0c45606cb5d1"
+   },
+   {
+    "name": "ETHUSDT-1m-2026-11-05.zip",
+    "sha256": "c5b7fc9c1c0a8268de47227e6d966b08b40c9dd4d5ef341a063785610e32d6a5"
+   },
+   {
+    "name": "ETHUSDT-1m-2026-11-06.zip",
+    "sha256": "1632b957bb4d68429f1ed699477106a0883ff7bda7952e4ea3c1b0239a8edab3"
+   },
+   {
+    "name": "ETHUSDT-1m-2026-11-07.zip",
+    "sha256": "14a24b2d09120405f39377ffb6595694f924734e0e3ddb53d3002886697ead88"
+   },
+   {
+    "name": "ETHUSDT-1m-2026-11-08.zip",
+    "sha256": "2c1f6c9e124b4e71adc2529f2cad14658399a5bb544a09fb9d1f616eae718c0d"
+   },
+   {
+    "name": "ETHUSDT-1m-2026-11-09.zip",
+    "sha256": "03079b0224a53cda02423d40958e0f489c7ea6ee0f169f936a31ece4f122c93b"
+   },
+   {
+    "name": "ETHUSDT-1m-2026-11-10.zip",
+    "sha256": "426ec31f66ac36c991a20c9d89bb1ddc5aa9dd2e6a0461f06a836131bdee69bf"
+   },
+   {
+    "name": "ETHUSDT-1m-2026-11-11.zip",
+    "sha256": "1d87b67f51030b5ee3204f1017ad70f3fc5fed3094fca308ab1e217c5dbd9764"
+   },
+   {
+    "name": "ETHUSDT-1m-2026-11-12.zip",
+    "sha256": "6a27e94074d0b13a69d9f6bc4c7631794f5b09874be8eaa075df059c03f50ac0"
+   },
+   {
+    "name": "ETHUSDT-1m-2026-11-13.zip",
+    "sha256": "f83d1901e9daa8e591fafe6b6b39429c7cb0fe5e0da813f55feef7f73cdaca90"
+   },
+   {
+    "name": "ETHUSDT-1m-2026-11-14.zip",
+    "sha256": "c2abe292507a18782ccf8bb82f73f0d01b53c6405be3fd34d1b0514ae469982e"
+   },
+   {
+    "name": "ETHUSDT-1m-2026-11-15.zip",
+    "sha256": "ef7ab56e754384fc218ad8ead7e74c812131f693a8199385aeb3cf7ad197d178"
+   },
+   {
+    "name": "ETHUSDT-1m-2026-11-16.zip",
+    "sha256": "597fc49eda12d88f043e2d627814886e94d7deebfee8d83a3b6350a0c8848a70"
+   },
+   {
+    "name": "ETHUSDT-1m-2026-11-17.zip",
+    "sha256": "a09b4683169105173c5a1d20b1f4150288802206778fd94245a2d8bb450128da"
+   },
+   {
+    "name": "ETHUSDT-1m-2026-11-18.zip",
+    "sha256": "d5c58035eb495e5c410a4bfc89af52258c0667ca6bc9a9d67a5d17313c63598a"
+   }
+  ]
+ }
+}

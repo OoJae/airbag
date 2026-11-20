@@ -1,0 +1,9 @@
+{
+ "pubkey": "7iUNa1go9BPLC4Y8KM1RJErtbv2qcVQ62UruXA3yokPF",
+ "label": "wormhole_receiver_core Bridge config",
+ "owner": "HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ",
+ "lamports": 1057920,
+ "executable": false,
+ "data_base64": "AQAAAAAAAAAAAAAAgFEBAAAAAAAAAAAA",
+ "context_slot": 471534386
+}

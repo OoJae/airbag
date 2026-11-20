@@ -1,0 +1,555 @@
+{
+ "about": "Mainnet snapshot for the Hawkeye LiteSVM harness. Public on-chain data, read-only dump.",
+ "dumped_at_unix": 1795133538,
+ "rpc": "https://api.mainnet-beta.solana.com",
+ "snapshot": {
+  "slot": 471531826,
+  "block_time": 1795133526,
+  "epoch": 1091,
+  "note": "all accounts come from one getMultipleAccounts call at this slot (commitment finalized)"
+ },
+ "programs": {
+  "hawkeye": {
+   "program_id": "RiSeVw3ZjNfsaXPRb4mgaqYaEEt41pNNJoDvVh7pgQj",
+   "programdata": "Gv1WgG864CQqF5vedJVbpnhpRpRbTW1A7SyARzSw9B4Y",
+   "last_deploy_slot": 466314629,
+   "upgrade_authority": "GhcyhaiSvr6Sd9FDp5Bpe4LT4ny4WqZfwZEvnFxAgMgE",
+   "programdata_space": 798565,
+   "elf_len": 798520,
+   "sha256": "20ce7b3580d8ead7000778c7f1622c9d1e4df0525e68b39bb34ff6822795dd84",
+   "file": "programs/hawkeye.so"
+  },
+  "phoenix": {
+   "program_id": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+   "programdata": "B5ayDaz9HegiNZqYeBtcFqfZBVSGwjB2CJgHshoSfMQg",
+   "last_deploy_slot": 471017960,
+   "upgrade_authority": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm",
+   "programdata_space": 3624093,
+   "elf_len": 3624048,
+   "sha256": "302004ae6d89b08f905ecda265d3fca77ed43ab30475396c150b3b70b91162f4",
+   "file": "programs/phoenix.so"
+  }
+ },
+ "accounts": {
+  "global_config": {
+   "pubkey": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+   "owner": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+   "lamports": 18708480,
+   "executable": false,
+   "rent_epoch": 18446744073709551615,
+   "data_len": 2560,
+   "sha256": "cae02aac7108591504974d3336bfde22f7dd79d07b15895f89233eea2c56e46b",
+   "file": "accounts/global_config.bin"
+  },
+  "perp_asset_map": {
+   "pubkey": "2nHGAaEw3D5dd4hVueaUNoygkQFmoeKqRQWnSPqSMFUC",
+   "owner": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+   "lamports": 11290456351,
+   "executable": false,
+   "rent_epoch": 18446744073709551615,
+   "data_len": 1622064,
+   "sha256": "68c1bef7f7dbb881224a30965cb34faa4eff48d8162817dc97e649ca2ebc7e1a",
+   "file": "accounts/perp_asset_map.bin"
+  },
+  "global_trader_index_0": {
+   "pubkey": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+   "owner": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+   "lamports": 3339463680,
+   "executable": false,
+   "rent_epoch": 18446744073709551615,
+   "data_len": 28704,
+   "sha256": "59249ed68388bf9ea513769a63fc699dedbd1f7009a79a0d336742261640e447",
+   "file": "accounts/global_trader_index_0.bin"
+  },
+  "active_trader_buffer_0": {
+   "pubkey": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+   "owner": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+   "lamports": 3214350720,
+   "executable": false,
+   "rent_epoch": 18446744073709551615,
+   "data_len": 81232,
+   "sha256": "40a253f333ebfab86f8d66b4ffeb8676de90db9cad6242d90019146e230e9066",
+   "file": "accounts/active_trader_buffer_0.bin"
+  },
+  "trader": {
+   "pubkey": "DnVTGSiJRV85q4d4PvVFFwCHwnM3mD9pUMSn7hLQGm4T",
+   "owner": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+   "lamports": 2072640,
+   "executable": false,
+   "rent_epoch": 18446744073709551615,
+   "data_len": 280,
+   "sha256": "a0e560cc7330a4c2c65ccbd67e89c96f76412ddf02b25a56e317ec5e364aaf70",
+   "file": "accounts/trader.bin"
+  },
+  "orderbook": {
+   "pubkey": "AXFz1MuzMUBHi5UKJuK3FDCQ73o3rSzubGU2mPr4LLU7",
+   "owner": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+   "lamports": 8249994272,
+   "executable": false,
+   "rent_epoch": 18446744073709551615,
+   "data_len": 1185216,
+   "sha256": "79fc87c1993c979ae0dab7491003bada166183e84288695f74b0fb6f9ddbdd5a",
+   "file": "accounts/orderbook.bin"
+  },
+  "spline_collection": {
+   "pubkey": "Dh9NrYjzzdvcYgFSbrkATQ1rPkPjDovXWnFVhfWmD2ZF",
+   "owner": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+   "lamports": 63410968,
+   "executable": false,
+   "rent_epoch": 18446744073709551615,
+   "data_len": 9464,
+   "sha256": "8b1205a3078303e7643e04ae9d248a45b75067d676ec4f52c8f0c933bd809bb2",
+   "file": "accounts/spline_collection.bin"
+  }
+ },
+ "trader": {
+  "trader_account": "DnVTGSiJRV85q4d4PvVFFwCHwnM3mD9pUMSn7hLQGm4T",
+  "authority": "HSAxeaos35XJAAeua67Bdw3rnSCecPziCokXSGWR4fQD",
+  "trader_pda_index": 0,
+  "trader_subaccount_index": 1,
+  "symbol": "BTC",
+  "asset_id": 1
+ },
+ "market": {
+  "symbol": "BTC",
+  "asset_id": 1,
+  "tick_size": 100,
+  "base_lots_decimals": 4,
+  "quote_lot_decimals": 6,
+  "risk_factors": {
+   "maintenance": 50.0,
+   "maintenanceBps": 5000,
+   "backstop": 20.0,
+   "backstopBps": 2000,
+   "highRisk": 10.0,
+   "highRiskBps": 1000,
+   "upnl": 100.0,
+   "upnlBps": 10000,
+   "upnlForWithdrawals": 70.0,
+   "upnlForWithdrawalsBps": 7000,
+   "cancelOrder": 70.0,
+   "cancelOrderBps": 7000
+  },
+  "leverage_tiers": [
+   {
+    "maxLeverage": 40.0,
+    "maxSizeBaseLots": 7350672,
+    "limitOrderRiskFactor": 100.0,
+    "limitOrderRiskFactorBps": 10000
+   },
+   {
+    "maxLeverage": 1.0,
+    "maxSizeBaseLots": 7350673,
+    "limitOrderRiskFactor": 100.0,
+    "limitOrderRiskFactorBps": 10000
+   },
+   {
+    "maxLeverage": 1.0,
+    "maxSizeBaseLots": 7350674,
+    "limitOrderRiskFactor": 100.0,
+    "limitOrderRiskFactorBps": 10000
+   },
+   {
+    "maxLeverage": 1.0,
+    "maxSizeBaseLots": 7350675,
+    "limitOrderRiskFactor": 100.0,
+    "limitOrderRiskFactorBps": 10000
+   }
+  ]
+ },
+ "api_cross_check": {
+  "trader_view_before": {
+   "flags": 62,
+   "state": "cold",
+   "capabilities": {
+    "placeLimitOrder": {
+     "immediate": false,
+     "viaColdActivation": true
+    },
+    "placeMarketOrder": {
+     "immediate": true
+    },
+    "riskIncreasingTrade": {
+     "immediate": true
+    },
+    "riskReducingTrade": {
+     "immediate": true
+    },
+    "depositCollateral": {
+     "immediate": true
+    },
+    "withdrawCollateral": {
+     "immediate": true
+    }
+   },
+   "slot": 471531320,
+   "slotIndex": 177,
+   "traderKey": "DnVTGSiJRV85q4d4PvVFFwCHwnM3mD9pUMSn7hLQGm4T",
+   "traderPdaIndex": 0,
+   "traderSubaccountIndex": 1,
+   "authority": "HSAxeaos35XJAAeua67Bdw3rnSCecPziCokXSGWR4fQD",
+   "collateralBalance": {
+    "value": 74245642,
+    "decimals": 6,
+    "ui": "74.245642"
+   },
+   "effectiveCollateral": {
+    "value": 56920114,
+    "decimals": 6,
+    "ui": "56.920114"
+   },
+   "effectiveCollateralForWithdrawals": {
+    "value": 56920114,
+    "decimals": 6,
+    "ui": "56.920114"
+   },
+   "withdrawableQuoteCollateral": {
+    "value": 45130614,
+    "decimals": 6,
+    "ui": "45.130614"
+   },
+   "lockedDepositRemaining": {
+    "value": 0,
+    "decimals": 6,
+    "ui": "0.000000"
+   },
+   "unrealizedPnl": {
+    "value": -17319600,
+    "decimals": 6,
+    "ui": "-17.319600"
+   },
+   "discountedUnrealizedPnl": {
+    "value": -17319600,
+    "decimals": 6,
+    "ui": "-17.319600"
+   },
+   "unsettledFundingOwed": {
+    "value": -5928,
+    "decimals": 6,
+    "ui": "-0.005928"
+   },
+   "accumulatedFunding": {
+    "value": -355828,
+    "decimals": 6,
+    "ui": "-0.355828"
+   },
+   "portfolioValue": {
+    "value": 56920114,
+    "decimals": 6,
+    "ui": "56.920114"
+   },
+   "maintenanceMargin": {
+    "value": 5894750,
+    "decimals": 6,
+    "ui": "5.894750"
+   },
+   "cancelMargin": {
+    "value": 8252650,
+    "decimals": 6,
+    "ui": "8.252650"
+   },
+   "initialMargin": {
+    "value": 11789500,
+    "decimals": 6,
+    "ui": "11.789500"
+   },
+   "initialMarginForWithdrawals": {
+    "value": 11789500,
+    "decimals": 6,
+    "ui": "11.789500"
+   },
+   "riskState": "healthy",
+   "riskTier": "safe",
+   "positions": [
+    {
+     "symbol": "BTC",
+     "positionSize": {
+      "value": 76,
+      "decimals": 4,
+      "ui": "0.0076"
+     },
+     "virtualQuotePosition": {
+      "value": -488899600,
+      "decimals": 6,
+      "ui": "-488.899600"
+     },
+     "entryPrice": {
+      "value": 64329000000,
+      "decimals": 6,
+      "ui": "64329.000000"
+     },
+     "unrealizedPnl": {
+      "value": -17319600,
+      "decimals": 6,
+      "ui": "-17.319600"
+     },
+     "discountedUnrealizedPnl": {
+      "value": -17319600,
+      "decimals": 6,
+      "ui": "-17.319600"
+     },
+     "positionInitialMargin": {
+      "value": 11789500,
+      "decimals": 6,
+      "ui": "11.789500"
+     },
+     "initialMargin": {
+      "value": 11789500,
+      "decimals": 6,
+      "ui": "11.789500"
+     },
+     "maintenanceMargin": {
+      "value": 5894750,
+      "decimals": 6,
+      "ui": "5.894750"
+     },
+     "backstopMargin": {
+      "value": 2357900,
+      "decimals": 6,
+      "ui": "2.357900"
+     },
+     "limitOrderMargin": {
+      "value": 0,
+      "decimals": 6,
+      "ui": "0.000000"
+     },
+     "positionValue": {
+      "value": 471580000,
+      "decimals": 6,
+      "ui": "471.580000"
+     },
+     "unsettledFunding": {
+      "value": -5928,
+      "decimals": 6,
+      "ui": "-0.005928"
+     },
+     "accumulatedFunding": {
+      "value": -355828,
+      "decimals": 6,
+      "ui": "-0.355828"
+     },
+     "liquidationPrice": {
+      "value": 5525100,
+      "decimals": 2,
+      "ui": "55251.00"
+     },
+     "takeProfitPrice": null,
+     "stopLossPrice": null
+    }
+   ],
+   "limitOrders": {
+    "BTC": []
+   },
+   "makerFeeOverrideMultiplier": 0.9,
+   "takerFeeOverrideMultiplier": 0.9,
+   "maxPositions": 1,
+   "lastDepositSlot": 468741830,
+   "isInActiveTraders": false,
+   "numMarketsWithSplines": 0
+  },
+  "trader_view_after": {
+   "flags": 62,
+   "state": "cold",
+   "capabilities": {
+    "placeLimitOrder": {
+     "immediate": false,
+     "viaColdActivation": true
+    },
+    "placeMarketOrder": {
+     "immediate": true
+    },
+    "riskIncreasingTrade": {
+     "immediate": true
+    },
+    "riskReducingTrade": {
+     "immediate": true
+    },
+    "depositCollateral": {
+     "immediate": true
+    },
+    "withdrawCollateral": {
+     "immediate": true
+    }
+   },
+   "slot": 471531881,
+   "slotIndex": 410,
+   "traderKey": "DnVTGSiJRV85q4d4PvVFFwCHwnM3mD9pUMSn7hLQGm4T",
+   "traderPdaIndex": 0,
+   "traderSubaccountIndex": 1,
+   "authority": "HSAxeaos35XJAAeua67Bdw3rnSCecPziCokXSGWR4fQD",
+   "collateralBalance": {
+    "value": 74245642,
+    "decimals": 6,
+    "ui": "74.245642"
+   },
+   "effectiveCollateral": {
+    "value": 56828914,
+    "decimals": 6,
+    "ui": "56.828914"
+   },
+   "effectiveCollateralForWithdrawals": {
+    "value": 56828914,
+    "decimals": 6,
+    "ui": "56.828914"
+   },
+   "withdrawableQuoteCollateral": {
+    "value": 45041694,
+    "decimals": 6,
+    "ui": "45.041694"
+   },
+   "lockedDepositRemaining": {
+    "value": 0,
+    "decimals": 6,
+    "ui": "0.000000"
+   },
+   "unrealizedPnl": {
+    "value": -17410800,
+    "decimals": 6,
+    "ui": "-17.410800"
+   },
+   "discountedUnrealizedPnl": {
+    "value": -17410800,
+    "decimals": 6,
+    "ui": "-17.410800"
+   },
+   "unsettledFundingOwed": {
+    "value": -5928,
+    "decimals": 6,
+    "ui": "-0.005928"
+   },
+   "accumulatedFunding": {
+    "value": -355828,
+    "decimals": 6,
+    "ui": "-0.355828"
+   },
+   "portfolioValue": {
+    "value": 56828914,
+    "decimals": 6,
+    "ui": "56.828914"
+   },
+   "maintenanceMargin": {
+    "value": 5893610,
+    "decimals": 6,
+    "ui": "5.893610"
+   },
+   "cancelMargin": {
+    "value": 8251054,
+    "decimals": 6,
+    "ui": "8.251054"
+   },
+   "initialMargin": {
+    "value": 11787220,
+    "decimals": 6,
+    "ui": "11.787220"
+   },
+   "initialMarginForWithdrawals": {
+    "value": 11787220,
+    "decimals": 6,
+    "ui": "11.787220"
+   },
+   "riskState": "healthy",
+   "riskTier": "safe",
+   "positions": [
+    {
+     "symbol": "BTC",
+     "positionSize": {
+      "value": 76,
+      "decimals": 4,
+      "ui": "0.0076"
+     },
+     "virtualQuotePosition": {
+      "value": -488899600,
+      "decimals": 6,
+      "ui": "-488.899600"
+     },
+     "entryPrice": {
+      "value": 64329000000,
+      "decimals": 6,
+      "ui": "64329.000000"
+     },
+     "unrealizedPnl": {
+      "value": -17410800,
+      "decimals": 6,
+      "ui": "-17.410800"
+     },
+     "discountedUnrealizedPnl": {
+      "value": -17410800,
+      "decimals": 6,
+      "ui": "-17.410800"
+     },
+     "positionInitialMargin": {
+      "value": 11787220,
+      "decimals": 6,
+      "ui": "11.787220"
+     },
+     "initialMargin": {
+      "value": 11787220,
+      "decimals": 6,
+      "ui": "11.787220"
+     },
+     "maintenanceMargin": {
+      "value": 5893610,
+      "decimals": 6,
+      "ui": "5.893610"
+     },
+     "backstopMargin": {
+      "value": 2357444,
+      "decimals": 6,
+      "ui": "2.357444"
+     },
+     "limitOrderMargin": {
+      "value": 0,
+      "decimals": 6,
+      "ui": "0.000000"
+     },
+     "positionValue": {
+      "value": 471488800,
+      "decimals": 6,
+      "ui": "471.488800"
+     },
+     "unsettledFunding": {
+      "value": -5928,
+      "decimals": 6,
+      "ui": "-0.005928"
+     },
+     "accumulatedFunding": {
+      "value": -355828,
+      "decimals": 6,
+      "ui": "-0.355828"
+     },
+     "liquidationPrice": {
+      "value": 5525100,
+      "decimals": 2,
+      "ui": "55251.00"
+     },
+     "takeProfitPrice": null,
+     "stopLossPrice": null
+    }
+   ],
+   "limitOrders": {
+    "BTC": []
+   },
+   "makerFeeOverrideMultiplier": 0.9,
+   "takerFeeOverrideMultiplier": 0.9,
+   "maxPositions": 1,
+   "lastDepositSlot": 468741830,
+   "isInActiveTraders": false,
+   "numMarketsWithSplines": 0
+  },
+  "mark_price": {
+   "slot": 471531886,
+   "slotIndex": 324,
+   "symbol": "BTC",
+   "markPrice": {
+    "price": 62038.0,
+    "slot": 471531880
+   }
+  },
+  "sources": [
+   "https://perp-api.phoenix.trade/v1/view/trader/DnVTGSiJRV85q4d4PvVFFwCHwnM3mD9pUMSn7hLQGm4T",
+   "https://perp-api.phoenix.trade/v1/market/BTC/mark-price",
+   "https://perp-api.phoenix.trade/v1/view/exchange/keys",
+   "https://perp-api.phoenix.trade/v1/view/exchange/market/BTC"
+  ]
+ }
+}

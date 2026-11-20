@@ -1,0 +1,32 @@
+# private research & secrets (never published)
+.private/
+.env
+.env.*
+*.keypair.json
+keys/
+wallets/
+
+# build outputs
+target/
+**/target/
+test-ledger/
+.anchor/
+node_modules/
+**/node_modules/
+dist/
+.next/
+*.so.bak
+
+# data
+research/**/data/
+research/**/.venv/
+*.parquet
+*.zip
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# anchor deploy keypairs
+*-keypair.json

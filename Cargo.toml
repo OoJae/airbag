@@ -1,0 +1,71 @@
+# Airbag workspace: three Anchor 1.x programs and their shared crates.
+#
+# Host builds and tests:   cargo check --workspace && cargo test --workspace
+# SBF builds (Agave 4.1.2, platform-tools v1.54, SBPF v0; docs/SBF_BUILD.md):
+#   anchor build --ignore-keys --tools-version v1.54 --arch v0
+#
+# Everything outside the members below has its own build system or its own
+# Cargo `[workspace]` table (the P0 spikes pin litesvm 0.16.0 and must stay
+# independent), so it is excluded explicitly.
+
+[workspace]
+resolver = "2"
+members = [
+    "programs/airbag_rungs",
+    "programs/airbag_vault",
+    "programs/airbag_claims",
+    "crates/airbag_guard",
+    "crates/pm_amm_cpi",
+    "crates/airbag_math",
+]
+exclude = [
+    "spikes",
+    "research",
+    "keepers",
+    "indexer",
+    "app",
+    "cli",
+    "clients",
+    "node_modules",
+    "target",
+]
+
+[workspace.package]
+edition = "2021"
+license = "MIT"
+# anchor-lang 1.2.2 declares rust-version 1.89; the host toolchain used for the
+# tests is 1.96.
+rust-version = "1.89"
+publish = false
+
+[workspace.dependencies]
+# Anchor 1.2.2 resolved and compiled here with Rust 1.96 (anchor-cli 1.2.0 is
+# installed). `solana-v3` is anchor-spl's default cohort; it must be named
+# explicitly once default features are off.
+anchor-lang = { version = "=1.2.2", features = ["init-if-needed"] }
+anchor-spl = { version = "=1.2.2", default-features = false, features = [
+    "solana-v3",
+    "token",
+    # Anchor's `init` with `token::mint`/`token::authority` (the vault's PDA
+    # fee/bounty/captains pools) expands to `anchor_spl::token_interface`.
+    "token_2022",
+    "associated_token",
+] }
+# Same major version anchor-lang 1.2.2 uses for its solana-v3 cohort.
+solana-instructions-sysvar = "3"
+
+airbag_math = { path = "crates/airbag_math" }
+airbag_guard = { path = "crates/airbag_guard" }
+pm_amm_cpi = { path = "crates/pm_amm_cpi" }
+airbag_rungs = { path = "programs/airbag_rungs", features = ["cpi"] }
+airbag_vault = { path = "programs/airbag_vault", features = ["cpi"] }
+
+[profile.release]
+overflow-checks = true
+lto = "fat"
+codegen-units = 1
+
+[profile.release.build-override]
+opt-level = 3
+incremental = false
+codegen-units = 1

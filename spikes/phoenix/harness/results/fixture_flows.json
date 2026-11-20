@@ -1,0 +1,137 @@
+{
+  "about": "Phoenix's LiteSVM localnet fixture (phoenix-rise-litesvm-test 0.10.2) run on mainnet Phoenix/Ember/Hawkeye/Flight bytecode; `programs` lists the exact ELFs (ProgramData deploy slot + sha256).",
+  "deposit_permission": {
+    "after_revoke": {
+      "error": "InstructionError(0, IncorrectAuthority) | Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1] / Program log: Phoenix Eternal: DepositFunds / Program log: Permission account does not have deposit permission / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2] / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 195188 compute units / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2] / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 193562 compute units / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 7046 of 200000 compute units / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: Incorrect authority provided",
+      "ok": false
+    },
+    "deposit_into_isolated_subaccount_with_same_permission": {
+      "deposit_ok": true,
+      "isolated_collateral_delta": 7000000,
+      "setup_ok": true
+    },
+    "ember_wrap_cu": 10225,
+    "grant_create_and_set_permission_tx_cu": 21911,
+    "position_authority_without_permission": {
+      "detail": "InstructionError(0, IncorrectAuthority) | Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1] / Program log: Phoenix Eternal: DepositFunds / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2] / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 195570 compute units / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2] / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 193944 compute units / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 6664 of 200000 compute units / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: Incorrect authority provided",
+      "ok": false
+    },
+    "with_permission": {
+      "ok": true,
+      "phoenix_deposit_funds_cu": [
+        11050
+      ],
+      "user_collateral_delta": 7000000
+    },
+    "withdraw_by_authorized_depositor": {
+      "error": "InstructionError(0, IncorrectAuthority) | Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1] / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2] / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 195566 compute units / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2] / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 193940 compute units / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 6668 of 200000 compute units / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: Incorrect authority provided",
+      "ok": false
+    },
+    "without_permission": {
+      "error": "InstructionError(0, IncorrectAuthority) | Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1] / Program log: Phoenix Eternal: DepositFunds / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2] / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 195570 compute units / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2] / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 193944 compute units / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 6664 of 200000 compute units / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: Incorrect authority provided",
+      "ok": false
+    }
+  },
+  "escrow": {
+    "accept_by_delegated_position_authority": {
+      "ok": true,
+      "phoenix_cu": [
+        18380
+      ],
+      "receiver_delta": 2500000,
+      "sender_delta": -2500000
+    },
+    "accept_by_stranger": {
+      "error": "InstructionError(0, IncorrectAuthority) | Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1] / Program log: Phoenix Eternal: AcceptEscrowRequest / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2] / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 195309 compute units / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2] / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 193683 compute units / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 6925 of 200000 compute units / Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: Incorrect authority provided",
+      "ok": false
+    },
+    "create_steps": [
+      {
+        "instruction": "createEscrowPermission",
+        "phoenix_cu": [
+          15204
+        ],
+        "tx_cu": 15204
+      },
+      {
+        "instruction": "setEscrowPermission",
+        "phoenix_cu": [
+          6712
+        ],
+        "tx_cu": 6712
+      },
+      {
+        "instruction": "createEscrowAccount",
+        "phoenix_cu": [
+          16832
+        ],
+        "tx_cu": 16832
+      },
+      {
+        "instruction": "createEscrowRequest",
+        "phoenix_cu": [
+          11713
+        ],
+        "tx_cu": 11713
+      }
+    ]
+  },
+  "flight": {
+    "builder_fee_bps": 10,
+    "builder_fee_quote_lots": 241284,
+    "builder_state": "UwHum8Jthnm1zCCDVT4HgqtNu6yeR8U258JjWR9TXVS",
+    "flight_proxy_cu": [
+      105263
+    ],
+    "ok": true,
+    "order": {
+      "base_lots": 25,
+      "market": "BTC",
+      "side": "bid"
+    },
+    "trader_collateral_delta_quote_lots": -325704,
+    "tx_cu_incl_compute_budget_and_transfer": 105563
+  },
+  "programs": {
+    "ember": {
+      "elf_len": 91480,
+      "file": "programs/ember.so",
+      "last_deploy_slot": 395020704,
+      "program_id": "EMBERpYNE6ehWmXymZZS2skiFmCa9V5dp14e1iduM5qy",
+      "programdata": "FMQDVS8VXVWiDDpLce8XBC7UyUqye4x6nFABARvoKkjS",
+      "programdata_space": 91525,
+      "sha256": "cbf33bb02b0f6b30dcc8083e80ee7e3e9565647236b084074fc754aa6753ded0",
+      "upgrade_authority": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm"
+    },
+    "flight": {
+      "elf_len": 162400,
+      "file": "programs/flight.so",
+      "last_deploy_slot": 454308634,
+      "program_id": "F1ightu9cujFYo34k9CabifLrJT8qzfDVM2Q7BqhJn2W",
+      "programdata": "Do1Vzg6jQ8fGBA32n9NZ4XEjPz4F9H5TLyZUJZyhPk9Y",
+      "programdata_space": 162445,
+      "sha256": "67a53143990b2af3f024c370e34b3faaa9f71ce7936d48574dc4a7881020e615",
+      "upgrade_authority": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm"
+    },
+    "hawkeye": {
+      "elf_len": 798520,
+      "file": "programs/hawkeye.so",
+      "last_deploy_slot": 466314629,
+      "program_id": "RiSeVw3ZjNfsaXPRb4mgaqYaEEt41pNNJoDvVh7pgQj",
+      "programdata": "Gv1WgG864CQqF5vedJVbpnhpRpRbTW1A7SyARzSw9B4Y",
+      "programdata_space": 798565,
+      "sha256": "20ce7b3580d8ead7000778c7f1622c9d1e4df0525e68b39bb34ff6822795dd84",
+      "upgrade_authority": "GhcyhaiSvr6Sd9FDp5Bpe4LT4ny4WqZfwZEvnFxAgMgE"
+    },
+    "phoenix": {
+      "elf_len": 3624048,
+      "file": "programs/phoenix.so",
+      "last_deploy_slot": 471017960,
+      "program_id": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+      "programdata": "B5ayDaz9HegiNZqYeBtcFqfZBVSGwjB2CJgHshoSfMQg",
+      "programdata_space": 3624093,
+      "sha256": "302004ae6d89b08f905ecda265d3fca77ed43ab30475396c150b3b70b91162f4",
+      "upgrade_authority": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm"
+    }
+  }
+}

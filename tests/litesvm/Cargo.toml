@@ -1,0 +1,62 @@
+[package]
+name = "airbag-litesvm"
+version = "0.1.0"
+edition = "2021"
+publish = false
+# MSRV-aware resolution (resolver 3) keeps every dependency buildable on the
+# local Rust 1.96. litesvm 0.17+ pulls agave >= 4.3, which needs rustc >= 1.97.1.
+rust-version = "1.96"
+description = "LiteSVM CPI suites: Airbag's three SBF programs (target/deploy) against the mainnet-dumped pm-AMM, SPL, Metaplex, Pyth, Wormhole, Chainlink and Hawkeye ELFs, with CU measurement"
+
+# Standalone, like the P0 spikes: litesvm =0.16.0 pins solana-address ~2.6 and
+# solana-instruction ~3.4, older than the root workspace lock. Keeping this
+# crate out of the root workspace leaves the root Cargo.lock (and with it the
+# recorded SBF build, docs/SBF_BUILD.md) untouched.
+[workspace]
+resolver = "3"
+
+[features]
+default = []
+# Tests that need a feature build of airbag_claims (built into
+# tests/litesvm/sbf-features/ by scripts/build_feature_sbf.sh).
+chainlink = []
+phoenix = []
+
+[dependencies]
+litesvm = "=0.16.0"
+solana-address = { version = "~2.6.1", features = ["curve25519", "decode"] }
+solana-keypair = "3.1"
+solana-signer = "3.0"
+solana-instruction = "~3.4.0"
+solana-message = "4.2"
+solana-transaction = { version = "4.1", features = ["wincode"] }
+solana-account = "4.3"
+solana-clock = "~3.1.1"
+solana-transaction-error = "~3.3.1"
+solana-instruction-error = "~2.4.0"
+solana-address-lookup-table-interface = { version = "~3.1.0", features = ["bincode", "bytemuck"] }
+solana-system-interface = { version = "3.2", features = ["bincode"] }
+solana-hash = "~4.5.0"
+bincode = "1.3"
+solana-nonce = { version = "3.2", features = ["serde"] }
+# Our programs, linked on the host only for their generated instruction and
+# account builders (`instruction::*`, `accounts::*`), state types and pure
+# logic. Execution always uses the SBF ELFs in target/deploy.
+anchor-lang = "=1.2.2"
+airbag_rungs = { path = "../../programs/airbag_rungs", features = ["cpi"] }
+airbag_vault = { path = "../../programs/airbag_vault", features = ["cpi"] }
+airbag_claims = { path = "../../programs/airbag_claims", features = ["cpi"] }
+airbag_guard = { path = "../../crates/airbag_guard" }
+airbag_math = { path = "../../crates/airbag_math" }
+pm_amm_cpi = { path = "../../crates/pm_amm_cpi" }
+sha2 = "0.10"
+serde_json = "1"
+serde = { version = "1", features = ["derive"] }
+base64 = "0.22"
+hex = "0.4"
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 2

@@ -1,0 +1,45 @@
+[package]
+name = "airbag_claims"
+version = "0.1.0"
+description = "Airbag claims: user-signed pm-AMM buys escrowed 2X per claim, permissionless prove_touch payouts from signed prints, sell-back and expiry."
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "airbag_claims"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = [
+    "anchor-lang/idl-build",
+    "anchor-spl/idl-build",
+    "pm_amm_cpi/idl-build",
+    "airbag_rungs/idl-build",
+    "airbag_vault/idl-build",
+]
+anchor-debug = []
+custom-heap = []
+custom-panic = []
+# UNCONFIRMED INTERFACES (see airbag_guard::chainlink / airbag_guard::phoenix):
+# rule (c) Chainlink proofs, and Hawkeye-verified attached cover.
+chainlink = ["airbag_guard/chainlink"]
+phoenix = ["airbag_guard/phoenix"]
+
+[dependencies]
+anchor-lang = { workspace = true }
+anchor-spl = { workspace = true }
+airbag_guard = { workspace = true }
+airbag_math = { workspace = true }
+pm_amm_cpi = { workspace = true }
+airbag_rungs = { workspace = true }
+airbag_vault = { workspace = true }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

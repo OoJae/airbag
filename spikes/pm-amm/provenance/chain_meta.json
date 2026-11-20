@@ -1,0 +1,44 @@
+{
+  "program_account": {
+    "context_slot": 471514870,
+    "owner": "BPFLoaderUpgradeab1e11111111111111111111111",
+    "executable": true,
+    "lamports": 1141440,
+    "data_len": 36,
+    "programdata_address": "4wBVEijk6s6F9NuYmTRxbMWPfAaFXRsNq54haAf88piF",
+    "programdata_address_derived": "4wBVEijk6s6F9NuYmTRxbMWPfAaFXRsNq54haAf88piF",
+    "programdata_derivation_matches": true
+  },
+  "programdata": {
+    "context_slot": 471514879,
+    "owner": "BPFLoaderUpgradeab1e11111111111111111111111",
+    "lamports": 7874878840,
+    "account_data_len": 1550045,
+    "tag": 3,
+    "last_deploy_slot": 457158853,
+    "upgrade_authority_option": 1,
+    "upgrade_authority": "2TBg1fasPKnBczbtJpvD6LmEUxNnCoigTDQHB3VnUpv7",
+    "elf_region_len": 1550000,
+    "sha256_elf_region_untrimmed": "5507fbf835bdaefd8c734b7852ad91723ca795e9e93c47a05186d1af5e2540a0",
+    "elf_header": {
+      "e_phoff": 64,
+      "e_shoff": 1512456,
+      "e_shentsize": 64,
+      "e_shnum": 9,
+      "e_phnum": 4
+    },
+    "elf_len_from_headers": 1513032,
+    "padding_after_elf": 36968,
+    "padding_all_zero": true,
+    "sha256_exact_elf": "cd12a8a7ec8a5b4e4654a17464b730086a31c864d5901ae5be43d63bb0b3a457",
+    "trailing_zero_trimmed_len": 1513017,
+    "sha256_trailing_zero_trimmed": "dab7aee15bab85789f0dadafb1a477629c81f4af71f58f32080c2ecdbef8b835"
+  },
+  "idl": {
+    "base": "2GBsnowWa9fGiTxje7JmK5EKn3mwTusm2KKFAfpMyU8H",
+    "base_bump": 251,
+    "idl_address": "73pAohgFoxntpymCCLhV1FbHkVgY5EcaFS1dK7maiTKW",
+    "context_slot": 471514968,
+    "exists": false
+  }
+}

@@ -1,0 +1,142 @@
+{
+ "generated_utc": "2026-11-19T23:29:44.312092Z",
+ "limit": 1000,
+ "feeds": [
+  {
+   "feed": "BTC/USD",
+   "push_program_label": "core",
+   "address": "4cSM2e6rvbGQUFiJbqytoVMi5GgghSMr8LwVrT9VPSPo",
+   "n_signatures": 1000,
+   "n_successful": 787,
+   "oldest_utc": "2026-11-18T13:59:14Z",
+   "newest_utc": "2026-11-19T23:06:25Z",
+   "span_hours": 33.12,
+   "tx_per_hour": 23.76,
+   "gap_s_ge2": {
+    "n": 696,
+    "median": 14.0,
+    "p90": 748,
+    "max": 1745
+   },
+   "n_gaps_lt2_s(redundant pushers)": 90,
+   "fee_payers_sample": {
+    "aFaP261KMeGv1mKuRX65bEsS5QHug69h5oQQZDLyh9y": 3,
+    "CGjkLAnScpYGcB9q77FcWXsj6DmuwGyvq95QovtSNf9k": 2,
+    "2kv6b4wmbF2ausJ3spLDzpNCei64NzCkHKQhyL2sQgWu": 1
+   }
+  },
+  {
+   "feed": "ETH/USD",
+   "push_program_label": "core",
+   "address": "42amVS4KgzR9rA28tkVYqVXjq9Qa8dcZQMbH5EYFX6XC",
+   "n_signatures": 1000,
+   "n_successful": 735,
+   "oldest_utc": "2026-11-18T12:41:48Z",
+   "newest_utc": "2026-11-19T23:06:25Z",
+   "span_hours": 34.41,
+   "tx_per_hour": 21.36,
+   "gap_s_ge2": {
+    "n": 580,
+    "median": 8.0,
+    "p90": 936,
+    "max": 3941
+   },
+   "n_gaps_lt2_s(redundant pushers)": 154,
+   "fee_payers_sample": {
+    "aFaP261KMeGv1mKuRX65bEsS5QHug69h5oQQZDLyh9y": 3,
+    "2kv6b4wmbF2ausJ3spLDzpNCei64NzCkHKQhyL2sQgWu": 2,
+    "7BRfnipeeiDX1mP3247jFurAHQuiBXXBMqRqErKtyvTx": 1
+   }
+  },
+  {
+   "feed": "SOL/USD",
+   "push_program_label": "core",
+   "address": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE",
+   "n_signatures": 1000,
+   "n_successful": 598,
+   "oldest_utc": "2026-11-19T23:19:20Z",
+   "newest_utc": "2026-11-19T23:29:58Z",
+   "span_hours": 0.177,
+   "tx_per_hour": 3374.29,
+   "gap_s_ge2": {
+    "n": 143,
+    "median": 3,
+    "p90": 5,
+    "max": 7
+   },
+   "n_gaps_lt2_s(redundant pushers)": 454,
+   "fee_payers_sample": {
+    "2FnhkLDG1gaqnDJroMRDRRPxKcKCVqpX3Kos8yrsTdku": 1,
+    "2c1GfFSvkCd6Q5djW6Dxo1BqAZsFFKCjhG8bqYWgKzNF": 1,
+    "GpTd7uByEMq3Uu9EXWxLVgxSGHdN4AxWET5GBZPJ7ya3": 1,
+    "3qsxcWyxTLY9TXabHPBBRbtmXRVhAFM5SWCuqVCNuuY1": 1,
+    "FUBVxWEmxHbm3H9TbLgEQQ6d8bvsdw4sgkNJysFeSLRG": 1,
+    "FHpcNSe6tb2n15bAdq4BkeYWGyZKFD7yLYrH92ng7wCT": 1
+   }
+  },
+  {
+   "feed": "BTC/USD",
+   "push_program_label": "pro_compatible",
+   "address": "APgzQGGdv2qCgBkX6aHVkrGePtBVDDg68GiqaM7rmtf5",
+   "n_signatures": 1000,
+   "n_successful": 792,
+   "oldest_utc": "2026-11-19T22:30:53Z",
+   "newest_utc": "2026-11-19T23:30:08Z",
+   "span_hours": 0.988,
+   "tx_per_hour": 802.03,
+   "gap_s_ge2": {
+    "n": 754,
+    "median": 5.0,
+    "p90": 5,
+    "max": 9
+   },
+   "n_gaps_lt2_s(redundant pushers)": 37,
+   "fee_payers_sample": {
+    "9F6ApEtzkHVdZXzsury6BYmyEh4pahDBxuhNLaGC6saC": 6
+   }
+  },
+  {
+   "feed": "ETH/USD",
+   "push_program_label": "pro_compatible",
+   "address": "7odryi4WfoMFHtv2eubdMgP1pqQMmdiXSK1N2tqZ2nRH",
+   "n_signatures": 1000,
+   "n_successful": 1000,
+   "oldest_utc": "2026-11-18T13:08:53Z",
+   "newest_utc": "2026-11-19T23:28:41Z",
+   "span_hours": 34.33,
+   "tx_per_hour": 29.13,
+   "gap_s_ge2": {
+    "n": 983,
+    "median": 70,
+    "p90": 243,
+    "max": 277
+   },
+   "n_gaps_lt2_s(redundant pushers)": 16,
+   "fee_payers_sample": {
+    "7ZMzV8fXCUoEFaHwAhnXvbMQab7ZiXBvkoqEgCA2hzJU": 3,
+    "4jHcKHTfb7XN6HaFTczERYRi7HRcHFaRT9ncgbJm8dZY": 3
+   }
+  },
+  {
+   "feed": "SOL/USD",
+   "push_program_label": "pro_compatible",
+   "address": "7AviUf9nL62mcxNbQGKm4nKDQnPjswo6c5MX4D57HmyE",
+   "n_signatures": 1000,
+   "n_successful": 916,
+   "oldest_utc": "2026-11-19T23:00:28Z",
+   "newest_utc": "2026-11-19T23:30:54Z",
+   "span_hours": 0.507,
+   "tx_per_hour": 1805.91,
+   "gap_s_ge2": {
+    "n": 414,
+    "median": 5.0,
+    "p90": 5,
+    "max": 6
+   },
+   "n_gaps_lt2_s(redundant pushers)": 501,
+   "fee_payers_sample": {
+    "9F6ApEtzkHVdZXzsury6BYmyEh4pahDBxuhNLaGC6saC": 6
+   }
+  }
+ ]
+}

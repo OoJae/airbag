@@ -1,0 +1,66 @@
+{
+  "derivation": "find_program_address([shard_id.to_le_bytes() (u16), feed_id (32 bytes)], push_program)",
+  "source": "pyth-crosschain@de5612d4a7a9f86de1a84308578c204184e8b767 target_chains/solana/programs/pyth-push-oracle/src/{lib.rs,sdk.rs}",
+  "targets": [
+    {
+      "feed": "BTC/USD",
+      "feed_id": "e62df6c8b4a85fe1a67db44dc12de5db330f7ac66b72dc658afedf0f4a415b43",
+      "push_program_label": "core",
+      "push_program": "pythWSnswVUd12oZpeFP8e9CVaEqJg25g1Vtc2biRsT",
+      "shard_id": 0,
+      "address": "4cSM2e6rvbGQUFiJbqytoVMi5GgghSMr8LwVrT9VPSPo",
+      "bump": 254,
+      "expected_owner": "rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ"
+    },
+    {
+      "feed": "ETH/USD",
+      "feed_id": "ff61491a931112ddf1bd8147cd1b641375f79f5825126d665480874634fd0ace",
+      "push_program_label": "core",
+      "push_program": "pythWSnswVUd12oZpeFP8e9CVaEqJg25g1Vtc2biRsT",
+      "shard_id": 0,
+      "address": "42amVS4KgzR9rA28tkVYqVXjq9Qa8dcZQMbH5EYFX6XC",
+      "bump": 255,
+      "expected_owner": "rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ"
+    },
+    {
+      "feed": "SOL/USD",
+      "feed_id": "ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d",
+      "push_program_label": "core",
+      "push_program": "pythWSnswVUd12oZpeFP8e9CVaEqJg25g1Vtc2biRsT",
+      "shard_id": 0,
+      "address": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE",
+      "bump": 252,
+      "expected_owner": "rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ"
+    },
+    {
+      "feed": "BTC/USD",
+      "feed_id": "e62df6c8b4a85fe1a67db44dc12de5db330f7ac66b72dc658afedf0f4a415b43",
+      "push_program_label": "pro_compatible",
+      "push_program": "pyt2F414BA6dPttK6RddPZUdHfapoBN24GL5wbrPCou",
+      "shard_id": 0,
+      "address": "APgzQGGdv2qCgBkX6aHVkrGePtBVDDg68GiqaM7rmtf5",
+      "bump": 253,
+      "expected_owner": "rec2HHDDnjLfj4kE7VyEtFA1HPGQLK33259532cRyHp"
+    },
+    {
+      "feed": "ETH/USD",
+      "feed_id": "ff61491a931112ddf1bd8147cd1b641375f79f5825126d665480874634fd0ace",
+      "push_program_label": "pro_compatible",
+      "push_program": "pyt2F414BA6dPttK6RddPZUdHfapoBN24GL5wbrPCou",
+      "shard_id": 0,
+      "address": "7odryi4WfoMFHtv2eubdMgP1pqQMmdiXSK1N2tqZ2nRH",
+      "bump": 255,
+      "expected_owner": "rec2HHDDnjLfj4kE7VyEtFA1HPGQLK33259532cRyHp"
+    },
+    {
+      "feed": "SOL/USD",
+      "feed_id": "ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d",
+      "push_program_label": "pro_compatible",
+      "push_program": "pyt2F414BA6dPttK6RddPZUdHfapoBN24GL5wbrPCou",
+      "shard_id": 0,
+      "address": "7AviUf9nL62mcxNbQGKm4nKDQnPjswo6c5MX4D57HmyE",
+      "bump": 253,
+      "expected_owner": "rec2HHDDnjLfj4kE7VyEtFA1HPGQLK33259532cRyHp"
+    }
+  ]
+}

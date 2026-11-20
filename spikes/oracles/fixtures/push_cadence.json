@@ -1,0 +1,784 @@
+{
+  "window": {
+    "snap1_unix": 1795130869.028,
+    "snap2_unix": 1795130941.04,
+    "seconds_apart": 72.012,
+    "snap1_utc": "2026-11-19T23:27:49.027847Z",
+    "snap2_utc": "2026-11-19T23:29:01.039540Z",
+    "poll_interval_s": 3.0
+  },
+  "summary": [
+    {
+      "feed": "BTC/USD",
+      "push_program_label": "core",
+      "address": "4cSM2e6rvbGQUFiJbqytoVMi5GgghSMr8LwVrT9VPSPo",
+      "snap1": {
+        "context_slot": 471519513,
+        "publish_time": 1795121501,
+        "age_s": 9368.028
+      },
+      "snap2": {
+        "context_slot": 471519849,
+        "publish_time": 1795121501,
+        "age_s": 9440.04
+      },
+      "distinct_updates_observed": 1,
+      "publish_time_gaps_s": [],
+      "prev_publish_time_minus_previous_observed_publish_time": []
+    },
+    {
+      "feed": "ETH/USD",
+      "push_program_label": "core",
+      "address": "42amVS4KgzR9rA28tkVYqVXjq9Qa8dcZQMbH5EYFX6XC",
+      "snap1": {
+        "context_slot": 471519513,
+        "publish_time": 1794920448,
+        "age_s": 210421.028
+      },
+      "snap2": {
+        "context_slot": 471519849,
+        "publish_time": 1794920448,
+        "age_s": 210493.04
+      },
+      "distinct_updates_observed": 1,
+      "publish_time_gaps_s": [],
+      "prev_publish_time_minus_previous_observed_publish_time": []
+    },
+    {
+      "feed": "SOL/USD",
+      "push_program_label": "core",
+      "address": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE",
+      "snap1": {
+        "context_slot": 471519513,
+        "publish_time": 1795130826,
+        "age_s": 43.028
+      },
+      "snap2": {
+        "context_slot": 471519849,
+        "publish_time": 1795130930,
+        "age_s": 11.04
+      },
+      "distinct_updates_observed": 3,
+      "publish_time_gaps_s": [
+        53,
+        51
+      ],
+      "prev_publish_time_minus_previous_observed_publish_time": [
+        52,
+        50
+      ]
+    },
+    {
+      "feed": "BTC/USD",
+      "push_program_label": "pro_compatible",
+      "address": "APgzQGGdv2qCgBkX6aHVkrGePtBVDDg68GiqaM7rmtf5",
+      "snap1": {
+        "context_slot": 471519513,
+        "publish_time": 1795130867,
+        "age_s": 2.028
+      },
+      "snap2": {
+        "context_slot": 471519849,
+        "publish_time": 1795130937,
+        "age_s": 4.04
+      },
+      "distinct_updates_observed": 15,
+      "publish_time_gaps_s": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "prev_publish_time_minus_previous_observed_publish_time": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "feed": "ETH/USD",
+      "push_program_label": "pro_compatible",
+      "address": "7odryi4WfoMFHtv2eubdMgP1pqQMmdiXSK1N2tqZ2nRH",
+      "snap1": {
+        "context_slot": 471519513,
+        "publish_time": 1795130637,
+        "age_s": 232.028
+      },
+      "snap2": {
+        "context_slot": 471519849,
+        "publish_time": 1795130892,
+        "age_s": 49.04
+      },
+      "distinct_updates_observed": 2,
+      "publish_time_gaps_s": [
+        255
+      ],
+      "prev_publish_time_minus_previous_observed_publish_time": [
+        254
+      ]
+    },
+    {
+      "feed": "SOL/USD",
+      "push_program_label": "pro_compatible",
+      "address": "7AviUf9nL62mcxNbQGKm4nKDQnPjswo6c5MX4D57HmyE",
+      "snap1": {
+        "context_slot": 471519513,
+        "publish_time": 1795130867,
+        "age_s": 2.028
+      },
+      "snap2": {
+        "context_slot": 471519849,
+        "publish_time": 1795130937,
+        "age_s": 4.04
+      },
+      "distinct_updates_observed": 15,
+      "publish_time_gaps_s": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "prev_publish_time_minus_previous_observed_publish_time": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ]
+    }
+  ],
+  "log": [
+    {
+      "observed_at_unix": 1795130869.028,
+      "observed_context_slot": 471519513,
+      "feed": "BTC/USD",
+      "push_program_label": "core",
+      "address": "4cSM2e6rvbGQUFiJbqytoVMi5GgghSMr8LwVrT9VPSPo",
+      "publish_time": 1795121501,
+      "prev_publish_time": 1795121500,
+      "price": 6214683118710,
+      "conf": 4006881290,
+      "exponent": -8,
+      "posted_slot": 471476143,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130869.028,
+      "observed_context_slot": 471519513,
+      "feed": "ETH/USD",
+      "push_program_label": "core",
+      "address": "42amVS4KgzR9rA28tkVYqVXjq9Qa8dcZQMbH5EYFX6XC",
+      "publish_time": 1794920448,
+      "prev_publish_time": 1794920447,
+      "price": 182137249087,
+      "conf": 150181949,
+      "exponent": -8,
+      "posted_slot": 470542873,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130869.028,
+      "observed_context_slot": 471519513,
+      "feed": "SOL/USD",
+      "push_program_label": "core",
+      "address": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE",
+      "publish_time": 1795130826,
+      "prev_publish_time": 1795130825,
+      "price": 7297353985,
+      "conf": 3116915,
+      "exponent": -8,
+      "posted_slot": 471519319,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130869.028,
+      "observed_context_slot": 471519513,
+      "feed": "BTC/USD",
+      "push_program_label": "pro_compatible",
+      "address": "APgzQGGdv2qCgBkX6aHVkrGePtBVDDg68GiqaM7rmtf5",
+      "publish_time": 1795130867,
+      "prev_publish_time": 1795130866,
+      "price": 6187785395797,
+      "conf": 4349604203,
+      "exponent": -8,
+      "posted_slot": 471519508,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130869.028,
+      "observed_context_slot": 471519513,
+      "feed": "ETH/USD",
+      "push_program_label": "pro_compatible",
+      "address": "7odryi4WfoMFHtv2eubdMgP1pqQMmdiXSK1N2tqZ2nRH",
+      "publish_time": 1795130637,
+      "prev_publish_time": 1795130636,
+      "price": 175268729133,
+      "conf": 147874409,
+      "exponent": -8,
+      "posted_slot": 471518503,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130869.028,
+      "observed_context_slot": 471519513,
+      "feed": "SOL/USD",
+      "push_program_label": "pro_compatible",
+      "address": "7AviUf9nL62mcxNbQGKm4nKDQnPjswo6c5MX4D57HmyE",
+      "publish_time": 1795130867,
+      "prev_publish_time": 1795130866,
+      "price": 7299424652,
+      "conf": 2988107,
+      "exponent": -8,
+      "posted_slot": 471519508,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130876.26,
+      "observed_context_slot": 471519544,
+      "feed": "BTC/USD",
+      "push_program_label": "pro_compatible",
+      "address": "APgzQGGdv2qCgBkX6aHVkrGePtBVDDg68GiqaM7rmtf5",
+      "publish_time": 1795130872,
+      "prev_publish_time": 1795130871,
+      "price": 6189253013469,
+      "conf": 4341986531,
+      "exponent": -8,
+      "posted_slot": 471519531,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130876.26,
+      "observed_context_slot": 471519544,
+      "feed": "SOL/USD",
+      "push_program_label": "pro_compatible",
+      "address": "7AviUf9nL62mcxNbQGKm4nKDQnPjswo6c5MX4D57HmyE",
+      "publish_time": 1795130872,
+      "prev_publish_time": 1795130871,
+      "price": 7300853980,
+      "conf": 2413908,
+      "exponent": -8,
+      "posted_slot": 471519531,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130879.936,
+      "observed_context_slot": 471519557,
+      "feed": "BTC/USD",
+      "push_program_label": "pro_compatible",
+      "address": "APgzQGGdv2qCgBkX6aHVkrGePtBVDDg68GiqaM7rmtf5",
+      "publish_time": 1795130877,
+      "prev_publish_time": 1795130876,
+      "price": 6189010630809,
+      "conf": 3844369191,
+      "exponent": -8,
+      "posted_slot": 471519553,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130879.936,
+      "observed_context_slot": 471519557,
+      "feed": "SOL/USD",
+      "push_program_label": "pro_compatible",
+      "address": "7AviUf9nL62mcxNbQGKm4nKDQnPjswo6c5MX4D57HmyE",
+      "publish_time": 1795130877,
+      "prev_publish_time": 1795130876,
+      "price": 7299854000,
+      "conf": 3492499,
+      "exponent": -8,
+      "posted_slot": 471519553,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130883.157,
+      "observed_context_slot": 471519573,
+      "feed": "SOL/USD",
+      "push_program_label": "core",
+      "address": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE",
+      "publish_time": 1795130879,
+      "prev_publish_time": 1795130878,
+      "price": 7299525924,
+      "conf": 3516506,
+      "exponent": -8,
+      "posted_slot": 471519565,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130886.372,
+      "observed_context_slot": 471519589,
+      "feed": "BTC/USD",
+      "push_program_label": "pro_compatible",
+      "address": "APgzQGGdv2qCgBkX6aHVkrGePtBVDDg68GiqaM7rmtf5",
+      "publish_time": 1795130882,
+      "prev_publish_time": 1795130881,
+      "price": 6188557885509,
+      "conf": 3887114491,
+      "exponent": -8,
+      "posted_slot": 471519576,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130886.372,
+      "observed_context_slot": 471519589,
+      "feed": "SOL/USD",
+      "push_program_label": "pro_compatible",
+      "address": "7AviUf9nL62mcxNbQGKm4nKDQnPjswo6c5MX4D57HmyE",
+      "publish_time": 1795130882,
+      "prev_publish_time": 1795130881,
+      "price": 7299800090,
+      "conf": 3242340,
+      "exponent": -8,
+      "posted_slot": 471519576,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130889.573,
+      "observed_context_slot": 471519605,
+      "feed": "BTC/USD",
+      "push_program_label": "pro_compatible",
+      "address": "APgzQGGdv2qCgBkX6aHVkrGePtBVDDg68GiqaM7rmtf5",
+      "publish_time": 1795130887,
+      "prev_publish_time": 1795130886,
+      "price": 6187859780468,
+      "conf": 4225219532,
+      "exponent": -8,
+      "posted_slot": 471519600,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130889.573,
+      "observed_context_slot": 471519605,
+      "feed": "SOL/USD",
+      "push_program_label": "pro_compatible",
+      "address": "7AviUf9nL62mcxNbQGKm4nKDQnPjswo6c5MX4D57HmyE",
+      "publish_time": 1795130887,
+      "prev_publish_time": 1795130886,
+      "price": 7299306295,
+      "conf": 3736135,
+      "exponent": -8,
+      "posted_slot": 471519600,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130896.653,
+      "observed_context_slot": 471519636,
+      "feed": "BTC/USD",
+      "push_program_label": "pro_compatible",
+      "address": "APgzQGGdv2qCgBkX6aHVkrGePtBVDDg68GiqaM7rmtf5",
+      "publish_time": 1795130892,
+      "prev_publish_time": 1795130891,
+      "price": 6187988950948,
+      "conf": 4096049052,
+      "exponent": -8,
+      "posted_slot": 471519622,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130896.653,
+      "observed_context_slot": 471519636,
+      "feed": "SOL/USD",
+      "push_program_label": "pro_compatible",
+      "address": "7AviUf9nL62mcxNbQGKm4nKDQnPjswo6c5MX4D57HmyE",
+      "publish_time": 1795130892,
+      "prev_publish_time": 1795130891,
+      "price": 7299838780,
+      "conf": 3203650,
+      "exponent": -8,
+      "posted_slot": 471519622,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130899.871,
+      "observed_context_slot": 471519652,
+      "feed": "BTC/USD",
+      "push_program_label": "pro_compatible",
+      "address": "APgzQGGdv2qCgBkX6aHVkrGePtBVDDg68GiqaM7rmtf5",
+      "publish_time": 1795130897,
+      "prev_publish_time": 1795130896,
+      "price": 6188602493020,
+      "conf": 4242506980,
+      "exponent": -8,
+      "posted_slot": 471519646,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130899.871,
+      "observed_context_slot": 471519652,
+      "feed": "SOL/USD",
+      "push_program_label": "pro_compatible",
+      "address": "7AviUf9nL62mcxNbQGKm4nKDQnPjswo6c5MX4D57HmyE",
+      "publish_time": 1795130897,
+      "prev_publish_time": 1795130896,
+      "price": 7299736142,
+      "conf": 3306288,
+      "exponent": -8,
+      "posted_slot": 471519646,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130906.293,
+      "observed_context_slot": 471519684,
+      "feed": "BTC/USD",
+      "push_program_label": "pro_compatible",
+      "address": "APgzQGGdv2qCgBkX6aHVkrGePtBVDDg68GiqaM7rmtf5",
+      "publish_time": 1795130902,
+      "prev_publish_time": 1795130901,
+      "price": 6188415693263,
+      "conf": 3293091784,
+      "exponent": -8,
+      "posted_slot": 471519670,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130906.293,
+      "observed_context_slot": 471519684,
+      "feed": "SOL/USD",
+      "push_program_label": "pro_compatible",
+      "address": "7AviUf9nL62mcxNbQGKm4nKDQnPjswo6c5MX4D57HmyE",
+      "publish_time": 1795130902,
+      "prev_publish_time": 1795130901,
+      "price": 7299772555,
+      "conf": 3269875,
+      "exponent": -8,
+      "posted_slot": 471519670,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130910.158,
+      "observed_context_slot": 471519702,
+      "feed": "BTC/USD",
+      "push_program_label": "pro_compatible",
+      "address": "APgzQGGdv2qCgBkX6aHVkrGePtBVDDg68GiqaM7rmtf5",
+      "publish_time": 1795130907,
+      "prev_publish_time": 1795130906,
+      "price": 6189446395388,
+      "conf": 4138604612,
+      "exponent": -8,
+      "posted_slot": 471519694,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130910.158,
+      "observed_context_slot": 471519702,
+      "feed": "ETH/USD",
+      "push_program_label": "pro_compatible",
+      "address": "7odryi4WfoMFHtv2eubdMgP1pqQMmdiXSK1N2tqZ2nRH",
+      "publish_time": 1795130892,
+      "prev_publish_time": 1795130891,
+      "price": 175211960893,
+      "conf": 151162797,
+      "exponent": -8,
+      "posted_slot": 471519688,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130910.158,
+      "observed_context_slot": 471519702,
+      "feed": "SOL/USD",
+      "push_program_label": "pro_compatible",
+      "address": "7AviUf9nL62mcxNbQGKm4nKDQnPjswo6c5MX4D57HmyE",
+      "publish_time": 1795130907,
+      "prev_publish_time": 1795130906,
+      "price": 7302202582,
+      "conf": 3838018,
+      "exponent": -8,
+      "posted_slot": 471519694,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130916.581,
+      "observed_context_slot": 471519733,
+      "feed": "BTC/USD",
+      "push_program_label": "pro_compatible",
+      "address": "APgzQGGdv2qCgBkX6aHVkrGePtBVDDg68GiqaM7rmtf5",
+      "publish_time": 1795130912,
+      "prev_publish_time": 1795130911,
+      "price": 6189983255917,
+      "conf": 4231744083,
+      "exponent": -8,
+      "posted_slot": 471519719,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130916.581,
+      "observed_context_slot": 471519733,
+      "feed": "SOL/USD",
+      "push_program_label": "pro_compatible",
+      "address": "7AviUf9nL62mcxNbQGKm4nKDQnPjswo6c5MX4D57HmyE",
+      "publish_time": 1795130912,
+      "prev_publish_time": 1795130911,
+      "price": 7304354633,
+      "conf": 3684747,
+      "exponent": -8,
+      "posted_slot": 471519719,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130919.788,
+      "observed_context_slot": 471519748,
+      "feed": "BTC/USD",
+      "push_program_label": "pro_compatible",
+      "address": "APgzQGGdv2qCgBkX6aHVkrGePtBVDDg68GiqaM7rmtf5",
+      "publish_time": 1795130917,
+      "prev_publish_time": 1795130916,
+      "price": 6190182794302,
+      "conf": 4212205698,
+      "exponent": -8,
+      "posted_slot": 471519743,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130919.788,
+      "observed_context_slot": 471519748,
+      "feed": "SOL/USD",
+      "push_program_label": "pro_compatible",
+      "address": "7AviUf9nL62mcxNbQGKm4nKDQnPjswo6c5MX4D57HmyE",
+      "publish_time": 1795130917,
+      "prev_publish_time": 1795130916,
+      "price": 7305000122,
+      "conf": 3039258,
+      "exponent": -8,
+      "posted_slot": 471519743,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130923.984,
+      "observed_context_slot": 471519768,
+      "feed": "BTC/USD",
+      "push_program_label": "pro_compatible",
+      "address": "APgzQGGdv2qCgBkX6aHVkrGePtBVDDg68GiqaM7rmtf5",
+      "publish_time": 1795130922,
+      "prev_publish_time": 1795130921,
+      "price": 6191441945487,
+      "conf": 3953054513,
+      "exponent": -8,
+      "posted_slot": 471519768,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130923.984,
+      "observed_context_slot": 471519768,
+      "feed": "SOL/USD",
+      "push_program_label": "pro_compatible",
+      "address": "7AviUf9nL62mcxNbQGKm4nKDQnPjswo6c5MX4D57HmyE",
+      "publish_time": 1795130922,
+      "prev_publish_time": 1795130921,
+      "price": 7306954799,
+      "conf": 2656801,
+      "exponent": -8,
+      "posted_slot": 471519768,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130930.446,
+      "observed_context_slot": 471519799,
+      "feed": "BTC/USD",
+      "push_program_label": "pro_compatible",
+      "address": "APgzQGGdv2qCgBkX6aHVkrGePtBVDDg68GiqaM7rmtf5",
+      "publish_time": 1795130927,
+      "prev_publish_time": 1795130926,
+      "price": 6191549482943,
+      "conf": 4245517057,
+      "exponent": -8,
+      "posted_slot": 471519791,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130930.446,
+      "observed_context_slot": 471519799,
+      "feed": "SOL/USD",
+      "push_program_label": "pro_compatible",
+      "address": "7AviUf9nL62mcxNbQGKm4nKDQnPjswo6c5MX4D57HmyE",
+      "publish_time": 1795130927,
+      "prev_publish_time": 1795130926,
+      "price": 7308000122,
+      "conf": 3037428,
+      "exponent": -8,
+      "posted_slot": 471519791,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130933.656,
+      "observed_context_slot": 471519815,
+      "feed": "SOL/USD",
+      "push_program_label": "core",
+      "address": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE",
+      "publish_time": 1795130930,
+      "prev_publish_time": 1795130929,
+      "price": 7308188821,
+      "conf": 2848729,
+      "exponent": -8,
+      "posted_slot": 471519804,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130933.656,
+      "observed_context_slot": 471519815,
+      "feed": "BTC/USD",
+      "push_program_label": "pro_compatible",
+      "address": "APgzQGGdv2qCgBkX6aHVkrGePtBVDDg68GiqaM7rmtf5",
+      "publish_time": 1795130932,
+      "prev_publish_time": 1795130931,
+      "price": 6191519285139,
+      "conf": 4275714861,
+      "exponent": -8,
+      "posted_slot": 471519815,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130933.656,
+      "observed_context_slot": 471519815,
+      "feed": "SOL/USD",
+      "push_program_label": "pro_compatible",
+      "address": "7AviUf9nL62mcxNbQGKm4nKDQnPjswo6c5MX4D57HmyE",
+      "publish_time": 1795130932,
+      "prev_publish_time": 1795130931,
+      "price": 7308205328,
+      "conf": 2832222,
+      "exponent": -8,
+      "posted_slot": 471519815,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130940.772,
+      "observed_context_slot": 471519847,
+      "feed": "BTC/USD",
+      "push_program_label": "pro_compatible",
+      "address": "APgzQGGdv2qCgBkX6aHVkrGePtBVDDg68GiqaM7rmtf5",
+      "publish_time": 1795130937,
+      "prev_publish_time": 1795130936,
+      "price": 6195378405653,
+      "conf": 3317144147,
+      "exponent": -8,
+      "posted_slot": 471519838,
+      "verification_level": {
+        "kind": "Full"
+      }
+    },
+    {
+      "observed_at_unix": 1795130940.772,
+      "observed_context_slot": 471519847,
+      "feed": "SOL/USD",
+      "push_program_label": "pro_compatible",
+      "address": "7AviUf9nL62mcxNbQGKm4nKDQnPjswo6c5MX4D57HmyE",
+      "publish_time": 1795130937,
+      "prev_publish_time": 1795130936,
+      "price": 7320436271,
+      "conf": 6018509,
+      "exponent": -8,
+      "posted_slot": 471519838,
+      "verification_level": {
+        "kind": "Full"
+      }
+    }
+  ]
+}
