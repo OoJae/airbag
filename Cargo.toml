@@ -1,8 +1,9 @@
 # Airbag workspace: three Anchor 1.x programs and their shared crates.
 #
 # Host builds and tests:   cargo check --workspace && cargo test --workspace
-# SBF builds (Agave 4.1.2, platform-tools v1.54, SBPF v0; docs/SBF_BUILD.md):
-#   anchor build --ignore-keys --tools-version v1.54 --arch v0
+# SBF builds (Agave 4.1.2, platform-tools v1.54, SBPF v0; docs/SBF_BUILD.md §2,
+# rustup-free):
+#   anchor build --ignore-keys --tools-version v1.54 --arch v0 --no-idl -- --no-rustup-override
 #
 # Everything outside the members below has its own build system or its own
 # Cargo `[workspace]` table (the P0 spikes pin litesvm 0.16.0 and must stay
@@ -17,6 +18,7 @@ members = [
     "crates/airbag_guard",
     "crates/pm_amm_cpi",
     "crates/airbag_math",
+    "crates/airbag_wasm",
 ]
 exclude = [
     "spikes",
@@ -53,6 +55,9 @@ anchor-spl = { version = "=1.2.2", default-features = false, features = [
 ] }
 # Same major version anchor-lang 1.2.2 uses for its solana-v3 cohort.
 solana-instructions-sysvar = "3"
+# sha256 of staged config/tables bytes (review P1-H1): the syscall on SBF, the
+# `sha2` crate on the host. Already in Cargo.lock through anchor-spl.
+solana-sha256-hasher = { version = "3.1", features = ["sha2"] }
 
 airbag_math = { path = "crates/airbag_math" }
 airbag_guard = { path = "crates/airbag_guard" }

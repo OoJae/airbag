@@ -1,0 +1,232 @@
+@import "tailwindcss";
+
+/*
+ * Airbag design tokens. Light = "paper", dark = "ink". One loud colour: barrier amber, used for
+ * barriers, touches and the primary action. Direction colours always ship with a word or arrow.
+ * Dark values are declared twice: for the OS setting (unless the viewer picked light) and for the
+ * explicit toggle.
+ */
+:root {
+  color-scheme: light;
+  --bg: #f3f1ea;
+  --surface: #fbfaf6;
+  --surface-2: #ebe8df;
+  --surface-3: #e2ded3;
+  --line: #d8d3c6;
+  --line-strong: #b9b2a2;
+  --ink: #15171b;
+  --ink-2: #3f434b;
+  --muted: #5f636b;
+  --accent: #f2a900;
+  --accent-soft: #fbe7b5;
+  --accent-ink: #855700;
+  --on-accent: #15171b;
+  --up: #0a7468;
+  --up-fill: #129c8d;
+  --up-soft: #d3eeea;
+  --down: #b3243c;
+  --down-fill: #dc4a62;
+  --down-soft: #f6dade;
+  --info: #2459c2;
+  --good: #1b7a2a;
+  --warn: #8f5d00;
+  --bad: #b42318;
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --series-3: #1baf7a;
+  --grid: #e2ded3;
+  --axis: #b9b2a2;
+  --shadow: 0 1px 0 rgb(21 23 27 / 0.04), 0 10px 30px -18px rgb(21 23 27 / 0.35);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0a0c0f;
+    --surface: #111419;
+    --surface-2: #181c22;
+    --surface-3: #20252d;
+    --line: #262b33;
+    --line-strong: #39404b;
+    --ink: #edebe5;
+    --ink-2: #c1c3c8;
+    --muted: #8f949d;
+    --accent: #ffbe2e;
+    --accent-soft: #3a2c0a;
+    --accent-ink: #ffcc5c;
+    --on-accent: #111214;
+    --up: #45d6c3;
+    --up-fill: #22b3a2;
+    --up-soft: #0f2d2a;
+    --down: #ff8095;
+    --down-fill: #e5566d;
+    --down-soft: #34151c;
+    --info: #7aa8ff;
+    --good: #4cc45a;
+    --warn: #f5b83d;
+    --bad: #ff6b5e;
+    --series-1: #3987e5;
+    --series-2: #d95926;
+    --series-3: #199e70;
+    --grid: #20252d;
+    --axis: #39404b;
+    --shadow: 0 1px 0 rgb(0 0 0 / 0.3), 0 16px 40px -20px rgb(0 0 0 / 0.8);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a0c0f;
+  --surface: #111419;
+  --surface-2: #181c22;
+  --surface-3: #20252d;
+  --line: #262b33;
+  --line-strong: #39404b;
+  --ink: #edebe5;
+  --ink-2: #c1c3c8;
+  --muted: #8f949d;
+  --accent: #ffbe2e;
+  --accent-soft: #3a2c0a;
+  --accent-ink: #ffcc5c;
+  --on-accent: #111214;
+  --up: #45d6c3;
+  --up-fill: #22b3a2;
+  --up-soft: #0f2d2a;
+  --down: #ff8095;
+  --down-fill: #e5566d;
+  --down-soft: #34151c;
+  --info: #7aa8ff;
+  --good: #4cc45a;
+  --warn: #f5b83d;
+  --bad: #ff6b5e;
+  --series-1: #3987e5;
+  --series-2: #d95926;
+  --series-3: #199e70;
+  --grid: #20252d;
+  --axis: #39404b;
+  --shadow: 0 1px 0 rgb(0 0 0 / 0.3), 0 16px 40px -20px rgb(0 0 0 / 0.8);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  --color-on-accent: var(--on-accent);
+  --color-up: var(--up);
+  --color-up-fill: var(--up-fill);
+  --color-up-soft: var(--up-soft);
+  --color-down: var(--down);
+  --color-down-fill: var(--down-fill);
+  --color-down-soft: var(--down-soft);
+  --color-info: var(--info);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --font-sans: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --shadow-card: var(--shadow);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01" 1;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  :focus-visible {
+    outline: 2px solid var(--info);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  ::selection {
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+}
+
+@layer utilities {
+  /* Numbers: monospace with tabular figures so columns align and digits do not jitter on ticks. */
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums slashed-zero;
+    font-feature-settings: "tnum" 1, "zero" 1;
+    letter-spacing: -0.01em;
+  }
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+  .barrier-rule {
+    background-image: repeating-linear-gradient(90deg, var(--accent) 0 10px, transparent 10px 16px);
+    height: 2px;
+  }
+  .grid-paper {
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 28px 28px;
+    background-position: -1px -1px;
+  }
+  .safe-bottom {
+    padding-bottom: calc(env(safe-area-inset-bottom) + 4.5rem);
+  }
+}
+
+/* Flash on a price change. Disabled for reduced motion. */
+@keyframes tick-up {
+  from { background-color: var(--up-soft); }
+  to { background-color: transparent; }
+}
+@keyframes tick-down {
+  from { background-color: var(--down-soft); }
+  to { background-color: transparent; }
+}
+.tick-up { animation: tick-up 900ms ease-out; }
+.tick-down { animation: tick-down 900ms ease-out; }
+
+@keyframes touch-pulse {
+  0% { transform: scale(1); opacity: 0.9; }
+  70% { transform: scale(2.4); opacity: 0; }
+  100% { opacity: 0; }
+}
+.touch-pulse { animation: touch-pulse 2.2s ease-out infinite; transform-origin: center; transform-box: fill-box; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tick-up, .tick-down, .touch-pulse { animation: none; }
+  * { scroll-behavior: auto !important; }
+}
+
+/* Rendered compliance documents (docs/compliance/*.md). */
+.prose-doc { color: var(--ink-2); line-height: 1.65; font-size: 0.97rem; }
+.prose-doc h1 { color: var(--ink); font-size: 1.9rem; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 1rem; }
+.prose-doc h2 { color: var(--ink); font-size: 1.25rem; font-weight: 650; margin: 2.2rem 0 0.7rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.prose-doc h3 { color: var(--ink); font-size: 1.05rem; font-weight: 650; margin: 1.5rem 0 0.5rem; }
+.prose-doc p { margin: 0.7rem 0; }
+.prose-doc ul, .prose-doc ol { margin: 0.6rem 0 0.6rem 1.3rem; }
+.prose-doc ul { list-style: disc; }
+.prose-doc ol { list-style: decimal; }
+.prose-doc li { margin: 0.25rem 0; }
+.prose-doc strong { color: var(--ink); font-weight: 650; }
+.prose-doc a { color: var(--info); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.prose-doc code { font-family: var(--font-mono); font-size: 0.86em; background: var(--surface-2); padding: 0.1em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+.prose-doc blockquote { border-left: 3px solid var(--accent); background: var(--accent-soft); color: var(--ink); padding: 0.6rem 0.9rem; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+.prose-doc blockquote p { margin: 0.2rem 0; }
+.prose-doc table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin: 1rem 0; display: block; overflow-x: auto; }
+.prose-doc th, .prose-doc td { border-bottom: 1px solid var(--line); padding: 0.5rem 0.6rem; text-align: left; vertical-align: top; min-width: 8rem; }
+.prose-doc th { color: var(--ink); font-weight: 650; background: var(--surface-2); }
+.prose-doc .doc-ref { border-bottom: 1px dotted var(--muted); }

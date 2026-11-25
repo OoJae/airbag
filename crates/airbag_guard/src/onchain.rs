@@ -133,6 +133,9 @@ pub enum GuardCode {
     FeeRateTooLow,
     #[msg("print is not the crossing print of the required grid point")]
     NotGridCrossing,
+    // appended by the deployment-hardening pass
+    #[msg("product-class cap exceeded (share of the reserve)")]
+    ClassCapExceeded,
 }
 
 impl From<GuardError> for GuardCode {
@@ -195,6 +198,7 @@ impl From<GuardError> for GuardCode {
             E::PremiumTooLow { .. } => GuardCode::PremiumTooLow,
             E::FeeRateTooLow => GuardCode::FeeRateTooLow,
             E::NotGridCrossing { .. } => GuardCode::NotGridCrossing,
+            E::ClassCapExceeded { .. } => GuardCode::ClassCapExceeded,
         }
     }
 }
@@ -386,6 +390,7 @@ mod tests {
         assert_eq!(GuardCode::PremiumTooLow as u32, 53);
         assert_eq!(GuardCode::FeeRateTooLow as u32, 54);
         assert_eq!(GuardCode::NotGridCrossing as u32, 55);
+        assert_eq!(GuardCode::ClassCapExceeded as u32, 56);
     }
 
     #[test]

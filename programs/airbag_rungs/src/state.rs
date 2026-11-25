@@ -10,10 +10,13 @@
 //! | `Fixing` | `["fixing", asset, end_ts LE]` | 5 checkpoints + fallback slot for every rung expiring at T |
 //! | `VolState` | `["vol", asset]` | EWMA variance from a permissionless sampler |
 //! | `Tables` | `["tables", version LE]` | timelocked path-multiplier, smile, margin, events |
+//! | `Stage` | `["stage", kind]` | staging buffer for a config (kind 0) or tables (kind 1) write that is larger than one packet (review P1-H1) |
 
 use anchor_lang::prelude::*;
 use airbag_guard::fixing::{CheckpointStatus, CheckpointView, FixingPolicy, TOTAL_SLOTS};
 use airbag_guard::pyth::OraclePolicy;
+
+pub use airbag_guard::caps::{CLASS_COVER, CLASS_LADDER, NUM_CLASSES};
 
 pub const MAX_ASSETS: usize = 4;
 
@@ -44,9 +47,23 @@ pub const PIN_HAWKEYE: usize = 5;
 pub const fn is_outage_pin(index: usize) -> bool {
     index <= PIN_WORMHOLE_PRO
 }
-/// Horizon and distance buckets of the tables.
+/// Horizon and k buckets of the tables (format v2, docs/TABLES.md "Format v2").
+/// k is the distance to the barrier in σ̂-sigmas, `|ln(S/B)| / (σ̂·√(τ/year))`.
 pub const NH: usize = 4;
-pub const ND: usize = 4;
+pub const NK: usize = 8;
+/// Tables classes of a rung, from its `end_ts` alone (`logic::rung_class`; V2.3):
+/// 0 other, 1 to-Monday (ends Monday 00:00 UTC). Not the caps classes
+/// (`CLASS_COVER` / `CLASS_LADDER`).
+pub const NCLASS: usize = 2;
+pub const CLASS_OTHER: u8 = 0;
+pub const CLASS_TO_MONDAY: u8 = 1;
+/// docs/TABLES.md V2.16: to-Monday only for a window `end_ts − created_at` of at most 8 d.
+pub const CLASS_WINDOW_MAX_S: i64 = 691_200;
+/// docs/TABLES.md V2.13: buys (and seeds and re-anchors) accept prints at most 8 s old and at
+/// most 2 s ahead of the chain clock (`validate_config` caps `buy_max_staleness_s`; the gates
+/// use `min(max_future_skew_s, BUY_MAX_FUTURE_SKEW_S)`).
+pub const MAX_BUY_STALENESS_S: i64 = 8;
+pub const BUY_MAX_FUTURE_SKEW_S: i64 = 2;
 /// Barrier directions in the tables: 0 down, 1 up. Up barriers need their own
 /// path multiplier: at an up touch the mirror rung is worth Φ(−v/2) < ½, and the
 /// GBM-implied m is 1.007–1.052 up versus 0.958–0.994 down (crates/airbag_math
@@ -131,9 +148,14 @@ pub struct PolicyParams {
 }
 
 impl PolicyParams {
-    /// PLAN.md values, with one deliberate change: buys accept prints up to
-    /// 5 s old (PLAN says 2 s) because the oracle spike measured publish →
-    /// on-chain latency of 2–4 s (NOTES.md §1.3); 2 s would reject most buys.
+    /// PLAN.md values, with two deliberate changes:
+    /// - buys accept prints up to 5 s old (PLAN says 2 s) because the oracle
+    ///   spike measured publish → on-chain latency of 2–4 s (NOTES.md §1.3);
+    ///   2 s would reject most buys;
+    /// - prints at most 10 s ahead of the chain clock are accepted (was 30 s),
+    ///   so the 30 s arm delay is strictly larger than the accepted clock skew
+    ///   (review P1-L6; `validate_config` requires `arm_delay_s >
+    ///   max_future_skew_s`).
     pub const DEFAULT: PolicyParams = PolicyParams {
         arm_delay_s: 30,
         proof_grace_s: 3_600,
@@ -141,7 +163,7 @@ impl PolicyParams {
         max_conf_bps_pair: 200,
         pair_min_sep_s: 1,
         pair_max_sep_s: 10,
-        max_future_skew_s: 30,
+        max_future_skew_s: 10,
         conf_k_num: 0,
         conf_k_den: 1,
         checkpoint_offsets_s: [0, 15, 30, 45, 60],
@@ -150,7 +172,7 @@ impl PolicyParams {
         challenge_window_s: 600,
         fallback_after_s: 72 * 3_600,
         min_fallback_checkpoints: 3,
-        buy_max_staleness_s: 5,
+        buy_max_staleness_s: 8,
         buy_max_conf_bps: 25,
         min_dstar_bps: 100,
         max_dstar_bps: 3_500,
@@ -310,6 +332,63 @@ impl Config {
     }
 }
 
+/// The claim terms of a rung, frozen when the rung is created (review P1-L1).
+///
+/// Proofs and expiries of the rung's claims read these, never the live config,
+/// so a timelocked config change applies to NEW rungs only: it cannot make an
+/// open claim unpayable (a longer arm delay, a shorter grace, a tighter conf
+/// cap, a lower rule-(a) budget or another feed). A buyer sees, at buy time,
+/// the terms that will pay the claim.
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, InitSpace, Default, Debug, PartialEq, Eq)]
+pub struct RungTerms {
+    pub arm_delay_s: i64,
+    pub proof_grace_s: i64,
+    pub max_conf_bps_single: u64,
+    pub max_conf_bps_pair: u64,
+    pub pair_min_sep_s: i64,
+    pub pair_max_sep_s: i64,
+    pub max_future_skew_s: i64,
+    pub conf_k_num: i64,
+    pub conf_k_den: i64,
+    /// Rule-(a) payout budget of the rung (the asset's size threshold).
+    pub size_threshold: u64,
+    pub pyth_feed_id: [u8; 32],
+    pub chainlink_stream_id: [u8; 32],
+}
+
+impl RungTerms {
+    pub fn new(policy: &PolicyParams, asset: &AssetConfig) -> RungTerms {
+        RungTerms {
+            arm_delay_s: policy.arm_delay_s,
+            proof_grace_s: policy.proof_grace_s,
+            max_conf_bps_single: policy.max_conf_bps_single,
+            max_conf_bps_pair: policy.max_conf_bps_pair,
+            pair_min_sep_s: policy.pair_min_sep_s,
+            pair_max_sep_s: policy.pair_max_sep_s,
+            max_future_skew_s: policy.max_future_skew_s,
+            conf_k_num: policy.conf_k_num,
+            conf_k_den: policy.conf_k_den,
+            size_threshold: asset.size_threshold,
+            pyth_feed_id: asset.pyth_feed_id,
+            chainlink_stream_id: asset.chainlink_stream_id,
+        }
+    }
+
+    pub fn oracle(&self) -> OraclePolicy {
+        OraclePolicy {
+            arm_delay_s: self.arm_delay_s,
+            proof_grace_s: self.proof_grace_s,
+            max_conf_bps_single: self.max_conf_bps_single,
+            max_conf_bps_pair: self.max_conf_bps_pair,
+            pair_min_sep_s: self.pair_min_sep_s,
+            pair_max_sep_s: self.pair_max_sep_s,
+            max_future_skew_s: self.max_future_skew_s,
+            conf_k_num: self.conf_k_num,
+            conf_k_den: self.conf_k_den,
+        }
+    }
+}
+
 #[account]
 #[derive(InitSpace)]
 pub struct Rung {
@@ -336,6 +415,11 @@ pub struct Rung {
     /// `Config.proof_extension_s` when the rung was created: the rung's proof
     /// deadline extends only by outage time accrued after that (review O4).
     pub extension_at_create: i64,
+    /// Product class: 0 cover (Phoenix / weekend windows), 1 ladder (Hit
+    /// Board). The vault caps each class at its share of the reserve.
+    pub class: u8,
+    /// Claim terms frozen at creation (review P1-L1).
+    pub terms: RungTerms,
 }
 
 impl Rung {
@@ -396,6 +480,10 @@ pub struct Fixing {
     pub settled_at: i64,
     pub rungs_resolved: u32,
     pub bump: u8,
+    /// The feeds this fixing settles on, frozen when its first rung is created
+    /// (review P1-L1: a later config cannot move existing rungs to another feed).
+    pub pyth_feed_id: [u8; 32],
+    pub chainlink_stream_id: [u8; 32],
 }
 
 impl Fixing {
@@ -447,17 +535,31 @@ pub struct EventWindow {
     pub addon_bps: u16,
 }
 
-#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, InitSpace, Debug, PartialEq, Eq)]
+/// Cells of one format-v2 grid: [asset][class][direction][horizon][k].
+pub const GRID_CELLS: usize = MAX_ASSETS * NCLASS * NDIR * NH * NK;
+
+/// Format v2 (docs/TABLES.md "Format v2", V2.1, V2.12): 3,264 B of Borsh.
+///
+/// The three 1,024-byte grids are boxed (heap), so deserialising `Tables` never
+/// holds two copies of them in one 4 KB SBF stack frame (the unboxed layout
+/// overflowed `Tables::try_deserialize_unchecked` by 448 B and `update_tables`
+/// by 2.8 KB). Borsh and the IDL treat `Box<T>` as `T`: the bytes, the account
+/// layout and the generated clients are those of the plain arrays.
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq)]
 pub struct TablesParams {
     pub ewma_half_life_s: i64,
     /// Upper bounds of the horizon buckets (seconds to expiry).
     pub horizon_bounds_s: [u64; NH],
-    /// Upper bounds of the distance buckets (|B/S − 1| in bps).
-    pub distance_bounds_bps: [u64; ND],
-    /// Empirical path multiplier m >= 1, × 1e4, by [asset][direction][horizon][distance].
-    pub path_mult_e4: [[[[u16; ND]; NH]; NDIR]; MAX_ASSETS],
-    /// Tail smile s > 0 for σ_eff = σ̂·s, × 1e4, by [asset][horizon][distance].
-    pub smile_e4: [[[[u16; ND]; NH]; NDIR]; MAX_ASSETS],
+    /// Upper bounds of the k buckets (k × 1e4; the last, 65,535, is a sentinel:
+    /// keys above the last bound fall in the last bucket anyway).
+    pub k_bounds_e4: [u16; NK],
+    /// Empirical path multiplier m >= 1, × 1e4, by [asset][class][direction][horizon][k].
+    // the spelled-out array keeps the IDL a plain nested array (a type alias would become a defined type)
+    #[allow(clippy::type_complexity)]
+    pub path_mult_e4: Box<[[[[[u16; NK]; NH]; NDIR]; NCLASS]; MAX_ASSETS]>,
+    /// Tail smile s > 0 for σ_eff = σ̂·s, × 1e4, by [asset][class][direction][horizon][k].
+    #[allow(clippy::type_complexity)]
+    pub smile_e4: Box<[[[[[u16; NK]; NH]; NDIR]; NCLASS]; MAX_ASSETS]>,
     /// Underwriting margin λ, bps.
     pub margin_bps: u16,
     /// Prover gas g, USDC base units.
@@ -465,6 +567,32 @@ pub struct TablesParams {
     /// Stale-pool band in z units × 1e4 (|z_pool − z_anchor| <= max_dz).
     pub max_dz_e4: u16,
     pub events: [EventWindow; MAX_EVENTS],
+    /// Horizon-boundary margin, bps of the boundary value: within it of a horizon
+    /// boundary, the larger entry of the two neighbouring buckets applies, so a
+    /// buyer cannot pick the second that lands in the cheaper bucket (review
+    /// P1-L4; `logic::table_entry`).
+    pub bucket_margin_bps: u16,
+    /// k-axis margin, bps of log-price: the k keys are taken with the print moved
+    /// this far toward and away from the barrier, and every k bucket in between
+    /// applies (the larger entry), so a buyer cannot pick the print that lands in
+    /// the cheaper bucket (V2.5, V2.13).
+    pub k_margin_lp_bps: u16,
+    /// The anchor grid's node points on the k axis (k × 1e4), one inside each k bucket (V2.12).
+    pub k_nodes_e4: [u16; NK],
+    /// The anchor grid's node points on the horizon axis (seconds), one inside each horizon bucket.
+    pub h_nodes_s: [u32; NH],
+    /// The pool anchor's smile at the node points, by [asset][class][direction][horizon][k]:
+    /// interpolated bilinearly in (τ, k) at the print's own key (`logic::anchor_smile`, V2.12).
+    #[allow(clippy::type_complexity)]
+    pub anchor_smile_e4: Box<[[[[[u16; NK]; NH]; NDIR]; NCLASS]; MAX_ASSETS]>,
+}
+
+/// Borsh size of `TablesParams` (fixed-size; `InitSpace` cannot see through `Box`).
+impl anchor_lang::Space for TablesParams {
+    const INIT_SPACE: usize = 8 + 8 * NH + 2 * NK + 2 * (2 * GRID_CELLS) + 2 + 8 + 2 + MAX_EVENTS * EventWindow::INIT_SPACE + 2 + 2
+        + 2 * NK
+        + 4 * NH
+        + 2 * GRID_CELLS;
 }
 
 #[account]
@@ -478,12 +606,69 @@ pub struct Tables {
     pub bump: u8,
 }
 
+/// Staging kinds (review P1-H1).
+pub const STAGE_KIND_CONFIG: u8 = 0;
+pub const STAGE_KIND_TABLES: u8 = 1;
+
+const fn max_usize(a: usize, b: usize) -> usize {
+    if a > b {
+        a
+    } else {
+        b
+    }
+}
+
+/// Bytes a stage can hold: the Borsh size of the larger of `ConfigParams`
+/// (1,237 B) and `TablesParams` (3,264 B). Both are fixed-size, so their Borsh size is
+/// their `INIT_SPACE`.
+pub const STAGE_CAPACITY: usize = max_usize(ConfigParams::INIT_SPACE, TablesParams::INIT_SPACE);
+
+/// Largest chunk one `stage_write` accepts. Chosen so that every chunk the
+/// program accepts also fits a Squads v4 `vault_transaction_create` wrapping it
+/// in one 1,232-byte packet, with a priority fee and a compute-unit limit
+/// (tests/litesvm/src/squads.rs computes the wire size from the Squads v4
+/// layout; docs/CU_TABLE.md §4).
+pub const STAGE_CHUNK_MAX: usize = 620;
+
+/// The Borsh length of the staged object of `kind`, or `None` for an unknown kind.
+pub const fn stage_len(kind: u8) -> Option<usize> {
+    match kind {
+        STAGE_KIND_CONFIG => Some(ConfigParams::INIT_SPACE),
+        STAGE_KIND_TABLES => Some(TablesParams::INIT_SPACE),
+        _ => None,
+    }
+}
+
+/// A staged config or tables write (`["stage", kind]`, review P1-H1).
+///
+/// `ConfigParams` is 1,237 B of Borsh, more than a whole 1,232 B packet, so it
+/// can never be an instruction argument. It is written here in chunks
+/// (`stage_write`), then consumed whole by `initialize_config`,
+/// `propose_config` or `update_tables`, each of which names the sha256 of the
+/// bytes it expects. The writer is fixed per session: the program's upgrade
+/// authority for the config before `initialize_config`, the admin afterwards.
+/// A write at offset 0 starts a new session (zero-filled).
+#[account]
+pub struct Stage {
+    pub kind: u8,
+    /// Who opened the current session (default = no session).
+    pub writer: Pubkey,
+    /// Exactly `stage_len(kind)` bytes during a session, empty otherwise.
+    pub bytes: Vec<u8>,
+    pub bump: u8,
+}
+
+impl Stage {
+    pub const SPACE: usize = 1 + 32 + 4 + STAGE_CAPACITY + 1;
+}
+
 // Compile-time size bounds. Borsh materialises accounts on the 4 KB SBF stack
 // during validation, so the hot accounts must stay small (the queued config
 // lives in `PendingConfig` for this reason; docs/ARCHITECTURE.md §3).
 const _: () = assert!(8 + Config::INIT_SPACE < 1_400);
 const _: () = assert!(8 + PendingConfig::INIT_SPACE < 1_400);
 const _: () = assert!(8 + Fixing::INIT_SPACE < 800);
-const _: () = assert!(8 + Tables::INIT_SPACE < 800);
-const _: () = assert!(8 + Rung::INIT_SPACE < 300);
+const _: () = assert!(8 + Tables::INIT_SPACE < 4_000);
+const _: () = assert!(8 + Rung::INIT_SPACE < 400);
+const _: () = assert!(STAGE_CAPACITY >= ConfigParams::INIT_SPACE && STAGE_CAPACITY >= TablesParams::INIT_SPACE);
 const _: () = assert!(8 + PendingRepin::INIT_SPACE < 400);

@@ -1,0 +1,243 @@
+{
+ "about": "GET https://perp-api.phoenix.trade/v1/trader/state/HSAxeaos35XJAAeua67Bdw3rnSCecPziCokXSGWR4fQD, one read-only request on 2026-11-24 (the spike's sample trader; public data). The trader had no open position that day, so margin.positions is empty.",
+ "response": {
+  "authority": "HSAxeaos35XJAAeua67Bdw3rnSCecPziCokXSGWR4fQD",
+  "traderPdaIndex": 0,
+  "slot": 473510591,
+  "slotIndex": 269,
+  "snapshot": {
+   "version": 1,
+   "capabilities": {
+    "flags": 62,
+    "state": "cold",
+    "capabilities": {
+     "placeLimitOrder": {
+      "immediate": false,
+      "viaColdActivation": true
+     },
+     "placeMarketOrder": {
+      "immediate": true
+     },
+     "riskIncreasingTrade": {
+      "immediate": true
+     },
+     "riskReducingTrade": {
+      "immediate": true
+     },
+     "depositCollateral": {
+      "immediate": true
+     },
+     "withdrawCollateral": {
+      "immediate": true
+     }
+    }
+   },
+   "makerFeeOverrideMultiplier": 0.9,
+   "takerFeeOverrideMultiplier": 0.9,
+   "subaccounts": [
+    {
+     "subaccountIndex": 0,
+     "sequence": 0,
+     "collateral": "53025133",
+     "spotCollaterals": [
+      {
+       "assetIndex": 4294901760,
+       "symbol": "SOL",
+       "balance": "0",
+       "decimals": 9,
+       "maxBalance": "1000000000000"
+      }
+     ],
+     "lockedDeposit": {
+      "lockedQuoteLots": "0",
+      "consumedQuoteLots": "0"
+     },
+     "escrowRequests": [
+      {
+       "sequenceNumber": "4",
+       "senderAuthority": "3YEzhoty9QzpeMrP1stVVmTjJw4Ef3druJK29X4Bk7FH",
+       "senderPdaIndex": 0,
+       "senderSubaccountIndex": 0,
+       "expirationOffset": null,
+       "initialSlot": "471831602",
+       "expirationSlot": null,
+       "actions": [
+        {
+         "kind": "cash",
+         "amount": "87676"
+        }
+       ]
+      }
+     ],
+     "cooldownStatus": {
+      "lastDepositSlot": 468741830,
+      "cooldownPeriodInSlots": 0
+     },
+     "margin": {
+      "effectiveCollateral": {
+       "value": 53025133,
+       "decimals": 6,
+       "ui": "53.025133"
+      },
+      "effectiveCollateralForWithdrawals": {
+       "value": 53025133,
+       "decimals": 6,
+       "ui": "53.025133"
+      },
+      "withdrawableQuoteCollateral": {
+       "value": 53025133,
+       "decimals": 6,
+       "ui": "53.025133"
+      },
+      "lockedDepositRemaining": {
+       "value": 0,
+       "decimals": 6,
+       "ui": "0.000000"
+      },
+      "unrealizedPnl": {
+       "value": 0,
+       "decimals": 6,
+       "ui": "0.000000"
+      },
+      "discountedUnrealizedPnl": {
+       "value": 0,
+       "decimals": 6,
+       "ui": "0.000000"
+      },
+      "unsettledFundingOwed": {
+       "value": 0,
+       "decimals": 6,
+       "ui": "0.000000"
+      },
+      "accumulatedFunding": {
+       "value": 0,
+       "decimals": 6,
+       "ui": "0.000000"
+      },
+      "portfolioValue": {
+       "value": 53025133,
+       "decimals": 6,
+       "ui": "53.025133"
+      },
+      "maintenanceMargin": {
+       "value": 0,
+       "decimals": 6,
+       "ui": "0.000000"
+      },
+      "cancelMargin": {
+       "value": 0,
+       "decimals": 6,
+       "ui": "0.000000"
+      },
+      "initialMargin": {
+       "value": 0,
+       "decimals": 6,
+       "ui": "0.000000"
+      },
+      "initialMarginForWithdrawals": {
+       "value": 0,
+       "decimals": 6,
+       "ui": "0.000000"
+      },
+      "riskState": "healthy",
+      "riskTier": "safe",
+      "positions": {}
+     }
+    },
+    {
+     "subaccountIndex": 1,
+     "sequence": 0,
+     "collateral": "0",
+     "spotCollaterals": [
+      {
+       "assetIndex": 4294901760,
+       "symbol": "SOL",
+       "balance": "0",
+       "decimals": 9,
+       "maxBalance": "1000000000000"
+      }
+     ],
+     "lockedDeposit": {
+      "lockedQuoteLots": "0",
+      "consumedQuoteLots": "0"
+     },
+     "escrowRequests": [],
+     "cooldownStatus": {
+      "lastDepositSlot": 468741830,
+      "cooldownPeriodInSlots": 0
+     },
+     "margin": {
+      "effectiveCollateral": {
+       "value": 0,
+       "decimals": 6,
+       "ui": "0.000000"
+      },
+      "effectiveCollateralForWithdrawals": {
+       "value": 0,
+       "decimals": 6,
+       "ui": "0.000000"
+      },
+      "withdrawableQuoteCollateral": {
+       "value": 0,
+       "decimals": 6,
+       "ui": "0.000000"
+      },
+      "lockedDepositRemaining": {
+       "value": 0,
+       "decimals": 6,
+       "ui": "0.000000"
+      },
+      "unrealizedPnl": {
+       "value": 0,
+       "decimals": 6,
+       "ui": "0.000000"
+      },
+      "discountedUnrealizedPnl": {
+       "value": 0,
+       "decimals": 6,
+       "ui": "0.000000"
+      },
+      "unsettledFundingOwed": {
+       "value": 0,
+       "decimals": 6,
+       "ui": "0.000000"
+      },
+      "accumulatedFunding": {
+       "value": 0,
+       "decimals": 6,
+       "ui": "0.000000"
+      },
+      "portfolioValue": {
+       "value": 0,
+       "decimals": 6,
+       "ui": "0.000000"
+      },
+      "maintenanceMargin": {
+       "value": 0,
+       "decimals": 6,
+       "ui": "0.000000"
+      },
+      "cancelMargin": {
+       "value": 0,
+       "decimals": 6,
+       "ui": "0.000000"
+      },
+      "initialMargin": {
+       "value": 0,
+       "decimals": 6,
+       "ui": "0.000000"
+      },
+      "initialMarginForWithdrawals": {
+       "value": 0,
+       "decimals": 6,
+       "ui": "0.000000"
+      },
+      "riskState": "zeroCollateralNoPositions",
+      "riskTier": "safe",
+      "positions": {}
+     }
+    }
+   ]
+  }
+ }
+}

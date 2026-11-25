@@ -1,0 +1,2 @@
+# the example is committed; the generated .env.mainnet never is (root .gitignore: .env.*)
+!.env.mainnet.example

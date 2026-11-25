@@ -307,10 +307,11 @@ impl World {
         evidence_publish_time: i64,
         label: &str,
     ) -> (TxReport, u32) {
-        let cfg: airbag_rungs::Config = self.read(&self.k.config);
+        let rung: airbag_rungs::Rung = self.read(&r.rung);
         let t: airbag_rungs::Tables = self.read(&Keys::tables(TABLES_V));
         let e: RungEscrow = self.read(&r.escrow);
-        let threshold = cfg.params.assets[r.asset as usize].size_threshold;
+        // P1-L1: the rung's frozen terms, as the program reads them
+        let (threshold, arm_delay) = (rung.terms.size_threshold, rung.terms.arm_delay_s);
         let ev = airbag_guard::pyth::TouchEvidence {
             rule,
             earliest_publish_time: evidence_publish_time,
@@ -324,7 +325,7 @@ impl World {
         let mut status: Vec<ClaimStatus> = l.claims.iter().map(|c| c.status).collect();
         let mut pays: Vec<usize> = Vec::new();
         for &i in batch {
-            if let Some(n) = airbag_claims::logic::claim_payable(status[i] as u8, l.claims[i].t0, l.claims[i].cover, &ev, cfg.params.policy.arm_delay_s, threshold, single) {
+            if let Some(n) = airbag_claims::logic::claim_payable(status[i] as u8, l.claims[i].t0, l.claims[i].cover, &ev, arm_delay, threshold, single) {
                 single = n;
                 status[i] = ClaimStatus::Paid;
                 pays.push(i);

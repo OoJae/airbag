@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "cluster": "mainnet",
+  "status": "not-deployed",
+  "note": "Airbag is not deployed on mainnet (owner decision pending; docs/MAINNET.md). Prices come from the Pyth Pro-compatible push accounts owned by rec2HHDD, updated about every 5 s (spikes/oracles/NOTES.md §0.4 and the §1.2 table), so the ticker and Radar work before deployment.",
+  "programs": null,
+  "usdcMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "collateral": {
+    "symbol": "USDC",
+    "decimals": 6,
+    "test": false
+  },
+  "pins": {
+    "pmAmmSlot": 457158853,
+    "pmAmmElfSha256": "cd12a8a7ec8a5b4e4654a17464b730086a31c864d5901ae5be43d63bb0b3a457",
+    "pins": [
+      {
+        "name": "pythReceiverCore",
+        "program": "rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ",
+        "programData": "96QrNCjmh32H9quY9DX4NEH81nECVsbkATBDZeoVbvLV",
+        "slot": 327047637
+      },
+      {
+        "name": "pythReceiverPro",
+        "program": "rec2HHDDnjLfj4kE7VyEtFA1HPGQLK33259532cRyHp",
+        "programData": "3UV7w2yTaqVcUAbWm1KUXdcE1Ziw8CfyyCpZvhKFkPfX",
+        "slot": 417825260
+      },
+      {
+        "name": "wormholeCore",
+        "program": "HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ",
+        "programData": "CmumsQAU6TvqW2VLFVySBjQYKqKDeUPMBVdrxJ2YoK1",
+        "slot": 441901675
+      },
+      {
+        "name": "wormholePro",
+        "program": "HDw2E7P8X1SkCyjvoGsfBGAVUutKcj874bXjHrpVYrVL",
+        "programData": "9hLWdeVhSG9ufuQFA5d6zUoZ6qXoMRWrS8i4HGFHnR1x",
+        "slot": 417825233
+      },
+      {
+        "name": "chainlinkVerifier",
+        "program": "Gt9S41PtjR58CbG9JhJ3J6vxesqrNAswbWYbLNTMZA3c",
+        "programData": "ARpB7g1R3hsySq5rYg4ApH5r9UMCpgAUdeWGcv9XSNwd",
+        "slot": 306675177
+      },
+      {
+        "name": "hawkeye",
+        "program": "RiSeVw3ZjNfsaXPRb4mgaqYaEEt41pNNJoDvVh7pgQj",
+        "programData": "Gv1WgG864CQqF5vedJVbpnhpRpRbTW1A7SyARzSw9B4Y",
+        "slot": 466314629
+      }
+    ],
+    "checkedAt": "2026-11-25T14:03:14.597Z",
+    "checkedRpc": "https://api.mainnet-beta.solana.com"
+  },
+  "printAccounts": {
+    "BTC": "APgzQGGdv2qCgBkX6aHVkrGePtBVDDg68GiqaM7rmtf5",
+    "SOL": "7AviUf9nL62mcxNbQGKm4nKDQnPjswo6c5MX4D57HmyE",
+    "ETH": "7odryi4WfoMFHtv2eubdMgP1pqQMmdiXSK1N2tqZ2nRH"
+  },
+  "features": {
+    "attachedCover": false,
+    "nativeCatch": false,
+    "openAndAirbag": false
+  },
+  "flightBuilder": null,
+  "approval": {
+    "ownerApproved": false,
+    "scope": [],
+    "fundingConfirmed": false,
+    "note": "Edited by the owner only (the CLI never writes this block). `airbag mainnet` sends nothing until ownerApproved is true, by and at are set, scope lists the step (bootstrap, canary, open-sales, wind-down) and, for bootstrap, fundingConfirmed is true. docs/MAINNET.md 'Owner gates'."
+  },
+  "canary": {
+    "status": "not-run"
+  },
+  "rpcUrl": "https://api.mainnet-beta.solana.com",
+  "updatedAt": "2026-11-25T14:03:14.604Z"
+}

@@ -51,4 +51,10 @@ pub enum ClaimsError {
     // Appended by the P1 correctness pass.
     #[msg("no Pyth receiver stack is fully pinned; claims cannot expire while proofs are impossible")]
     NoPinnedOracleStack,
+    // Appended by the deployment-hardening pass.
+    #[msg("too many claims in one prove_touch batch")]
+    BatchTooLarge,
+    // Appended by the tables hardening (docs/TABLES.md V2.15).
+    #[msg("up rung where a larger smile lowers D*; refused (fail closed)")]
+    SmileNotMonotone,
 }

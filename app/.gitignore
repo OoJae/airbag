@@ -1,0 +1,18 @@
+# app-local build outputs (the repo root ignores node_modules/ and .next/)
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+.env*.local
+# local screenshots from visual checks
+.shots/
+
+# Rust build output of the browser print verifier
+verifier/target/
+
+# the root .gitignore excludes .env.*; the example has no secrets and documents every variable
+!.env.example
+
+# copied from clients/ts/wasm by scripts/sync-assets.mjs on every dev/build/test
+public/wasm/airbag_wasm.wasm
+public/wasm/engine.json

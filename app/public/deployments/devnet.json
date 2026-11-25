@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "cluster": "devnet",
+  "status": "not-deployed",
+  "note": "Airbag is not deployed on devnet yet: docs/DEVNET.md is the runbook (`airbag devnet bootstrap` sets status to deployed). Collateral on devnet is the team's test token dUSDC, not USDC. Phoenix is mainnet-only (spikes/phoenix/NOTES.md), so attached cover and Open + Airbag never run on devnet.",
+  "programs": null,
+  "usdcMint": "462PL8K77RC7wYp3ehkNeDF7qxkGVp59uVfxJXCipqkj",
+  "collateral": {
+    "symbol": "dUSDC",
+    "decimals": 6,
+    "test": true
+  },
+  "pins": {
+    "pmAmmSlot": 511269300,
+    "pmAmmElfSha256": "cd12a8a7ec8a5b4e4654a17464b730086a31c864d5901ae5be43d63bb0b3a457",
+    "pins": [
+      {
+        "name": "pythReceiverCore",
+        "program": "rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ",
+        "programData": "96QrNCjmh32H9quY9DX4NEH81nECVsbkATBDZeoVbvLV",
+        "slot": 491006444
+      },
+      {
+        "name": "pythReceiverPro",
+        "program": "rec2HHDDnjLfj4kE7VyEtFA1HPGQLK33259532cRyHp",
+        "programData": "3UV7w2yTaqVcUAbWm1KUXdcE1Ziw8CfyyCpZvhKFkPfX",
+        "slot": 460336311
+      },
+      {
+        "name": "wormholeCore",
+        "program": "HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ",
+        "programData": "CmumsQAU6TvqW2VLFVySBjQYKqKDeUPMBVdrxJ2YoK1",
+        "slot": 487852630
+      },
+      {
+        "name": "wormholePro",
+        "program": "HDw2E7P8X1SkCyjvoGsfBGAVUutKcj874bXjHrpVYrVL",
+        "programData": "9hLWdeVhSG9ufuQFA5d6zUoZ6qXoMRWrS8i4HGFHnR1x",
+        "slot": 460336290
+      },
+      {
+        "name": "chainlinkVerifier",
+        "program": "Gt9S41PtjR58CbG9JhJ3J6vxesqrNAswbWYbLNTMZA3c",
+        "programData": "ARpB7g1R3hsySq5rYg4ApH5r9UMCpgAUdeWGcv9XSNwd",
+        "slot": 521546378,
+        "note": "ELF differs from the mainnet dump (sha256 b803586b4885…); accepted: rule (c) is compiled out of the deploy build"
+      },
+      {
+        "name": "hawkeye",
+        "program": "RiSeVw3ZjNfsaXPRb4mgaqYaEEt41pNNJoDvVh7pgQj",
+        "programData": "Gv1WgG864CQqF5vedJVbpnhpRpRbTW1A7SyARzSw9B4Y",
+        "slot": 466314629,
+        "note": "absent on this cluster; pinned at the mainnet slot 466314629 (checked only by attached buys, compiled out of the deploy build)"
+      }
+    ],
+    "checkedAt": "2026-11-25T07:49:55.049Z",
+    "checkedRpc": "https://api.devnet.solana.com"
+  },
+  "printAccounts": {
+    "BTC": "CEMxmjwwYGyXifFxL5m1UNhdxGfnvKpHkJrNSzHokyqk",
+    "SOL": "2NikF4DipQfVsttuCjL7nEd3DMYchBtNXUhUEEnnQ5jq"
+  },
+  "features": {
+    "attachedCover": false,
+    "nativeCatch": false,
+    "openAndAirbag": false
+  },
+  "flightBuilder": null,
+  "roles": {
+    "deployer": "7Q7SS3iK4kHntKraXRQWX9zuHDspbzHwEDeRTL4vo29h",
+    "admin": "7EmxcMsuCSg5NHBVu2Cwz2Zo8uJeyYbGuLyv62SHiXY7",
+    "guardian": "CRji66F12vF36bbDzNZuhqEfrur6oP8yTJU1u6WEKpo",
+    "factory": "Gtg1n4r7tZEtQSetph4oSWpimRM326PDK2at7hrtatAE",
+    "keeper": "GF3SYkiBZMeJf7zN4y3TdUuy2Bp7bTsn8P2PkyPaRcpA",
+    "treasury": "BxjwF8L4wfJ4dHgRGGSJU7aCVcFaYhx8rstfBUgdXBv7",
+    "prover": "54o6PpQYYWNWNyWuXFMKqGzchdfmQJDSo1BouR3b8LdP",
+    "pusher": "EWGK67rxrWyXXXSUC52Ks21DnFGTVsDeuCNH4RDdA9VH"
+  },
+  "rpcUrl": "https://api.devnet.solana.com",
+  "updatedAt": "2026-11-25T07:49:55.056Z"
+}

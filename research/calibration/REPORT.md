@@ -376,3 +376,6 @@ See the plan_changes field of this report.
 - out/pyth_access.json, out/venue_wicks.json
 - out/summary.md, out/key_tables.md (generated)
 - data/ (gitignored)
+- onchain_fit.py → out/onchain_fit.json, to_tables.py, tablespec.py, tests/test_to_tables.py: the same estimators re-run at the on-chain `TablesParams` keys and the generator of the on-chain tables (format v2: `tables/launch-v2.json`; added 2026-11-25; docs/TABLES.md)
+- format_study.py → out/format_study.json, FORMAT_STUDY.md: overprice of candidate on-chain table formats (measurement only)
+- c8.py (the format-v2 cell fitter and validation harness), golden_v2.py + golden_v2_engine.mjs → tables/launch-v2.golden.json: format v2 (docs/TABLES.md "Format v2")

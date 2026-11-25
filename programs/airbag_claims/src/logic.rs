@@ -27,6 +27,14 @@ pub struct BuyArgs {
     pub attached: bool,
 }
 
+/// Most `(claim, owner_usdc)` pairs one `prove_touch` takes. A paid claim
+/// allocates no heap any more (`prove.rs`, `PayCpi`), so the binding limit
+/// today is the 64-account lock limit (23 fixed keys + 2 per claim: 20 claims
+/// with distinct owners). This cap keeps a batch inside the 1.4M CU budget
+/// (≈ 25–31K CU per payout) should the lock limit be raised, and makes the
+/// bound explicit for provers.
+pub const MAX_PROVE_BATCH: usize = 32;
+
 /// Time gates of a sale (PLAN.md "Sales conditions" and "Locks").
 pub fn check_sale_window(now: i64, t_end: i64, min_time_to_expiry_s: i64, final_lock_s: i64, event_locked: bool) -> core::result::Result<(), ClaimsError> {
     let left = t_end.saturating_sub(now);

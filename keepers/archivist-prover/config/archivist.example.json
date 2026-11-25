@@ -1,0 +1,46 @@
+{
+  "$comment": "archivist-prover keeper config (values here are defaults; the environment overrides them, CLI flags override both). Keys live outside the repo or under a git-ignored path.",
+  "cluster": "localnet",
+  "rpcUrl": "http://127.0.0.1:8899",
+  "programIds": "../../scripts/localnet/.state/program-ids.json",
+  "assets": [
+    "BTC",
+    "SOL"
+  ],
+  "stateDir": ".state",
+  "metricsPort": 9464,
+  "logLevel": "info",
+  "priorityFeeMicroLamports": 0,
+  "keys": {
+    "payer": ".state/keys/prover.json"
+  },
+  "prices": {
+    "printRpcUrl": "https://api.mainnet-beta.solana.com",
+    "hermesStream": true,
+    "scrape": {
+      "enabled": true,
+      "everyS": 20,
+      "limitPerProgram": 8,
+      "delayMs": 250
+    },
+    "push": {
+      "enabled": true,
+      "everyS": 3
+    },
+    "chainlink": {
+      "enabled": false
+    },
+    "alarmGapS": 15
+  },
+  "closeout": {
+    "enabled": true,
+    "idleS": 600,
+    "everyS": 60,
+    "maxPerPass": 4
+  },
+  "archivist": {
+    "tickMs": 2000,
+    "bounty": true,
+    "prewarmTables": true
+  }
+}

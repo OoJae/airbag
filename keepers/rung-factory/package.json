@@ -1,0 +1,46 @@
+{
+  "name": "@airbag/rung-factory",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Airbag rung-factory keeper: the grid schedule (Recoverable-first / Balanced / Traction presets), create + seed (seed checked against the oracle anchor), the in-order volatility sampler, re-anchoring from residual inventory with crash priority and dry powder, accrue bundling, event/final locks, final_lock + collect + fee sweeps, and the permissionless breakers.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "bin": {
+    "rung-factory": "./dist/main.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "config",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "start": "node dist/main.js run",
+    "dry-run": "node dist/main.js once --dry-run",
+    "smoke:localnet": "node scripts/smoke-localnet.mjs"
+  },
+  "dependencies": {
+    "@airbag/archivist-prover": "workspace:*",
+    "@airbag/sdk": "workspace:*",
+    "@solana-program/token": "0.18.0",
+    "@solana/kit": "8.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "typescript": "6.0.3",
+    "vitest": "5.1.0"
+  }
+}

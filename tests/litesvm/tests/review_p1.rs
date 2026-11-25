@@ -6,20 +6,21 @@
 //!   batch (`ClaimRungMismatch`), and a non-owner must not be able to sell back
 //!   the REAL claim account (the old step derived the claim PDA from the
 //!   thief's key, so it only showed that a non-existent account fails).
-//! - P1-M1 (`wide_conf_grid_print_stalls_the_sampler_until_rebase`):
-//!   CHARACTERISATION of an open finding. The in-order sampler refuses a grid
-//!   point's only crossing print when its conf exceeds
-//!   `checkpoint_max_conf_bps`, and no later print can be sampled until the
-//!   6 h re-base. Flip the assertions when the finding is fixed.
-//! - P1-M2 (`seed_price_is_not_checked_against_the_oracle_anchor`):
-//!   CHARACTERISATION of an open finding. `create_rung` + `seed_rung` accept a
-//!   seed price far from the oracle anchor; buyers are protected by the
-//!   stale-pool guard, but anyone can trade the vault's pool directly.
+//! - P1-M1 (`wide_conf_grid_print_is_a_missing_point`): FIXED. The review's
+//!   characterisation (a 150 bps crossing print froze the sampler for
+//!   21,660 s and the re-base dropped every return) is flipped: the wide print
+//!   now SKIPS its grid point, the next usable crossing closes one return over
+//!   both intervals, sales never go stale, and a 31-minute run of wide prints
+//!   ends in a raise-only catch-up.
+//! - P1-M2 (`seed_price_must_match_the_oracle_anchor`): FIXED. The review's
+//!   characterisation (a 35 % seed against a fair 4.72 % accepted, +$418 of
+//!   expected value per $1,000 to the first outside trader) is flipped:
+//!   `seed_rung` checks the seeded pool against the oracle anchor D* (fresh
+//!   Full print, fresh EWMA, active tables) inside the z-band.
 
 #![allow(clippy::too_many_arguments)]
 
 use airbag_claims::errors::ClaimsError;
-use airbag_guard::onchain::GuardCode;
 use airbag_litesvm::airbag::*;
 use airbag_litesvm::env::*;
 use airbag_litesvm::flows::*;
@@ -27,7 +28,6 @@ use airbag_litesvm::pyth::*;
 use airbag_litesvm::report;
 use airbag_litesvm::world::*;
 use airbag_rungs::errors::RungsError;
-use solana_address::Address;
 use solana_instruction::Instruction;
 use solana_keypair::Keypair;
 use solana_signer::Signer;
@@ -125,14 +125,12 @@ fn cross_rung_claims_and_foreign_signers_are_refused() {
 }
 
 #[test]
-fn wide_conf_grid_print_stalls_the_sampler_until_rebase() {
+fn wide_conf_grid_print_is_a_missing_point() {
     let mut live = Live::new("p1/conf-stall", B, P_BTC + 8 * 86_400);
     let (w, r, alt) = (&mut live.w, &live.r, &live.alt);
     let vol0: airbag_rungs::VolState = w.read(&Keys::vol(BTC));
     let cfg: airbag_rungs::Config = w.read(&w.k.config);
-    let t: airbag_rungs::Tables = w.read(&Keys::tables(TABLES_V));
     let cap = cfg.params.policy.checkpoint_max_conf_bps;
-    let half_life = t.params.ewma_half_life_s;
     let c = w.actors.cranker.insecure_clone();
     let g = vol0.last_grid_ts;
     let next = g + 60;
@@ -141,100 +139,113 @@ fn wide_conf_grid_print_stalls_the_sampler_until_rebase() {
         let i = w.ix().vol_sample(BTC, TABLES_V, &pu, &REC_PRO);
         w.env.send(label, &[i], &c, &[])
     };
-    // the ONLY print crossing grid point g + 60 has conf 1.5 % (> the 1 % cap)
-    w.env.set_time(next + 2);
+    let step = |rep: &TxReport| {
+        let ev = events::<airbag_rungs::events::VolSampled>(rep);
+        assert_eq!(ev.len(), 1);
+        (ev[0].step, ev[0].span_s)
+    };
+    // a wide print for a grid point that is NOT due is still out of order: the
+    // skip is decided by the due point's unique crossing print, never chosen
+    w.env.set_time(next + 62);
+    let wide_later = Print { conf_bps: cap + 50, prev_publish_time: Some(next + 59), ..Print::new(FEED_BTC, 6_291_000_000_000, next + 60) };
+    send_print(w, "vol_sample: a wide print of a later grid point (refused)", wide_later).expect(rungs_err(RungsError::SampleOutOfOrder));
+    // the ONLY print crossing grid point g + 60 has conf 1.5 % (> the 1 % cap): skipped
     let wide = Print { conf_bps: cap + 50, prev_publish_time: Some(next - 1), ..Print::new(FEED_BTC, 6_291_000_000_000, next) };
-    send_print(w, "vol_sample: the crossing print of the due grid point has a wide conf", wide).expect(guard_err(GuardCode::ConfTooWide));
-    // every later print is refused: none crosses the due grid point
-    for k in [2i64, 3, 10, 29] {
-        let gk = g + 60 * k;
-        w.env.set_time(gk + 2);
-        send_print(w, &format!("vol_sample in order after the wide print (g + {})", 60 * k), Print { prev_publish_time: Some(gk - 1), ..Print::new(FEED_BTC, 6_291_000_000_000, gk) })
-            .expect(rungs_err(RungsError::SampleOutOfOrder));
-    }
-    // 30 min after the last sample, sales stop
-    w.env.set_time(vol0.last_publish_time + cfg.params.policy.vol_max_staleness_s + 1);
+    let rep = send_print(w, "vol_sample: the due grid point's crossing print is wide (skipped)", wide);
+    rep.expect_ok();
+    assert_eq!(step(&rep), (3, 0), "step 3 = skip");
+    let vol1: airbag_rungs::VolState = w.read(&Keys::vol(BTC));
+    assert_eq!((vol1.var_bits, vol1.last_publish_time, vol1.last_price), (vol0.var_bits, vol0.last_publish_time, vol0.last_price), "nothing sampled");
+    assert_eq!(vol1.last_grid_ts, next, "the grid moved past the missing point");
+    // the next grid point samples normally: one return over both intervals
+    let rep = send_print(w, "vol_sample in order after the skipped point (merged 120 s return)", Print { prev_publish_time: Some(next + 59), ..Print::new(FEED_BTC, 6_292_000_000_000, next + 60) });
+    rep.expect_ok();
+    assert_eq!(step(&rep), (1, 120), "step 1 = sample, spanning the skipped interval");
+    let vol2: airbag_rungs::VolState = w.read(&Keys::vol(BTC));
+    let expect = airbag_guard::pricing::ewma_update(vol0.var_bits, vol0.last_price, 6_292_000_000_000, 120, w.read::<airbag_rungs::Tables>(&Keys::tables(TABLES_V)).params.ewma_half_life_s).unwrap();
+    assert_eq!(vol2.var_bits, expect, "the skipped interval's move is in σ̂");
+    // sales never went stale
     let b = w.buyer("conf-stall", 5_000 * USD);
+    w.env.set_time(next + 70);
     let spot = w.spot_matching_pool(r, w.env.now());
     let i = buy_ix(w, r, &b, spot, 100 * USD, "conf-stall/buy");
-    w.env.send_v0("buy_claim while the sampler is stalled", &[i], &b, &[], std::slice::from_ref(alt)).expect(claims_err(ClaimsError::VolStale));
-    // just before the half-life has passed since the due grid point: still stuck
-    let g_late = (next + half_life - 60).div_euclid(60) * 60;
-    w.env.set_time(g_late + 2);
-    send_print(w, "vol_sample with a fresh crossing before the half-life (refused)", Print { prev_publish_time: Some(g_late - 1), ..Print::new(FEED_BTC, 6_291_000_000_000, g_late) })
-        .expect(rungs_err(RungsError::SampleOutOfOrder));
-    // after the half-life: a fresh crossing re-bases WITHOUT a variance update
-    let g_rebase = (next + half_life + 60).div_euclid(60) * 60;
-    w.env.set_time(g_rebase + 2);
-    let rep = send_print(w, "vol_sample re-base after the 6 h stall", Print { prev_publish_time: Some(g_rebase - 1), ..Print::new(FEED_BTC, 6_291_000_000_000, g_rebase) });
+    w.env.send_v0("buy_claim right after a skipped grid point", &[i], &b, &[], std::slice::from_ref(alt)).expect_ok();
+    // a 31-minute run of wide crossing prints (every one shown and skipped), then
+    // a crash print: the 32-minute return may only RAISE σ̂ (catch-up)
+    let mut gk = next + 60;
+    for _ in 0..31 {
+        gk += 60;
+        w.env.set_time(gk + 2);
+        send_print(w, &format!("vol_sample: wide crossing print at {gk} (skipped)"), Print { conf_bps: cap + 200, prev_publish_time: Some(gk - 1), ..Print::new(FEED_BTC, 6_250_000_000_000, gk) }).expect_ok();
+    }
+    let before: airbag_rungs::VolState = w.read(&Keys::vol(BTC));
+    gk += 60;
+    w.env.set_time(gk + 2);
+    let rep = send_print(w, "vol_sample after 31 wide grid points (catch-up)", Print { prev_publish_time: Some(gk - 1), ..Print::new(FEED_BTC, 6_100_000_000_000, gk) });
     rep.expect_ok();
-    let ev = events::<airbag_rungs::events::VolSampled>(&rep);
-    assert_eq!(ev.len(), 1);
-    assert!(ev[0].rebased, "the stall ends only through a re-base");
-    let vol1: airbag_rungs::VolState = w.read(&Keys::vol(BTC));
-    assert_eq!(vol1.var_bits, vol0.var_bits, "every return of the stalled ~6 h is dropped from the EWMA");
-    assert_eq!(vol1.last_grid_ts, g_rebase);
+    let (st, span) = step(&rep);
+    assert_eq!(st, 4, "step 4 = catch-up (raise-only)");
+    assert!(span > cfg.params.policy.vol_max_staleness_s);
+    let after: airbag_rungs::VolState = w.read(&Keys::vol(BTC));
+    assert!(after.var_bits > before.var_bits, "a 3 % drop over 32 min raises σ̂");
     println!(
-        "P1-M1: one {} bps-conf crossing print stalled the sampler from grid {} to {} ({} s); sales were halted from {} s after the last sample",
+        "P1-M1 fixed: a {} bps crossing print is skipped (stall 0 s, was 21,660 s); the next sample spans {} s; after 31 wide points the catch-up spans {} s and σ̂ {:.3} -> {:.3}",
         cap + 50,
-        next,
-        g_rebase,
-        g_rebase - next,
-        cfg.params.policy.vol_max_staleness_s
+        120,
+        span,
+        (airbag_math::I80F48::from_bits(before.var_bits as i128).to_num::<f64>()).sqrt(),
+        (airbag_math::I80F48::from_bits(after.var_bits as i128).to_num::<f64>()).sqrt()
     );
     report::write(&w.env, "review_p1_conf_stall");
 }
 
 #[test]
-fn seed_price_is_not_checked_against_the_oracle_anchor() {
+fn seed_price_must_match_the_oracle_anchor() {
     let mut live = Live::new("p1/seed", B, P_BTC + 1_800);
     let w = &mut live.w;
     let now = w.env.now();
-    // a deeper rung whose fair D* (62,900 spot) is inside the sales band but
-    // below 5 %: walk the barrier down 0.1 % at a time
+    let spot = 6_290_000_000_000;
+    // the review's rung: a deeper barrier whose fair D* (62,900 spot) is inside
+    // the sales band but below 5 % (4.72 % in docs/REVIEW-p1.md)
     let end_ts = live.r.end_ts;
     let (r, dstar) = (1..200)
         .map(|k| {
             let barrier = 6_290_000_000_000 - k * 6_290_000_000;
             let r = RungKeys::new(BTC, DOWN, barrier, end_ts, market_id(&format!("p1/seed/mispriced/{k}")));
-            let d = w.gate(&r, 6_290_000_000_000, now).dstar.to_num::<f64>();
+            let d = w.gate(&r, spot, now).dstar.to_num::<f64>();
             (r, d)
         })
-        .find(|(_, d)| (0.015..0.05).contains(d))
-        .expect("a barrier with D* in 1.5-5 %");
-    assert!(dstar < 0.05, "fair D* {dstar}");
-    // seeded at 35 %, an order of magnitude above the oracle anchor: accepted
-    w.create_and_seed(&r, 3_500, 20_000 * USD, "create_rung + seed_rung at 35 % while D* is ~1 %").expect_ok();
-    w.init_escrow(&r).expect_ok();
-    let alt = w.env.create_alt("p1/seed/mispriced", &rung_alt_addresses(w, &r));
-    let pool_p = airbag_guard::pricing::pool_price(&w.market(&r)).unwrap().to_num::<f64>();
-    // our buyers are protected: the stale-pool guard refuses buy_claim
-    let b = w.buyer("seed-buyer", 5_000 * USD);
-    let i = buy_ix(w, &r, &b, 6_290_000_000_000, 10 * USD, "seed/buy");
-    w.env.send_v0("buy_claim on the mispriced rung", &[i], &b, &[], std::slice::from_ref(&alt)).expect(guard_err(GuardCode::PoolOutOfBand));
-    // anyone else trades the vault's pool directly: NO bought at ~0.65 is worth ~0.99
-    let arb = w.buyer("seed-arb", 2_000 * USD);
-    let usdc_in = 1_000 * USD;
-    let ixs = vec![
-        create_ata_idempotent_ix(&arb.pubkey(), &arb.pubkey(), &r.yes_mint),
-        create_ata_idempotent_ix(&arb.pubkey(), &arb.pubkey(), &r.no_mint),
-        pm_swap(&arb.pubkey(), &r, &w.k, 1, usdc_in, 1),
-    ];
-    w.env.send("direct pm-AMM UsdcToNo on the mispriced rung", &ixs, &arb, &[]).expect_ok();
-    let no_out = w.env.token_balance(&ata(&arb.pubkey(), &r.no_mint));
-    let fair_no = 1.0 - dstar;
-    let ev_gain = no_out as f64 * fair_no - usdc_in as f64;
+        .find(|(_, d)| (0.045..0.05).contains(d))
+        .expect("a barrier with D* in 4.5-5 %");
+    let z = |p: f64| airbag_guard::pricing::anchor_z(airbag_math::I80F48::from_num(p)).unwrap().to_num::<f64>();
+    let seed_bps = |p: f64| (p * 10_000.0).round() as u16;
+    // a 35 % seed against the fair D*: refused by seed_rung (the whole create+seed reverts)
+    let rep = w.create_and_seed_at(&r, 3_500, 20_000 * USD, &format!("create_rung + seed_rung at 35 % while D* is {:.2} %", dstar * 100.0), spot);
+    rep.expect(vault_err(airbag_vault::errors::VaultError::SeedOutOfBand));
+    assert!(!w.env.exists(&r.rung) && !w.env.exists(&r.inventory), "nothing was created");
+    // twice the fair price is also outside the 0.10 z-band
+    let twice = 2.0 * dstar;
+    w.create_and_seed_at(&r, seed_bps(twice), 20_000 * USD, "create_rung + seed_rung at 2 × D*", spot).expect(vault_err(airbag_vault::errors::VaultError::SeedOutOfBand));
+    // 10 % above the fair price is inside the band (|Δz| ≈ 0.05)
+    let near = 1.1 * dstar;
     println!(
-        "P1-M2: pool YES price {:.4} vs oracle D* {:.4}; {} USDC bought {} NO (fair value {:.0} USDC): expected gain {:.0} USDC, the vault LP's expected loss",
-        pool_p,
+        "P1-M2: D* {:.4} (z {:.3}); 35 % z {:.3} (Δz {:.2}); 2 × D* Δz {:.3}; 1.1 × D* Δz {:.3}; band 0.10",
         dstar,
-        usdc_in / USD,
-        no_out as f64 / USD as f64,
-        no_out as f64 * fair_no / USD as f64,
-        ev_gain / USD as f64
+        z(dstar),
+        z(0.35),
+        z(0.35) - z(dstar),
+        z(twice) - z(dstar),
+        z(near) - z(dstar)
     );
-    assert!(pool_p > 0.3 && dstar < 0.05);
-    assert!(ev_gain > 0.25 * usdc_in as f64, "the mispriced seed hands the first trader a large expected gain");
-    let _: &Address = &r.market;
+    let rep = w.create_and_seed_at(&r, seed_bps(near), 20_000 * USD, "create_rung + seed_rung at 1.1 × D* (inside the band)", spot);
+    rep.expect_ok();
+    let ev = events::<airbag_vault::events::RungSeeded>(&rep);
+    assert_eq!(ev.len(), 1);
+    let (zp, za) = (airbag_math::I80F48::from_bits(ev[0].z_pool_bits).to_num::<f64>(), airbag_math::I80F48::from_bits(ev[0].z_anchor_bits).to_num::<f64>());
+    assert!((zp - za).abs() <= 0.10 && (za - z(dstar)).abs() < 0.01, "pool z {zp} vs anchor z {za}");
+    // the stale or missing sampler blocks seeding too (the anchor needs a fresh σ̂)
+    w.env.set_time(now + 1_801);
+    let r2 = RungKeys::new(BTC, DOWN, B - 300_000_000_000, end_ts, market_id("p1/seed/stale-vol"));
+    w.create_and_seed_at(&r2, seed_bps(dstar), 10_000 * USD, "create_rung + seed_rung with a 30 min old sampler", spot).expect(vault_err(airbag_vault::errors::VaultError::VolStale));
     report::write(&w.env, "review_p1_seed_anchor");
 }

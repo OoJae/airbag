@@ -18,9 +18,16 @@
 //! and the escrowed 2X YES go to the vault (one transfer for the batch).
 //! Payouts never call the pm-AMM, so they work even if it is upgraded.
 //!
-//! TODO(sbf): measure validation CU, per-claim payout CU (vault `pay_claim`
-//! CPI + transfer, est. 15–25K) and the largest batch that fits the account
-//! limit and 1.4M CU.
+//! Terms: every time, conf cap, feed and the rule-(a) budget come from the
+//! rung's `RungTerms`, frozen at creation (review P1-L1), never the live config.
+//!
+//! Heap (review P1 / docs/CU_TABLE.md §6.2): the program's 32 KB bump heap is
+//! never freed, and the generated Anchor CPI plus `emit!` allocated about
+//! 2.5 KB per paid claim, so the 13th payout ran out of memory. The payout CPI
+//! is now built once per batch and re-used (`PayCpi`), and `ClaimPaid` is
+//! logged from a stack buffer (`log_event`): a paid claim allocates nothing,
+//! so the batch is bounded by the 64-account lock limit (20 claims with
+//! distinct owners) and by [`crate::logic::MAX_PROVE_BATCH`], not the heap.
 
 use crate::constants::*;
 use crate::errors::ClaimsError;
@@ -34,6 +41,8 @@ use airbag_guard::BarrierDirection;
 use airbag_rungs::state::{Config as RungsConfig, Rung, Tables};
 use airbag_vault::program::AirbagVault;
 use anchor_lang::prelude::*;
+use anchor_lang::solana_program::instruction::{AccountMeta, Instruction};
+use anchor_lang::solana_program::program::invoke_signed;
 use anchor_spl::associated_token::AssociatedToken;
 use anchor_spl::token::{self, Mint, Token, TokenAccount, Transfer};
 
@@ -111,13 +120,15 @@ pub fn handle_prove_touch<'info>(ctx: Context<'info, ProveTouch<'info>>, rule: u
     let rule = TouchRule::from_u8(rule).ok_or(ClaimsError::InvalidRule)?;
     let evidence = validate(ctx.accounts, rule, chainlink_report, now)?;
     let source = ctx.accounts.price_a.key();
-    // Terms of an existing rung: never gated by the asset's `enabled` flag (M1).
-    let threshold = ctx.accounts.config.asset_terms(ctx.accounts.rung.asset).ok_or(ClaimsError::AssetNotEnabled)?.size_threshold;
-    let arm_delay = ctx.accounts.config.params.policy.arm_delay_s;
+    // P1-L1: the rung's frozen terms (never gated by `enabled` either, M1)
+    let terms = ctx.accounts.rung.terms;
+    let (threshold, arm_delay) = (terms.size_threshold, terms.arm_delay_s);
     let usdc = ctx.accounts.config.usdc_mint;
 
     let rem = ctx.remaining_accounts;
     require!(rem.len().is_multiple_of(2), ClaimsError::RemainingAccountsMalformed);
+    require!(rem.len() / 2 <= logic::MAX_PROVE_BATCH, ClaimsError::BatchTooLarge);
+    let mut pay_cpi = PayCpi::new(ctx.accounts);
     let mut book = ctx.accounts.escrow.book();
     let mut single_paid = ctx.accounts.escrow.single_rule_paid;
     let (mut paid, mut cover_paid, mut tokens) = (0u32, 0u64, 0u64);
@@ -140,10 +151,10 @@ pub fn handle_prove_touch<'info>(ctx: Context<'info, ProveTouch<'info>>, rule: u
         claim.proof_posted_slot = evidence.posted_slot;
         claim.proof_source = source;
         claim.exit(&crate::ID)?;
-        pay(ctx.accounts, ctx.bumps.claims_authority, &pair[1], claim.cover)?;
+        pay_cpi.pay(ctx.accounts, ctx.bumps.claims_authority, &pair[1], claim.cover)?;
         paid += 1;
         cover_paid = cover_paid.saturating_add(claim.cover);
-        emit!(ClaimPaid {
+        log_event(&ClaimPaid {
             claim: pair[0].key(),
             owner: claim.owner,
             destination: pair[1].key(),
@@ -187,18 +198,18 @@ fn validate(a: &ProveTouch, rule: TouchRule, chainlink_report: Vec<u8>, now: i64
     if matches!(rule, TouchRule::Single | TouchRule::Pair) {
         require!(!cfg.outage_active(), ClaimsError::OracleOutage);
     }
-    let p = cfg.params.policy;
-    let asset = *cfg.asset_terms(a.rung.asset).ok_or(ClaimsError::AssetNotEnabled)?;
+    // P1-L1: the rung's frozen terms, not the live config
+    let rt = a.rung.terms;
     let terms = TouchTerms {
-        feed_id: asset.pyth_feed_id,
+        feed_id: rt.pyth_feed_id,
         direction: BarrierDirection::from_u8(a.rung.direction).ok_or(ClaimsError::InvalidRule)?,
         barrier_e8: a.rung.barrier_e8,
         t_end: a.rung.end_ts,
         // O4: only outage time accrued since this rung was created
-        proof_deadline: proof_deadline(a.rung.end_ts, p.proof_grace_s, a.rung.proof_extension(cfg)),
+        proof_deadline: proof_deadline(a.rung.end_ts, rt.proof_grace_s, a.rung.proof_extension(cfg)),
     };
     let receivers = cfg.receivers();
-    let oracle = p.oracle();
+    let oracle = rt.oracle();
     match rule {
         TouchRule::Single => {
             airbag_rungs::logic::check_print_pins(&cfg.params, &a.price_a, &a.receiver_program_data_a, &a.wormhole_program_data_a)?;
@@ -221,7 +232,7 @@ fn validate(a: &ProveTouch, rule: TouchRule, chainlink_report: Vec<u8>, now: i64
                 now,
             )?)
         }
-        TouchRule::Chainlink => chainlink_touch(a, &terms, &asset.chainlink_stream_id, chainlink_report, now),
+        TouchRule::Chainlink => chainlink_touch(a, &terms, &rt.chainlink_stream_id, chainlink_report, now),
     }
 }
 
@@ -247,7 +258,7 @@ fn chainlink_touch<'info>(a: &ProveTouch<'info>, terms: &TouchTerms, stream: &[u
     let b = [bump];
     let seeds: &[&[u8]] = &[CHAINLINK_USER, &b];
     let r = chainlink::cpi::verify(&prog, &acct, &ac, &user, &cfg_acc, report, seeds)?;
-    let p = a.config.params.policy;
+    let p = a.rung.terms;
     Ok(chainlink::check_report_touch(
         &r,
         stream,
@@ -270,26 +281,86 @@ fn claims_signer(bump: &[u8; 1]) -> [&[u8]; 2] {
     [CLAIMS_AUTHORITY, bump]
 }
 
-fn pay<'info>(a: &ProveTouch<'info>, bump: u8, destination: &AccountInfo<'info>, cover: u64) -> Result<()> {
-    let b = [bump];
-    let seeds = claims_signer(&b);
-    airbag_vault::cpi::pay_claim(
-        CpiContext::new_with_signer(
-            airbag_vault::ID,
-            airbag_vault::cpi::accounts::PayClaim {
-                claims_authority: a.claims_authority.to_account_info(),
-                vault: a.vault.to_account_info(),
-                vault_authority: a.vault_authority.to_account_info(),
-                reserve: a.reserve.to_account_info(),
-                destination: destination.clone(),
-                rung: a.rung.to_account_info(),
-                inventory: a.inventory.to_account_info(),
-                token_program: a.token_program.to_account_info(),
-            },
-            &[&seeds],
-        ),
-        cover,
-    )
+/// The vault's `pay_claim` CPI, built once per batch (review P1 heap limit).
+///
+/// Anchor's generated CPI allocates the instruction data (256 B), the account
+/// metas and a `Vec<AccountInfo>` on every call, about 2 KB that the bump heap
+/// never frees. Here the instruction is allocated once; each payout only
+/// rewrites the destination key and the amount, and passes the account infos
+/// as a stack array. The account order is the vault's `PayClaim` (checked
+/// against the generated `to_account_metas` in `pay_cpi_matches_the_vault_accounts`).
+struct PayCpi {
+    ix: Instruction,
+}
+
+impl PayCpi {
+    const DEST: usize = 4;
+
+    fn new(a: &ProveTouch) -> PayCpi {
+        let mut data = Vec::with_capacity(16);
+        data.extend_from_slice(<airbag_vault::instruction::PayClaim as anchor_lang::Discriminator>::DISCRIMINATOR);
+        data.extend_from_slice(&0u64.to_le_bytes());
+        let keys = [
+            a.claims_authority.key(),
+            a.vault.key(),
+            a.vault_authority.key(),
+            a.reserve.key(),
+            Pubkey::default(),
+            a.rung.key(),
+            a.inventory.key(),
+            a.token_program.key(),
+        ];
+        PayCpi { ix: Instruction { program_id: airbag_vault::ID, accounts: pay_claim_metas(&keys), data } }
+    }
+
+    fn pay<'info>(&mut self, a: &ProveTouch<'info>, bump: u8, destination: &AccountInfo<'info>, cover: u64) -> Result<()> {
+        self.ix.accounts[Self::DEST].pubkey = destination.key();
+        self.ix.data[8..16].copy_from_slice(&cover.to_le_bytes());
+        let infos = [
+            a.claims_authority.to_account_info(),
+            a.vault.to_account_info(),
+            a.vault_authority.to_account_info(),
+            a.reserve.to_account_info(),
+            destination.clone(),
+            a.rung.to_account_info(),
+            a.inventory.to_account_info(),
+            a.token_program.to_account_info(),
+        ];
+        let b = [bump];
+        let seeds = claims_signer(&b);
+        invoke_signed(&self.ix, &infos, &[&seeds]).map_err(Into::into)
+    }
+}
+
+/// The account metas of the vault's `pay_claim`, in its `PayClaim` order:
+/// claims_authority (signer), vault (w), vault_authority, reserve (w),
+/// destination (w), rung, inventory (w), token_program.
+fn pay_claim_metas(k: &[Pubkey; 8]) -> Vec<AccountMeta> {
+    vec![
+        AccountMeta::new_readonly(k[0], true),
+        AccountMeta::new(k[1], false),
+        AccountMeta::new_readonly(k[2], false),
+        AccountMeta::new(k[3], false),
+        AccountMeta::new(k[4], false),
+        AccountMeta::new_readonly(k[5], false),
+        AccountMeta::new(k[6], false),
+        AccountMeta::new_readonly(k[7], false),
+    ]
+}
+
+/// `emit!` without the heap: Anchor's `Event::data` allocates a 256-byte Vec
+/// per event. The log line is identical (`Program data: base64(disc ‖ borsh)`),
+/// so indexers and the generated event decoders are unaffected.
+fn log_event<E: anchor_lang::Event + anchor_lang::Discriminator>(e: &E) {
+    let mut buf = [0u8; 192];
+    let disc = E::DISCRIMINATOR;
+    buf[..disc.len()].copy_from_slice(disc);
+    let mut w: &mut [u8] = &mut buf[disc.len()..];
+    let room = w.len();
+    if e.serialize(&mut w).is_ok() {
+        let n = disc.len() + room - w.len();
+        anchor_lang::solana_program::log::sol_log_data(&[&buf[..n]]);
+    }
 }
 
 /// The escrowed digitals of paid claims go to the vault (it is the LP and the
@@ -339,4 +410,56 @@ fn bounty(a: &ProveTouch, bump: u8, evidence: &TouchEvidence, paid: u32) -> Resu
         ),
         amount,
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use anchor_lang::ToAccountMetas;
+
+    /// The hand-built payout CPI uses exactly the account order, signer and
+    /// writable flags of the vault's generated `PayClaim` accounts.
+    #[test]
+    fn pay_cpi_matches_the_vault_accounts() {
+        let k: [Pubkey; 8] = core::array::from_fn(|_| Pubkey::new_unique());
+        let generated = airbag_vault::accounts::PayClaim {
+            claims_authority: k[0],
+            vault: k[1],
+            vault_authority: k[2],
+            reserve: k[3],
+            destination: k[4],
+            rung: k[5],
+            inventory: k[6],
+            token_program: k[7],
+        }
+        .to_account_metas(None);
+        assert_eq!(pay_claim_metas(&k), generated);
+        let disc = <airbag_vault::instruction::PayClaim as anchor_lang::Discriminator>::DISCRIMINATOR;
+        let data = anchor_lang::InstructionData::data(&airbag_vault::instruction::PayClaim { cover: 7 });
+        assert_eq!(&data[..8], disc);
+        assert_eq!(&data[8..], &7u64.to_le_bytes());
+    }
+
+    /// The stack-buffer event log is byte-identical to `emit!`'s payload.
+    #[test]
+    fn stack_events_match_anchor_events() {
+        let e = ClaimPaid {
+            claim: Pubkey::new_unique(),
+            owner: Pubkey::new_unique(),
+            destination: Pubkey::new_unique(),
+            cover: 123,
+            rule: 1,
+            publish_time: -5,
+        };
+        let anchor_bytes = anchor_lang::Event::data(&e);
+        let mut buf = [0u8; 192];
+        let disc = <ClaimPaid as anchor_lang::Discriminator>::DISCRIMINATOR;
+        buf[..8].copy_from_slice(disc);
+        let mut w: &mut [u8] = &mut buf[8..];
+        let room = w.len();
+        e.serialize(&mut w).unwrap();
+        let n = 8 + room - w.len();
+        assert_eq!(&buf[..n], &anchor_bytes[..]);
+        assert!(n <= 192);
+    }
 }

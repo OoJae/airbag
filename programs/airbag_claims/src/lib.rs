@@ -26,7 +26,7 @@ pub use instructions::*;
 pub use logic::BuyArgs;
 pub use state::*;
 
-declare_id!("AirbagC1aims1111111111111111111111111111111");
+declare_id!("AirC5y2kifutGfwgeuz9i1G7unUDG1EvNZ4NLT3dbBxe");
 
 #[program]
 pub mod airbag_claims {

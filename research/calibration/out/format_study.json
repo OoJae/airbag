@@ -1,0 +1,2399 @@
+{
+ "meta": {
+  "baseline_vs_wasm_validation": {
+   "matched_points": 486,
+   "max_abs_ratio_diff": 0.001379045235213816,
+   "wasm_points": 486
+  },
+  "best_of_B_D": "C8",
+  "d0_edges": [
+   0.0,
+   0.005,
+   0.01,
+   0.02,
+   0.03,
+   0.05,
+   0.075,
+   0.1,
+   0.15,
+   0.2,
+   0.25,
+   0.3,
+   0.35,
+   0.45,
+   1.0001
+  ],
+  "definitions": {
+   "points": "cli/src/tables/validate.ts: launch rungs at creation (sigma_hat p10/p50/p90, factory placement, bin-mean basis) and over their sellable life (incl. the ladders' last 66 h), and a sweep of every k bin of every asset/direction/family, each once",
+   "ratio": "model (2 D* m, before lambda) / empirical touch rate of the point's k bin x tau group",
+   "reliable": ">= 30 independent windows and >= 10 effective touches and closes; else thin"
+  },
+  "f_half_life_h": [
+   24,
+   48,
+   1080,
+   1080
+  ],
+  "formats": {
+   "B4": {
+    "axis": "k",
+    "bounds": [
+     0.75,
+     1.25,
+     1.75,
+     99.0
+    ]
+   },
+   "B6": {
+    "axis": "k",
+    "bounds": [
+     0.5,
+     0.75,
+     1.0,
+     1.5,
+     2.0,
+     99.0
+    ]
+   },
+   "B8": {
+    "axis": "k",
+    "bounds": [
+     0.5,
+     0.75,
+     1.0,
+     1.25,
+     1.5,
+     1.75,
+     2.0,
+     99.0
+    ]
+   },
+   "B8r": {
+    "axis": "k",
+    "bounds": [
+     0.5,
+     0.75,
+     1.0,
+     1.25,
+     1.5,
+     1.75,
+     2.0,
+     99.0
+    ],
+    "map": "B8",
+    "margin": "relative"
+   },
+   "C6": {
+    "axis": "k",
+    "bounds": [
+     0.5,
+     0.75,
+     1.0,
+     1.5,
+     2.0,
+     99.0
+    ],
+    "class": true
+   },
+   "C8": {
+    "axis": "k",
+    "bounds": [
+     0.5,
+     0.75,
+     1.0,
+     1.25,
+     1.5,
+     1.75,
+     2.0,
+     99.0
+    ],
+    "class": true
+   },
+   "D6": {
+    "axis": "d0",
+    "bounds": [
+     0.02,
+     0.05,
+     0.1,
+     0.2,
+     0.35,
+     1.0001
+    ]
+   },
+   "D8": {
+    "axis": "d0",
+    "bounds": [
+     0.02,
+     0.03,
+     0.05,
+     0.075,
+     0.1,
+     0.15,
+     0.25,
+     1.0001
+    ]
+   }
+  },
+  "half_life_h": 168,
+  "horizon_bounds_h": [
+   24,
+   60,
+   192,
+   9600
+  ],
+  "lambda": 0.3,
+  "m_floor_E": 0.7692307692307692,
+  "seconds": 263,
+  "sigma_hat": {
+   "BTC": {
+    "by_hb": [
+     {
+      "p10": 0.3100071911054248,
+      "p50": 0.4220229039956902,
+      "p90": 0.6015566049656007
+     },
+     {
+      "p10": 0.3100071911054248,
+      "p50": 0.4220229039956902,
+      "p90": 0.6015566049656007
+     },
+     {
+      "p10": 0.3100071911054248,
+      "p50": 0.4220229039956902,
+      "p90": 0.6015566049656007
+     },
+     {
+      "p10": 0.3100071911054248,
+      "p50": 0.4220229039956902,
+      "p90": 0.6015566049656007
+     }
+    ],
+    "p10": 0.3100071911054248,
+    "p50": 0.4220229039956902,
+    "p90": 0.6015566049656007
+   },
+   "ETH": {
+    "by_hb": [
+     {
+      "p10": 0.45954237341825677,
+      "p50": 0.647828556818933,
+      "p90": 0.8451349937013339
+     },
+     {
+      "p10": 0.45954237341825677,
+      "p50": 0.647828556818933,
+      "p90": 0.8451349937013339
+     },
+     {
+      "p10": 0.45954237341825677,
+      "p50": 0.647828556818933,
+      "p90": 0.8451349937013339
+     },
+     {
+      "p10": 0.45954237341825677,
+      "p50": 0.647828556818933,
+      "p90": 0.8451349937013339
+     }
+    ],
+    "p10": 0.45954237341825677,
+    "p50": 0.647828556818933,
+    "p90": 0.8451349937013339
+   },
+   "SOL": {
+    "by_hb": [
+     {
+      "p10": 0.5260646911357988,
+      "p50": 0.7356208787636461,
+      "p90": 1.0461912608867283
+     },
+     {
+      "p10": 0.5260646911357988,
+      "p50": 0.7356208787636461,
+      "p90": 1.0461912608867283
+     },
+     {
+      "p10": 0.5260646911357988,
+      "p50": 0.7356208787636461,
+      "p90": 1.0461912608867283
+     },
+     {
+      "p10": 0.5260646911357988,
+      "p50": 0.7356208787636461,
+      "p90": 1.0461912608867283
+     }
+    ],
+    "p10": 0.5260646911357988,
+    "p50": 0.7356208787636461,
+    "p90": 1.0461912608867283
+   }
+  },
+  "version": "1.0.0"
+ },
+ "results": {
+  "A": {
+   "by_product": {
+    "hitboard-btc-down": {
+     "median": 1.461226816250793,
+     "min": 1.0754218841386527,
+     "n": 30
+    },
+    "hitboard-btc-down endgame": {
+     "median": 1.5669297098625286,
+     "min": 1.0463696376805294,
+     "n": 48
+    },
+    "hitboard-btc-up": {
+     "median": 1.6004657638152378,
+     "min": 1.063587820144601,
+     "n": 31
+    },
+    "hitboard-btc-up endgame": {
+     "median": 1.5203769222010315,
+     "min": 1.0841218333164904,
+     "n": 48
+    },
+    "hitboard-sol-down": {
+     "median": 1.4675784750217566,
+     "min": 1.1285656215433209,
+     "n": 31
+    },
+    "hitboard-sol-down endgame": {
+     "median": 1.659593175169812,
+     "min": 1.0747416730688932,
+     "n": 46
+    },
+    "hitboard-sol-up": {
+     "median": 1.5484208027243396,
+     "min": 1.1043241981185234,
+     "n": 32
+    },
+    "hitboard-sol-up endgame": {
+     "median": 1.6610162703394773,
+     "min": 1.0254866464552623,
+     "n": 50
+    },
+    "weekend-btc-down": {
+     "median": 1.6869899321451516,
+     "min": 1.2741678813438015,
+     "n": 36
+    },
+    "weekend-sol-down": {
+     "median": 1.6455341585883883,
+     "min": 1.082165179959119,
+     "n": 38
+    }
+   },
+   "cells": null,
+   "creation_p50": [
+    {
+     "empirical": 0.04904,
+     "k_placed": 1.6,
+     "m_e4": 10000,
+     "model": 0.09055,
+     "ratio": 1.8465,
+     "ref": "thin",
+     "rung": "weekend-btc-down k1.6 p50",
+     "s_e4": 9487,
+     "sellable": true
+    },
+    {
+     "empirical": 0.08368,
+     "k_placed": 1.6,
+     "m_e4": 10000,
+     "model": 0.09259,
+     "ratio": 1.1064,
+     "ref": "thin",
+     "rung": "weekend-sol-down k1.6 p50",
+     "s_e4": 9487,
+     "sellable": true
+    },
+    {
+     "empirical": 0.45462,
+     "k_placed": 0.58,
+     "m_e4": 10194,
+     "model": 0.67621,
+     "ratio": 1.4874,
+     "ref": "thin",
+     "rung": "hitboard-btc-down k0.45 p50",
+     "s_e4": 12058,
+     "sellable": true
+    },
+    {
+     "empirical": 0.32201,
+     "k_placed": 0.9,
+     "m_e4": 10194,
+     "model": 0.52919,
+     "ratio": 1.6434,
+     "ref": "thin",
+     "rung": "hitboard-btc-down k0.9 p50",
+     "s_e4": 12058,
+     "sellable": true
+    },
+    {
+     "empirical": 0.69336,
+     "k_placed": 0.45,
+     "m_e4": 10424,
+     "model": 0.71041,
+     "ratio": 1.0246,
+     "ref": "thin",
+     "rung": "hitboard-btc-up k0.45 p50",
+     "s_e4": 10442,
+     "sellable": true
+    },
+    {
+     "empirical": 0.3236,
+     "k_placed": 0.9,
+     "m_e4": 10384,
+     "model": 0.42356,
+     "ratio": 1.3089,
+     "ref": "thin",
+     "rung": "hitboard-btc-up k0.9 p50",
+     "s_e4": 11494,
+     "sellable": true
+    },
+    {
+     "empirical": 0.52403,
+     "k_placed": 0.65,
+     "m_e4": 10000,
+     "model": 0.70412,
+     "ratio": 1.3437,
+     "ref": "thin",
+     "rung": "hitboard-sol-down k0.45 p50",
+     "s_e4": 12058,
+     "sellable": true
+    },
+    {
+     "empirical": 0.4025,
+     "k_placed": 0.9,
+     "m_e4": 10000,
+     "model": 0.55584,
+     "ratio": 1.381,
+     "ref": "thin",
+     "rung": "hitboard-sol-down k0.9 p50",
+     "s_e4": 12058,
+     "sellable": true
+    },
+    {
+     "empirical": 0.6304,
+     "k_placed": 0.45,
+     "m_e4": 10692,
+     "model": 0.706,
+     "ratio": 1.1199,
+     "ref": "thin",
+     "rung": "hitboard-sol-up k0.45 p50",
+     "s_e4": 11494,
+     "sellable": true
+    },
+    {
+     "empirical": 0.34636,
+     "k_placed": 0.9,
+     "m_e4": 11141,
+     "model": 0.42112,
+     "ratio": 1.2158,
+     "ref": "thin",
+     "rung": "hitboard-sol-up k0.9 p50",
+     "s_e4": 11494,
+     "sellable": true
+    }
+   ],
+   "launch": {
+    "below_reliable": 0,
+    "below_thin": 23,
+    "below_thin_after_lambda": 13,
+    "median": 1.592429288233915,
+    "median_all_refs": 1.519427082178086,
+    "p25": 1.3944111885547141,
+    "p75": 1.802861783101457,
+    "p90": 2.31593323319728,
+    "sellable_points": 516,
+    "with_reliable_ref": 390,
+    "with_thin_ref": 126,
+    "worst_margin_after_lambda": 0.3331326403918411
+   },
+   "m_below_1_cells": 0,
+   "sweep": {
+    "below_reliable": 0,
+    "below_thin": 63,
+    "below_thin_after_lambda": 30,
+    "median": 1.5267179037891363,
+    "median_all_refs": 1.4954244717774117,
+    "p25": 1.356097184607088,
+    "p75": 1.8038144669233684,
+    "p90": 2.3022144714705015,
+    "sellable_points": 1155,
+    "with_reliable_ref": 924,
+    "with_thin_ref": 231,
+    "worst_margin_after_lambda": 0.3184751404595736
+   }
+  },
+  "B4": {
+   "by_product": {
+    "hitboard-btc-down": {
+     "median": 1.2788931184625911,
+     "min": 1.016598483737671,
+     "n": 35
+    },
+    "hitboard-btc-down endgame": {
+     "median": 1.2819418845027557,
+     "min": 1.0043431733542827,
+     "n": 54
+    },
+    "hitboard-btc-up": {
+     "median": 1.4649735675064888,
+     "min": 1.084171877834624,
+     "n": 35
+    },
+    "hitboard-btc-up endgame": {
+     "median": 1.4272747638197032,
+     "min": 1.0358242145068732,
+     "n": 52
+    },
+    "hitboard-sol-down": {
+     "median": 1.2343146855763458,
+     "min": 1.0620305867093418,
+     "n": 29
+    },
+    "hitboard-sol-down endgame": {
+     "median": 1.2594757521212767,
+     "min": 1.0112761346252734,
+     "n": 47
+    },
+    "hitboard-sol-up": {
+     "median": 1.2229813631550508,
+     "min": 1.0541885922426357,
+     "n": 34
+    },
+    "hitboard-sol-up endgame": {
+     "median": 1.2140534264757399,
+     "min": 1.0158564745359175,
+     "n": 48
+    },
+    "weekend-btc-down": {
+     "median": 1.3927654873284312,
+     "min": 1.002293201614816,
+     "n": 40
+    },
+    "weekend-sol-down": {
+     "median": 1.212732666656406,
+     "min": 1.0019505092884602,
+     "n": 41
+    }
+   },
+   "cells": 192,
+   "creation_p50": [
+    {
+     "empirical": 0.04904,
+     "k_placed": 1.6,
+     "m_e4": 22687,
+     "model": 0.09014,
+     "ratio": 1.838,
+     "ref": "thin",
+     "rung": "weekend-btc-down k1.6 p50",
+     "s_e4": 7830,
+     "sellable": true
+    },
+    {
+     "empirical": 0.08368,
+     "k_placed": 1.6,
+     "m_e4": 14208,
+     "model": 0.09008,
+     "ratio": 1.0765,
+     "ref": "thin",
+     "rung": "weekend-sol-down k1.6 p50",
+     "s_e4": 8619,
+     "sellable": true
+    },
+    {
+     "empirical": 0.67606,
+     "k_placed": 0.45,
+     "m_e4": 11534,
+     "model": 0.78556,
+     "ratio": 1.162,
+     "ref": "thin",
+     "rung": "hitboard-btc-down k0.45 p50",
+     "s_e4": 7830,
+     "sellable": true
+    },
+    {
+     "empirical": 0.32201,
+     "k_placed": 0.9,
+     "m_e4": 12492,
+     "model": 0.45731,
+     "ratio": 1.4202,
+     "ref": "thin",
+     "rung": "hitboard-btc-down k0.9 p50",
+     "s_e4": 9042,
+     "sellable": true
+    },
+    {
+     "empirical": 0.69336,
+     "k_placed": 0.45,
+     "m_e4": 11388,
+     "model": 0.72538,
+     "ratio": 1.0462,
+     "ref": "thin",
+     "rung": "hitboard-btc-up k0.45 p50",
+     "s_e4": 8619,
+     "sellable": true
+    },
+    {
+     "empirical": 0.3236,
+     "k_placed": 0.9,
+     "m_e4": 11634,
+     "model": 0.35959,
+     "ratio": 1.1112,
+     "ref": "thin",
+     "rung": "hitboard-btc-up k0.9 p50",
+     "s_e4": 9042,
+     "sellable": true
+    },
+    {
+     "empirical": 0.7006,
+     "k_placed": 0.48,
+     "m_e4": 10000,
+     "model": 0.78196,
+     "ratio": 1.1161,
+     "ref": "thin",
+     "rung": "hitboard-sol-down k0.45 p50",
+     "s_e4": 9487,
+     "sellable": true
+    },
+    {
+     "empirical": 0.4025,
+     "k_placed": 0.9,
+     "m_e4": 10077,
+     "model": 0.44803,
+     "ratio": 1.1131,
+     "ref": "thin",
+     "rung": "hitboard-sol-down k0.9 p50",
+     "s_e4": 9953,
+     "sellable": true
+    },
+    {
+     "empirical": 0.6304,
+     "k_placed": 0.45,
+     "m_e4": 11313,
+     "model": 0.68792,
+     "ratio": 1.0912,
+     "ref": "thin",
+     "rung": "hitboard-sol-up k0.45 p50",
+     "s_e4": 8619,
+     "sellable": true
+    },
+    {
+     "empirical": 0.34636,
+     "k_placed": 0.9,
+     "m_e4": 12062,
+     "model": 0.34885,
+     "ratio": 1.0072,
+     "ref": "thin",
+     "rung": "hitboard-sol-up k0.9 p50",
+     "s_e4": 9042,
+     "sellable": true
+    }
+   ],
+   "launch": {
+    "below_reliable": 0,
+    "below_thin": 10,
+    "below_thin_after_lambda": 0,
+    "median": 1.2851607573498984,
+    "median_all_refs": 1.27704962726379,
+    "p25": 1.1275257747831853,
+    "p75": 1.6154802829278103,
+    "p90": 2.1108564784214296,
+    "sellable_points": 533,
+    "with_reliable_ref": 415,
+    "with_thin_ref": 118,
+    "worst_margin_after_lambda": 0.3025356620749984
+   },
+   "m_below_1_cells": 0,
+   "sweep": {
+    "below_reliable": 0,
+    "below_thin": 34,
+    "below_thin_after_lambda": 6,
+    "median": 1.304905207969478,
+    "median_all_refs": 1.3133675259214828,
+    "p25": 1.1353795071274493,
+    "p75": 1.6385459902054982,
+    "p90": 2.1414112166074153,
+    "sellable_points": 1204,
+    "with_reliable_ref": 996,
+    "with_thin_ref": 208,
+    "worst_margin_after_lambda": 0.3017837033193791
+   }
+  },
+  "B6": {
+   "by_product": {
+    "hitboard-btc-down": {
+     "median": 1.2224880590187222,
+     "min": 1.0183612693866004,
+     "n": 35
+    },
+    "hitboard-btc-down endgame": {
+     "median": 1.1895555420748316,
+     "min": 1.0044515792698523,
+     "n": 54
+    },
+    "hitboard-btc-up": {
+     "median": 1.3363636755345303,
+     "min": 1.0564817196511305,
+     "n": 35
+    },
+    "hitboard-btc-up endgame": {
+     "median": 1.2707650916190947,
+     "min": 1.0036542467411464,
+     "n": 54
+    },
+    "hitboard-sol-down": {
+     "median": 1.1682894611273844,
+     "min": 1.0330959561535167,
+     "n": 30
+    },
+    "hitboard-sol-down endgame": {
+     "median": 1.2164368283842164,
+     "min": 1.0095602345340182,
+     "n": 50
+    },
+    "hitboard-sol-up": {
+     "median": 1.3279214444156153,
+     "min": 1.0556058145166998,
+     "n": 35
+    },
+    "hitboard-sol-up endgame": {
+     "median": 1.2316885904360626,
+     "min": 1.015086365564791,
+     "n": 51
+    },
+    "weekend-btc-down": {
+     "median": 1.2915561730689031,
+     "min": 1.002293201614816,
+     "n": 40
+    },
+    "weekend-sol-down": {
+     "median": 1.1264951391166858,
+     "min": 1.0018919192698907,
+     "n": 41
+    }
+   },
+   "cells": 288,
+   "creation_p50": [
+    {
+     "empirical": 0.04904,
+     "k_placed": 1.6,
+     "m_e4": 22687,
+     "model": 0.09014,
+     "ratio": 1.838,
+     "ref": "thin",
+     "rung": "weekend-btc-down k1.6 p50",
+     "s_e4": 7830,
+     "sellable": true
+    },
+    {
+     "empirical": 0.08368,
+     "k_placed": 1.6,
+     "m_e4": 14889,
+     "model": 0.11493,
+     "ratio": 1.3734,
+     "ref": "thin",
+     "rung": "weekend-sol-down k1.6 p50",
+     "s_e4": 9042,
+     "sellable": true
+    },
+    {
+     "empirical": 0.67606,
+     "k_placed": 0.45,
+     "m_e4": 11451,
+     "model": 0.75915,
+     "ratio": 1.1229,
+     "ref": "thin",
+     "rung": "hitboard-btc-down k0.45 p50",
+     "s_e4": 7464,
+     "sellable": true
+    },
+    {
+     "empirical": 0.32201,
+     "k_placed": 0.9,
+     "m_e4": 11707,
+     "model": 0.39836,
+     "ratio": 1.2371,
+     "ref": "thin",
+     "rung": "hitboard-btc-down k0.9 p50",
+     "s_e4": 8619,
+     "sellable": true
+    },
+    {
+     "empirical": 0.69336,
+     "k_placed": 0.45,
+     "m_e4": 11368,
+     "model": 0.7241,
+     "ratio": 1.0443,
+     "ref": "thin",
+     "rung": "hitboard-btc-up k0.45 p50",
+     "s_e4": 8619,
+     "sellable": true
+    },
+    {
+     "empirical": 0.3236,
+     "k_placed": 0.9,
+     "m_e4": 10568,
+     "model": 0.32664,
+     "ratio": 1.0094,
+     "ref": "thin",
+     "rung": "hitboard-btc-up k0.9 p50",
+     "s_e4": 9042,
+     "sellable": true
+    },
+    {
+     "empirical": 0.52403,
+     "k_placed": 0.51,
+     "m_e4": 10000,
+     "model": 0.58474,
+     "ratio": 1.1159,
+     "ref": "thin",
+     "rung": "hitboard-sol-down k0.45 p50",
+     "s_e4": 9487,
+     "sellable": true
+    },
+    {
+     "empirical": 0.4025,
+     "k_placed": 0.9,
+     "m_e4": 10524,
+     "model": 0.43838,
+     "ratio": 1.0891,
+     "ref": "thin",
+     "rung": "hitboard-sol-down k0.9 p50",
+     "s_e4": 9487,
+     "sellable": true
+    },
+    {
+     "empirical": 0.6304,
+     "k_placed": 0.45,
+     "m_e4": 11101,
+     "model": 0.66251,
+     "ratio": 1.0509,
+     "ref": "thin",
+     "rung": "hitboard-sol-up k0.45 p50",
+     "s_e4": 8215,
+     "sellable": true
+    },
+    {
+     "empirical": 0.34636,
+     "k_placed": 0.9,
+     "m_e4": 11388,
+     "model": 0.32935,
+     "ratio": 0.9509,
+     "ref": "thin",
+     "rung": "hitboard-sol-up k0.9 p50",
+     "s_e4": 9042,
+     "sellable": true
+    }
+   ],
+   "launch": {
+    "below_reliable": 0,
+    "below_thin": 12,
+    "below_thin_after_lambda": 0,
+    "median": 1.2339666095613329,
+    "median_all_refs": 1.2329513573083892,
+    "p25": 1.0947866079834765,
+    "p75": 1.5238860716982034,
+    "p90": 1.8837025054611956,
+    "sellable_points": 542,
+    "with_reliable_ref": 425,
+    "with_thin_ref": 117,
+    "worst_margin_after_lambda": 0.3024594950508581
+   },
+   "m_below_1_cells": 0,
+   "sweep": {
+    "below_reliable": 0,
+    "below_thin": 41,
+    "below_thin_after_lambda": 4,
+    "median": 1.2377174261796913,
+    "median_all_refs": 1.2488046655111729,
+    "p25": 1.09114999430096,
+    "p75": 1.5214598694381323,
+    "p90": 1.8694295417065234,
+    "sellable_points": 1233,
+    "with_reliable_ref": 1012,
+    "with_thin_ref": 221,
+    "worst_margin_after_lambda": 0.3017837033193791
+   }
+  },
+  "B8": {
+   "by_product": {
+    "hitboard-btc-down": {
+     "median": 1.1626542296526803,
+     "min": 1.0183612693866004,
+     "n": 35
+    },
+    "hitboard-btc-down endgame": {
+     "median": 1.153977792520513,
+     "min": 1.0044515792698523,
+     "n": 54
+    },
+    "hitboard-btc-up": {
+     "median": 1.3205341698078563,
+     "min": 1.0564817196511305,
+     "n": 35
+    },
+    "hitboard-btc-up endgame": {
+     "median": 1.2264189704921455,
+     "min": 1.0036542467411464,
+     "n": 54
+    },
+    "hitboard-sol-down": {
+     "median": 1.1462006560510862,
+     "min": 1.0330959561535167,
+     "n": 30
+    },
+    "hitboard-sol-down endgame": {
+     "median": 1.1536624766240378,
+     "min": 1.0095602345340182,
+     "n": 50
+    },
+    "hitboard-sol-up": {
+     "median": 1.1795259283037196,
+     "min": 1.0556058145166998,
+     "n": 35
+    },
+    "hitboard-sol-up endgame": {
+     "median": 1.1643799360970162,
+     "min": 1.015086365564791,
+     "n": 51
+    },
+    "weekend-btc-down": {
+     "median": 1.211513974860783,
+     "min": 1.002293201614816,
+     "n": 40
+    },
+    "weekend-sol-down": {
+     "median": 1.0968353403157935,
+     "min": 1.0018919192698907,
+     "n": 41
+    }
+   },
+   "cells": 384,
+   "creation_p50": [
+    {
+     "empirical": 0.04904,
+     "k_placed": 1.6,
+     "m_e4": 22687,
+     "model": 0.09014,
+     "ratio": 1.838,
+     "ref": "thin",
+     "rung": "weekend-btc-down k1.6 p50",
+     "s_e4": 7830,
+     "sellable": true
+    },
+    {
+     "empirical": 0.08368,
+     "k_placed": 1.6,
+     "m_e4": 14208,
+     "model": 0.09008,
+     "ratio": 1.0765,
+     "ref": "thin",
+     "rung": "weekend-sol-down k1.6 p50",
+     "s_e4": 8619,
+     "sellable": true
+    },
+    {
+     "empirical": 0.67606,
+     "k_placed": 0.45,
+     "m_e4": 11451,
+     "model": 0.75915,
+     "ratio": 1.1229,
+     "ref": "thin",
+     "rung": "hitboard-btc-down k0.45 p50",
+     "s_e4": 7464,
+     "sellable": true
+    },
+    {
+     "empirical": 0.32201,
+     "k_placed": 0.9,
+     "m_e4": 11707,
+     "model": 0.39836,
+     "ratio": 1.2371,
+     "ref": "thin",
+     "rung": "hitboard-btc-down k0.9 p50",
+     "s_e4": 8619,
+     "sellable": true
+    },
+    {
+     "empirical": 0.69336,
+     "k_placed": 0.45,
+     "m_e4": 11368,
+     "model": 0.7241,
+     "ratio": 1.0443,
+     "ref": "thin",
+     "rung": "hitboard-btc-up k0.45 p50",
+     "s_e4": 8619,
+     "sellable": true
+    },
+    {
+     "empirical": 0.3236,
+     "k_placed": 0.9,
+     "m_e4": 10568,
+     "model": 0.32664,
+     "ratio": 1.0094,
+     "ref": "thin",
+     "rung": "hitboard-btc-up k0.9 p50",
+     "s_e4": 9042,
+     "sellable": true
+    },
+    {
+     "empirical": 0.52403,
+     "k_placed": 0.51,
+     "m_e4": 10000,
+     "model": 0.58474,
+     "ratio": 1.1159,
+     "ref": "thin",
+     "rung": "hitboard-sol-down k0.45 p50",
+     "s_e4": 9487,
+     "sellable": true
+    },
+    {
+     "empirical": 0.4025,
+     "k_placed": 0.9,
+     "m_e4": 10524,
+     "model": 0.43838,
+     "ratio": 1.0891,
+     "ref": "thin",
+     "rung": "hitboard-sol-down k0.9 p50",
+     "s_e4": 9487,
+     "sellable": true
+    },
+    {
+     "empirical": 0.6304,
+     "k_placed": 0.45,
+     "m_e4": 11101,
+     "model": 0.66251,
+     "ratio": 1.0509,
+     "ref": "thin",
+     "rung": "hitboard-sol-up k0.45 p50",
+     "s_e4": 8215,
+     "sellable": true
+    },
+    {
+     "empirical": 0.34636,
+     "k_placed": 0.9,
+     "m_e4": 11388,
+     "model": 0.32935,
+     "ratio": 0.9509,
+     "ref": "thin",
+     "rung": "hitboard-sol-up k0.9 p50",
+     "s_e4": 9042,
+     "sellable": true
+    }
+   ],
+   "launch": {
+    "below_reliable": 0,
+    "below_thin": 13,
+    "below_thin_after_lambda": 0,
+    "median": 1.1670055670647466,
+    "median_all_refs": 1.1682122142798148,
+    "p25": 1.083781727750442,
+    "p75": 1.387832717575412,
+    "p90": 1.7223000664841202,
+    "sellable_points": 545,
+    "with_reliable_ref": 425,
+    "with_thin_ref": 120,
+    "worst_margin_after_lambda": 0.3024594950508581
+   },
+   "m_below_1_cells": 0,
+   "sweep": {
+    "below_reliable": 0,
+    "below_thin": 33,
+    "below_thin_after_lambda": 2,
+    "median": 1.1764784177930139,
+    "median_all_refs": 1.1891270730725434,
+    "p25": 1.0761822862158386,
+    "p75": 1.4092407714591444,
+    "p90": 1.7514946451786937,
+    "sellable_points": 1233,
+    "with_reliable_ref": 1012,
+    "with_thin_ref": 221,
+    "worst_margin_after_lambda": 0.3017837033193791
+   }
+  },
+  "B8r": {
+   "by_product": {
+    "hitboard-btc-down": {
+     "median": 1.2368718929901452,
+     "min": 1.0183612693866004,
+     "n": 35
+    },
+    "hitboard-btc-down endgame": {
+     "median": 1.2540504949324291,
+     "min": 1.0044515792698523,
+     "n": 54
+    },
+    "hitboard-btc-up": {
+     "median": 1.462180856191663,
+     "min": 1.0564817196511305,
+     "n": 35
+    },
+    "hitboard-btc-up endgame": {
+     "median": 1.3199906737192548,
+     "min": 1.0036542467411464,
+     "n": 54
+    },
+    "hitboard-sol-down": {
+     "median": 1.2073998443309195,
+     "min": 1.0330959561535167,
+     "n": 30
+    },
+    "hitboard-sol-down endgame": {
+     "median": 1.2414407937220329,
+     "min": 1.0095602345340182,
+     "n": 50
+    },
+    "hitboard-sol-up": {
+     "median": 1.1795259283037196,
+     "min": 1.0556058145166998,
+     "n": 35
+    },
+    "hitboard-sol-up endgame": {
+     "median": 1.247953188500035,
+     "min": 1.015086365564791,
+     "n": 51
+    },
+    "weekend-btc-down": {
+     "median": 1.22760770137894,
+     "min": 1.0011015433084434,
+     "n": 40
+    },
+    "weekend-sol-down": {
+     "median": 1.1230921478230613,
+     "min": 1.0018919192698907,
+     "n": 41
+    }
+   },
+   "cells": 384,
+   "creation_p50": [
+    {
+     "empirical": 0.04904,
+     "k_placed": 1.6,
+     "m_e4": 22687,
+     "model": 0.1137,
+     "ratio": 2.3186,
+     "ref": "thin",
+     "rung": "weekend-btc-down k1.6 p50",
+     "s_e4": 8215,
+     "sellable": true
+    },
+    {
+     "empirical": 0.08368,
+     "k_placed": 1.6,
+     "m_e4": 14889,
+     "model": 0.11493,
+     "ratio": 1.3734,
+     "ref": "thin",
+     "rung": "weekend-sol-down k1.6 p50",
+     "s_e4": 9042,
+     "sellable": true
+    },
+    {
+     "empirical": 0.67606,
+     "k_placed": 0.45,
+     "m_e4": 11554,
+     "model": 0.75915,
+     "ratio": 1.1229,
+     "ref": "thin",
+     "rung": "hitboard-btc-down k0.45 p50",
+     "s_e4": 7830,
+     "sellable": true
+    },
+    {
+     "empirical": 0.32201,
+     "k_placed": 0.9,
+     "m_e4": 12492,
+     "model": 0.39836,
+     "ratio": 1.2371,
+     "ref": "thin",
+     "rung": "hitboard-btc-down k0.9 p50",
+     "s_e4": 9042,
+     "sellable": true
+    },
+    {
+     "empirical": 0.69336,
+     "k_placed": 0.45,
+     "m_e4": 11368,
+     "model": 0.7241,
+     "ratio": 1.0443,
+     "ref": "thin",
+     "rung": "hitboard-btc-up k0.45 p50",
+     "s_e4": 9042,
+     "sellable": true
+    },
+    {
+     "empirical": 0.3236,
+     "k_placed": 0.9,
+     "m_e4": 11634,
+     "model": 0.32664,
+     "ratio": 1.0094,
+     "ref": "thin",
+     "rung": "hitboard-btc-up k0.9 p50",
+     "s_e4": 9042,
+     "sellable": true
+    },
+    {
+     "empirical": 0.52403,
+     "k_placed": 0.51,
+     "m_e4": 10000,
+     "model": 0.58474,
+     "ratio": 1.1159,
+     "ref": "thin",
+     "rung": "hitboard-sol-down k0.45 p50",
+     "s_e4": 9953,
+     "sellable": true
+    },
+    {
+     "empirical": 0.4025,
+     "k_placed": 0.9,
+     "m_e4": 10524,
+     "model": 0.43838,
+     "ratio": 1.0891,
+     "ref": "thin",
+     "rung": "hitboard-sol-down k0.9 p50",
+     "s_e4": 9953,
+     "sellable": true
+    },
+    {
+     "empirical": 0.6304,
+     "k_placed": 0.45,
+     "m_e4": 11101,
+     "model": 0.66251,
+     "ratio": 1.0509,
+     "ref": "thin",
+     "rung": "hitboard-sol-up k0.45 p50",
+     "s_e4": 9042,
+     "sellable": true
+    },
+    {
+     "empirical": 0.34636,
+     "k_placed": 0.9,
+     "m_e4": 12062,
+     "model": 0.32935,
+     "ratio": 0.9509,
+     "ref": "thin",
+     "rung": "hitboard-sol-up k0.9 p50",
+     "s_e4": 9042,
+     "sellable": true
+    }
+   ],
+   "launch": {
+    "below_reliable": 0,
+    "below_thin": 12,
+    "below_thin_after_lambda": 0,
+    "median": 1.2488405636401783,
+    "median_all_refs": 1.26080943679202,
+    "p25": 1.094352589687204,
+    "p75": 1.723511216218272,
+    "p90": 2.2424358029281617,
+    "sellable_points": 545,
+    "with_reliable_ref": 425,
+    "with_thin_ref": 120,
+    "worst_margin_after_lambda": 0.30143200630097633
+   },
+   "m_below_1_cells": 0,
+   "sweep": {
+    "below_reliable": 0,
+    "below_thin": 24,
+    "below_thin_after_lambda": 2,
+    "median": 1.281824413729727,
+    "median_all_refs": 1.320179641254739,
+    "p25": 1.0964608160927982,
+    "p75": 1.731086317262565,
+    "p90": 2.2755437112521624,
+    "sellable_points": 1239,
+    "with_reliable_ref": 1012,
+    "with_thin_ref": 227,
+    "worst_margin_after_lambda": 0.30143200630097633
+   }
+  },
+  "C6": {
+   "by_product": {
+    "hitboard-btc-down": {
+     "median": 1.2224880590187222,
+     "min": 1.0183612693866004,
+     "n": 35
+    },
+    "hitboard-btc-down endgame": {
+     "median": 1.131167779789087,
+     "min": 1.0034253512944507,
+     "n": 52
+    },
+    "hitboard-btc-up": {
+     "median": 1.3363636755345303,
+     "min": 1.0564817196511305,
+     "n": 35
+    },
+    "hitboard-btc-up endgame": {
+     "median": 1.1420636753079083,
+     "min": 1.0036542467411464,
+     "n": 51
+    },
+    "hitboard-sol-down": {
+     "median": 1.1682894611273844,
+     "min": 1.0330959561535167,
+     "n": 30
+    },
+    "hitboard-sol-down endgame": {
+     "median": 1.1155666410409026,
+     "min": 1.0061741119586594,
+     "n": 51
+    },
+    "hitboard-sol-up": {
+     "median": 1.3279214444156153,
+     "min": 1.0556058145166998,
+     "n": 35
+    },
+    "hitboard-sol-up endgame": {
+     "median": 1.1027072055766596,
+     "min": 1.0061659390071482,
+     "n": 53
+    },
+    "weekend-btc-down": {
+     "median": 1.2915561730689031,
+     "min": 1.002293201614816,
+     "n": 40
+    },
+    "weekend-sol-down": {
+     "median": 1.1264951391166858,
+     "min": 1.0018919192698907,
+     "n": 41
+    }
+   },
+   "cells": 288,
+   "creation_p50": [
+    {
+     "empirical": 0.04904,
+     "k_placed": 1.6,
+     "m_e4": 22687,
+     "model": 0.09014,
+     "ratio": 1.838,
+     "ref": "thin",
+     "rung": "weekend-btc-down k1.6 p50",
+     "s_e4": 7830,
+     "sellable": true
+    },
+    {
+     "empirical": 0.08368,
+     "k_placed": 1.6,
+     "m_e4": 14889,
+     "model": 0.11493,
+     "ratio": 1.3734,
+     "ref": "thin",
+     "rung": "weekend-sol-down k1.6 p50",
+     "s_e4": 9042,
+     "sellable": true
+    },
+    {
+     "empirical": 0.67606,
+     "k_placed": 0.45,
+     "m_e4": 11451,
+     "model": 0.75915,
+     "ratio": 1.1229,
+     "ref": "thin",
+     "rung": "hitboard-btc-down k0.45 p50",
+     "s_e4": 7464,
+     "sellable": true
+    },
+    {
+     "empirical": 0.32201,
+     "k_placed": 0.9,
+     "m_e4": 11707,
+     "model": 0.39836,
+     "ratio": 1.2371,
+     "ref": "thin",
+     "rung": "hitboard-btc-down k0.9 p50",
+     "s_e4": 8619,
+     "sellable": true
+    },
+    {
+     "empirical": 0.69336,
+     "k_placed": 0.45,
+     "m_e4": 11368,
+     "model": 0.7241,
+     "ratio": 1.0443,
+     "ref": "thin",
+     "rung": "hitboard-btc-up k0.45 p50",
+     "s_e4": 8619,
+     "sellable": true
+    },
+    {
+     "empirical": 0.3236,
+     "k_placed": 0.9,
+     "m_e4": 10568,
+     "model": 0.32664,
+     "ratio": 1.0094,
+     "ref": "thin",
+     "rung": "hitboard-btc-up k0.9 p50",
+     "s_e4": 9042,
+     "sellable": true
+    },
+    {
+     "empirical": 0.52403,
+     "k_placed": 0.51,
+     "m_e4": 10000,
+     "model": 0.58474,
+     "ratio": 1.1159,
+     "ref": "thin",
+     "rung": "hitboard-sol-down k0.45 p50",
+     "s_e4": 9487,
+     "sellable": true
+    },
+    {
+     "empirical": 0.4025,
+     "k_placed": 0.9,
+     "m_e4": 10524,
+     "model": 0.43838,
+     "ratio": 1.0891,
+     "ref": "thin",
+     "rung": "hitboard-sol-down k0.9 p50",
+     "s_e4": 9487,
+     "sellable": true
+    },
+    {
+     "empirical": 0.6304,
+     "k_placed": 0.45,
+     "m_e4": 11101,
+     "model": 0.66251,
+     "ratio": 1.0509,
+     "ref": "thin",
+     "rung": "hitboard-sol-up k0.45 p50",
+     "s_e4": 8215,
+     "sellable": true
+    },
+    {
+     "empirical": 0.34636,
+     "k_placed": 0.9,
+     "m_e4": 11388,
+     "model": 0.32935,
+     "ratio": 0.9509,
+     "ref": "thin",
+     "rung": "hitboard-sol-up k0.9 p50",
+     "s_e4": 9042,
+     "sellable": true
+    }
+   ],
+   "launch": {
+    "below_reliable": 0,
+    "below_thin": 12,
+    "below_thin_after_lambda": 0,
+    "median": 1.1659016428492437,
+    "median_all_refs": 1.171822608187287,
+    "p25": 1.0754945812196688,
+    "p75": 1.4027711356420045,
+    "p90": 1.616352653594029,
+    "sellable_points": 540,
+    "with_reliable_ref": 423,
+    "with_thin_ref": 117,
+    "worst_margin_after_lambda": 0.3024594950508581
+   },
+   "m_below_1_cells": 0,
+   "sweep": {
+    "below_reliable": 0,
+    "below_thin": 41,
+    "below_thin_after_lambda": 7,
+    "median": 1.17382431329412,
+    "median_all_refs": 1.188677852575447,
+    "p25": 1.0649941309669972,
+    "p75": 1.4071859479416982,
+    "p90": 1.6775072101923656,
+    "sellable_points": 1222,
+    "with_reliable_ref": 1002,
+    "with_thin_ref": 220,
+    "worst_margin_after_lambda": 0.3017837033193791
+   }
+  },
+  "C8": {
+   "by_product": {
+    "hitboard-btc-down": {
+     "median": 1.1626542296526803,
+     "min": 1.0183612693866004,
+     "n": 35
+    },
+    "hitboard-btc-down endgame": {
+     "median": 1.0641192968749524,
+     "min": 1.0034253512944507,
+     "n": 52
+    },
+    "hitboard-btc-up": {
+     "median": 1.3205341698078563,
+     "min": 1.0564817196511305,
+     "n": 35
+    },
+    "hitboard-btc-up endgame": {
+     "median": 1.0841218333164904,
+     "min": 1.0036542467411464,
+     "n": 51
+    },
+    "hitboard-sol-down": {
+     "median": 1.1462006560510862,
+     "min": 1.0330959561535167,
+     "n": 30
+    },
+    "hitboard-sol-down endgame": {
+     "median": 1.066608790887055,
+     "min": 1.0061741119586594,
+     "n": 51
+    },
+    "hitboard-sol-up": {
+     "median": 1.1795259283037196,
+     "min": 1.0556058145166998,
+     "n": 35
+    },
+    "hitboard-sol-up endgame": {
+     "median": 1.0679543443306212,
+     "min": 1.0061659390071482,
+     "n": 53
+    },
+    "weekend-btc-down": {
+     "median": 1.211513974860783,
+     "min": 1.002293201614816,
+     "n": 40
+    },
+    "weekend-sol-down": {
+     "median": 1.0968353403157935,
+     "min": 1.0018919192698907,
+     "n": 41
+    }
+   },
+   "cells": 384,
+   "creation_p50": [
+    {
+     "empirical": 0.04904,
+     "k_placed": 1.6,
+     "m_e4": 22687,
+     "model": 0.09014,
+     "ratio": 1.838,
+     "ref": "thin",
+     "rung": "weekend-btc-down k1.6 p50",
+     "s_e4": 7830,
+     "sellable": true
+    },
+    {
+     "empirical": 0.08368,
+     "k_placed": 1.6,
+     "m_e4": 14208,
+     "model": 0.09008,
+     "ratio": 1.0765,
+     "ref": "thin",
+     "rung": "weekend-sol-down k1.6 p50",
+     "s_e4": 8619,
+     "sellable": true
+    },
+    {
+     "empirical": 0.67606,
+     "k_placed": 0.45,
+     "m_e4": 11451,
+     "model": 0.75915,
+     "ratio": 1.1229,
+     "ref": "thin",
+     "rung": "hitboard-btc-down k0.45 p50",
+     "s_e4": 7464,
+     "sellable": true
+    },
+    {
+     "empirical": 0.32201,
+     "k_placed": 0.9,
+     "m_e4": 11707,
+     "model": 0.39836,
+     "ratio": 1.2371,
+     "ref": "thin",
+     "rung": "hitboard-btc-down k0.9 p50",
+     "s_e4": 8619,
+     "sellable": true
+    },
+    {
+     "empirical": 0.69336,
+     "k_placed": 0.45,
+     "m_e4": 11368,
+     "model": 0.7241,
+     "ratio": 1.0443,
+     "ref": "thin",
+     "rung": "hitboard-btc-up k0.45 p50",
+     "s_e4": 8619,
+     "sellable": true
+    },
+    {
+     "empirical": 0.3236,
+     "k_placed": 0.9,
+     "m_e4": 10568,
+     "model": 0.32664,
+     "ratio": 1.0094,
+     "ref": "thin",
+     "rung": "hitboard-btc-up k0.9 p50",
+     "s_e4": 9042,
+     "sellable": true
+    },
+    {
+     "empirical": 0.52403,
+     "k_placed": 0.51,
+     "m_e4": 10000,
+     "model": 0.58474,
+     "ratio": 1.1159,
+     "ref": "thin",
+     "rung": "hitboard-sol-down k0.45 p50",
+     "s_e4": 9487,
+     "sellable": true
+    },
+    {
+     "empirical": 0.4025,
+     "k_placed": 0.9,
+     "m_e4": 10524,
+     "model": 0.43838,
+     "ratio": 1.0891,
+     "ref": "thin",
+     "rung": "hitboard-sol-down k0.9 p50",
+     "s_e4": 9487,
+     "sellable": true
+    },
+    {
+     "empirical": 0.6304,
+     "k_placed": 0.45,
+     "m_e4": 11101,
+     "model": 0.66251,
+     "ratio": 1.0509,
+     "ref": "thin",
+     "rung": "hitboard-sol-up k0.45 p50",
+     "s_e4": 8215,
+     "sellable": true
+    },
+    {
+     "empirical": 0.34636,
+     "k_placed": 0.9,
+     "m_e4": 11388,
+     "model": 0.32935,
+     "ratio": 0.9509,
+     "ref": "thin",
+     "rung": "hitboard-sol-up k0.9 p50",
+     "s_e4": 9042,
+     "sellable": true
+    }
+   ],
+   "launch": {
+    "below_reliable": 0,
+    "below_thin": 13,
+    "below_thin_after_lambda": 0,
+    "median": 1.1250455592050372,
+    "median_all_refs": 1.1282045060588834,
+    "p25": 1.0503627973885261,
+    "p75": 1.2929999193855028,
+    "p90": 1.540010447257243,
+    "sellable_points": 543,
+    "with_reliable_ref": 423,
+    "with_thin_ref": 120,
+    "worst_margin_after_lambda": 0.3024594950508581
+   },
+   "m_below_1_cells": 0,
+   "sweep": {
+    "below_reliable": 0,
+    "below_thin": 33,
+    "below_thin_after_lambda": 5,
+    "median": 1.1288401954225238,
+    "median_all_refs": 1.1482270492237983,
+    "p25": 1.0417196011160825,
+    "p75": 1.3335966987979766,
+    "p90": 1.6046228709592125,
+    "sellable_points": 1222,
+    "with_reliable_ref": 1002,
+    "with_thin_ref": 220,
+    "worst_margin_after_lambda": 0.3017837033193791
+   }
+  },
+  "D6": {
+   "by_product": {
+    "hitboard-btc-down": {
+     "median": 1.3763805174154815,
+     "min": 1.0198853926949507,
+     "n": 35
+    },
+    "hitboard-btc-down endgame": {
+     "median": 1.368574603480449,
+     "min": 1.0034863862152026,
+     "n": 54
+    },
+    "hitboard-btc-up": {
+     "median": 1.6112243075589963,
+     "min": 1.0934065698042377,
+     "n": 35
+    },
+    "hitboard-btc-up endgame": {
+     "median": 1.4607515054170914,
+     "min": 1.0838091780003798,
+     "n": 54
+    },
+    "hitboard-sol-down": {
+     "median": 1.3512766669110141,
+     "min": 1.0330959561535167,
+     "n": 30
+    },
+    "hitboard-sol-down endgame": {
+     "median": 1.3933139909491141,
+     "min": 1.0112761346252734,
+     "n": 51
+    },
+    "hitboard-sol-up": {
+     "median": 1.4718046119345576,
+     "min": 1.1327425552286292,
+     "n": 35
+    },
+    "hitboard-sol-up endgame": {
+     "median": 1.4806595567890377,
+     "min": 1.068655060275436,
+     "n": 51
+    },
+    "weekend-btc-down": {
+     "median": 1.61398061919652,
+     "min": 1.1348672733949978,
+     "n": 40
+    },
+    "weekend-sol-down": {
+     "median": 1.460286562205175,
+     "min": 1.005053997578205,
+     "n": 41
+    }
+   },
+   "cells": 288,
+   "creation_p50": [
+    {
+     "empirical": 0.04904,
+     "k_placed": 1.6,
+     "m_e4": 22687,
+     "model": 0.09014,
+     "ratio": 1.838,
+     "ref": "thin",
+     "rung": "weekend-btc-down k1.6 p50",
+     "s_e4": 7830,
+     "sellable": true
+    },
+    {
+     "empirical": 0.08368,
+     "k_placed": 1.6,
+     "m_e4": 14208,
+     "model": 0.09008,
+     "ratio": 1.0765,
+     "ref": "thin",
+     "rung": "weekend-sol-down k1.6 p50",
+     "s_e4": 8619,
+     "sellable": true
+    },
+    {
+     "empirical": 0.67606,
+     "k_placed": 0.45,
+     "m_e4": 13766,
+     "model": 0.76117,
+     "ratio": 1.1259,
+     "ref": "thin",
+     "rung": "hitboard-btc-down k0.45 p50",
+     "s_e4": 7830,
+     "sellable": true
+    },
+    {
+     "empirical": 0.32201,
+     "k_placed": 0.9,
+     "m_e4": 13766,
+     "model": 0.39797,
+     "ratio": 1.2359,
+     "ref": "thin",
+     "rung": "hitboard-btc-down k0.9 p50",
+     "s_e4": 9487,
+     "sellable": true
+    },
+    {
+     "empirical": 0.69336,
+     "k_placed": 0.45,
+     "m_e4": 11485,
+     "model": 0.73156,
+     "ratio": 1.0551,
+     "ref": "thin",
+     "rung": "hitboard-btc-up k0.45 p50",
+     "s_e4": 8619,
+     "sellable": true
+    },
+    {
+     "empirical": 0.3236,
+     "k_placed": 0.9,
+     "m_e4": 13122,
+     "model": 0.40559,
+     "ratio": 1.2533,
+     "ref": "thin",
+     "rung": "hitboard-btc-up k0.9 p50",
+     "s_e4": 9042,
+     "sellable": true
+    },
+    {
+     "empirical": 0.7006,
+     "k_placed": 0.48,
+     "m_e4": 10025,
+     "model": 0.78391,
+     "ratio": 1.1189,
+     "ref": "thin",
+     "rung": "hitboard-sol-down k0.45 p50",
+     "s_e4": 9487,
+     "sellable": true
+    },
+    {
+     "empirical": 0.4025,
+     "k_placed": 0.9,
+     "m_e4": 10580,
+     "model": 0.44071,
+     "ratio": 1.0949,
+     "ref": "thin",
+     "rung": "hitboard-sol-down k0.9 p50",
+     "s_e4": 9487,
+     "sellable": true
+    },
+    {
+     "empirical": 0.6304,
+     "k_placed": 0.45,
+     "m_e4": 12156,
+     "model": 0.73918,
+     "ratio": 1.1725,
+     "ref": "thin",
+     "rung": "hitboard-sol-up k0.45 p50",
+     "s_e4": 8619,
+     "sellable": true
+    },
+    {
+     "empirical": 0.34636,
+     "k_placed": 0.9,
+     "m_e4": 13373,
+     "model": 0.38676,
+     "ratio": 1.1166,
+     "ref": "thin",
+     "rung": "hitboard-sol-up k0.9 p50",
+     "s_e4": 9042,
+     "sellable": true
+    }
+   ],
+   "launch": {
+    "below_reliable": 0,
+    "below_thin": 6,
+    "below_thin_after_lambda": 0,
+    "median": 1.4534992011200676,
+    "median_all_refs": 1.4104499521453973,
+    "p25": 1.2676291759488594,
+    "p75": 1.7417313694136483,
+    "p90": 2.3277854588461713,
+    "sellable_points": 549,
+    "with_reliable_ref": 426,
+    "with_thin_ref": 123,
+    "worst_margin_after_lambda": 0.30453230207976345
+   },
+   "m_below_1_cells": 0,
+   "sweep": {
+    "below_reliable": 0,
+    "below_thin": 24,
+    "below_thin_after_lambda": 1,
+    "median": 1.429917083043227,
+    "median_all_refs": 1.4259893331207154,
+    "p25": 1.2345379122199487,
+    "p75": 1.7195491931001854,
+    "p90": 2.2269111937383594,
+    "sellable_points": 1244,
+    "with_reliable_ref": 1013,
+    "with_thin_ref": 231,
+    "worst_margin_after_lambda": 0.30453230207976345
+   }
+  },
+  "D8": {
+   "by_product": {
+    "hitboard-btc-down": {
+     "median": 1.31094931966969,
+     "min": 1.1116768933056083,
+     "n": 35
+    },
+    "hitboard-btc-down endgame": {
+     "median": 1.3087547236672568,
+     "min": 1.0043431733542827,
+     "n": 54
+    },
+    "hitboard-btc-up": {
+     "median": 1.499682093718247,
+     "min": 1.0869327651245084,
+     "n": 35
+    },
+    "hitboard-btc-up endgame": {
+     "median": 1.408788736411563,
+     "min": 1.0358242145068732,
+     "n": 54
+    },
+    "hitboard-sol-down": {
+     "median": 1.2742812015869753,
+     "min": 1.0330959561535167,
+     "n": 30
+    },
+    "hitboard-sol-down endgame": {
+     "median": 1.245965900687856,
+     "min": 1.016379753482142,
+     "n": 51
+    },
+    "hitboard-sol-up": {
+     "median": 1.4205017852050446,
+     "min": 1.0842824661459427,
+     "n": 35
+    },
+    "hitboard-sol-up endgame": {
+     "median": 1.375631785079588,
+     "min": 1.0185875702179503,
+     "n": 51
+    },
+    "weekend-btc-down": {
+     "median": 1.4656334055856575,
+     "min": 1.04909211065363,
+     "n": 40
+    },
+    "weekend-sol-down": {
+     "median": 1.2881412436207895,
+     "min": 1.005053997578205,
+     "n": 41
+    }
+   },
+   "cells": 384,
+   "creation_p50": [
+    {
+     "empirical": 0.04904,
+     "k_placed": 1.6,
+     "m_e4": 22687,
+     "model": 0.09014,
+     "ratio": 1.838,
+     "ref": "thin",
+     "rung": "weekend-btc-down k1.6 p50",
+     "s_e4": 7830,
+     "sellable": true
+    },
+    {
+     "empirical": 0.08368,
+     "k_placed": 1.6,
+     "m_e4": 14208,
+     "model": 0.09008,
+     "ratio": 1.0765,
+     "ref": "thin",
+     "rung": "weekend-sol-down k1.6 p50",
+     "s_e4": 8619,
+     "sellable": true
+    },
+    {
+     "empirical": 0.67606,
+     "k_placed": 0.45,
+     "m_e4": 14265,
+     "model": 0.9457,
+     "ratio": 1.3988,
+     "ref": "thin",
+     "rung": "hitboard-btc-down k0.45 p50",
+     "s_e4": 7464,
+     "sellable": true
+    },
+    {
+     "empirical": 0.32201,
+     "k_placed": 0.9,
+     "m_e4": 13032,
+     "model": 0.44345,
+     "ratio": 1.3771,
+     "ref": "thin",
+     "rung": "hitboard-btc-down k0.9 p50",
+     "s_e4": 8619,
+     "sellable": true
+    },
+    {
+     "empirical": 0.69336,
+     "k_placed": 0.45,
+     "m_e4": 11417,
+     "model": 0.72722,
+     "ratio": 1.0488,
+     "ref": "thin",
+     "rung": "hitboard-btc-up k0.45 p50",
+     "s_e4": 8619,
+     "sellable": true
+    },
+    {
+     "empirical": 0.3236,
+     "k_placed": 0.9,
+     "m_e4": 11231,
+     "model": 0.34714,
+     "ratio": 1.0727,
+     "ref": "thin",
+     "rung": "hitboard-btc-up k0.9 p50",
+     "s_e4": 9042,
+     "sellable": true
+    },
+    {
+     "empirical": 0.7006,
+     "k_placed": 0.48,
+     "m_e4": 10000,
+     "model": 0.78196,
+     "ratio": 1.1161,
+     "ref": "thin",
+     "rung": "hitboard-sol-down k0.45 p50",
+     "s_e4": 9487,
+     "sellable": true
+    },
+    {
+     "empirical": 0.4025,
+     "k_placed": 0.9,
+     "m_e4": 11835,
+     "model": 0.52619,
+     "ratio": 1.3073,
+     "ref": "thin",
+     "rung": "hitboard-sol-down k0.9 p50",
+     "s_e4": 9953,
+     "sellable": true
+    },
+    {
+     "empirical": 0.6304,
+     "k_placed": 0.45,
+     "m_e4": 10982,
+     "model": 0.66779,
+     "ratio": 1.0593,
+     "ref": "thin",
+     "rung": "hitboard-sol-up k0.45 p50",
+     "s_e4": 8619,
+     "sellable": true
+    },
+    {
+     "empirical": 0.34636,
+     "k_placed": 0.9,
+     "m_e4": 13763,
+     "model": 0.39804,
+     "ratio": 1.1492,
+     "ref": "thin",
+     "rung": "hitboard-sol-up k0.9 p50",
+     "s_e4": 9042,
+     "sellable": true
+    }
+   ],
+   "launch": {
+    "below_reliable": 0,
+    "below_thin": 6,
+    "below_thin_after_lambda": 0,
+    "median": 1.3428173388885942,
+    "median_all_refs": 1.3423794198870422,
+    "p25": 1.1695504890778683,
+    "p75": 1.5836157409042686,
+    "p90": 1.9838125348537403,
+    "sellable_points": 549,
+    "with_reliable_ref": 426,
+    "with_thin_ref": 123,
+    "worst_margin_after_lambda": 0.30564612536056757
+   },
+   "m_below_1_cells": 0,
+   "sweep": {
+    "below_reliable": 0,
+    "below_thin": 25,
+    "below_thin_after_lambda": 0,
+    "median": 1.3324563595125312,
+    "median_all_refs": 1.3438892830711577,
+    "p25": 1.1624083381307826,
+    "p75": 1.6022873554435682,
+    "p90": 2.006832609246998,
+    "sellable_points": 1247,
+    "with_reliable_ref": 1013,
+    "with_thin_ref": 234,
+    "worst_margin_after_lambda": 0.3053180851025681
+   }
+  },
+  "E": {
+   "based_on": "C8",
+   "by_product": {
+    "hitboard-btc-down": {
+     "median": 1.1626542296526803,
+     "min": 1.0183612693866004,
+     "n": 35
+    },
+    "hitboard-btc-down endgame": {
+     "median": 1.0641192968749524,
+     "min": 1.0034253512944507,
+     "n": 52
+    },
+    "hitboard-btc-up": {
+     "median": 1.3205341698078563,
+     "min": 1.0564817196511305,
+     "n": 35
+    },
+    "hitboard-btc-up endgame": {
+     "median": 1.0841218333164904,
+     "min": 1.0036542467411464,
+     "n": 51
+    },
+    "hitboard-sol-down": {
+     "median": 1.1462006560510862,
+     "min": 1.0301696691080615,
+     "n": 30
+    },
+    "hitboard-sol-down endgame": {
+     "median": 1.066608790887055,
+     "min": 1.0061741119586594,
+     "n": 51
+    },
+    "hitboard-sol-up": {
+     "median": 1.1795259283037196,
+     "min": 1.0556058145166998,
+     "n": 35
+    },
+    "hitboard-sol-up endgame": {
+     "median": 1.0679543443306212,
+     "min": 1.0061659390071482,
+     "n": 53
+    },
+    "weekend-btc-down": {
+     "median": 1.211513974860783,
+     "min": 1.002293201614816,
+     "n": 40
+    },
+    "weekend-sol-down": {
+     "median": 1.0968353403157935,
+     "min": 1.0018919192698907,
+     "n": 41
+    }
+   },
+   "cells": 384,
+   "creation_p50": [
+    {
+     "empirical": 0.04904,
+     "k_placed": 1.6,
+     "m_e4": 22687,
+     "model": 0.09014,
+     "ratio": 1.838,
+     "ref": "thin",
+     "rung": "weekend-btc-down k1.6 p50",
+     "s_e4": 7830,
+     "sellable": true
+    },
+    {
+     "empirical": 0.08368,
+     "k_placed": 1.6,
+     "m_e4": 14208,
+     "model": 0.09008,
+     "ratio": 1.0765,
+     "ref": "thin",
+     "rung": "weekend-sol-down k1.6 p50",
+     "s_e4": 8619,
+     "sellable": true
+    },
+    {
+     "empirical": 0.67606,
+     "k_placed": 0.45,
+     "m_e4": 11451,
+     "model": 0.75915,
+     "ratio": 1.1229,
+     "ref": "thin",
+     "rung": "hitboard-btc-down k0.45 p50",
+     "s_e4": 7464,
+     "sellable": true
+    },
+    {
+     "empirical": 0.32201,
+     "k_placed": 0.9,
+     "m_e4": 11707,
+     "model": 0.39836,
+     "ratio": 1.2371,
+     "ref": "thin",
+     "rung": "hitboard-btc-down k0.9 p50",
+     "s_e4": 8619,
+     "sellable": true
+    },
+    {
+     "empirical": 0.69336,
+     "k_placed": 0.45,
+     "m_e4": 11368,
+     "model": 0.7241,
+     "ratio": 1.0443,
+     "ref": "thin",
+     "rung": "hitboard-btc-up k0.45 p50",
+     "s_e4": 8619,
+     "sellable": true
+    },
+    {
+     "empirical": 0.3236,
+     "k_placed": 0.9,
+     "m_e4": 10568,
+     "model": 0.32664,
+     "ratio": 1.0094,
+     "ref": "thin",
+     "rung": "hitboard-btc-up k0.9 p50",
+     "s_e4": 9042,
+     "sellable": true
+    },
+    {
+     "empirical": 0.52403,
+     "k_placed": 0.51,
+     "m_e4": 9700,
+     "model": 0.5672,
+     "ratio": 1.0824,
+     "ref": "thin",
+     "rung": "hitboard-sol-down k0.45 p50",
+     "s_e4": 9487,
+     "sellable": true
+    },
+    {
+     "empirical": 0.4025,
+     "k_placed": 0.9,
+     "m_e4": 10524,
+     "model": 0.43838,
+     "ratio": 1.0891,
+     "ref": "thin",
+     "rung": "hitboard-sol-down k0.9 p50",
+     "s_e4": 9487,
+     "sellable": true
+    },
+    {
+     "empirical": 0.6304,
+     "k_placed": 0.45,
+     "m_e4": 11101,
+     "model": 0.66251,
+     "ratio": 1.0509,
+     "ref": "thin",
+     "rung": "hitboard-sol-up k0.45 p50",
+     "s_e4": 8215,
+     "sellable": true
+    },
+    {
+     "empirical": 0.34636,
+     "k_placed": 0.9,
+     "m_e4": 11388,
+     "model": 0.32935,
+     "ratio": 0.9509,
+     "ref": "thin",
+     "rung": "hitboard-sol-up k0.9 p50",
+     "s_e4": 9042,
+     "sellable": true
+    }
+   ],
+   "launch": {
+    "below_reliable": 0,
+    "below_thin": 13,
+    "below_thin_after_lambda": 0,
+    "median": 1.1250455592050372,
+    "median_all_refs": 1.1282045060588834,
+    "p25": 1.0486109028967754,
+    "p75": 1.2929999193855028,
+    "p90": 1.540010447257243,
+    "sellable_points": 543,
+    "with_reliable_ref": 423,
+    "with_thin_ref": 120,
+    "worst_margin_after_lambda": 0.3024594950508581
+   },
+   "m_below_1_cells": 8,
+   "m_floor": 0.7692307692307692,
+   "sweep": {
+    "below_reliable": 0,
+    "below_thin": 33,
+    "below_thin_after_lambda": 5,
+    "median": 1.1282876059412845,
+    "median_all_refs": 1.1464500974142418,
+    "p25": 1.039461526174429,
+    "p75": 1.3335966987979766,
+    "p90": 1.6046228709592125,
+    "sellable_points": 1222,
+    "with_reliable_ref": 1002,
+    "with_thin_ref": 220,
+    "worst_margin_after_lambda": 0.3017837033193791
+   }
+  },
+  "F": {
+   "based_on": "C8",
+   "by_product": {
+    "hitboard-btc-down": {
+     "median": 1.175275864911298,
+     "min": 1.012027762446712,
+     "n": 32
+    },
+    "hitboard-btc-down endgame": {
+     "median": 1.0771774946090018,
+     "min": 1.0042949713359357,
+     "n": 51
+    },
+    "hitboard-btc-up": {
+     "median": 1.2104587789816659,
+     "min": 1.0582066668224281,
+     "n": 29
+    },
+    "hitboard-btc-up endgame": {
+     "median": 1.1201344610141757,
+     "min": 1.0046377124142494,
+     "n": 51
+    },
+    "hitboard-sol-down": {
+     "median": 1.1511810349595413,
+     "min": 1.0691874853234404,
+     "n": 29
+    },
+    "hitboard-sol-down endgame": {
+     "median": 1.065460723760114,
+     "min": 1.0078515577256402,
+     "n": 50
+    },
+    "hitboard-sol-up": {
+     "median": 1.145729800055637,
+     "min": 1.0429047788544936,
+     "n": 29
+    },
+    "hitboard-sol-up endgame": {
+     "median": 1.0908373426947178,
+     "min": 1.0077512553901564,
+     "n": 53
+    },
+    "weekend-btc-down": {
+     "median": 1.1819745006678817,
+     "min": 1.00185207752966,
+     "n": 43
+    },
+    "weekend-sol-down": {
+     "median": 1.1182373638879624,
+     "min": 1.0025398990983434,
+     "n": 40
+    }
+   },
+   "cells": 384,
+   "creation_p50": [
+    {
+     "empirical": 0.04741,
+     "k_placed": 1.6,
+     "m_e4": 21278,
+     "model": 0.08301,
+     "ratio": 1.7508,
+     "ref": "thin",
+     "rung": "weekend-btc-down k1.6 p50",
+     "s_e4": 7830,
+     "sellable": true
+    },
+    {
+     "empirical": 0.07974,
+     "k_placed": 1.6,
+     "m_e4": 11136,
+     "model": 0.08611,
+     "ratio": 1.0799,
+     "ref": "thin",
+     "rung": "weekend-sol-down k1.6 p50",
+     "s_e4": 9042,
+     "sellable": true
+    },
+    {
+     "empirical": 0.65362,
+     "k_placed": 0.45,
+     "m_e4": 11288,
+     "model": 0.73001,
+     "ratio": 1.1169,
+     "ref": "thin",
+     "rung": "hitboard-btc-down k0.45 p50",
+     "s_e4": 7114,
+     "sellable": true
+    },
+    {
+     "empirical": 0.2923,
+     "k_placed": 0.9,
+     "m_e4": 11876,
+     "model": 0.37631,
+     "ratio": 1.2874,
+     "ref": "thin",
+     "rung": "hitboard-btc-down k0.9 p50",
+     "s_e4": 8215,
+     "sellable": true
+    },
+    {
+     "empirical": 0.68463,
+     "k_placed": 0.45,
+     "m_e4": 11412,
+     "model": 0.70835,
+     "ratio": 1.0346,
+     "ref": "thin",
+     "rung": "hitboard-btc-up k0.45 p50",
+     "s_e4": 8215,
+     "sellable": true
+    },
+    {
+     "empirical": 0.28344,
+     "k_placed": 0.9,
+     "m_e4": 11141,
+     "model": 0.29609,
+     "ratio": 1.0446,
+     "ref": "thin",
+     "rung": "hitboard-btc-up k0.9 p50",
+     "s_e4": 8215,
+     "sellable": true
+    },
+    {
+     "empirical": 0.68451,
+     "k_placed": 0.47,
+     "m_e4": 10000,
+     "model": 0.77127,
+     "ratio": 1.1268,
+     "ref": "thin",
+     "rung": "hitboard-sol-down k0.45 p50",
+     "s_e4": 9042,
+     "sellable": true
+    },
+    {
+     "empirical": 0.37306,
+     "k_placed": 0.9,
+     "m_e4": 10000,
+     "model": 0.42138,
+     "ratio": 1.1295,
+     "ref": "thin",
+     "rung": "hitboard-sol-down k0.9 p50",
+     "s_e4": 9487,
+     "sellable": true
+    },
+    {
+     "empirical": 0.61814,
+     "k_placed": 0.45,
+     "m_e4": 10897,
+     "model": 0.64436,
+     "ratio": 1.0424,
+     "ref": "thin",
+     "rung": "hitboard-sol-up k0.45 p50",
+     "s_e4": 8215,
+     "sellable": true
+    },
+    {
+     "empirical": 0.29429,
+     "k_placed": 0.9,
+     "m_e4": 11836,
+     "model": 0.29243,
+     "ratio": 0.9937,
+     "ref": "thin",
+     "rung": "hitboard-sol-up k0.9 p50",
+     "s_e4": 8215,
+     "sellable": true
+    }
+   ],
+   "half_life_h_by_hb": [
+    24,
+    48,
+    1080,
+    1080
+   ],
+   "launch": {
+    "below_reliable": 0,
+    "below_thin": 18,
+    "below_thin_after_lambda": 1,
+    "median": 1.1296562183136865,
+    "median_all_refs": 1.1295883878832749,
+    "p25": 1.0549583333118322,
+    "p75": 1.2934026100018334,
+    "p90": 1.4782334221464632,
+    "sellable_points": 524,
+    "with_reliable_ref": 407,
+    "with_thin_ref": 117,
+    "worst_margin_after_lambda": 0.30240770078855794
+   },
+   "m_below_1_cells": 0,
+   "sweep": {
+    "below_reliable": 0,
+    "below_thin": 39,
+    "below_thin_after_lambda": 6,
+    "median": 1.132697898537412,
+    "median_all_refs": 1.1443018967581082,
+    "p25": 1.0430268487123608,
+    "p75": 1.3240321421274854,
+    "p90": 1.5501489252418243,
+    "sellable_points": 1183,
+    "with_reliable_ref": 957,
+    "with_thin_ref": 226,
+    "worst_margin_after_lambda": 0.30203767742436116
+   }
+  }
+ }
+}

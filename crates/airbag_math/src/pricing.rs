@@ -39,10 +39,27 @@ pub(crate) fn total_vol_96(sigma: Fx, tau_secs: i64) -> Result<Fx96, MathError> 
     if sigma < Fx::ZERO || tau_secs < 0 {
         return Err(MathError::InvalidInput);
     }
-    let s = widen(sigma).ok_or(MathError::Overflow)?;
+    vol_from_rt_96(sigma, sqrt_year_frac_96(tau_secs)?)
+}
+
+/// `√(τ / 31,536,000 s)` in I32F96 (`τ ≥ 0`): the time factor of [`total_vol_96`].
+fn sqrt_year_frac_96(tau_secs: i64) -> Result<Fx96, MathError> {
+    if tau_secs < 0 {
+        return Err(MathError::InvalidInput);
+    }
     let t = widen_int(tau_secs).ok_or(MathError::Overflow)?
         / widen_int(SECONDS_PER_YEAR).ok_or(MathError::Overflow)?;
-    let v = s.checked_mul(t.sqrt()).ok_or(MathError::Overflow)?;
+    Ok(t.sqrt())
+}
+
+/// `v = σ·rt` with `rt = √(τ/year)` from [`sqrt_year_frac_96`], range-checked as in
+/// [`total_vol_96`] (the same widen and multiply, so the same bits).
+fn vol_from_rt_96(sigma: Fx, rt: Fx96) -> Result<Fx96, MathError> {
+    if sigma < Fx::ZERO {
+        return Err(MathError::InvalidInput);
+    }
+    let s = widen(sigma).ok_or(MathError::Overflow)?;
+    let v = s.checked_mul(rt).ok_or(MathError::Overflow)?;
     if v > V_MAX {
         return Err(MathError::InvalidInput);
     }
@@ -307,6 +324,131 @@ pub fn digital_below_lut(s: I80F48, b: I80F48, sigma_eff: I80F48, tau_secs: i64)
 /// [`digital_above`] with the pm-AMM's LUT Φ.
 pub fn digital_above_lut(s: I80F48, h: I80F48, sigma_eff: I80F48, tau_secs: i64) -> Result<I80F48, MathError> {
     out(digital_above_96(fx(s), fx(h), total_vol_96(fx(sigma_eff), tau_secs)?, Cdf::Lut))
+}
+
+// --- format-v2 table keys (docs/TABLES.md "Format v2", V2.4) ---
+
+/// The σ-independent parts of a LUT digital: `ln(S/K)` (the I32F96 log-moneyness of
+/// [`digital_below_lut`] / [`digital_above_lut`]) and `√(τ/year)`, computed once.
+///
+/// The buy gate, `seed_rung` and `reanchor` derive the format-v2 table key k from them
+/// ([`DigitalParts::table_keys`]), look the smile up, then price D* from the same parts:
+/// [`DigitalParts::below_lut`] / [`DigitalParts::above_lut`] are bit-identical to
+/// [`digital_below_lut`] / [`digital_above_lut`] on the same `(S, K, σ, τ)` (the same
+/// operations on the same values; `tests/props.rs` checks it).
+#[derive(Clone, Copy, Debug)]
+pub struct DigitalParts {
+    lnr: Fx96,
+    rt: Fx96,
+    s_le_k: bool,
+    s_ge_k: bool,
+}
+
+/// The format-v2 table keys (docs/TABLES.md "Format v2", V2.4): `k_e4 = ⌊|ln(S/K)|·10⁴ / v̂⌋`
+/// and the ends `k_lo_e4 = ⌊max(|ln| − δ, 0)·10⁴ / v̂⌋`, `k_hi_e4 = ⌊(|ln| + δ)·10⁴ / v̂⌋`,
+/// with `v̂ = σ̂·√(τ/year)` and `δ = margin_lp_bps / 10⁴`, all in I32F96. A quotient that
+/// does not fit I32F96 (≥ 2³¹), or `v̂ = 0`, is `u64::MAX` (the last k bucket).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TableKeys {
+    /// k × 10⁴, floored.
+    pub k_e4: u64,
+    /// The key with the print moved `margin_lp_bps` toward the barrier.
+    pub k_lo_e4: u64,
+    /// The key with the print moved `margin_lp_bps` away from the barrier.
+    pub k_hi_e4: u64,
+}
+
+/// [`DigitalParts`] of spot `s`, strike/barrier `k` and `τ` seconds to expiry.
+///
+/// Errors: [`MathError::Domain`] for non-positive prices; [`MathError::InvalidInput`]
+/// for `τ < 0`; [`MathError::Overflow`] for `τ ≥ 2^31` s.
+pub fn digital_parts(s: I80F48, k: I80F48, tau_secs: i64) -> Result<DigitalParts, MathError> {
+    let (s, k) = (fx(s), fx(k));
+    let lnr = log_ratio_96(s, k)?;
+    let rt = sqrt_year_frac_96(tau_secs)?;
+    Ok(DigitalParts { lnr, rt, s_le_k: s <= k, s_ge_k: s >= k })
+}
+
+impl DigitalParts {
+    fn digital_96(&self, vw: Fx96, below: bool) -> Fx96 {
+        if vw == Fx96::ZERO {
+            let hit = if below { self.s_le_k } else { self.s_ge_k };
+            return if hit { Fx96::ONE } else { Fx96::ZERO };
+        }
+        let (_, d2) = d1_d2_96(self.lnr, vw);
+        if below {
+            Cdf::Lut.eval(-d2)
+        } else {
+            Cdf::Lut.eval(d2)
+        }
+    }
+
+    /// [`digital_below_lut`] from the parts, with `σ_eff` (bit-identical).
+    pub fn below_lut(&self, sigma_eff: I80F48) -> Result<I80F48, MathError> {
+        let v = vol_from_rt_96(fx(sigma_eff), self.rt)?;
+        out(Ok(self.digital_96(v, true)))
+    }
+
+    /// [`digital_above_lut`] from the parts, with `σ_eff` (bit-identical).
+    pub fn above_lut(&self, sigma_eff: I80F48) -> Result<I80F48, MathError> {
+        let v = vol_from_rt_96(fx(sigma_eff), self.rt)?;
+        out(Ok(self.digital_96(v, false)))
+    }
+
+    /// The format-v2 table keys at `σ̂` (the EWMA sigma before the smile) and a
+    /// log-price margin of `margin_lp_bps` (see [`TableKeys`]).
+    ///
+    /// Errors: [`MathError::InvalidInput`] for `σ̂ < 0`; [`MathError::Overflow`] for
+    /// `σ̂ ≥ 2^31`.
+    pub fn table_keys(&self, sigma_hat: I80F48, margin_lp_bps: u16) -> Result<TableKeys, MathError> {
+        if sigma_hat < I80F48::ZERO {
+            return Err(MathError::InvalidInput);
+        }
+        let ov = MathError::Overflow;
+        let vhat = widen(fx(sigma_hat)).ok_or(ov)?.checked_mul(self.rt).ok_or(ov)?;
+        let e4 = widen_int(10_000).ok_or(ov)?;
+        let delta = widen_int(margin_lp_bps as i64).ok_or(ov)? / e4;
+        let lnabs = if self.lnr < Fx96::ZERO { Fx96::ZERO - self.lnr } else { self.lnr };
+        let key = |x: Option<Fx96>| -> u64 {
+            if vhat <= Fx96::ZERO {
+                return u64::MAX;
+            }
+            x.and_then(|x| x.checked_mul(e4))
+                .and_then(|y| y.checked_div(vhat))
+                .and_then(|q| q.checked_to_num::<u64>())
+                .unwrap_or(u64::MAX)
+        };
+        let lo = match lnabs.checked_sub(delta) {
+            Some(x) if x > Fx96::ZERO => x,
+            _ => Fx96::ZERO,
+        };
+        Ok(TableKeys { k_e4: key(Some(lnabs)), k_lo_e4: key(Some(lo)), k_hi_e4: key(lnabs.checked_add(delta)) })
+    }
+
+    /// docs/TABLES.md V2.15: is an **up** digital non-monotone in the smile over the bracket?
+    /// For an up barrier ∂D*/∂s < 0 when v̂·s² > 2k. With the safety factor F = 2 the gate
+    /// refuses when `v̂·s_max²·2 ≥ 2·k_lo`, i.e. `v̂·s·s·10_000 ≥ k_lo_e4` with
+    /// `s = s_max_e4 / 10_000` (I32F96, the division truncated; v̂ = σ̂·√(τ/year) as in
+    /// [`DigitalParts::table_keys`]). A saturated or very large `k_lo_e4` (≥ 2³¹) never refuses.
+    ///
+    /// Errors: [`MathError::InvalidInput`] for `σ̂ < 0`; [`MathError::Overflow`] for `σ̂ ≥ 2^31`.
+    pub fn up_smile_refused(&self, sigma_hat: I80F48, s_max_e4: u16, k_lo_e4: u64) -> Result<bool, MathError> {
+        if sigma_hat < I80F48::ZERO {
+            return Err(MathError::InvalidInput);
+        }
+        if k_lo_e4 >= 1u64 << 31 {
+            return Ok(false);
+        }
+        let ov = MathError::Overflow;
+        let e4 = widen_int(10_000).ok_or(ov)?;
+        let vhat = widen(fx(sigma_hat)).ok_or(ov)?.checked_mul(self.rt).ok_or(ov)?;
+        let s = widen_int(s_max_e4 as i64).ok_or(ov)? / e4;
+        let lhs = match vhat.checked_mul(s).and_then(|x| x.checked_mul(s)).and_then(|x| x.checked_mul(e4)) {
+            Some(x) => x,
+            None => return Ok(true), // v̂·s² beyond I32F96: far inside the regime
+        };
+        Ok(lhs >= widen_int(k_lo_e4 as i64).ok_or(ov)?)
+    }
 }
 
 /// [`touch_down`] with the pm-AMM's LUT Φ.

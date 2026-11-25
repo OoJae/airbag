@@ -1,0 +1,19 @@
+# localnet state: ledger, generated genesis accounts, throwaway keypairs, logs,
+# the devnet-feature SBF build, the dotenv the keepers read (never committed)
+localnet/.state/
+localnet/.build/
+localnet/.env.localnet
+demo/.runs/
+.qa/
+# devnet: keeper/indexer state, the generated env (also matched by the root .env.* rule)
+# and the local rehearsal (`airbag devnet rehearse`: throwaway keys, ledger, logs)
+devnet/.state/
+devnet/.rehearsal/
+devnet/.env.devnet
+# mainnet: keeper/indexer state, the generated env (also matched by the root .env.* rule), the
+# Squads proposal files `airbag mainnet` writes (regenerated on demand) and the local rehearsal
+# (`airbag mainnet rehearse`). Canary reports (mainnet/canary/) are evidence: commit them.
+mainnet/.state/
+mainnet/.rehearsal/
+mainnet/.env.mainnet
+mainnet/squads/

@@ -5,7 +5,7 @@ There are two layers, and both run today.
 1. **Host tests (running).** These cover pure logic, guards, accounting, interface facts and a cross-program lifecycle model, with `cargo test` on the host. No Solana toolchain is needed.
 2. **VM tests (running, `tests/litesvm/`, §4).**
    - Our three SBF programs (`target/deploy`, docs/SBF_BUILD.md) run in LiteSVM 0.16.0 next to the mainnet-dumped pm-AMM, SPL, Metaplex, Pyth, Wormhole, Chainlink, Hawkeye and Phoenix bytecode, in real transactions with CPIs.
-   - 25 tests: the lifecycle reconciled to the base unit, 11 adversarial cases, CU and size limits, the feature-flagged paths, admin, and 3 cases from the P1 adversarial verification (`tests/review_p1.rs`, docs/REVIEW-p1.md).
+   - 38 tests: the lifecycle reconciled to the base unit, 11 adversarial cases, CU and size limits (with the crashed-rung re-anchor the SDK's `CU.reanchor` is sized on), the feature-flagged paths, admin, 3 cases from the P1 adversarial verification (`tests/review_p1.rs`, docs/REVIEW-p1.md), 5 deployment-hardening cases (`tests/hardening.rs`: staged config sizes and Squads v4 proposals, frozen claim terms, a fixing's frozen feeds (P1-L7, verification pass), outside liquidity, capital model v2) and 7 format-v2 table cases (`tests/tables_v2.rs`: every `validate_tables` bound, those of the hardening revision included, accepted at the bound and refused past it through `update_tables`, the 6-chunk stage, the immediate first tables activation and the timelocked later ones, the class flip at Monday 00:00 ± 1 s and the 8 d window, the k-boundary dearer entry, the up-smile refusal in `seed_rung` and `buy_claim` with `reanchor` still running, and the anchor smile apart from the premium smile).
    - CU, sizes and limits are in `docs/CU_TABLE.md`.
    - Surfpool is not installed. LiteSVM with the dumped ELFs is the documented stand-in for the fork run.
 
@@ -23,18 +23,27 @@ anchor idl build -p airbag_rungs -o <out>.json           # host-only IDL generat
 anchor build --ignore-keys --tools-version v1.54 --arch v0   # SBF .so + IDLs (docs/SBF_BUILD.md)
 ```
 
-Results on 2026-11-20, after the P1 correctness pass (Rust 1.96, anchor-lang 1.2.2). All pass, and `cargo clippy --workspace --all-targets -- -D warnings` is clean in both feature modes.
+Results on 2026-11-24, after the deployment-hardening pass and its verification pass (Rust 1.96, anchor-lang 1.2.2). All pass, and `cargo clippy --workspace --all-targets -- -D warnings` is clean in both feature modes.
 
-- `cargo test --workspace`: **179 passed**, 0 failed, 26 test binaries (161 before the pass).
-- `cargo test --workspace --all-features`: **239 passed**, 0 failed (217 before).
+**Re-run 2026-11-25 for the tables hardening** (docs/TABLES.md V2.12–V2.18; `scripts/qa.sh`, `scripts/.qa/20261125T161838Z`): `cargo test --workspace` **204 passed** (+3: the up-refusal property test, the anchor interpolation and the first-activation ETA unit tests; the golden, bounds, class and staging tests were extended), `--all-features` **266 passed**, `-p airbag_rungs --features devnet` **31 passed**, clippy clean in both modes, VM suite **38/38** in both modes (+3 in `tables_v2.rs`: `first_tables_activate_at_once`, `up_smile_regime_is_refused`, `anchor_and_premium_smiles_differ`; the bounds, staging and class tests extended), `tables-gen` (24 tests) and the new `tables-diff` (100,000 points, 0 mismatches); JS: SDK 41, archivist 53, indexer 54, app 95 + 1 skipped, CLI 58, rung-factory 37.
+
+**Re-run 2026-11-25 for the format-v2 pricing tables** (docs/TABLES.md "Format v2"; `scripts/qa.sh`, `scripts/.qa/20261125T124502Z`): `cargo test --workspace` **201 passed** (+6: the `DigitalParts` bit-identity and k-key property tests, the guard's golden-vector test, the rungs' bounds, class and golden-lookup tests), `--all-features` **263 passed**, `-p airbag_rungs --features devnet` **29 passed**, clippy clean in both modes, VM suite **35/35** in both modes (+5: `tables_v2.rs` ×4, `cu.rs::reanchor_on_a_crashed_rung`); JS: SDK 41 (+2), archivist 53, indexer 54, app 95 + 1 skipped, CLI 33, rung-factory 35.
+
+**Re-run 2026-11-25 with the real program ids** (docs/SBF_BUILD.md §3–4; `scripts/qa.sh`): `cargo test --workspace` **195 passed**, `--all-features` **257 passed**, `-p airbag_rungs --features devnet` **26 passed**, clippy clean in both modes, VM suite **30/30** in both modes. No test was added or removed (the counts below are from 2026-11-24; tests added between then and the QA pass of docs/QA-p1.md account for 190 → 195 and 252 → 257). One test was renamed: `ids::tests::placeholder_program_ids_are_distinct` → `program_ids_are_distinct`. CU moved with the PDA bumps (docs/CU_TABLE.md header); transaction sizes and outcomes did not.
+
+- `cargo test --workspace`: **190 passed**, 0 failed, 26 test binaries (189 after the hardening pass, 179 after the P1 correctness pass, 161 before it).
+- `cargo test --workspace --all-features`: **252 passed**, 0 failed (251, 239, 217).
+- `cargo test -p airbag_rungs --features devnet`: **26 passed**.
+- New host test of the verification pass: rungs `a_new_rung_joins_a_fixing_only_on_its_frozen_feeds` (P1-L7).
+- New host tests of the hardening pass: guard `pool_cap_off_and_class_shares`, `own_pool_value_is_the_vault_share`, `uncapped_prints_for_the_sampler`; rungs `claim_terms_and_clock_skew_are_bounded`, `unusable_grid_prints_are_skipped_not_frozen`, `wide_prints_keep_the_sampler_running_and_unbiased`, `staged_writes_are_chunked_and_hash_bound` (also pins `decode_config_into` to the derived decoder); vault `recoverable_first_is_the_v2_launch_setup` (the randomized I1/caps test now runs both param sets and checks the class books); claims `pay_cpi_matches_the_vault_accounts`, `stack_events_match_anchor_events`; `table_and_event_lookups` gained the bucket-margin cases (P1-L4).
 
 | crate | default | all features | what the tests prove |
 |---|---|---|---|
-| `airbag_guard` | 53 | 59 | see "airbag_guard tests" below |
+| `airbag_guard` | 56 | 61 | see "airbag_guard tests" below |
 | `pm_amm_cpi` | 5 | 5 | see "pm_amm_cpi tests" below |
-| `airbag_rungs` | 21 | 44* | see "airbag_rungs tests" below |
-| `airbag_vault` | 12 | 33* | see "airbag_vault tests" below |
-| `airbag_claims` | 11 + 1 | 21* + 1 | see "airbag_claims tests" below |
+| `airbag_rungs` | 26 | 50* | see "airbag_rungs tests" below |
+| `airbag_vault` | 13 | 35* | see "airbag_vault tests" below |
+| `airbag_claims` | 13 + 1 | 23* + 1 | see "airbag_claims tests" below |
 | `airbag_math` | 76 | 76 | owned by the math workstream (bit-exact pm-AMM replica, accuracy, Monte Carlo); unchanged by the P1 pass |
 
 \* With `idl-build` on, Anchor adds its own IDL-generation tests to each program.
@@ -76,6 +85,7 @@ Results on 2026-11-20, after the P1 correctness pass (Rust 1.96, anchor-lang 1.2
   - **O2** `repins_move_only_to_the_live_newer_build` (mask, account order, loader owner, live slot, monotonic slots, stale apply, `merge_pins`).
   - **O3** `timelock_and_repin_delay_floors` (72 h / 24 h floors without `devnet`, 0 with it).
   - **O5** `admin_is_a_timelocked_param`; **O12** `confidence_parameters_are_bounded`.
+- Verification pass: **P1-L7** `a_new_rung_joins_a_fixing_only_on_its_frozen_feeds` (a new fixing takes the current feeds; an existing one must match the asset's current Pyth feed and Chainlink stream; the error is appended as 6038).
 
 **airbag_vault tests**
 - The lock/release round trip.
@@ -127,7 +137,7 @@ Touches arrive at random times, not from a price path, so the printed P&L is an 
 - `spikes/oracles/fixtures/chainlink_verify_example.json`: mainnet tx `F7t8WvTL…`. All nine `ReportDataV3` fields are decoded and compared.
 - `idls/pm_amm.json`: the hash check.
 
-**Generated IDLs.** `anchor build` (and `anchor idl build`) succeeds for all three programs, with 21 + 19 + 6 instructions, 20 + 18 + 7 events and 34 + 25 + 24 errors (`target/idl/`). The argument audit in `docs/ARCHITECTURE.md` §6 was made from them.
+**Generated IDLs.** `anchor idl build` (and `anchor build`) succeeds for all three programs, with 22 + 20 + 6 instructions, 21 + 19 + 7 events and 38 + 27 + 25 errors (`target/idl/`, copied to `idls/airbag_{rungs,vault,claims}.json`). The argument audit in `docs/ARCHITECTURE.md` §6 was made from them.
 
 ## 2. Invariants: where each one is enforced and tested
 
@@ -166,7 +176,16 @@ All run on SBF in `tests/litesvm/tests/adversarial.rs` unless another file is na
 | zero timelock (O3) | `timelock_and_repin_delay_floors`, `vault_timelock_floor` | `durable_nonce_admin_transactions_are_rejected`: `propose_config` with 0 s or 72 h − 1 s, and vault `queue_params` with 0 s → `InvalidParams`; `admin.rs`: `initialize_config` with 1 h → `InvalidParams` |
 | both receiver stacks redeployed, unflagged (O13) | `expiry_needs_one_fully_pinned_stack` | → `NoPinnedOracleStack`; with one stack pinned again, expiry succeeds |
 | many claims paid on one single print (risk 9) | `single_print_payouts_stop_at_the_rung_threshold`, `lifecycle` | `lifecycle.rs`: 13 claims ($1,250) on one rung, one sold, then one real print. Rule (a) stops at $950 (10 claims; the next $100 would exceed $1,000), and rule (b) pays the remaining 2 |
-| durable-nonce admin tx | `durable_nonce_transactions_are_rejected`, `only_lifting_a_pause_needs_a_fresh_transaction` | `propose_config`, `init_vol`, `queue_params` and an un-pause behind `AdvanceNonceAccount` → `DurableNonceRejected`; a pre-signed guardian **pause** is accepted |
+| durable-nonce admin tx | `durable_nonce_transactions_are_rejected`, `only_lifting_a_pause_needs_a_fresh_transaction` | `propose_config`, `stage_write`, `init_vol`, `queue_params` and an un-pause behind `AdvanceNonceAccount` → `DurableNonceRejected`; a pre-signed guardian **pause** is accepted |
+| config larger than a packet (P1-H1) | `staged_writes_are_chunked_and_hash_bound` | `hardening.rs::admin_instructions_fit_a_packet_and_a_squads_proposal`: 29 admin/deployer/guardian instructions ≤ 1,011 B direct and ≤ 1,213 B as a Squads v4 proposal with a priority fee; staged propose → apply; wrong hash → `StageHashMismatch`; guardian writer → `StageNotAuthorized`; out-of-range chunk → `StageInvalid`. `admin.rs`: a non-upgrade-authority cannot stage or consume the pre-init stage |
+| wide-conf grid print (P1-M1) | `unusable_grid_prints_are_skipped_not_frozen`, `wide_prints_keep_the_sampler_running_and_unbiased` | `review_p1.rs::wide_conf_grid_print_is_a_missing_point`: skipped (stall 0 s, was 21,660 s), merged 120 s return, buy right after; 31 wide points → raise-only catch-up |
+| mis-seeded rung (P1-M2) | — | `review_p1.rs::seed_price_must_match_the_oracle_anchor`: 35 % seed vs fair 4.72 % → `SeedOutOfBand`; 2 × D* refused; 1.1 × D* accepted; stale sampler → `VolStale` |
+| admin changes open claims' terms (P1-L1) | `claim_terms_and_clock_skew_are_bounded` | `hardening.rs::frozen_terms_survive_a_config_change`: 300 s arm delay / $500 budget / 2 h grace applied; six claims still pay on the frozen terms; frozen grace for expiry; new rungs get the new terms |
+| a feed change splits a new rung across two feeds (P1-L7) | `a_new_rung_joins_a_fixing_only_on_its_frozen_feeds` | `hardening.rs::a_rung_joins_a_fixing_only_on_its_frozen_feeds`: after BTC moves to a new feed, a second rung on the existing fixing → `FixingFeedMismatch` (6038, 39.4K CU, nothing created); a rung at T + 1 d is created and seeded on the new feed |
+| halt clearing griefed (P1-L2) | — | `adversarial.rs::pm_amm_program_data_slot_mismatch`: `clear_pm_amm_halt` refused while stale, clears at once when pinned, `NotHalted` after |
+| outside liquidity lifts the cap (P1-L3) | `own_pool_value_is_the_vault_share` | `hardening.rs::outside_liquidity_does_not_lift_the_rung_cap`: pool doubled, cap unchanged; follow-up deposit → pm-AMM 6015 for that second (info) |
+| capital model v2 | `pool_cap_off_and_class_shares`, `recoverable_first_is_the_v2_launch_setup` | `hardening.rs::recoverable_first_parameters`: $5,000.000001 seed → `SeedTooLarge`; no 5 × V cap; class books; cover share lowered → `ClassCapExceeded`, ladder unaffected |
+| payout batch heap | `pay_cpi_matches_the_vault_accounts`, `stack_events_match_anchor_events` | `cu.rs::prove_touch_batch_limits`: batches of 1–20 pay in full (0.659M CU at 20); 21 → `TooManyAccountLocks`; 33 pairs → `BatchTooLarge` |
 | pm-AMM upgraded | `detects_upgrades_and_forgeries` | `pm_amm_program_data_slot_mismatch`: buy, sell_back, create+seed → `ProgramUpgraded`; `prove_touch` still pays; `trip_breaker(0)` halts; `apply_params` keeps the halt while the pin is stale (O9) and clears it once the pin matches |
 | create without a same-transaction seed | `companion_instruction_must_follow` | `create_rung` alone → `MissingCompanionInstruction`; create+seed in one transaction, then a buy in the same second (`lifecycle.rs`) |
 | front-run initialisation | (Anchor `ProgramData` constraint) | `admin.rs`: `initialize_config`/`initialize_vault` by a non-upgrade-authority → `InvalidParams` |
@@ -177,7 +196,7 @@ All run on SBF in `tests/litesvm/tests/adversarial.rs` unless another file is na
 
 ```bash
 cd tests/litesvm
-cargo test                                  # 25 tests, ~1 s after the first build (~2 min)
+cargo test                                  # 38 tests, ~1.5 s after the first build (~2 min)
 cargo test --test lifecycle -- --nocapture  # per-transaction CU / size / CPI tree
 scripts/build_feature_sbf.sh                # once, for tests/features.rs (otherwise those tests print SKIP)
 ```
@@ -191,13 +210,16 @@ tests/litesvm/
   src/pyth.rs       real archived payloads re-posted via rec2HHDD/rec5EKMG; injected PriceUpdateV2 images
   src/world.rs      boot (config, vault, tables, samplers, team deposit), the buy-gate replica, the Live fixture
   src/flows.rs      buy / sell / prove / final_lock / collect / fees / expire: tx + host ledger + asserts
+  src/squads.rs     Squads v4 `vault_transaction_create` wire sizes (layout cited from Squads-Protocol/v4 @ 887627b3)
   tests/lifecycle.rs  P0_STATUS §6 step 5 items 1–5, reconciled to the base unit
   tests/adversarial.rs  §3 above (11 tests)
   tests/cu.rs       batch limits, seed-price sweep, buy/sell/reanchor variants, settlement batches, post+prove
   tests/features.rs Chainlink rule (c) + checkpoint, Hawkeye-attached buy (feature build)
   tests/admin.rs    cancel paths, withdrawals, front-run init, claims-PDA-only vault entry points
   tests/review_p1.rs  docs/REVIEW-p1.md: cross-rung claims in prove/expire batches, a non-owner sell_back of the real claim;
-                    characterisations of open findings P1-M1 (wide-conf sampler stall) and P1-M2 (seed price unchecked)
+                    P1-M1 (a wide-conf grid print is skipped) and P1-M2 (the seed is band-checked), both flipped to the fixes
+  tests/hardening.rs  P1-H1 sizes + Squads proposals, P1-L1 frozen terms, P1-L7 fixing feeds, P1-L3 outside liquidity, capital model v2
+  tests/tables_v2.rs  format-v2 tables: validate_tables bounds on chain (V2.6, V2.12–V2.16), the 6-chunk stage, the first tables activation at once (V2.18), the class flip at Monday 00:00 ± 1 s and the 8 d window, the k-boundary dearer entry, the up-smile refusal (V2.15), the anchor vs the premium smile (V2.12)
   results/*.json    every transaction: CU per frame (top-level and inner), size, keys
 ```
 
@@ -218,10 +240,12 @@ At the end:
   - pm-AMM `spikes/pm-amm/pm_amm.so` (sha256 `cd12a8a7…a457`), with `deps/*.so`;
   - `spikes/oracles/replay/state/`;
   - `spikes/phoenix/harness/fixtures/`, sha256-checked at load.
-- Our programs come from `target/deploy` (`anchor build --ignore-keys --tools-version v1.54 --arch v0`), loaded at the placeholder ids.
+- Our programs come from `target/deploy` (`anchor build --ignore-keys --tools-version v1.54 --arch v0`), loaded at the real program ids (docs/SBF_BUILD.md §4).
 - ProgramData headers are rewritten to the pinned deploy slots. Our programs get the test deployer as upgrade authority.
 
-**Packet-size guard.** LiteSVM does not enforce the 1,232-byte packet limit, so `Env` checks every transaction it sends (`env::check_packet_size`). A transaction over the limit fails the test unless its label is in `env::KNOWN_OVERSIZE` with a reason: today `initialize_config` / `propose_config` (docs/REVIEW-p1.md P1-H1, open) and the two deliberate legacy-size measurements. Before this guard, the smoke test's `buy_claim` was a 1,242-byte legacy transaction that no validator would accept (REVIEW-p1 V3); it is now v0 + ALT.
+**Packet-size guard.** LiteSVM does not enforce the 1,232-byte packet limit, so `Env` checks every transaction it sends (`env::check_packet_size`). A transaction over the limit fails the test unless its label is in `env::KNOWN_OVERSIZE` with a reason: today only the two deliberate legacy-size measurements (`buy_claim` and `create_rung + seed_rung` as legacy). The config path is staged (P1-H1 fixed), so every boot sends 2 config chunks + `initialize_config` + 4 tables chunks (format v2, 2,208 B) + `update_tables`, all under the limit. Before this guard, the smoke test's `buy_claim` was a 1,242-byte legacy transaction that no validator would accept (REVIEW-p1 V3); it is now v0 + ALT, and `create_rung + seed_rung` is v0 with the deployment ALT (`world::deployment_alt_addresses`).
+
+**Boot params.** `World::boot` initialises the vault with PLAN's Starter params (5 × V, $25K max seed, one reserve book) so the $20K rungs exercise depth; `World::boot_custom` takes any `VaultParams` (the hardening suite uses the v2 launch default `VaultParams::recoverable_first`). `World::create_and_seed` injects a fresh print at the spot whose oracle anchor equals the seed price (the honest keeper), as `seed_rung` now requires (P1-M2).
 
 **Not yet covered.**
 - `tests/fuzz.rs`: randomized instruction sequences replaying `lifecycle.rs`'s seeds.

@@ -5,7 +5,7 @@ pub use airbag_guard::ids::seeds::*;
 /// The claims program, whose `["claims_authority"]` PDA is the only signer
 /// allowed to lock, release and pay reserve (a unit test checks it against
 /// airbag_guard::ids; the claims crate depends on this one, not the reverse).
-pub const CLAIMS_PROGRAM_ID: Pubkey = pubkey!("AirbagC1aims1111111111111111111111111111111");
+pub const CLAIMS_PROGRAM_ID: Pubkey = pubkey!("AirC5y2kifutGfwgeuz9i1G7unUDG1EvNZ4NLT3dbBxe");
 
 pub const INSTRUCTIONS_SYSVAR_ID: Pubkey = pubkey!("Sysvar1nstructions1111111111111111111111111");
 

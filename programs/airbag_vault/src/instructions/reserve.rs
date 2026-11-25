@@ -32,7 +32,8 @@ pub struct LockReserve<'info> {
     pub rung: Box<Account<'info, Rung>>,
     #[account(mut, seeds = [INVENTORY, rung.key().as_ref()], bump = inventory.bump, has_one = rung)]
     pub inventory: Box<Account<'info, RungInventory>>,
-    /// CHECK: the rung's pm-AMM market, read for the per-rung cap (5 × pool value).
+    /// CHECK: the rung's pm-AMM market, read for the per-rung cap (k × the
+    /// vault's own share of the pool value, when k > 0).
     #[account(address = rung.market)]
     pub market: UncheckedAccount<'info>,
 }
@@ -43,15 +44,25 @@ pub fn handle_lock_reserve(ctx: Context<LockReserve>, cover: u64, loading: u64) 
     require!(rung.status == RUNG_LIVE, VaultError::RungNotLive);
     require!(ctx.accounts.inventory.status == INV_SEEDED, VaultError::AlreadyLocked);
     require!(!ctx.accounts.vault.sales_halted(rung.asset, now), VaultError::SalesHalted);
-    let market = read_market(&ctx.accounts.market)?;
-    let pool_value = pricing::pool_value_now(&market, now)?;
+    let caps = ctx.accounts.vault.params.caps();
+    // P1-L3: only the vault's own LP share of the pool counts, so a third
+    // party's deposit_liquidity cannot lift the cap. Skipped when the
+    // pool-value cap is off (capital model v2).
+    let own_pool_value = if caps.rung_cap_pool_multiple > 0 {
+        let market = read_market(&ctx.accounts.market)?;
+        let v = pricing::pool_value_now(&market, now)?;
+        pricing::own_pool_value(v, ctx.accounts.inventory.lp_shares, market.total_lp_shares)?
+    } else {
+        0
+    };
     let reserve_balance = ctx.accounts.reserve.amount;
     let ad = Vault::asset_dir_index(rung.asset, rung.direction);
+    let class = rung.class;
     let rung_key = rung.key();
     let v = &mut ctx.accounts.vault;
     let inv = &mut ctx.accounts.inventory;
     let mut books = Books::from_vault(v);
-    books.lock(&mut inv.locked_cover, ad, cover, reserve_balance, pool_value, &v.params.caps())?;
+    books.lock(&mut inv.locked_cover, ad, class, cover, reserve_balance, own_pool_value, &caps)?;
     books.store(v);
     v.total_premiums = v.total_premiums.saturating_add(loading);
     let mut w = v.drawdown();
@@ -65,6 +76,10 @@ pub fn handle_lock_reserve(ctx: Context<LockReserve>, cover: u64, loading: u64) 
         locked_total: v.locked_total,
         locked_rung: inv.locked_cover,
         reserve_balance,
+        class,
+        locked_class: v.locked_by_class.get(class as usize).copied().unwrap_or(0),
+        own_pool_value,
+        rung_cap: airbag_guard::caps::rung_cap(reserve_balance, own_pool_value, &caps),
     });
     Ok(())
 }
@@ -83,10 +98,11 @@ pub struct ReleaseReserve<'info> {
 /// Release `cover` summed over `claims` claims (one CPI per expiry batch).
 pub fn handle_release_reserve(ctx: Context<ReleaseReserve>, cover: u64, claims: u64) -> Result<()> {
     let ad = Vault::asset_dir_index(ctx.accounts.rung.asset, ctx.accounts.rung.direction);
+    let class = ctx.accounts.rung.class;
     let rung_key = ctx.accounts.rung.key();
     let v = &mut ctx.accounts.vault;
     let mut books = Books::from_vault(v);
-    books.release(&mut ctx.accounts.inventory.locked_cover, ad, cover, claims)?;
+    books.release(&mut ctx.accounts.inventory.locked_cover, ad, class, cover, claims)?;
     books.store(v);
     v.total_released = v.total_released.saturating_add(cover);
     emit!(ReserveReleased { rung: rung_key, cover, locked_total: v.locked_total });
@@ -131,10 +147,11 @@ pub fn handle_pay_claim(ctx: Context<PayClaim>, cover: u64) -> Result<()> {
         cover,
     )?;
     let ad = Vault::asset_dir_index(ctx.accounts.rung.asset, ctx.accounts.rung.direction);
+    let class = ctx.accounts.rung.class;
     let rung_key = ctx.accounts.rung.key();
     let v = &mut ctx.accounts.vault;
     let mut books = Books::from_vault(v);
-    books.release(&mut ctx.accounts.inventory.locked_cover, ad, cover, 1)?;
+    books.release(&mut ctx.accounts.inventory.locked_cover, ad, class, cover, 1)?;
     books.store(v);
     v.total_paid = v.total_paid.saturating_add(cover);
     let mut w = v.drawdown();

@@ -93,6 +93,8 @@ dependencies = [
  "anchor-lang",
  "anchor-spl",
  "pm_amm_cpi",
+ "serde_json",
+ "solana-sha256-hasher",
 ]
 
 [[package]]
@@ -105,6 +107,16 @@ dependencies = [
  "anchor-lang",
  "anchor-spl",
  "pm_amm_cpi",
+]
+
+[[package]]
+name = "airbag_wasm"
+version = "0.1.0"
+dependencies = [
+ "airbag_guard",
+ "airbag_math",
+ "hex",
+ "serde_json",
 ]
 
 [[package]]

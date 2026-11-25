@@ -600,6 +600,37 @@ pub fn check_print(
     Ok(u)
 }
 
+/// [`check_print`] without the confidence cap: a Full print of the feed, not
+/// from the future, any conf and any price sign. The volatility sampler uses
+/// it so that the ONE crossing print of a due grid point can be shown even
+/// when it is too wide (or non-positive) to sample: the grid point is then
+/// treated as missing instead of freezing the sampler (review P1-M1;
+/// [`sample_usable`] decides).
+pub fn check_print_uncapped(
+    acc: AccountView<'_>,
+    receivers: &[Key],
+    feed_id: &[u8; 32],
+    now: i64,
+    max_future_skew_s: i64,
+) -> GuardResult<PriceUpdateV2> {
+    let u = accept_print(acc, receivers)?;
+    let m = &u.price_message;
+    if &m.feed_id != feed_id {
+        return Err(GuardError::WrongFeed);
+    }
+    if m.publish_time > now.saturating_add(max_future_skew_s) {
+        return Err(GuardError::FuturePrint { publish_time: m.publish_time, now });
+    }
+    Ok(u)
+}
+
+/// Can a print enter the volatility EWMA? A positive price with conf within
+/// `max_conf_bps` of it (the checks [`check_print`] applies), as a
+/// result rather than an error.
+pub fn sample_usable(m: &PriceFeedMessage, max_conf_bps: u64) -> GuardResult<()> {
+    conf_within(m.price, m.conf, max_conf_bps)
+}
+
 /// [`check_print`] that is also the crossing print of a grid point
 /// ([`grid_crossing`]). Returns the print and its grid point.
 #[allow(clippy::too_many_arguments)]
@@ -858,6 +889,30 @@ mod tests {
         assert_eq!(grid_crossing(&m(1_019, 1_020), 60, 60), Err(GuardError::ArithmeticRange));
         // negative times use the same grid (div_euclid)
         assert_eq!(grid_crossing(&m(-61, -60), 60, 10), Ok(-60));
+    }
+
+    /// P1-M1: the uncapped parse accepts a wide or non-positive print (the
+    /// sampler then skips its grid point), and still refuses every other defect.
+    #[test]
+    fn uncapped_prints_for_the_sampler() {
+        let rec = [ids::PYTH_RECEIVER_PRO];
+        let wide = serialize(&sample(10_000_000_000, 500_000_000, 1_000)); // 5 % conf
+        let acc = AccountView { owner: &ids::PYTH_RECEIVER_PRO, data: &wide };
+        assert!(matches!(check_print(acc, &rec, &ids::FEED_SOL_USD, 1_000, 10, 100), Err(GuardError::ConfTooWide { .. })));
+        let u = check_print_uncapped(acc, &rec, &ids::FEED_SOL_USD, 1_000, 10).unwrap();
+        assert!(matches!(sample_usable(&u.price_message, 100), Err(GuardError::ConfTooWide { .. })));
+        let neg = serialize(&sample(-1, 0, 1_000));
+        let acc = AccountView { owner: &ids::PYTH_RECEIVER_PRO, data: &neg };
+        let u = check_print_uncapped(acc, &rec, &ids::FEED_SOL_USD, 1_000, 10).unwrap();
+        assert_eq!(sample_usable(&u.price_message, 100), Err(GuardError::NonPositivePrice));
+        let ok = serialize(&sample(10_000_000_000, 1_000_000, 1_000));
+        let acc = AccountView { owner: &ids::PYTH_RECEIVER_PRO, data: &ok };
+        assert!(sample_usable(&check_print_uncapped(acc, &rec, &ids::FEED_SOL_USD, 1_000, 10).unwrap().price_message, 100).is_ok());
+        // still: owner, feed and future checks
+        assert_eq!(check_print_uncapped(acc, &rec, &ids::FEED_BTC_USD, 1_000, 10).unwrap_err(), GuardError::WrongFeed);
+        assert!(matches!(check_print_uncapped(acc, &rec, &ids::FEED_SOL_USD, 989, 10), Err(GuardError::FuturePrint { .. })));
+        let other = AccountView { owner: &ids::PYTH_PUSH_ORACLE_PRO, data: &ok };
+        assert_eq!(check_print_uncapped(other, &rec, &ids::FEED_SOL_USD, 1_000, 10).unwrap_err(), GuardError::WrongOwner);
     }
 
     #[test]

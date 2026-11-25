@@ -375,7 +375,7 @@ impl Env {
             svm.set_account(key, Account { lamports: v["lamports"].as_u64().unwrap(), data, owner, executable: false, rent_epoch: 0 })
                 .unwrap();
         }
-        // Our programs, at the placeholder ids (docs/SBF_BUILD.md §4).
+        // Our programs, at their program ids (docs/SBF_BUILD.md §4).
         let dir = match build {
             Build::Deploy => "target/deploy".to_string(),
             Build::Features => "tests/litesvm/sbf-features".to_string(),
@@ -727,11 +727,8 @@ pub const PACKET_DATA_SIZE: usize = 1_232;
 /// Transactions the suites send although they exceed [`PACKET_DATA_SIZE`],
 /// each with its reason. Anything else over the limit fails the test.
 pub const KNOWN_OVERSIZE: &[(&str, &str)] = &[
-    // P1-H1 (open): `ConfigParams` alone is 1,237 B of instruction data, so
-    // these can never be top-level instructions. The boot path still uses them
-    // until the owner picks a fix (docs/CU_TABLE.md §6.1).
-    ("initialize_config", "P1-H1: ConfigParams exceeds a packet (open)"),
-    ("propose_config", "P1-H1: ConfigParams exceeds a packet (open)"),
+    // P1-H1 is fixed: `ConfigParams` and `TablesParams` are staged in chunks
+    // (`stage_write`), so no admin transaction is listed here any more.
     // deliberate measurements of the legacy encoding (docs/CU_TABLE.md §4)
     ("(64-byte name + priority fee, legacy)", "size measurement: needs v0 + ALT"),
     ("(B, legacy transaction, pending accrual)", "size measurement: buy_claim needs v0 + ALT"),

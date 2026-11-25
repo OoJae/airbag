@@ -52,4 +52,12 @@ pub enum VaultError {
     OracleOutage,
     #[msg("volatility sampler is stale")]
     VolStale,
+    // Appended by the deployment-hardening pass.
+    #[msg("seed price is outside the z-band of the oracle anchor D*")]
+    SeedOutOfBand,
+    #[msg("the pm-AMM halt is not set")]
+    NotHalted,
+    // Appended by the tables hardening (docs/TABLES.md V2.15).
+    #[msg("up rung where a larger smile lowers D*; not seeded (fail closed)")]
+    SmileNotMonotone,
 }

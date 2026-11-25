@@ -25,7 +25,7 @@ pub mod state;
 pub use instructions::*;
 pub use state::*;
 
-declare_id!("AirbagVau1t11111111111111111111111111111111");
+declare_id!("AirVE1A5tkzCBy4RqznqPXvVQW47um1w79mMRFXhqsB6");
 
 #[program]
 pub mod airbag_vault {
@@ -45,6 +45,11 @@ pub mod airbag_vault {
 
     pub fn apply_params(ctx: Context<ApplyParams>) -> Result<()> {
         instructions::admin::handle_apply_params(ctx)
+    }
+
+    /// Anyone: clear the pm-AMM halt when the live build matches the pin (P1-L2).
+    pub fn clear_pm_amm_halt(ctx: Context<ClearPmAmmHalt>) -> Result<()> {
+        instructions::admin::handle_clear_pm_amm_halt(ctx)
     }
 
     pub fn team_deposit(ctx: Context<TeamDeposit>, amount: u64) -> Result<()> {

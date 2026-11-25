@@ -1,0 +1,354 @@
+# Airbag on devnet: the runbook
+
+Status 2026-11-25, **[pre-launch]**. Everything below is ready; **nothing has been sent to devnet**. The deployer holds 0 SOL and the deploy and bootstrap are run by hand by the lead. The only network access so far is read-only RPC against `https://api.devnet.solana.com` (`airbag devnet pins`). The whole flow has run end to end against a local devnet-shaped validator (`airbag devnet rehearse`, §13).
+
+Every command runs from the repository root. `airbag` is `node cli/dist/main.js`.
+
+```bash
+export PATH="$HOME/.local/share/solana/install/active_release/bin:$PATH"
+scripts/devnet/build.sh                                  # §3: deploy builds + devnet-feature rungs + JS
+node cli/dist/main.js devnet keys                        # §2: role keys (done 2026-11-25; never overwrites)
+#   fund keys/devnet/deployer.json with ~18 SOL           # §1
+node cli/dist/main.js devnet pins --write                # §4: refuses on any bytecode mismatch
+#   scripts/devnet/deploy.md: three `solana --url devnet program deploy …`, by hand
+node cli/dist/main.js devnet mint --dry-run && node cli/dist/main.js devnet mint            # §6
+node cli/dist/main.js devnet bootstrap --dry-run && node cli/dist/main.js devnet bootstrap  # §7
+export HERMES_API_KEY=…                                   # §8
+scripts/devnet/run.sh pusher   &   scripts/devnet/run.sh factory   &   scripts/devnet/run.sh archivist   &   scripts/devnet/run.sh indexer
+NEXT_PUBLIC_DATA=live NEXT_PUBLIC_CLUSTER=devnet NEXT_PUBLIC_INDEXER_URL=… NEXT_PUBLIC_GEO_URL=… pnpm --filter ./app build   # §11
+```
+
+| command | what it does | sends |
+|---|---|---|
+| `devnet keys` | creates the missing role keys in `keys/devnet/` (mode 0600; public keys only are printed and written to the manifest) | nothing |
+| `devnet pins [--write]` | reads every pinned dependency's ProgramData on devnet and checks the bytecode behind each pin; `--write` records the pins in the manifest | nothing |
+| `devnet budget` | the SOL to fund, from the local `.so` sizes and the fund targets | nothing |
+| `devnet status` | manifest, programs deployed and equal to the local builds, pins, balances, mint, Config | nothing |
+| `devnet fund [--dry-run]` | tops up the roles and the two rent-paying PDAs from the deployer | 1 tx |
+| `devnet mint [--team USD] [--no-metadata] [--dry-run]` | dUSDC mint + metadata, the pm-AMM DAO fee account for it, role token accounts, team capital | ≤ 3 txs |
+| `devnet bootstrap [--deposit USD] [--dry-run] [--simulate]` | fund + the staged bootstrap; writes the manifest (`deployed`) and `scripts/devnet/.env.devnet` | 16 txs |
+| `devnet faucet <wallet> [amount ≤ 1000] [--dry-run]` | a tester's dUSDC account + amount (default 100) | 1 tx |
+| `devnet pusher [--every 3] [--rounds N] [--dry-run]` | keeps the manifest's print accounts fresh from Hermes | 2 txs / round |
+| `devnet env` | (re)writes `scripts/devnet/.env.devnet`, keeping a `HERMES_API_KEY` already there | nothing |
+| `devnet rehearse [--keep]` | all of it on a local devnet-shaped validator (§13) | local only |
+
+Shared flags: `--rpc URL` (default the public devnet RPC, or `AIRBAG_DEVNET_RPC_URL`), `--keys-dir`, `--manifest`, `--json`. Every command checks the RPC's genesis first: mainnet and testnet are refused (exit 3), any other non-devnet genesis is refused unless `--allow-local` (the rehearsal). Keys are never printed. A provider RPC URL (which often carries an API key) is never written to the manifest: only the public devnet URL or a loopback URL is, anything else is recorded as `custom`.
+
+## 1. Costs
+
+**Program rent** is computed from the `.so` sizes: ProgramData holds a 45-byte header plus the ELF (`max-len` defaults to the file size), the Program account is 36 bytes, and rent is `(len + 128) × 6,960` lamports.
+
+| program | file | bytes | rent (SOL) |
+|---|---|---:|---:|
+| airbag_rungs (`devnet` feature) | `scripts/localnet/.build/sbf/airbag_rungs.so` | 772,944 | 5.3820 |
+| airbag_vault | `target/deploy/airbag_vault.so` | 868,024 | 6.0438 |
+| airbag_claims | `target/deploy/airbag_claims.so` | 652,816 | 4.5459 |
+| **total** | | | **15.9718** |
+
+These are the builds with the tables hardening (docs/SBF_BUILD.md §3; docs/TABLES.md V2.12–V2.18): 0.225 SOL more than the first format-v2 builds (15.7466) and 0.331 SOL more than the format-v1 builds (15.6404).
+
+Each deploy also pays ~1 write transaction per KB (≈ 2,250 × 5,000 lamports ≈ 0.011 SOL). The buffer's rent is returned to the deployer when the deploy completes, so the peak is one program's rent, not two. `solana program close` returns all 15.97 SOL (§14).
+
+**Operations: 1.94 SOL**, the targets `devnet fund` and `devnet bootstrap` top up to (`cli/src/devnet/setup.ts` `SOL_TARGETS`). The per-item costs were measured in the rehearsal (§13), on the real programs with the devnet pins:
+
+| target | SOL | what it pays (measured) |
+|---|---:|---|
+| marketAuthority PDA | 0.50 | 0.0392 per pm-AMM market (YES/NO mints, metadata, market): never returned. ≈ 12 rungs |
+| factory | 0.40 | ≈ 0.024 per rung: Rung, Fixing, escrow accounts and the rung's lookup table. ≈ 16 rungs |
+| pusher | 0.60 | 2 posts per round: ≈ 0.29 SOL/day at 3 s, ≈ 0.17 at 5 s; ~0.0018 rent per print account, once |
+| admin | 0.20 | bootstrap ≈ 0.05 (the tables stage 0.0239, Tables 0.0238 per version, 2 VolState 0.0014 each); 0.00204 per faucet grant to a new wallet (its token account) |
+| keeper | 0.10 | ≈ 0.0023 per seed, plus re-anchors |
+| prover | 0.10 | its price accounts (0.0018 each), posts, proofs, checkpoints, settlement |
+| vaultAuthority PDA | 0.03 | 0.0019 per open LpPosition (returned at withdrawal) |
+| guardian | 0.01 | pause-only |
+
+The deployer's own set-up costs about **0.07 SOL** on top (Config, Vault and pool accounts, the dUSDC mint, its metadata and the Metaplex fee, six token accounts, fees: measured 0.067 SOL).
+
+**To fund: ~18.5 SOL** in the deployer (15.97 + 1.94 + 0.07 + deploy fees + margin). After that the steady cost is the pusher (≈ 0.29 SOL/day) and ≈ 0.07 SOL per new rung (0.0392 + 0.024 + 0.0023 + 0.0019); the Recoverable-first grid creates 8 year-end rungs once and 2 cover rungs per weekend. Re-run `devnet fund` to top up (it raises any role below its target).
+
+## 2. Keys and funding
+
+| role | file in `keys/devnet/` | public key (2026-11-25) | signs |
+|---|---|---|---|
+| deployer | `deployer.json` (made by hand) | `7Q7SS3iK4kHntKraXRQWX9zuHDspbzHwEDeRTL4vo29h` | the deploys (upgrade authority), `initialize_config`, `initialize_vault`, set-up and funding |
+| admin | `admin.json` | `7EmxcMsuCSg5NHBVu2Cwz2Zo8uJeyYbGuLyv62SHiXY7` | Config/Vault admin; dUSDC mint authority; faucet |
+| guardian | `guardian.json` | `CRji66F12vF36bbDzNZuhqEfrur6oP8yTJU1u6WEKpo` | pause-only |
+| factory | `factory.json` | `Gtg1n4r7tZEtQSetph4oSWpimRM326PDK2at7hrtatAE` | `Config.rung_factory` |
+| keeper | `keeper.json` | `GF3SYkiBZMeJf7zN4y3TdUuy2Bp7bTsn8P2PkyPaRcpA` | `VaultParams.keeper` |
+| treasury | `treasury.json` | `BxjwF8L4wfJ4dHgRGGSJU7aCVcFaYhx8rstfBUgdXBv7` | owns `VaultParams.treasury` (fee sweeps) |
+| prover | `prover.json` | `54o6PpQYYWNWNyWuXFMKqGzchdfmQJDSo1BouR3b8LdP` | the archivist-prover |
+| pusher | `pusher.json` | `EWGK67rxrWyXXXSUC52Ks21DnFGTVsDeuCNH4RDdA9VH` | the print pusher |
+| dUSDC mint | `usdc-mint.json` | `462PL8K77RC7wYp3ehkNeDF7qxkGVp59uVfxJXCipqkj` | the mint account (signs its creation only) |
+| print accounts | `print-BTC.json`, `print-SOL.json` | `CEMxmjwwYGyXifFxL5m1UNhdxGfnvKpHkJrNSzHokyqk`, `2NikF4DipQfVsttuCjL7nEd3DMYchBtNXUhUEEnnQ5jq` | PriceUpdateV2 accounts the pusher writes |
+
+`keys/` is git-ignored. `airbag devnet keys` made every key but the deployer on 2026-11-25 (`keys/devnet/deployer.json` already existed) and wrote the public keys to the manifest. It never overwrites a key. The program keypairs stay in `keys/programs/`.
+
+Funding is the lead's step: send ~18 SOL to `7Q7SS3iK4kHntKraXRQWX9zuHDspbzHwEDeRTL4vo29h` (devnet faucets give a few SOL per request; `solana --url devnet balance keys/devnet/deployer.json` to check). Only the deployer needs funding: `devnet bootstrap` funds every other role from it.
+
+## 3. Build
+
+```bash
+scripts/devnet/build.sh            # --skip-sbf (JS only), --skip-js (SBF only)
+```
+
+It builds the three deploy builds (docs/SBF_BUILD.md §2, rustup-free, platform-tools v1.54, SBPF v0), then `airbag_rungs` with the `devnet` feature (`scripts/localnet/build-sbf.sh`), then the JS packages, and prints what to deploy:
+
+| deploy this | sha256 | note |
+|---|---|---|
+| `scripts/localnet/.build/sbf/airbag_rungs.so` | `0827e446…822e` | `devnet` feature: the 72 h config timelock and 24 h re-pin floors are 0. Its only difference from the deploy build |
+| `target/deploy/airbag_vault.so` | `e1191826…987f` | deploy build |
+| `target/deploy/airbag_claims.so` | `14367fbc…8124` | deploy build |
+
+These are the builds with the tables hardening (docs/SBF_BUILD.md §3); `scripts/devnet/build.sh` prints a note if a file differs. Never deploy `target/deploy/airbag_rungs.so` (`4db4a2bb…`) to devnet: its floors refuse the bootstrap's timelock 0. `devnet bootstrap` checks the on-chain bytes and refuses if it finds that build.
+
+## 4. Pins
+
+```bash
+node cli/dist/main.js devnet pins            # read-only; exit 1 and nothing written on any mismatch
+node cli/dist/main.js devnet pins --write    # also records them in the manifest (done 2026-11-25)
+```
+
+The dependencies run on devnet at their mainnet addresses, with the same Program and ProgramData accounts, but were deployed at other slots. Our guards pin the ProgramData **slot** (`airbag_guard::program_data::check_pinned`), and the pins live in `Config` (`pm_amm_slot`, `pins[6]`), so a devnet Config carries devnet slots. No program change is needed. The command checks, read-only:
+
+| dependency | devnet slot | check (2026-11-25) |
+|---|---:|---|
+| pm-AMM `GV1FMG…` | 511,269,300 | ELF = the mainnet ELF (sha256 `cd12a8a7…a457`, 1,513,032 B) + 19,552 B of zero padding; upgrade authority `ETGKSFc7…` (mainnet `2TBg1fas…`; only the slot is pinned) |
+| Pyth receiver `rec5EKMG…` | 491,006,444 | ELF = mainnet (`543b7a43…`) + zero padding |
+| Pyth receiver `rec2HHDD…` | 460,336,311 | ELF = mainnet (`c5079559…`) |
+| Wormhole receiver `HDwcJ…` | 487,852,630 | ELF = mainnet (`51c30071…`) + zero padding |
+| Wormhole receiver `HDw2E…` | 460,336,290 | ELF = mainnet (`f9061f03…`) |
+| Chainlink verifier `Gt9S41…` | 521,546,378 | ELF **differs** from the mainnet dump: reported and accepted, because rule (c) is compiled out of the deploy build |
+| Hawkeye `RiSeVw3…` | absent | pinned at its mainnet slot 466,314,629 so `validate_config` accepts the Config; only attached buys read it, and they are compiled out |
+
+rec2HHDD's fee treasury PDA (`CcyDgcMd…`) does not exist on devnet, while on mainnet it holds 0.002 SOL. With the fee at 0, posts do not need it: the rehearsal's genesis lacks it too, and its posts land.
+
+It also checks the oracle accounts that full verification of a mainnet print depends on. Guardian set 1 (the 5 Pyth Pro routers) and the bridge config under both Wormhole receivers are byte-identical to the mainnet dumps. The two receiver configs differ only in the governance key (`7g4Los4W…` on devnet); the Wormhole program, data sources, fee (0) and quorum (3) are identical. So **mainnet Hermes prints verify Full on devnet**.
+
+It refuses (exit 1) when the pm-AMM ELF is not `cd12a8a7…a457`, when a Pyth or Wormhole receiver's ELF differs from mainnet's, when a receiver or guardian set is missing, or when a receiver config differs in anything but governance. `devnet bootstrap` re-reads the pins and refuses if a slot moved since `--write`.
+
+## 5. Deploy (by hand)
+
+**scripts/devnet/deploy.md** has the exact commands, the checks before and after, how to recover a half-finished deploy, and the teardown. In short:
+
+```bash
+solana --url devnet program deploy scripts/localnet/.build/sbf/airbag_rungs.so --program-id keys/programs/AirRsqwKxr5Ggo48HH5YukQAQLE6EvvSQk7SbqH6toN2.json --keypair keys/devnet/deployer.json --upgrade-authority keys/devnet/deployer.json
+solana --url devnet program deploy target/deploy/airbag_vault.so --program-id keys/programs/AirVE1A5tkzCBy4RqznqPXvVQW47um1w79mMRFXhqsB6.json --keypair keys/devnet/deployer.json --upgrade-authority keys/devnet/deployer.json
+solana --url devnet program deploy target/deploy/airbag_claims.so --program-id keys/programs/AirC5y2kifutGfwgeuz9i1G7unUDG1EvNZ4NLT3dbBxe.json --keypair keys/devnet/deployer.json --upgrade-authority keys/devnet/deployer.json
+node cli/dist/main.js devnet status     # deployed, authority = deployer, on-chain bytes = the local builds
+```
+
+## 6. The test collateral (dUSDC)
+
+On devnet the mainnet USDC address `EPjF…` is a plain system account, so devnet runs on the team's own token. The programs take the mint from `Config.usdc_mint` / `Vault.usdc_mint`, set at `initialize_config` / `initialize_vault`, and the pm-AMM accepts any SPL mint as collateral (spikes/pm-amm/INTERFACE.md §2.2). The SDK carries the mint in the deployment context (`AirbagContext.usdcMint`, from the manifest's `usdcMint`); the keepers, the indexer, the CLI and the app all take it from there.
+
+```bash
+node cli/dist/main.js devnet mint --dry-run    # prints the transactions, sends nothing
+node cli/dist/main.js devnet mint              # --team 10000 (default), --no-metadata
+```
+
+It creates and checks, skipping whatever already exists:
+
+1. the mint `462PL8K7…` (keys/devnet/usdc-mint.json): 6 decimals, mint authority = admin, no freeze authority, with Metaplex metadata "Airbag devnet USDC" / `dUSDC` so wallets name it;
+2. the **pm-AMM DAO fee account** for this mint: the ATA of `4qXyczAr5DuBVaHUwmZT5Xt6hgQ6RwqBYcFGtrv8QEph`. Every pm-AMM swap requires `dao_usdc` with the market's collateral mint and that owner (INTERFACE.md §2.2); ATA creation is permissionless;
+3. dUSDC accounts for the treasury (fee sweeps), admin (team wallet), prover (bounties), keeper and factory;
+4. the **team capital**: the admin account is topped up to $10,000, skipped once the team deposit is in the vault.
+
+It refuses if the mint exists with another authority or other decimals.
+
+## 7. Bootstrap
+
+```bash
+node cli/dist/main.js devnet bootstrap --dry-run              # every transaction built, signed, sized; nothing sent
+node cli/dist/main.js devnet bootstrap --dry-run --simulate   # also simulated (read-only RPC)
+node cli/dist/main.js devnet bootstrap                        # --deposit 8000 (default)
+```
+
+**Preconditions, checked first:** pins recorded and unchanged on chain; all three programs deployed with the deployer as upgrade authority; rungs = the devnet-feature build; the mint and its DAO fee account exist; the admin holds the deposit.
+
+**Then:**
+
+0. `devnet fund`: tops up the roles and the MarketAuthority / VaultAuthority PDAs (§1). On a re-run only a balance below half its target is topped up.
+1. deployer: staged `ConfigParams` (2 × `stage_write`) → `initialize_config`. The params are `default_config_params(admin, guardian, factory)` with:
+   - **the devnet pins** (§4);
+   - **timelock and re-pin delay 0**, which only the devnet-feature rungs build accepts;
+   - **`PolicyParams::DEFAULT` unchanged**: minimum rung 1 h, sales close T − 10 min, final lock T − 5 min, challenge window 10 min, arm delay 30 s. This is not the shortened localnet policy.
+2. deployer: `initialize_vault` with `VaultParams::recoverable_first`: tier caps $100/$250/$500, rung cap 25 % of reserve, class split 30/70, max seed $5,000, 10 %/24 h drawdown breaker. The vault keeps its **72 h** timelock, because the vault is the deploy build.
+3. admin: staged `TablesParams` → `update_tables(1)`. These are the **calibrated launch tables, `tables/launch-v2.json`** (format v2, docs/TABLES.md): per asset, class (to-Monday or other, from the rung's `end_ts` and `created_at`), direction, horizon and k bucket (σ̂-sigmas to the barrier) m and s refitted from the calibration at the on-chain keys, EWMA half-life 168 h, λ = 30 %, gas $0.10, max Δz 0.10, FOMC/CPI add-ons. The 3,264-byte table (with the anchor grid of docs/TABLES.md V2.12) is staged in 6 `stage_write` chunks. `--tables suite` keeps the VM suite's flat tables (m = 1.25, s = 1, same shape); a path picks another generated format-v2 file (a v1 file is refused). The bootstrap refuses a table `validate_tables` would refuse. To roll a new table onto a deployment that already exists: `airbag devnet tables [--tables …] [--activate]` (stage, `update_tables(active + 1)`, `activate_tables`; docs/TABLES.md "Roll-out").
+4. admin: `init_vol` BTC (σ 50 %) and SOL (σ 80 %).
+5. admin: `team_deposit` $8,000 (Recoverable-first: $3,000 reserve + $4,000 peak seeds + margin).
+6. `activate_tables` (at once: the first version's ETA is its staging second, docs/TABLES.md V2.18; later versions take the devnet-feature build's 0 timelock), then `set_pause(false, false)`: sales open.
+
+Every step is skipped when the chain shows it done, so a re-run is safe (the rehearsal runs it twice). The command then checks that `Config.usdc_mint` and `Vault.usdc_mint` equal dUSDC, sets the manifest to `deployed` (programs, dUSDC, print accounts, roles), and writes `scripts/devnet/.env.devnet`. That file is git-ignored and holds key **paths** only. **Commit the updated `app/public/deployments/devnet.json`** so the app build picks it up.
+
+## 8. Hermes and the pusher
+
+The keepers **need a Pyth Hermes key on devnet, exactly as on mainnet**:
+
+- The volatility sampler accepts only the print published at exactly each 60 s grid point.
+- Seeds, re-anchors and buys need a print at most 5 s old.
+- Devnet's sponsored push feeds are hours to days stale.
+
+So `rung-factory` and `archivist-prover` **refuse to start** (`run`, `once`) on devnet or mainnet without `HERMES_API_KEY` (exit 4, with a message that says why). `status`, `plan` and `archive` still work.
+
+The app shows the price of, and buys cite, the manifest's `printAccounts`. On mainnet those are Pyth's push accounts. On devnet **`airbag devnet pusher`** keeps two accounts fresh: every 3 s it posts the latest Hermes print of BTC and SOL Full through rec2HHDD into `print-BTC` / `print-SOL`, signed by the pusher key. It costs ≈ 0.29 SOL/day; with `--every 5` it costs ≈ 0.17, but buys then often find the print older than 5 s. It also refuses to start without a key.
+
+```bash
+export HERMES_API_KEY=…                    # or a HERMES_API_KEY= line in scripts/devnet/.env.devnet
+scripts/devnet/run.sh pusher               # = airbag devnet pusher with the env file
+```
+
+## 9. Keepers
+
+```bash
+scripts/devnet/run.sh factory once --dry-run      # review the plan: sampler, 8 Hit Board rungs, cover when its window opens
+scripts/devnet/run.sh archivist once --dry-run
+scripts/devnet/run.sh factory                     # rung-factory run, keepers/rung-factory/config/recoverable-first.json
+scripts/devnet/run.sh archivist                   # archivist-prover run
+```
+
+`scripts/devnet/.env.devnet` sets the following (see `scripts/devnet/.env.devnet.example`):
+
+- `AIRBAG_CLUSTER=devnet`;
+- `AIRBAG_DEPLOYMENT=app/public/deployments/devnet.json`: program ids and dUSDC;
+- the prover, factory and keeper key paths;
+- `AIRBAG_SCHEDULE`: the **Recoverable-first launch grid**:
+  - weekend cover: BTC and SOL down, k 1.6, $1,000 seeds, Fri 20:00 → Mon 00:00 UTC;
+  - 8 year-end Hit Board rungs: BTC/SOL × down/up × k 0.45/0.9, $250 seeds;
+- `AIRBAG_PUSH_READS=false`: mainnet push accounts cannot be cited on devnet. The mainnet ledger scrape stays on as a fallback source of signed payloads.
+
+Before the first send, each keeper checks that the RPC's genesis is devnet.
+
+## 10. Indexer and the faucet route
+
+```bash
+scripts/devnet/run.sh indexer                     # API on 127.0.0.1:8787 (AIRBAG_INDEXER_HOST/PORT to expose it)
+```
+
+The indexer reads the manifest too (`AIRBAG_DEPLOYMENT`) and refuses an `AIRBAG_USDC_MINT`, `AIRBAG_PROGRAM_IDS` or `AIRBAG_CLUSTER` that contradicts it.
+
+**`POST /v1/devnet/faucet {"wallet": "<pubkey>"}`** is served only when `AIRBAG_CLUSTER=devnet` and `AIRBAG_FAUCET_KEYPAIR` is set; on every other cluster the route is 404. It creates the wallet's dUSDC account and mints 250 dUSDC (`AIRBAG_FAUCET_AMOUNT`, at most 1,000).
+
+Limits, kept in the indexer's SQLite so a restart keeps them:
+
+- one grant per wallet per 24 h;
+- 5 per IP per 24 h;
+- 60 per hour in all.
+
+The IP is the socket's address. Set `AIRBAG_FAUCET_TRUST_PROXY=1` only behind your own reverse proxy, to use `X-Forwarded-For`. The route answers 503 unless the key is the mint's authority and the RPC is not mainnet or testnet. The key is the **admin** key, because the admin is the dUSDC mint authority: whoever runs a public indexer holds a key that is also Config admin. That is acceptable for throwaway devnet keys (§15).
+
+## 11. App
+
+```bash
+NEXT_PUBLIC_DATA=live NEXT_PUBLIC_CLUSTER=devnet \
+NEXT_PUBLIC_INDEXER_URL=https://<your indexer> NEXT_PUBLIC_GEO_URL=https://<geo endpoint> \
+pnpm --filter ./app build      # static export reads public/deployments/devnet.json
+```
+
+- **Manifest.** The app parses the manifest with the same SDK parser. Until `status` is `deployed`, it shows the manifest's note and offers nothing to buy.
+- **Collateral.** Buys, sells and payouts use `ctx.usdcMint`, which is dUSDC. The Phoenix deposit (Catch v1) refuses any collateral other than mainnet USDC: Phoenix is mainnet-only.
+- **Faucet button.** With `NEXT_PUBLIC_INDEXER_URL` set, the wallet menu offers **"Get test dUSDC (devnet)"**, which calls the faucet route. It appears on devnet only.
+- **Geofence.** A live build without `NEXT_PUBLIC_GEO_URL` fails closed on every cluster except localnet, so a devnet build needs a geolocation endpoint (§15).
+
+## 12. Faucet for testers (CLI)
+
+```bash
+node cli/dist/main.js devnet faucet <wallet> 250 --dry-run
+node cli/dist/main.js devnet faucet <wallet> 250          # amount ≤ 1,000 dUSDC (default 100); signed and paid by the admin
+```
+
+Testers also need a little devnet SOL for fees and their claim accounts (about 0.01 SOL per buy).
+
+## 13. Rehearsal: the whole flow, locally
+
+```bash
+node cli/dist/main.js devnet rehearse          # ~85–105 s; --keep leaves the validator running; `airbag devnet rehearse-stop`
+```
+
+This proves the commands above against the real programs **before** spending devnet SOL. It starts a `solana-test-validator` on 127.0.0.1:8899 (the localnet must be down) with:
+
+- the dependencies' **mainnet ELFs** (byte-identical to devnet's for the pm-AMM, Pyth and Wormhole receivers, §4), behind ProgramData headers carrying the **devnet slots** from the manifest;
+- **no USDC**;
+- only a rehearsal deployer funded;
+- our three programs installed at genesis with that deployer as upgrade authority, standing in for `solana program deploy`; rungs is the devnet-feature build;
+- a local guardian set, so the localnet oracle can stand in for Hermes. That is the one thing that differs from devnet: devnet verifies the real router set.
+
+Then it runs, exactly as on devnet:
+
+- `devnet keys`, `pins --write`;
+- `mint` (dry run, run, re-run);
+- `bootstrap` (dry run, run, re-run);
+- `faucet`;
+- the pusher;
+- `devnet tables` (the roll-out path: the same format-v2 table as version 2, `update_tables` + `activate_tables`);
+- the rung-factory on `recoverable-first.json`;
+- a tester's buy;
+- `archivist-prover once`;
+- the indexer with the faucet route;
+- the keepers' Hermes refusal;
+- `status`.
+
+Keys, manifest, ledger and logs stay in `scripts/devnet/.rehearsal/` (git-ignored); `keys/devnet` and the real manifest are not touched.
+
+Result on 2026-11-25 (`scripts/devnet/.rehearsal/report.json`): all steps passing in each of four runs, 84–107 s. The details below are from one run:
+
+- **pins:** all checks pass against the devnet-shaped accounts.
+- **mint:** 3 transactions. The re-run sends nothing.
+- **bootstrap:** 1 funding transfer + 15 bootstrap transactions:
+  - `stage_write` × 4 (1,010–1,013 B), `initialize_config` 582 B / 64.6K CU, `initialize_vault` 842 B / 71.9K CU, `update_tables` 36.7K CU, `init_vol` × 2, `team_deposit`, `activate_tables`, `set_pause`;
+  - the re-run skips every on-chain step;
+  - `Config.usdc_mint` = `Vault.usdc_mint` = dUSDC, `pm_amm_slot` 511,269,300, pins = the devnet slots, timelock 0.
+- **rung-factory:** created, seeded, escrowed and table-indexed the **8 year-end Hit Board rungs** under `PolicyParams::DEFAULT`. The pm-AMM used the dUSDC collateral and the DAO fee account from `devnet mint`.
+- **tester buy:** $10 of cover on a BTC Hit Board rung, paid in dUSDC (premium 7.39 dUSDC, D* 20.96 %), 503 B / 926K CU.
+
+**Tables-hardening rehearsal** (2026-11-25, the current builds of docs/SBF_BUILD.md §3, `0827e446…` / `e1191826…` / `14367fbc…`): all **16 steps passing in 104 s** (and 103 s on the end-of-phase re-run after `scripts/.qa/20261125T161838Z`).
+- **bootstrap:** tables v1 = `tables/launch-v2.json` with the hardening revision (params hash `18498b7a…`, 6 tables chunks), active at once; `devnet tables` rolled it as version 2 (active version 2).
+- **rung-factory:** the 8 year-end Hit Board rungs created, seeded at the anchor D\* (the anchor smile, V2.12), escrowed and table-indexed.
+- **tester buy:** $10 of cover on a BTC Hit Board rung: premium 9.21 dUSDC (8.97 on the re-run; the oracle stand-in's prices differ per run).
+- **pusher** 58 of 58 posts (54 of 54 on the re-run); the indexer faucet (200 then 429), the dashboard and the keepers' Hermes refusal (exit 4) as below. Every process was stopped afterwards.
+
+**Format-v2 rehearsal** (2026-11-25, the first format-v2 builds; `scripts/devnet/.rehearsal/report.json` then): all 16 steps passing in **83 s**.
+- **bootstrap:** the tables are the format-v2 `tables/launch-v2.json` (params hash `9c4c529e…`): `stage_write` × 6 (2 config + **4 tables** chunks, 741–1,013 B), `update_tables(1)` 101.9K CU / 419 B, `activate_tables` 71.3K CU; the re-run skips every on-chain step.
+- **`devnet tables`:** the same table rolled as version 2 (4 chunks, `update_tables(2)` 101.9K CU, `activate_tables` 71.3K CU); active version 2.
+- **rung-factory:** created, seeded, escrowed and table-indexed the 8 year-end Hit Board rungs against the calibrated v2 table (the class, k keys and smile from `gateEntry`).
+- **tester buy:** $10 of cover on a BTC Hit Board rung at the program's format-v2 price: premium 5.65 dUSDC, D* 16.56 %, 503 B / 929K CU (with the pm-AMM accrual).
+- Everything was stopped afterwards.
+- **indexer:** the faucet route paid 250 dUSDC, then refused the same wallet (429). The dashboard served the claim.
+- **Hermes refusal:** `rung-factory once` with `AIRBAG_CLUSTER=devnet` and no key exited 4.
+- **pusher:** 70 of 76 posts landed while the rung-factory was creating rungs. The other 6 were refused at preflight with `ProgramCacheHitMaxLimit`, a solana-test-validator program-cache limit under that load; the next round posted again. Run alone, the pusher posted 60 of 60.
+
+## 14. Tear down and recover the rent
+
+`solana --url devnet program close <id> --keypair keys/devnet/deployer.json --authority keys/devnet/deployer.json --recipient <deployer> --bypass-warning` returns each program's rent (15.97 SOL in all). The exact commands are in scripts/devnet/deploy.md §5.
+
+**Closing is permanent:** a closed program id can never be deployed again on devnet. These are Airbag's real ids; mainnet is a separate cluster and is not affected.
+
+Not returned:
+
+- the pm-AMM market rent (0.0392 SOL per market, paid by MarketAuthority);
+- our programs' accounts (Config, Vault, Tables, rungs, claims), which stay on devnet;
+- the price accounts' and lookup tables' rent, unless closed by their owners.
+
+The role keys' remaining SOL can be sent back with `solana transfer`.
+
+## 15. What differs from mainnet, and what the lead should decide
+
+The mainnet launch runbook and its tooling (`airbag mainnet …`) are in docs/MAINNET.md.
+
+
+| | devnet | mainnet |
+|---|---|---|
+| collateral | **dUSDC**, the team's test token (mint authority = admin), with a faucet | USDC `EPjF…` |
+| config timelock / re-pin delay | **0** (the devnet-feature airbag_rungs build) | 72 h / 24 h (deploy build); the vault keeps 72 h on both |
+| dependency pins | devnet slots (§4); Chainlink ELF differs; **Hawkeye absent** (mainnet pin kept) | mainnet slots |
+| attached cover, Open + Airbag, Catch | **off** (compiled out of the deploy builds; Phoenix is mainnet-only) | off until Ellipsis onboarding |
+| prints | mainnet Hermes prints, posted Full on devnet; the app's print accounts from `devnet pusher` | Pyth's push accounts every ~5 s, Hermes for the keepers |
+| tables | the calibrated `tables/launch-v2.json` (format v2, docs/TABLES.md), active at once (timelock 0) | the same file through the Squads vault and the 72 h timelock (docs/TABLES.md "Roll-out") |
+| upgrade authority | the throwaway deployer key | Squads multisig (REVIEW-p1 §9) |
+
+Decisions:
+
+1. **Funding:** ~18 SOL for the deployer (§1). Devnet faucets are rate-limited, so this may take several requests.
+2. **The app's geolocation endpoint** for a live devnet build (`NEXT_PUBLIC_GEO_URL`). The geofence fails closed without it; relaxing it for devnet would be a compliance change and was not made.
+3. **Calibrated tables:** devnet starts on `tables/launch-v2.json` (format v2). The ladder-endgame pause or roll of the v1 table is gone (ladders price from weekday windows to the end). Open: the half-life (168 h vs 336 h), re-checking the event dates before staging, and whether to emit `k_e4` in `ClaimBought` (docs/TABLES.md V2.11).
+4. **Where the indexer runs** (it holds the admin key for the faucet), and its public URL for `NEXT_PUBLIC_INDEXER_URL`.
+5. **Pusher cadence:** 3 s (≈ 0.29 SOL/day, buys land) or 5 s (≈ 0.17 SOL/day, buys often find the print older than 5 s).

@@ -40,6 +40,9 @@ use airbag_guard::pyth::{barrier_e18, TouchEvidence, TouchRule};
 use airbag_guard::BarrierDirection;
 use airbag_math::pm_amm::{self, Direction, Guards, LpPosition, MarketState};
 use airbag_vault::logic::{record_payout, Books};
+
+/// The modelled rung's product class (the vault books cover per class).
+const CLASS: u8 = airbag_guard::caps::CLASS_COVER;
 use airbag_vault::state::Vault;
 
 const USD: u64 = 1_000_000;
@@ -203,7 +206,7 @@ fn buy(w: &mut World, m: &mut MarketState, claims: &mut Vec<ClaimRec>, t: &mut T
     let reserve_after = w.reserve + cost.loading;
     let pool_value = pricing::pool_value_now(&m2, now).unwrap();
     let (mut books, mut rung_locked) = (w.books, w.rung_locked);
-    if books.lock(&mut rung_locked, ad(), cover, reserve_after, pool_value, &CapParams::STARTER).is_err() {
+    if books.lock(&mut rung_locked, ad(), CLASS, cover, reserve_after, pool_value, &CapParams::STARTER).is_err() {
         t.cap_rejected += 1;
         return false;
     }
@@ -242,7 +245,7 @@ fn sell(w: &mut World, m: &mut MarketState, claims: &mut [ClaimRec], t: &mut Tal
     let mut escrow = w.escrow;
     assert_eq!(close_claim(&mut status, &mut escrow, c.cover, ClaimStatus::Sold).unwrap(), 2 * c.cover);
     let (mut books, mut rung_locked) = (w.books, w.rung_locked);
-    books.release(&mut rung_locked, ad(), c.cover, 1).unwrap();
+    books.release(&mut rung_locked, ad(), CLASS, c.cover, 1).unwrap();
     *m = m2;
     claims[i].status = status;
     w.escrow = escrow;
@@ -300,7 +303,7 @@ fn prove_rule(w: &mut World, claims: &mut [ClaimRec], t: &mut Tally, now: i64, p
         w.reserve -= c.cover;
         w.buyers += c.cover;
         let (mut books, mut rung_locked) = (w.books, w.rung_locked);
-        books.release(&mut rung_locked, ad(), c.cover, 1).unwrap();
+        books.release(&mut rung_locked, ad(), CLASS, c.cover, 1).unwrap();
         w.books = books;
         w.rung_locked = rung_locked;
         if record_payout(&mut w.dd, now, nav_before, c.cover, DRAWDOWN_WINDOW, DRAWDOWN_BPS) {
@@ -427,7 +430,7 @@ fn run(seed: u64) -> (World, Tally, u64) {
     }
     if n > 0 {
         let (mut books, mut rung_locked) = (w.books, w.rung_locked);
-        books.release(&mut rung_locked, ad(), cover, n).unwrap();
+        books.release(&mut rung_locked, ad(), CLASS, cover, n).unwrap();
         w.books = books;
         w.rung_locked = rung_locked;
         w.escrow_yes -= tokens;

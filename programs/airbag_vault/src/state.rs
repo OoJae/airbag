@@ -10,6 +10,8 @@
 
 use anchor_lang::prelude::*;
 
+pub use airbag_guard::caps::{CLASS_COVER, CLASS_LADDER, NUM_CLASSES};
+
 pub const MAX_ASSETS: usize = 4;
 /// Index `asset * 2 + direction`.
 pub const ASSET_DIRS: usize = MAX_ASSETS * 2;
@@ -38,16 +40,58 @@ pub struct VaultParams {
     pub tier_caps: [u64; 3],
     pub tier: u8,
     pub rung_cap_bps_of_reserve: u64,
+    /// Per-rung cap as a multiple of the vault's OWN share of the pool value;
+    /// 0 turns the cap off (capital model v2, FINDINGS_v2 §1.2).
     pub rung_cap_pool_multiple: u64,
     pub asset_dir_cap_bps: u64,
+    /// Largest seed per rung. pm-AMM depth bound (reported privately; see the seed
+    /// cap), so the launch default is $5,000.
     pub max_seed_per_rung: u64,
     /// "24 h drawdown > 10 % of NAV" breaker.
     pub drawdown_bps: u64,
     pub drawdown_window_s: i64,
+    /// Share of the reserve each product class (`Rung::class`: 0 cover,
+    /// 1 ladder) may lock, bps. FINDINGS_v2: cover <= 30 %, ladder <= 70 %
+    /// bounds the worst historical weekend below 30 % of the reserve.
+    pub class_cap_bps: [u64; NUM_CLASSES],
 }
 
 impl VaultParams {
-    /// Starter tier (PLAN.md "Capital plan").
+    /// The launch default: capital model v2 "Recoverable-first"
+    /// (research/montecarlo/FINDINGS_v2.md "Recommendation"): Starter tier caps
+    /// ($100 per claim), 25 % of reserve per rung, NO 5 × pool-value cap,
+    /// 60 % per asset-direction, at most $5,000 of seed per rung (pm-AMM depth
+    /// bound, reported privately; see the seed cap), cover <= 30 % and ladder <= 70 % of the reserve.
+    ///
+    /// VERIFY_v2 §9: without the pool-value cap the 1-in-100 month at caps is
+    /// $214–$353 worse at Starter/Lean sizes than with it; the reserve split,
+    /// not the pool cap, is what bounds the weekend tail. Turn the cap back on
+    /// (`rung_cap_pool_multiple = 5`) through the timelock if that trade is
+    /// not wanted.
+    pub fn recoverable_first(admin: Pubkey, keeper: Pubkey, guardian: Pubkey, treasury: Pubkey) -> Self {
+        let caps = airbag_guard::caps::CapParams::RECOVERABLE_FIRST;
+        VaultParams {
+            admin,
+            keeper,
+            guardian,
+            treasury,
+            timelock_s: 72 * 3_600,
+            tier_caps: [100_000_000, 250_000_000, 500_000_000],
+            tier: 0,
+            rung_cap_bps_of_reserve: caps.rung_cap_bps_of_reserve,
+            rung_cap_pool_multiple: caps.rung_cap_pool_multiple,
+            asset_dir_cap_bps: caps.asset_dir_cap_bps,
+            max_seed_per_rung: 5_000_000_000,
+            drawdown_bps: 1_000,
+            drawdown_window_s: 86_400,
+            class_cap_bps: caps.class_cap_bps,
+        }
+    }
+
+    /// PLAN.md's original Starter tier ("Capital plan"): 5 × pool value per
+    /// rung, $25K max seed, one shared reserve book. Kept for the VM suites,
+    /// which seed $20K rungs to exercise pool depth; deploy with
+    /// [`VaultParams::recoverable_first`].
     pub fn starter(admin: Pubkey, keeper: Pubkey, guardian: Pubkey, treasury: Pubkey) -> Self {
         VaultParams {
             admin,
@@ -63,6 +107,7 @@ impl VaultParams {
             max_seed_per_rung: 25_000_000_000,
             drawdown_bps: 1_000,
             drawdown_window_s: 86_400,
+            class_cap_bps: [airbag_guard::caps::BPS_DENOM; NUM_CLASSES],
         }
     }
 
@@ -72,6 +117,7 @@ impl VaultParams {
             rung_cap_bps_of_reserve: self.rung_cap_bps_of_reserve,
             rung_cap_pool_multiple: self.rung_cap_pool_multiple,
             asset_dir_cap_bps: self.asset_dir_cap_bps,
+            class_cap_bps: self.class_cap_bps,
         }
     }
 }
@@ -120,6 +166,9 @@ pub struct Vault {
     pub withdrawal_destination: Pubkey,
     pub authority_bump: u8,
     pub bump: u8,
+    /// Σ open cover per product class (`Rung::class`), capped by
+    /// `params.class_cap_bps`.
+    pub locked_by_class: [u64; NUM_CLASSES],
 }
 
 impl Vault {
@@ -165,4 +214,8 @@ pub struct RungInventory {
     pub usdc_collected: u64,
     pub reanchors: u32,
     pub bump: u8,
+    /// The vault's LP shares in the pool (I80F48 bits), from `seed_rung`. The
+    /// per-rung pool-value cap counts only this share of the pool (review
+    /// P1-L3): a third party's `deposit_liquidity` cannot lift it.
+    pub lp_shares: u128,
 }

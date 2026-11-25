@@ -20,6 +20,8 @@ pub struct CreateRungArgs {
     pub market_id: u64,
     pub seed_price_bps: u16,
     pub name: String,
+    /// Product class: 0 cover, 1 ladder (the vault's per-class reserve share).
+    pub class: u8,
 }
 
 /// Every argument check of `create_rung` that does not need accounts.
@@ -42,7 +44,22 @@ pub fn validate_create(args: &CreateRungArgs, cfg: &ConfigParams, now: i64) -> c
     if args.name.is_empty() || args.name.len() > pm_amm_cpi::limits::MAX_NAME_LEN {
         return Err(RungsError::InvalidName);
     }
+    if args.class as usize >= NUM_CLASSES {
+        return Err(RungsError::InvalidClass);
+    }
     Ok(())
+}
+
+/// May a new rung join an existing fixing (review P1-L7, P1-L1 follow-up)? The
+/// fixing froze its Pyth feed and Chainlink stream when its first rung was created;
+/// the new rung freezes the asset's CURRENT feeds into its `RungTerms`. If a
+/// timelocked config changed the asset's feeds in between, the new rung's
+/// claims would be proven on one feed while its pm-AMM market settles on
+/// another, so `create_rung` refuses it (`FixingFeedMismatch`) and the factory
+/// picks another end time (a new fixing, on the current feeds). A fixing that
+/// does not exist yet (`end_ts == 0`) always matches.
+pub fn fixing_feeds_match(fixing_end_ts: i64, fixing_pyth: &[u8; 32], fixing_chainlink: &[u8; 32], asset: &AssetConfig) -> bool {
+    fixing_end_ts == 0 || (*fixing_pyth == asset.pyth_feed_id && *fixing_chainlink == asset.chainlink_stream_id)
 }
 
 /// Does a `set_pause` call lift a pause that is currently on? (Only those calls
@@ -69,7 +86,25 @@ pub fn pin_well_formed(pin: &PinParams) -> bool {
 /// i64 price and u64 conf, so a misconfiguration can no longer make every proof
 /// overflow and abort.
 pub const MAX_CONF_K_DEN: i64 = 1_000_000;
-pub const MAX_CONF_K_RATIO: i64 = 10;
+/// k = num/den <= 1 (review P1-L1 tightened O12's 10): the touch test on
+/// `price ± k·conf` never moves the trigger by more than one confidence width.
+pub const MAX_CONF_K_RATIO: i64 = 1;
+
+/// Bounds on the claim terms a config may give NEW rungs (review P1-L1). Open
+/// claims keep their rung's frozen terms (`RungTerms`), so these only stop a
+/// broken or hostile config from creating rungs whose claims cannot be paid.
+pub const MAX_ARM_DELAY_S: i64 = 300;
+pub const MIN_PROOF_GRACE_S: i64 = 3_600;
+pub const MAX_PROOF_GRACE_S: i64 = 7 * 86_400;
+/// Rule (a)'s conf cap may not be tightened below PLAN's 0.25 % nor loosened
+/// above 2 %; rule (b)'s lies between it and 5 %.
+pub const MIN_SINGLE_CONF_BPS: u64 = 25;
+pub const MAX_SINGLE_CONF_BPS: u64 = 200;
+pub const MAX_PAIR_CONF_BPS: u64 = 500;
+pub const MAX_PAIR_SEP_S: i64 = 60;
+/// The rule-(a) budget of an enabled asset is at least the largest tier cap
+/// ($500), so a single claim of any tier can be paid on one print.
+pub const MIN_SIZE_THRESHOLD: u64 = 500_000_000;
 
 /// The 4σ breaker's return horizon on the sampler grid (review O10): the grid
 /// multiple nearest below the middle of `[breaker_window_min_s,
@@ -94,6 +129,13 @@ pub enum VolStep {
     /// After a stall longer than the EWMA half-life: re-base on a fresh grid
     /// print without a variance update.
     Rebase,
+    /// The due grid point's only crossing print is too wide (or non-positive)
+    /// to sample: the grid point is missing, the sampler moves past it with no
+    /// update (review P1-M1, [`vol_action`]).
+    Skip,
+    /// A usable sample closing a return longer than the merge bound: the EWMA
+    /// may only rise ([`vol_action`]).
+    CatchUp,
 }
 
 /// Decide a `vol_sample` crank for a print `(prev_publish_time, publish_time]`.
@@ -157,6 +199,112 @@ pub fn vol_step(
     Err(RungsError::SampleOutOfOrder)
 }
 
+/// What `vol_sample` does with the print `vol_step` admitted, given whether
+/// that print can enter the EWMA (positive price, conf within the cap) and the
+/// span of the return it would close (review P1-M1).
+///
+/// - A `Sample` whose print is unusable becomes `Skip`: the grid point is
+///   treated as MISSING. The sampler advances past it (and past every grid
+///   point the print spans) without touching the reference print or the
+///   variance; the next usable crossing print closes ONE return over the whole
+///   span. The cranker still has no choice: the skip is decided by the unique
+///   crossing print's own conf and price, and the in-order rule (`vol_step`)
+///   is unchanged, so the cherry-pick attack stays closed
+///   (`in_order_sampling_defeats_the_skip_attack`). Before this, one wide
+///   crossing print froze the sampler for the 6 h half-life and the re-base
+///   then dropped every return of the window (σ̂ biased low after a crash).
+/// - A usable `Sample` whose return spans more than `max_merge_s`
+///   (`vol_max_staleness_s`, 30 min) is a `CatchUp`: it updates the EWMA only
+///   if that RAISES σ̂. One squared return over a long gap is a noisy variance
+///   estimate; it may still carry the crash, never hide it. Sales were stopped
+///   (`VolStale`) for the whole gap anyway.
+/// - `Start` and `Rebase` need a usable print (`None`: the caller returns the
+///   print's own error).
+pub fn vol_action(step: VolStep, usable: bool, span_s: i64, max_merge_s: i64) -> Option<VolStep> {
+    match (step, usable) {
+        (VolStep::Sample, false) => Some(VolStep::Skip),
+        (VolStep::Sample, true) if span_s > max_merge_s => Some(VolStep::CatchUp),
+        (VolStep::Sample, true) => Some(VolStep::Sample),
+        (VolStep::Start | VolStep::Rebase, true) => Some(step),
+        _ => None,
+    }
+}
+
+/// sha256 of staged bytes (the hash `initialize_config`, `propose_config` and
+/// `update_tables` take, review P1-H1). The syscall on SBF; `sha2` on the host.
+pub fn stage_hash(bytes: &[u8]) -> [u8; 32] {
+    solana_sha256_hasher::hash(bytes).to_bytes()
+}
+
+/// Consume a finished staging session (review P1-H1): the stage must hold a
+/// complete object of `kind` written by `writer` whose sha256 is
+/// `expected_hash`. Returns the bytes and clears the session.
+pub fn take_stage(stage: &mut Stage, kind: u8, writer: &Pubkey, expected_hash: &[u8; 32]) -> core::result::Result<Vec<u8>, RungsError> {
+    let len = stage_len(kind).ok_or(RungsError::StageInvalid)?;
+    if stage.kind != kind || stage.bytes.len() != len {
+        return Err(RungsError::StageInvalid);
+    }
+    if stage.writer != *writer {
+        return Err(RungsError::StageNotAuthorized);
+    }
+    if stage_hash(&stage.bytes) != *expected_hash {
+        return Err(RungsError::StageHashMismatch);
+    }
+    stage.writer = Pubkey::default();
+    Ok(core::mem::take(&mut stage.bytes))
+}
+
+/// Decode staged `ConfigParams` bytes INTO `dst` (an account field on the
+/// heap), one field at a time in Borsh order. Decoding the whole 1,237-byte
+/// struct by value put two copies of it on the 4 KB SBF stack frame (3.8 KB
+/// deep, docs/SBF_BUILD.md §6); field by field the largest temporary is the
+/// 432-byte pin array. Refuses trailing or missing bytes.
+/// `decode_config_matches_borsh` pins it to the derived decoder.
+#[inline(never)]
+pub fn decode_config_into(dst: &mut ConfigParams, bytes: &[u8]) -> core::result::Result<(), RungsError> {
+    let r = &mut &bytes[..];
+    let bad = |_| RungsError::StageInvalid;
+    dst.admin = Pubkey::deserialize(r).map_err(bad)?;
+    dst.guardian = Pubkey::deserialize(r).map_err(bad)?;
+    dst.rung_factory = Pubkey::deserialize(r).map_err(bad)?;
+    dst.timelock_s = i64::deserialize(r).map_err(bad)?;
+    dst.repin_delay_s = i64::deserialize(r).map_err(bad)?;
+    dst.pm_amm_slot = u64::deserialize(r).map_err(bad)?;
+    dst.receivers = <[Pubkey; 2]>::deserialize(r).map_err(bad)?;
+    for p in dst.pins.iter_mut() {
+        *p = PinParams::deserialize(r).map_err(bad)?;
+    }
+    for a in dst.assets.iter_mut() {
+        *a = AssetConfig::deserialize(r).map_err(bad)?;
+    }
+    dst.policy = PolicyParams::deserialize(r).map_err(bad)?;
+    if !r.is_empty() {
+        return Err(RungsError::StageInvalid);
+    }
+    Ok(())
+}
+
+/// Apply one `stage_write` chunk (review P1-H1). A write at offset 0 opens a
+/// new zero-filled session for `writer`; later chunks must come from the same
+/// writer, inside the object, at most [`STAGE_CHUNK_MAX`] bytes each.
+pub fn stage_chunk(stage: &mut Stage, kind: u8, writer: &Pubkey, offset: u16, data: &[u8]) -> core::result::Result<(), RungsError> {
+    let len = stage_len(kind).ok_or(RungsError::StageInvalid)?;
+    let start = offset as usize;
+    let end = start.checked_add(data.len()).ok_or(RungsError::StageInvalid)?;
+    if data.is_empty() || data.len() > STAGE_CHUNK_MAX || end > len {
+        return Err(RungsError::StageInvalid);
+    }
+    if offset == 0 {
+        stage.kind = kind;
+        stage.writer = *writer;
+        stage.bytes = vec![0u8; len];
+    } else if stage.writer != *writer || stage.kind != kind || stage.bytes.len() != len {
+        return Err(RungsError::StageNotAuthorized);
+    }
+    stage.bytes[start..end].copy_from_slice(data);
+    Ok(())
+}
+
 /// Sanity limits on a proposed config (the timelock gives everyone 72 h to
 /// read it; these stop obviously broken values).
 pub fn validate_config(p: &ConfigParams) -> core::result::Result<(), RungsError> {
@@ -173,12 +321,7 @@ pub fn validate_config(p: &ConfigParams) -> core::result::Result<(), RungsError>
         && p.receivers[0] == p.pins[PIN_PYTH_CORE].program
         && p.receivers[1] == p.pins[PIN_PYTH_PRO].program
         && p.pins.iter().all(pin_well_formed)
-        && pol.arm_delay_s >= 0
-        && pol.proof_grace_s >= 0
-        && pol.max_conf_bps_single > 0
-        && pol.max_conf_bps_pair >= pol.max_conf_bps_single
-        && pol.pair_min_sep_s >= 1
-        && pol.pair_max_sep_s >= pol.pair_min_sep_s
+        && claim_terms_bounded(p)
         && pol.max_future_skew_s >= 0
         && pol.conf_k_num >= 0
         && pol.conf_k_den > 0
@@ -193,6 +336,8 @@ pub fn validate_config(p: &ConfigParams) -> core::result::Result<(), RungsError>
         && pol.fallback_after_s > pol.checkpoint_offsets_s[4] + pol.challenge_window_s
         && (1..=5).contains(&pol.min_fallback_checkpoints)
         && pol.buy_max_staleness_s >= 0
+        // V2.13: the buy print window is capped (the k margin is sized for it)
+        && pol.buy_max_staleness_s <= MAX_BUY_STALENESS_S
         && pol.min_dstar_bps <= pol.max_dstar_bps
         && pol.max_dstar_bps <= 10_000
         && pol.final_lock_s >= 0
@@ -218,14 +363,50 @@ pub fn validate_config(p: &ConfigParams) -> core::result::Result<(), RungsError>
     }
 }
 
+/// The claim terms (P1-L1) and the arm delay against the clock skew (P1-L6):
+/// - `arm_delay_s` is STRICTLY greater than `max_future_skew_s`: a print dated
+///   up to `max_future_skew_s` ahead of the chain clock is accepted, so with
+///   equality a buyer whose clock lags Pyth could arm a claim on a print that
+///   already happened;
+/// - every enabled asset has a feed and a rule-(a) budget of at least the
+///   largest tier cap.
+pub fn claim_terms_bounded(p: &ConfigParams) -> bool {
+    let pol = &p.policy;
+    pol.arm_delay_s > pol.max_future_skew_s
+        && pol.arm_delay_s <= MAX_ARM_DELAY_S
+        && (MIN_PROOF_GRACE_S..=MAX_PROOF_GRACE_S).contains(&pol.proof_grace_s)
+        && (MIN_SINGLE_CONF_BPS..=MAX_SINGLE_CONF_BPS).contains(&pol.max_conf_bps_single)
+        && pol.max_conf_bps_pair >= pol.max_conf_bps_single
+        && pol.max_conf_bps_pair <= MAX_PAIR_CONF_BPS
+        && pol.pair_min_sep_s >= 1
+        && pol.pair_max_sep_s >= pol.pair_min_sep_s
+        && pol.pair_max_sep_s <= MAX_PAIR_SEP_S
+        && p.assets.iter().filter(|a| a.enabled).all(|a| a.pyth_feed_id != [0u8; 32] && a.size_threshold >= MIN_SIZE_THRESHOLD)
+}
+
+/// Format-v2 table bounds (docs/TABLES.md "Format v2", V2.6 and V2.12–V2.16; every bound and why).
 pub fn validate_tables(t: &TablesParams) -> core::result::Result<(), RungsError> {
     let incr = |b: &[u64]| b.windows(2).all(|w| w[0] < w[1]);
+    // rules 12 and 13: each node strictly inside its own bucket (and strictly increasing)
+    let k_nodes_ok = (0..NK).all(|j| (if j == 0 { 0 } else { t.k_bounds_e4[j - 1] }) < t.k_nodes_e4[j] && t.k_nodes_e4[j] <= t.k_bounds_e4[j]);
+    let h_nodes_ok = (0..NH).all(|j| (if j == 0 { 0 } else { t.horizon_bounds_s[j - 1] }) < t.h_nodes_s[j] as u64 && t.h_nodes_s[j] as u64 <= t.horizon_bounds_s[j]);
     let ok = t.ewma_half_life_s > 0
+        && t.horizon_bounds_s[0] > 0
         && incr(&t.horizon_bounds_s)
-        && incr(&t.distance_bounds_bps)
-        && t.path_mult_e4.iter().flatten().flatten().flatten().all(|&m| m >= 10_000)
-        && t.smile_e4.iter().flatten().flatten().flatten().all(|&s| s > 0)
-        && t.max_dz_e4 > 0;
+        && t.k_bounds_e4[0] > 0
+        && t.k_bounds_e4.windows(2).all(|w| w[0] < w[1])
+        && t.k_bounds_e4[NK - 1] == u16::MAX
+        && t.path_mult_e4.iter().flatten().flatten().flatten().flatten().all(|&m| m >= 10_000)
+        && t.smile_e4.iter().flatten().flatten().flatten().flatten().all(|&s| s > 0)
+        && smile_is_smooth(&t.smile_e4)
+        && t.anchor_smile_e4.iter().flatten().flatten().flatten().flatten().all(|&s| s > 0)
+        && smile_is_smooth(&t.anchor_smile_e4)
+        && m_steps_bounded(t)
+        && k_nodes_ok
+        && h_nodes_ok
+        && t.max_dz_e4 > 0
+        && t.bucket_margin_bps <= MAX_BUCKET_MARGIN_BPS
+        && (MIN_K_MARGIN_LP_BPS..=MAX_K_MARGIN_LP_BPS).contains(&t.k_margin_lp_bps);
     if ok {
         Ok(())
     } else {
@@ -233,16 +414,170 @@ pub fn validate_tables(t: &TablesParams) -> core::result::Result<(), RungsError>
     }
 }
 
-/// Table entry for (asset, direction, time to expiry, distance |B/S − 1|).
-pub fn table_entry(t: &TablesParams, asset: u8, direction: u8, tau_s: i64, distance_bps: u64) -> Option<(u16, u16)> {
-    let a = asset as usize;
-    let dir = direction as usize;
-    if a >= MAX_ASSETS || dir >= NDIR {
+/// Largest bucket-boundary margin a table may set (50 % of the boundary).
+pub const MAX_BUCKET_MARGIN_BPS: u16 = 5_000;
+/// The k-axis margin bounds, bps of log-price (rule 10, V2.13): at least the eligible
+/// prints' range over the capped 10 s buy window at σ 1.5/yr (P(range > 25 bps) = 0.6 %);
+/// at most 10 % of log-price.
+pub const MIN_K_MARGIN_LP_BPS: u16 = 25;
+pub const MAX_K_MARGIN_LP_BPS: u16 = 1_000;
+/// Largest smile step between neighbouring k buckets, × 1e4 (≤ 25 %, V2.6 rule 6).
+pub const MAX_SMILE_STEP_K_E4: u32 = 12_500;
+/// Largest smile step between neighbouring horizon buckets, × 1e4 (≤ 2×, rule 7).
+pub const MAX_SMILE_STEP_H_E4: u32 = 20_000;
+/// Largest path-multiplier step between neighbouring k buckets, × 1e4 (≤ 1.5×, rule 16, V2.14).
+pub const MAX_M_STEP_K_E4: u32 = 15_000;
+
+type Grid = [[[[[u16; NK]; NH]; NDIR]; NCLASS]; MAX_ASSETS];
+
+fn close(a: u16, b: u16, step: u32) -> bool {
+    10_000 * (a.max(b) as u32) <= step * (a.min(b) as u32)
+}
+
+/// Rule 16 (V2.14): `10_000·max(m_b, m_b+1) ≤ 15_000·min` along k, every row.
+fn m_steps_bounded(t: &TablesParams) -> bool {
+    t.path_mult_e4.iter().flatten().flatten().flatten().all(|row| row.windows(2).all(|w| close(w[0], w[1], MAX_M_STEP_K_E4)))
+}
+
+/// V2.6 rules 6 and 7 (and rule 11 on the anchor grid): `10_000·max ≤ step·min` for every
+/// pair of neighbouring smile cells along k (step 1.25) and along the horizon (step 2).
+fn smile_is_smooth(g: &Grid) -> bool {
+    g.iter().flatten().flatten().all(|by_h| {
+        by_h.iter().all(|row| row.windows(2).all(|w| close(w[0], w[1], MAX_SMILE_STEP_K_E4)))
+            && (0..NK).all(|k| by_h.windows(2).all(|w| close(w[0][k], w[1][k], MAX_SMILE_STEP_H_E4)))
+    })
+}
+
+/// The buckets a value is priced from: its own bucket, plus a neighbour whose
+/// shared boundary `b` lies within `margin_bps` of `b` (ceil) of the value.
+/// Returns the inclusive bucket range `(lo, hi)`. Used for the horizon axis.
+pub fn bucket_range(value: u64, upper_bounds: &[u64], margin_bps: u16) -> (usize, usize) {
+    let i = bucket_index(value, upper_bounds);
+    let margin = |b: u64| ((b as u128 * margin_bps as u128).div_ceil(10_000)) as u64;
+    let lo = if i > 0 && value.saturating_sub(upper_bounds[i - 1]) <= margin(upper_bounds[i - 1]) { i - 1 } else { i };
+    let hi = if i + 1 < upper_bounds.len() && upper_bounds[i].saturating_sub(value) <= margin(upper_bounds[i]) { i + 1 } else { i };
+    (lo, hi)
+}
+
+/// The k bucket of a key: the first `i` with `k_e4 <= k_bounds_e4[i]`, else the
+/// last bucket (V2.5).
+pub fn k_bucket(k_e4: u64, k_bounds_e4: &[u16; NK]) -> usize {
+    k_bounds_e4.iter().position(|&b| k_e4 <= b as u64).unwrap_or(NK - 1)
+}
+
+/// The tables class of a rung, from its frozen `end_ts` and `created_at` (V2.3, V2.16):
+/// to-Monday iff it ends Monday 00:00 UTC (1970-01-01 was a Thursday, so Monday 00:00 is
+/// day 4 of every 7-day epoch week) and its window is at most 8 d, else other.
+pub fn rung_class(end_ts: i64, created_at: i64) -> u8 {
+    if end_ts.rem_euclid(604_800) == 345_600 && end_ts.saturating_sub(created_at) <= CLASS_WINDOW_MAX_S {
+        CLASS_TO_MONDAY
+    } else {
+        CLASS_OTHER
+    }
+}
+
+/// The ETA `update_tables` records (docs/TABLES.md V2.18): `now` while no version is active
+/// (nothing can be seeded or sold before the first activation, so the timelock protects
+/// nobody), else `now + timelock_s`.
+pub fn tables_eta(active_version: u16, now: i64, timelock_s: i64) -> airbag_guard::error::GuardResult<i64> {
+    if active_version == 0 {
+        Ok(now)
+    } else {
+        airbag_guard::caps::timelock_eta(now, timelock_s)
+    }
+}
+
+/// The ETA `activate_tables` checks (V2.18): the recorded one for the first activation; once a
+/// version is active, at least `staged_at + timelock_s`, so a version staged while none was
+/// active (immediate ETA) cannot later replace an active one without the timelock.
+pub fn tables_activation_eta(active_version: u16, activates_at: i64, staged_at: i64, timelock_s: i64) -> airbag_guard::error::GuardResult<i64> {
+    if active_version == 0 {
+        Ok(activates_at)
+    } else {
+        Ok(activates_at.max(airbag_guard::caps::timelock_eta(staged_at, timelock_s)?))
+    }
+}
+
+/// The future skew a buy, a seed or a re-anchor accepts (V2.13): the config's, capped at 2 s.
+pub fn buy_future_skew_s(p: &PolicyParams) -> i64 {
+    p.max_future_skew_s.min(BUY_MAX_FUTURE_SKEW_S)
+}
+
+/// The pool anchor's smile (docs/TABLES.md V2.12): the anchor grid of (asset, class,
+/// direction) interpolated bilinearly in (τ, k_e4) between `h_nodes_s` × `k_nodes_e4`, flat
+/// beyond the end nodes, in integers, rounded half up. `k_e4` is the print's own key (no
+/// bracket); a saturated key takes the last node.
+pub fn anchor_smile(t: &TablesParams, asset: u8, class: u8, direction: u8, tau_s: i64, k_e4: u64) -> Option<u16> {
+    let (a, c, dir) = (asset as usize, class as usize, direction as usize);
+    if a >= MAX_ASSETS || c >= NCLASS || dir >= NDIR {
         return None;
     }
-    let h = bucket_index(tau_s.max(0) as u64, &t.horizon_bounds_s);
-    let d = bucket_index(distance_bps, &t.distance_bounds_bps);
-    Some((t.path_mult_e4[a][dir][h][d], t.smile_e4[a][dir][h][d]))
+    fn axis(x: u64, pts: &[u64]) -> (usize, u128, u128) {
+        let last = pts.len() - 1;
+        if x <= pts[0] {
+            return (0, 0, 1);
+        }
+        if x >= pts[last] {
+            return (last, 0, 1);
+        }
+        let j = pts.iter().rposition(|&p| p <= x).unwrap_or(0);
+        ((j), (x - pts[j]) as u128, (pts[j + 1] - pts[j]) as u128)
+    }
+    let hp: [u64; NH] = core::array::from_fn(|i| t.h_nodes_s[i] as u64);
+    let kp: [u64; NK] = core::array::from_fn(|i| t.k_nodes_e4[i] as u64);
+    let (hj, hn, hd) = axis(tau_s.max(0) as u64, &hp);
+    let (kj, kn, kd) = axis(k_e4, &kp);
+    let (h1, k1) = ((hj + 1).min(NH - 1), (kj + 1).min(NK - 1));
+    let g = &t.anchor_smile_e4[a][c][dir];
+    let v = |h: usize, k: usize| g[h][k] as u128;
+    let num = v(hj, kj) * (kd - kn) * (hd - hn) + v(hj, k1) * kn * (hd - hn) + v(h1, kj) * (kd - kn) * hn + v(h1, k1) * kn * hn;
+    let den = kd * hd;
+    Some(((num + den / 2) / den) as u16)
+}
+
+/// Table entry `(m, s)` for (asset, class, direction, time to expiry, k keys):
+/// the LARGEST path multiplier and the largest smile over the horizon buckets
+/// within `bucket_margin_bps` of τ and the k buckets of `[k_lo_e4, k_hi_e4]`
+/// (docs/TABLES.md V2.5; review P1-L4).
+///
+/// This is the PREMIUM entry: `buy_claim` prices its floor D* and its sales band with
+/// this s; the pool anchor (`seed_rung`, `reanchor`, the stale-pool band) uses
+/// `anchor_smile` instead (V2.12).
+///
+/// Buckets are step functions, and the buyer chooses both the second of the
+/// buy (τ) and the print (any Full print in the ≤ 10 s buy window, so k). Next to a boundary,
+/// a single-bucket lookup lets them land in the cheaper bucket for an
+/// economically identical claim. The horizon axis takes the neighbour within
+/// `bucket_margin_bps` of a boundary; the k axis takes every bucket between
+/// the keys with the print moved `k_margin_lp_bps` of log-price toward and
+/// away from the barrier (`k_lo_e4`, `k_hi_e4`, from
+/// `airbag_guard::pricing::table_keys`), which the prints of the capped buy window
+/// span only at a stress σ (V2.13). A larger smile only raises D* below 50 % (the
+/// 1–35 % sales band) except for up rungs with v̂·s² > 2k, which the gate refuses
+/// (V2.15), so taking the maximum is conservative for the loading.
+pub fn table_entry(
+    t: &TablesParams,
+    asset: u8,
+    class: u8,
+    direction: u8,
+    tau_s: i64,
+    k_lo_e4: u64,
+    k_hi_e4: u64,
+) -> Option<(u16, u16)> {
+    let (a, c, dir) = (asset as usize, class as usize, direction as usize);
+    if a >= MAX_ASSETS || c >= NCLASS || dir >= NDIR {
+        return None;
+    }
+    let (h0, h1) = bucket_range(tau_s.max(0) as u64, &t.horizon_bounds_s, t.bucket_margin_bps);
+    let (b0, b1) = (k_bucket(k_lo_e4.min(k_hi_e4), &t.k_bounds_e4), k_bucket(k_hi_e4.max(k_lo_e4), &t.k_bounds_e4));
+    let (mut m, mut s) = (0u16, 0u16);
+    for h in h0..=h1 {
+        for b in b0..=b1 {
+            m = m.max(t.path_mult_e4[a][c][dir][h][b]);
+            s = s.max(t.smile_e4[a][c][dir][h][b]);
+        }
+    }
+    Some((m, s))
 }
 
 /// Sales are locked within `lock_s` of a scheduled event for the asset.
@@ -437,19 +772,27 @@ pub fn default_config_params(admin: Pubkey, guardian: Pubkey, rung_factory: Pubk
     }
 }
 
-/// Neutral tables (m = 1, s = 1, λ = 10 %, g = $0.10, max Δz = 0.10). Real
-/// values come from the calibration notebook and go through `update_tables`.
+/// Neutral tables (m = 1, s = 1, anchor s = 1, λ = 10 %, g = $0.10, max Δz = 0.10,
+/// horizon margin 10 % of each boundary, k margin 25 bps of log-price; format v2, the
+/// launch k nodes and a horizon node inside each of these horizon buckets). Real
+/// values come from the calibration (tables/launch-v2.json, docs/TABLES.md) and
+/// go through `update_tables`.
 pub fn neutral_tables() -> TablesParams {
     TablesParams {
         ewma_half_life_s: 6 * 3_600,
         horizon_bounds_s: [3_600, 86_400, 7 * 86_400, 400 * 86_400],
-        distance_bounds_bps: [300, 800, 1_500, 10_000],
-        path_mult_e4: [[[[10_000; ND]; NH]; NDIR]; MAX_ASSETS],
-        smile_e4: [[[[10_000; ND]; NH]; NDIR]; MAX_ASSETS],
+        k_bounds_e4: [5_000, 7_500, 10_000, 12_500, 15_000, 17_500, 20_000, u16::MAX],
+        path_mult_e4: Box::new([[[[[10_000; NK]; NH]; NDIR]; NCLASS]; MAX_ASSETS]),
+        smile_e4: Box::new([[[[[10_000; NK]; NH]; NDIR]; NCLASS]; MAX_ASSETS]),
         margin_bps: 1_000,
         gas_usdc: 100_000,
         max_dz_e4: 1_000,
         events: [EventWindow::default(); MAX_EVENTS],
+        bucket_margin_bps: 1_000,
+        k_margin_lp_bps: MIN_K_MARGIN_LP_BPS,
+        k_nodes_e4: [3_600, 6_170, 8_690, 11_200, 13_710, 16_220, 18_730, 21_670],
+        h_nodes_s: [1_800, 43_200, 4 * 86_400, 30 * 86_400],
+        anchor_smile_e4: Box::new([[[[[10_000; NK]; NH]; NDIR]; NCLASS]; MAX_ASSETS]),
     }
 }
 
@@ -466,6 +809,7 @@ mod tests {
             market_id: 0x0000_9a3f_11c2_7e55,
             seed_price_bps: 500,
             name: "AIRBAG BTC<=58000 W48".into(),
+            class: CLASS_COVER,
         }
     }
 
@@ -489,6 +833,8 @@ mod tests {
         assert!(validate_create(&CreateRungArgs { market_id: (1 << 48) - 1, ..args() }, &cfg, now).is_ok(), "largest 48-bit id");
         assert_eq!(bad(|a| a.asset = 3), Err(RungsError::AssetNotEnabled as u32));
         assert_eq!(bad(|a| a.asset = 9), Err(RungsError::AssetNotEnabled as u32));
+        assert!(validate_create(&CreateRungArgs { class: CLASS_LADDER, ..args() }, &cfg, now).is_ok());
+        assert_eq!(bad(|a| a.class = 2), Err(RungsError::InvalidClass as u32));
         assert_eq!(bad(|a| a.direction = 2), Err(RungsError::InvalidDirection as u32));
         assert_eq!(bad(|a| a.barrier_e8 = 0), Err(RungsError::InvalidBarrier as u32));
         assert_eq!(bad(|a| a.seed_price_bps = 99), Err(RungsError::InvalidSeedPrice as u32));
@@ -496,6 +842,22 @@ mod tests {
         assert_eq!(bad(|a| a.end_ts = 2_000_000 - 7_200 + 3_599), Err(RungsError::InvalidDuration as u32));
         assert_eq!(bad(|a| a.name = String::new()), Err(RungsError::InvalidName as u32));
         assert_eq!(bad(|a| a.name = "x".repeat(65)), Err(RungsError::InvalidName as u32));
+    }
+
+    #[test]
+    fn a_new_rung_joins_a_fixing_only_on_its_frozen_feeds() {
+        let cfg = default_config_params(Pubkey::new_unique(), Pubkey::new_unique(), Pubkey::new_unique());
+        let btc = cfg.assets[1];
+        let (feed, stream) = (btc.pyth_feed_id, btc.chainlink_stream_id);
+        assert!(fixing_feeds_match(0, &[0; 32], &[0; 32], &btc), "a new fixing takes the current feeds");
+        assert!(fixing_feeds_match(2_000_000, &feed, &stream, &btc), "same feeds: the rung may join");
+        let mut moved = btc;
+        moved.pyth_feed_id = [0x42; 32];
+        assert!(!fixing_feeds_match(2_000_000, &feed, &stream, &moved), "the Pyth feed changed since the fixing was created");
+        let mut moved = btc;
+        moved.chainlink_stream_id = [0x42; 32];
+        assert!(!fixing_feeds_match(2_000_000, &feed, &stream, &moved), "the Chainlink stream changed");
+        assert_eq!(RungsError::FixingFeedMismatch as u32, RungsError::InvalidClass as u32 + 1, "appended");
     }
 
     #[test]
@@ -529,20 +891,376 @@ mod tests {
         stray.receivers[1] = Pubkey::new_from_array(ids::PYTH_PUSH_ORACLE_PRO);
         assert!(validate_config(&stray).is_err());
         let mut t = neutral_tables();
-        t.path_mult_e4[1][1][2][3] = 9_999; // m < 1 (BTC, up)
+        t.path_mult_e4[1][0][1][2][3] = 9_999; // m < 1 (BTC, other, up)
         assert_eq!(validate_tables(&t).map_err(|e| e as u32), Err(RungsError::InvalidParams as u32));
+    }
+
+    /// docs/TABLES.md V2.6: every `validate_tables` bound, at the bound (accepted)
+    /// and one past it (refused).
+    #[test]
+    fn validate_tables_v2_bounds() {
+        let ok = |t: &TablesParams| validate_tables(t).is_ok();
+        let base = neutral_tables();
+        assert!(ok(&base));
+        let with = |f: &dyn Fn(&mut TablesParams)| {
+            let mut t = neutral_tables();
+            f(&mut t);
+            t
+        };
+        // 1 half-life > 0
+        assert!(ok(&with(&|t| t.ewma_half_life_s = 1)));
+        assert!(!ok(&with(&|t| t.ewma_half_life_s = 0)));
+        // 2 horizon bounds: strictly increasing, the first > 0 (nodes moved along, rule 13)
+        let hb = |b: [u64; NH]| {
+            with(&move |t| {
+                t.horizon_bounds_s = b;
+                t.h_nodes_s = [1, 2, 3, 4];
+            })
+        };
+        assert!(ok(&hb([1, 2, 3, 4])));
+        assert!(!ok(&hb([0, 2, 3, 4])));
+        assert!(!ok(&hb([1, 2, 2, 4])));
+        // 3 k bounds: strictly increasing, the first > 0, the last the sentinel 65,535 (V2.16)
+        let kb = |b: [u16; NK]| {
+            with(&move |t| {
+                t.k_bounds_e4 = b;
+                t.k_nodes_e4 = [1, 2, 3, 4, 5, 6, 7, 8];
+            })
+        };
+        assert!(ok(&kb([1, 2, 3, 4, 5, 6, 7, u16::MAX])));
+        assert!(!ok(&kb([0, 2, 3, 4, 5, 6, 7, u16::MAX])));
+        assert!(!ok(&kb([1, 2, 3, 4, 5, 7, 7, u16::MAX])));
+        assert!(!ok(&kb([1, 2, 3, 4, 5, 6, 8, 7])));
+        assert!(!ok(&kb([1, 2, 3, 4, 5, 6, 7, u16::MAX - 1])), "no sentinel");
+        assert!(!ok(&with(&|t| t.k_bounds_e4[NK - 1] = 40_000)), "no sentinel");
+        // 4 m >= 1 in every cell, the unused asset and both classes included
+        assert!(ok(&with(&|t| t.path_mult_e4[3][1][1][3][7] = 10_000)));
+        assert!(!ok(&with(&|t| t.path_mult_e4[3][1][1][3][7] = 9_999)));
+        assert!(!ok(&with(&|t| t.path_mult_e4[0][1][0][0][0] = 9_999)));
+        // 5 s >= 1
+        let flat = |v: u16| [[[[[v; NK]; NH]; NDIR]; NCLASS]; MAX_ASSETS];
+        assert!(ok(&with(&|t| *t.smile_e4 = flat(1))));
+        assert!(!ok(&with(&|t| *t.smile_e4 = flat(0))));
+        // 6 k smoothness: 10_000·max <= 12_500·min between neighbouring k buckets
+        assert!(ok(&with(&|t| t.smile_e4[2][1][0][1][4] = 12_500)));
+        assert!(!ok(&with(&|t| t.smile_e4[2][1][0][1][4] = 12_501)));
+        assert!(ok(&with(&|t| t.smile_e4[2][1][0][1][7] = 8_000)), "10_000 / 8_000 = 1.25");
+        assert!(!ok(&with(&|t| t.smile_e4[2][1][0][1][7] = 7_999)));
+        let row = [10_000, 12_500, 15_625, 19_531, 24_413, 30_516, 38_145, 47_681];
+        assert!(ok(&with(&|t| {
+            for h in 0..NH {
+                t.smile_e4[1][0][1][h] = row;
+            }
+        })), "a 1.25-per-step ladder along k");
+        // 7 horizon smoothness: 10_000·max <= 20_000·min between neighbouring horizons
+        // (whole k rows, so the k rule holds)
+        assert!(ok(&with(&|t| t.smile_e4[0][0][1][3] = [20_000; NK])));
+        assert!(!ok(&with(&|t| t.smile_e4[0][0][1][3] = [20_001; NK])));
+        assert!(ok(&with(&|t| t.smile_e4[0][0][1][0] = [5_000; NK])));
+        assert!(!ok(&with(&|t| t.smile_e4[0][0][1][0] = [4_999; NK])));
+        assert!(!ok(&with(&|t| t.smile_e4[3][1][1][2] = [20_001; NK])), "the unused asset too");
+        // 8 max Δz > 0
+        assert!(ok(&with(&|t| t.max_dz_e4 = 1)));
+        assert!(!ok(&with(&|t| t.max_dz_e4 = 0)));
+        // 9 horizon margin <= 50 %
+        assert!(ok(&with(&|t| t.bucket_margin_bps = MAX_BUCKET_MARGIN_BPS)));
+        assert!(!ok(&with(&|t| t.bucket_margin_bps = MAX_BUCKET_MARGIN_BPS + 1)));
+        // 10 25 <= k margin <= 1_000 bps of log-price (V2.13)
+        assert!(ok(&with(&|t| t.k_margin_lp_bps = 25)));
+        assert!(ok(&with(&|t| t.k_margin_lp_bps = 1_000)));
+        assert!(!ok(&with(&|t| t.k_margin_lp_bps = 24)));
+        assert!(!ok(&with(&|t| t.k_margin_lp_bps = 1_001)));
+        assert_eq!((MIN_K_MARGIN_LP_BPS, MAX_K_MARGIN_LP_BPS), (25, 1_000));
+        // 11 the anchor grid: s >= 1 and the smile smoothness of rules 6 and 7 (V2.12)
+        assert!(ok(&with(&|t| *t.anchor_smile_e4 = flat(1))));
+        assert!(!ok(&with(&|t| *t.anchor_smile_e4 = flat(0))));
+        assert!(ok(&with(&|t| t.anchor_smile_e4[3][1][1][2][4] = 12_500)), "the unused asset too");
+        assert!(!ok(&with(&|t| t.anchor_smile_e4[3][1][1][2][4] = 12_501)));
+        assert!(ok(&with(&|t| t.anchor_smile_e4[0][0][1][3] = [20_000; NK])));
+        assert!(!ok(&with(&|t| t.anchor_smile_e4[0][0][1][3] = [20_001; NK])));
+        // 12 k nodes: each strictly above its bucket's lower bound and at most its upper bound
+        let k_lo = base.k_bounds_e4;
+        assert!(ok(&with(&|t| t.k_nodes_e4[0] = 1)));
+        assert!(!ok(&with(&|t| t.k_nodes_e4[0] = 0)));
+        assert!(ok(&with(&|t| t.k_nodes_e4[3] = k_lo[3])));
+        assert!(!ok(&with(&|t| t.k_nodes_e4[3] = k_lo[3] + 1)));
+        assert!(ok(&with(&|t| t.k_nodes_e4[3] = k_lo[2] + 1)));
+        assert!(!ok(&with(&|t| t.k_nodes_e4[3] = k_lo[2])));
+        assert!(ok(&with(&|t| t.k_nodes_e4[NK - 1] = u16::MAX)));
+        // 13 horizon nodes: the same rule on the horizon buckets
+        let h_b = base.horizon_bounds_s;
+        assert!(ok(&with(&|t| t.h_nodes_s[0] = 1)));
+        assert!(!ok(&with(&|t| t.h_nodes_s[0] = 0)));
+        assert!(ok(&with(&|t| t.h_nodes_s[2] = h_b[2] as u32)));
+        assert!(!ok(&with(&|t| t.h_nodes_s[2] = h_b[2] as u32 + 1)));
+        assert!(ok(&with(&|t| t.h_nodes_s[2] = h_b[1] as u32 + 1)));
+        assert!(!ok(&with(&|t| t.h_nodes_s[2] = h_b[1] as u32)));
+        // 16 m steps along k: 10_000·max <= 15_000·min (V2.14); m >= 1 stays rule 4
+        assert!(ok(&with(&|t| t.path_mult_e4[1][1][0][2][5] = 15_000)));
+        assert!(!ok(&with(&|t| t.path_mult_e4[1][1][0][2][5] = 15_001)));
+        assert!(ok(&with(&|t| t.path_mult_e4[3][0][1][0][7] = 15_000)), "the last bucket, the unused asset");
+        assert!(!ok(&with(&|t| t.path_mult_e4[3][0][1][0][7] = 15_001)));
+        assert!(ok(&with(&|t| t.path_mult_e4[0][0][0][0] = [10_000, 15_000, 22_500, 33_750, 50_625, 50_625, 50_625, 50_625])));
+        assert!(ok(&with(&|t| t.path_mult_e4[0][0][0][1] = [60_000; NK])), "no step rule along the horizon");
+        assert_eq!(MAX_M_STEP_K_E4, 15_000);
+    }
+
+    /// tables/launch-v2.json as `TablesParams` (the Codama field names of V2.1).
+    fn launch_v2() -> (TablesParams, Vec<u8>) {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tables/launch-v2.json");
+        let doc: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        let p = &doc["params"];
+        let n = |v: &serde_json::Value| v.as_u64().unwrap();
+        let mut t = neutral_tables();
+        t.ewma_half_life_s = p["ewmaHalfLifeS"].as_i64().unwrap();
+        for i in 0..NH {
+            t.horizon_bounds_s[i] = n(&p["horizonBoundsS"][i]);
+        }
+        for i in 0..NK {
+            t.k_bounds_e4[i] = n(&p["kBoundsE4"][i]) as u16;
+        }
+        for a in 0..MAX_ASSETS {
+            for c in 0..NCLASS {
+                for d in 0..NDIR {
+                    for h in 0..NH {
+                        for k in 0..NK {
+                            t.path_mult_e4[a][c][d][h][k] = n(&p["pathMultE4"][a][c][d][h][k]) as u16;
+                            t.smile_e4[a][c][d][h][k] = n(&p["smileE4"][a][c][d][h][k]) as u16;
+                        }
+                    }
+                }
+            }
+        }
+        t.margin_bps = n(&p["marginBps"]) as u16;
+        t.gas_usdc = n(&p["gasUsdc"]);
+        t.max_dz_e4 = n(&p["maxDzE4"]) as u16;
+        for (i, e) in p["events"].as_array().unwrap().iter().enumerate() {
+            t.events[i] = EventWindow { ts: e["ts"].as_i64().unwrap(), asset_mask: n(&e["assetMask"]) as u8, addon_bps: n(&e["addonBps"]) as u16 };
+        }
+        t.bucket_margin_bps = n(&p["bucketMarginBps"]) as u16;
+        t.k_margin_lp_bps = n(&p["kMarginLpBps"]) as u16;
+        for i in 0..NK {
+            t.k_nodes_e4[i] = n(&p["kNodesE4"][i]) as u16;
+        }
+        for i in 0..NH {
+            t.h_nodes_s[i] = n(&p["hNodesS"][i]) as u32;
+        }
+        for a in 0..MAX_ASSETS {
+            for c in 0..NCLASS {
+                for d in 0..NDIR {
+                    for h in 0..NH {
+                        for k in 0..NK {
+                            t.anchor_smile_e4[a][c][d][h][k] = n(&p["anchorSmileE4"][a][c][d][h][k]) as u16;
+                        }
+                    }
+                }
+            }
+        }
+        let hash = doc["provenance"]["params_borsh_sha256"].as_str().unwrap().to_string();
+        (t, hash.into_bytes())
+    }
+
+    /// docs/TABLES.md V2.8: the lookup half of the golden vectors (class, horizon and
+    /// k ranges, entry) from launch-v2, with the k keys of the case; the Borsh bytes
+    /// hash to the provenance's `params_borsh_sha256`. The keys, σ_eff, D* and anchor z
+    /// are checked bit for bit in `airbag_guard` (`pricing::tests::golden_v2_keys_and_dstar`).
+    #[test]
+    fn golden_v2_lookup() {
+        let (t, hash_hex) = launch_v2();
+        assert!(validate_tables(&t).is_ok());
+        let mut bytes = Vec::new();
+        t.serialize(&mut bytes).unwrap();
+        assert_eq!(bytes.len(), TablesParams::INIT_SPACE);
+        let hex: String = stage_hash(&bytes).iter().map(|b| format!("{b:02x}")).collect();
+        assert_eq!(hex.as_bytes(), &hash_hex[..], "launch-v2 params hash");
+        // V2.2: [0][0][0][0][1] is the u16 at offset 58; [1][0][0][0][0] at 56 + 256
+        assert_eq!(u16::from_le_bytes([bytes[58], bytes[59]]), t.path_mult_e4[0][0][0][0][1]);
+        assert_eq!(u16::from_le_bytes([bytes[312], bytes[313]]), t.path_mult_e4[1][0][0][0][0]);
+        assert_eq!(u16::from_le_bytes([bytes[1_080], bytes[1_081]]), t.smile_e4[0][0][0][0][0]);
+        assert_eq!(u16::from_le_bytes([bytes[2_206], bytes[2_207]]), t.k_margin_lp_bps);
+        // V2.12: the k nodes at 2,208, the horizon nodes at 2,224, the anchor grid at 2,240
+        assert_eq!(u16::from_le_bytes([bytes[2_208], bytes[2_209]]), t.k_nodes_e4[0]);
+        assert_eq!(u32::from_le_bytes([bytes[2_224], bytes[2_225], bytes[2_226], bytes[2_227]]), t.h_nodes_s[0]);
+        assert_eq!(u16::from_le_bytes([bytes[2_240], bytes[2_241]]), t.anchor_smile_e4[0][0][0][0][0]);
+        assert_eq!(u16::from_le_bytes([bytes[3_262], bytes[3_263]]), t.anchor_smile_e4[3][1][1][3][7]);
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tables/launch-v2.golden.json");
+        let doc: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        let num = |v: &serde_json::Value| -> i64 {
+            match v {
+                serde_json::Value::String(s) => s.parse().unwrap(),
+                other => other.as_i64().unwrap(),
+            }
+        };
+        let cases = doc["cases"].as_array().unwrap();
+        assert_eq!(cases.len(), 15);
+        for c in cases {
+            let (i, e) = (&c["inputs"], &c["expected"]);
+            let name = c["name"].as_str().unwrap();
+            let (asset, dir) = (num(&i["asset"]) as u8, num(&i["direction"]) as u8);
+            let end_ts = num(&i["end_ts"]);
+            let tau = end_ts - num(&i["now"]);
+            let class = rung_class(end_ts, num(&i["created_at"]));
+            assert_eq!(class as i64, num(&e["class"]), "{name}: class");
+            let (lo, hi) = (num(&e["k_lo_e4"]) as u64, num(&e["k_hi_e4"]) as u64);
+            let hr = bucket_range(tau as u64, &t.horizon_bounds_s, t.bucket_margin_bps);
+            assert_eq!([hr.0 as i64, hr.1 as i64], [num(&e["horizon_range"][0]), num(&e["horizon_range"][1])], "{name}: horizon range");
+            let kr = (k_bucket(lo, &t.k_bounds_e4), k_bucket(hi, &t.k_bounds_e4));
+            assert_eq!([kr.0 as i64, kr.1 as i64], [num(&e["k_range"][0]), num(&e["k_range"][1])], "{name}: k range");
+            let (m, s) = table_entry(&t, asset, class, dir, tau, lo, hi).unwrap();
+            assert_eq!((m as i64, s as i64), (num(&e["m_e4"]), num(&e["s_e4"])), "{name}: entry");
+            // V2.12: the anchor's smile at the print's own k
+            let sa = anchor_smile(&t, asset, class, dir, tau, num(&e["k_e4"]) as u64).unwrap();
+            assert_eq!(sa as i64, num(&e["s_anchor_e4"]), "{name}: anchor smile");
+        }
+    }
+
+    /// V2.3 and V2.16: the class is to-Monday exactly at Monday 00:00 UTC, for a window
+    /// (end − creation) of at most 8 d.
+    #[test]
+    fn rung_class_is_monday_midnight() {
+        let day = 86_400i64;
+        // 2026-11-30, 2026-12-28 and 2027-01-04 00:00 UTC are Mondays; a Friday-evening creation
+        for monday in [1_795_996_800i64, 1_798_416_000, 1_799_020_800] {
+            let fri = monday - 2 * day - 4 * 3_600;
+            assert_eq!(rung_class(monday, fri), CLASS_TO_MONDAY, "{monday}");
+            assert_eq!(rung_class(monday - 1, fri), CLASS_OTHER);
+            assert_eq!(rung_class(monday + 1, fri), CLASS_OTHER);
+            assert_eq!(rung_class(monday + day, fri), CLASS_OTHER, "Tuesday");
+            assert_eq!(rung_class(monday + 7 * day, monday + 4 * day), CLASS_TO_MONDAY, "a week later");
+            // the window: at most 691,200 s (8 d), from the frozen creation time
+            assert_eq!(CLASS_WINDOW_MAX_S, 8 * day);
+            assert_eq!(rung_class(monday, monday - 8 * day), CLASS_TO_MONDAY, "exactly 8 d");
+            assert_eq!(rung_class(monday, monday - 8 * day - 1), CLASS_OTHER, "8 d + 1 s");
+            assert_eq!(rung_class(monday + 7 * day, fri), CLASS_OTHER, "a ladder rung created 9+ d before");
+            assert_eq!(rung_class(monday, monday), CLASS_TO_MONDAY, "a zero window");
+            assert_eq!(rung_class(monday, monday + 10), CLASS_TO_MONDAY, "creation after the end (refused elsewhere)");
+        }
+        // the year-end Friday 2027-01-01 00:00 UTC
+        assert_eq!(rung_class(1_798_761_600, 1_798_761_600 - day), CLASS_OTHER);
+        // 1970-01-05 was the first Monday after the epoch (a Thursday); before it too
+        assert_eq!(rung_class(345_600, 0), CLASS_TO_MONDAY);
+        assert_eq!(rung_class(345_600 - 604_800, 345_600 - 604_800 - day), CLASS_TO_MONDAY);
+        assert_eq!(rung_class(0, -day), CLASS_OTHER);
+        // no overflow at the extremes
+        assert_eq!(rung_class(345_600, i64::MIN), CLASS_OTHER);
+        assert_eq!(rung_class(i64::MAX, 0), CLASS_OTHER);
+    }
+
+    /// V2.18: the first tables version activates at once; every later one, and any version
+    /// staged before the first activation but activated after it, waits the timelock.
+    #[test]
+    fn first_tables_activate_at_once_later_ones_wait() {
+        let (t0, lock) = (1_000_000i64, 72 * 3_600i64);
+        assert_eq!(tables_eta(0, t0, lock).unwrap(), t0);
+        assert_eq!(tables_eta(1, t0, lock).unwrap(), t0 + lock);
+        assert!(tables_eta(1, t0, -1).is_err());
+        // the first activation: the recorded (immediate) ETA
+        assert_eq!(tables_activation_eta(0, t0, t0, lock).unwrap(), t0);
+        // v2 staged while nothing was active (immediate ETA), activated after v1: staged_at + lock
+        assert_eq!(tables_activation_eta(1, t0, t0, lock).unwrap(), t0 + lock);
+        // a normally staged later version: its own ETA (= staged_at + lock)
+        assert_eq!(tables_activation_eta(1, t0 + lock, t0, lock).unwrap(), t0 + lock);
+        // a later, longer timelock does not shorten a recorded ETA; a shorter one does not lengthen it past it
+        assert_eq!(tables_activation_eta(1, t0 + lock, t0, 2 * lock).unwrap(), t0 + 2 * lock);
+        assert_eq!(tables_activation_eta(1, t0 + lock, t0, 0).unwrap(), t0 + lock);
+    }
+
+    /// V2.12: the anchor smile is bilinear between the nodes, flat beyond them, integer,
+    /// rounded half up, and exact at the nodes.
+    #[test]
+    fn anchor_smile_interpolates_between_nodes() {
+        let mut t = neutral_tables();
+        t.k_nodes_e4 = [3_600, 6_170, 8_690, 11_200, 13_710, 16_220, 18_730, 21_670];
+        t.h_nodes_s = [1_800, 43_200, 345_600, 2_592_000];
+        for (h, row) in t.anchor_smile_e4[1][0][1].iter_mut().enumerate() {
+            for (k, v) in row.iter_mut().enumerate() {
+                *v = 9_000 + 100 * k as u16 + 1_000 * h as u16;
+            }
+        }
+        let a = |tau: i64, k: u64| anchor_smile(&t, 1, 0, 1, tau, k).unwrap();
+        // at the nodes
+        for h in 0..NH {
+            for k in 0..NK {
+                assert_eq!(a(t.h_nodes_s[h] as i64, t.k_nodes_e4[k] as u64), 9_000 + 100 * k as u16 + 1_000 * h as u16);
+            }
+        }
+        // flat beyond the end nodes (both axes, a saturated key, a negative τ)
+        assert_eq!(a(0, 0), 9_000);
+        assert_eq!(a(-5, 1), 9_000);
+        assert_eq!(a(1_800, u64::MAX), 9_700);
+        assert_eq!(a(i64::MAX, u64::MAX), 12_700);
+        // halfway in k: (9_000 + 9_100) / 2
+        assert_eq!(a(1_800, (3_600 + 6_170) / 2), 9_050);
+        // a third of the way: 9_000 + 100·(857/2570) = 9_033.3 -> 9_033
+        assert_eq!(a(1_800, 3_600 + 857), 9_033);
+        // rounding half up: neighbours 1 apart, exactly halfway -> 9_000.5 -> 9_001
+        let mut u = t.clone();
+        u.anchor_smile_e4[1][0][1][0][1] = 9_001;
+        assert_eq!(anchor_smile(&u, 1, 0, 1, 1_800, 3_600 + 1_285), Some(9_001));
+        assert_eq!(anchor_smile(&u, 1, 0, 1, 1_800, 3_600 + 1_284), Some(9_000));
+        // a point inside both axes: τ halfway between 43,200 and 345,600 and k halfway between
+        // nodes 2 and 3 -> 9_000 + 250 + 1_500 = 10_750
+        assert_eq!(a((43_200 + 345_600) / 2, (8_690 + 11_200) / 2 + 1), 10_750);
+        // other cells of the grid are untouched by this (asset, class, direction)
+        assert_eq!(anchor_smile(&t, 1, 0, 0, 43_200, 8_690), Some(10_000));
+        assert_eq!(anchor_smile(&t, 4, 0, 0, 43_200, 8_690), None);
+        assert_eq!(anchor_smile(&t, 0, 2, 0, 43_200, 8_690), None);
+        assert_eq!(anchor_smile(&t, 0, 0, 2, 43_200, 8_690), None);
+        // bounded by the grid: never above the largest or below the smallest corner
+        for tau in [1_801i64, 9_999, 100_000, 1_000_000] {
+            for k in [3_601u64, 7_000, 12_345, 20_000] {
+                let v = a(tau, k);
+                assert!((9_000..=12_700).contains(&v), "{tau} {k} {v}");
+            }
+        }
     }
 
     #[test]
     fn table_and_event_lookups() {
         let mut t = neutral_tables();
-        t.path_mult_e4[1][0][2][1] = 14_000; // BTC down, 1–7 days, 3–8 % away
-        t.path_mult_e4[1][1][2][1] = 10_500; // BTC up, same bucket (M3: priced separately)
-        assert_eq!(table_entry(&t, 1, 0, 2 * 86_400, 700), Some((14_000, 10_000)));
-        assert_eq!(table_entry(&t, 1, 1, 2 * 86_400, 700), Some((10_500, 10_000)));
-        assert_eq!(table_entry(&t, 1, 0, 2 * 86_400, 900), Some((10_000, 10_000)));
-        assert_eq!(table_entry(&t, 4, 0, 1, 1), None);
-        assert_eq!(table_entry(&t, 1, 2, 1, 1), None, "no third direction");
+        let (other, monday) = (CLASS_OTHER, CLASS_TO_MONDAY);
+        t.path_mult_e4[1][0][0][2][1] = 14_000; // BTC other down, 1–7 days, k 0.5–0.75
+        t.path_mult_e4[1][0][1][2][1] = 10_500; // BTC other up, same bucket (M3: priced separately)
+        t.path_mult_e4[1][1][0][2][1] = 19_000; // BTC to-Monday down, same bucket
+        t.smile_e4[1][1][0][2][1] = 8_500;
+        assert_eq!(table_entry(&t, 1, other, 0, 2 * 86_400, 6_000, 6_100), Some((14_000, 10_000)));
+        assert_eq!(table_entry(&t, 1, other, 1, 2 * 86_400, 6_000, 6_100), Some((10_500, 10_000)));
+        assert_eq!(table_entry(&t, 1, monday, 0, 2 * 86_400, 6_000, 6_100), Some((19_000, 8_500)), "the class axis");
+        assert_eq!(table_entry(&t, 1, other, 0, 2 * 86_400, 8_000, 8_100), Some((10_000, 10_000)));
+        // V2.5: the k range [k_lo, k_hi] spans a boundary → the dearer entry of both
+        // buckets, m and s maximised independently
+        t.smile_e4[1][0][0][2][2] = 11_000;
+        assert_eq!(table_entry(&t, 1, other, 0, 2 * 86_400, 7_450, 7_550), Some((14_000, 11_000)));
+        assert_eq!(table_entry(&t, 1, other, 0, 2 * 86_400, 7_500, 7_500), Some((14_000, 10_000)), "the bound is in its own bucket");
+        assert_eq!(table_entry(&t, 1, other, 0, 2 * 86_400, 7_501, 7_600), Some((10_000, 11_000)), "past the bound by more than the margin");
+        assert_eq!(table_entry(&t, 1, other, 0, 2 * 86_400, 7_600, 7_450), Some((14_000, 11_000)), "order-insensitive");
+        // keys above the sentinel fall in the last bucket
+        t.path_mult_e4[1][0][0][2][7] = 30_000;
+        assert_eq!(table_entry(&t, 1, other, 0, 2 * 86_400, u64::MAX, u64::MAX), Some((30_000, 10_000)));
+        assert_eq!(table_entry(&t, 1, other, 0, 2 * 86_400, 65_535, 1 << 40), Some((30_000, 10_000)));
+        assert_eq!(k_bucket(0, &t.k_bounds_e4), 0);
+        assert_eq!(k_bucket(5_000, &t.k_bounds_e4), 0);
+        assert_eq!(k_bucket(5_001, &t.k_bounds_e4), 1);
+        assert_eq!(k_bucket(20_001, &t.k_bounds_e4), 7);
+        // the horizon axis keeps its rule: 1 h–1 d is dearer than 1–7 d
+        t.path_mult_e4[1][0][0][1][1] = 16_000;
+        t.smile_e4[1][0][0][1][1] = 11_000;
+        let k = (6_000, 6_100);
+        assert_eq!(table_entry(&t, 1, other, 0, 86_400 + 3_600, k.0, k.1), Some((16_000, 11_000)), "the second after the boundary");
+        assert_eq!(table_entry(&t, 1, other, 0, 86_400 + 8_640, k.0, k.1), Some((16_000, 11_000)));
+        assert_eq!(table_entry(&t, 1, other, 0, 86_400 + 8_641, k.0, k.1), Some((14_000, 10_000)));
+        assert_eq!(table_entry(&t, 1, other, 0, 86_400 - 5_000, k.0, k.1), Some((16_000, 11_000)), "the dearer bucket keeps its own entry");
+        // margin 0: the plain step lookup
+        let mut t0 = t.clone();
+        t0.bucket_margin_bps = 0;
+        assert_eq!(table_entry(&t0, 1, other, 0, 86_400 + 1, k.0, k.1), Some((14_000, 10_000)));
+        assert_eq!(bucket_range(5, &[10, 20, 30], 0), (0, 0));
+        assert_eq!(bucket_range(11, &[10, 20, 30], 1_000), (0, 1));
+        assert_eq!(bucket_range(18, &[10, 20, 30], 1_000), (1, 2));
+        assert_eq!(bucket_range(99, &[10, 20, 30], 5_000), (2, 2), "above the last bound");
+        assert_eq!(table_entry(&t, 4, other, 0, 1, 1, 1), None);
+        assert_eq!(table_entry(&t, 1, 2, 0, 1, 1, 1), None, "no third class");
+        assert_eq!(table_entry(&t, 1, other, 2, 1, 1, 1), None, "no third direction");
         t.events[0] = EventWindow { ts: 10_000, asset_mask: 0b010, addon_bps: 50 };
         t.events[1] = EventWindow { ts: 20_000, asset_mask: 0b011, addon_bps: 80 };
         assert!(event_lock_active(&t, 1, 10_300, 300));
@@ -701,15 +1419,15 @@ mod tests {
             validate_config(&c).is_ok()
         };
         assert!(with(0, 1));
-        assert!(with(10, 1));
-        assert!(!with(11, 1));
-        assert!(with(10 * MAX_CONF_K_DEN, MAX_CONF_K_DEN));
+        assert!(with(1, 1));
+        assert!(!with(2, 1), "P1-L1: k <= 1");
+        assert!(with(MAX_CONF_K_DEN, MAX_CONF_K_DEN));
         assert!(!with(1, MAX_CONF_K_DEN + 1));
         assert!(!with(i64::MAX, i64::MAX), "the extreme value the review flagged");
         // at the bounds the touch comparison stays in range for extreme prints
         use airbag_guard::pyth::{is_through, PriceFeedMessage};
         let mut pol = cfg.policy;
-        pol.conf_k_num = 10 * MAX_CONF_K_DEN;
+        pol.conf_k_num = MAX_CONF_K_RATIO * MAX_CONF_K_DEN;
         pol.conf_k_den = MAX_CONF_K_DEN;
         let m = PriceFeedMessage {
             feed_id: [0; 32],
@@ -775,6 +1493,174 @@ mod tests {
             p.breaker_window_min_s = 250;
             p.breaker_window_max_s = 290;
         }), "no grid multiple inside the window");
+    }
+
+    /// P1-L1 and P1-L6: bounded claim terms, and the arm delay strictly above
+    /// the accepted clock skew.
+    #[test]
+    fn claim_terms_and_clock_skew_are_bounded() {
+        let cfg = default_config_params(Pubkey::new_unique(), Pubkey::new_unique(), Pubkey::new_unique());
+        assert_eq!((cfg.policy.arm_delay_s, cfg.policy.max_future_skew_s), (30, 10), "P1-L6 default: skew 10 s < arm 30 s");
+        let with = |f: &dyn Fn(&mut ConfigParams)| {
+            let mut c = cfg;
+            f(&mut c);
+            validate_config(&c).is_ok()
+        };
+        assert!(!with(&|c| c.policy.max_future_skew_s = 30), "arm delay == skew (the old default) is refused");
+        assert!(with(&|c| c.policy.max_future_skew_s = 29));
+        assert!(!with(&|c| c.policy.arm_delay_s = MAX_ARM_DELAY_S + 1), "an arm delay that outlives short windows");
+        assert!(with(&|c| c.policy.arm_delay_s = MAX_ARM_DELAY_S));
+        assert!(!with(&|c| c.policy.proof_grace_s = MIN_PROOF_GRACE_S - 1), "grace below 1 h");
+        assert!(!with(&|c| c.policy.proof_grace_s = 0));
+        assert!(!with(&|c| c.policy.proof_grace_s = MAX_PROOF_GRACE_S + 1));
+        assert!(!with(&|c| c.policy.max_conf_bps_single = 24), "rule (a) tightened below 0.25 %");
+        assert!(!with(&|c| c.policy.max_conf_bps_single = 201));
+        assert!(!with(&|c| c.policy.max_conf_bps_pair = 501));
+        assert!(!with(&|c| c.policy.pair_max_sep_s = 61));
+        assert!(!with(&|c| c.assets[1].size_threshold = MIN_SIZE_THRESHOLD - 1), "a rule-(a) budget below the $500 tier");
+        assert!(!with(&|c| c.assets[1].pyth_feed_id = [0; 32]));
+        assert!(with(&|c| c.assets[3].size_threshold = 0), "disabled assets are not checked");
+        // the terms a rung freezes are the config's at creation
+        let t = RungTerms::new(&cfg.policy, &cfg.assets[1]);
+        assert_eq!((t.arm_delay_s, t.proof_grace_s, t.size_threshold, t.pyth_feed_id), (30, 3_600, 1_000_000_000, ids::FEED_BTC_USD));
+        assert_eq!(t.oracle(), cfg.policy.oracle());
+    }
+
+    /// P1-M1: a due grid point whose only crossing print is unusable is a
+    /// missing point (Skip), the next usable crossing closes one merged return,
+    /// and only Sample steps can become skips: Start/Rebase need a usable print.
+    #[test]
+    fn unusable_grid_prints_are_skipped_not_frozen() {
+        assert_eq!(vol_action(VolStep::Sample, false, 60, 1_800), Some(VolStep::Skip));
+        assert_eq!(vol_action(VolStep::Sample, true, 120, 1_800), Some(VolStep::Sample));
+        assert_eq!(vol_action(VolStep::Sample, true, 1_800, 1_800), Some(VolStep::Sample));
+        assert_eq!(vol_action(VolStep::Sample, true, 1_801, 1_800), Some(VolStep::CatchUp));
+        assert_eq!(vol_action(VolStep::Start, false, 0, 1_800), None);
+        assert_eq!(vol_action(VolStep::Rebase, false, 0, 1_800), None);
+        assert_eq!(vol_action(VolStep::Start, true, 0, 1_800), Some(VolStep::Start));
+        // the in-order rule is untouched: after a skip of 1,080 the due point is
+        // 1,140, and a later point still cannot be sampled first
+        let stall = 6 * 3_600;
+        assert_eq!(vol_step(5, 1_080, 1_139, 1_140, 60, 1_145, stall, true).map_err(|e| e as u32), Ok((VolStep::Sample, 1_140)));
+        assert_eq!(vol_step(5, 1_080, 1_199, 1_200, 60, 1_205, stall, true).map_err(|e| e as u32), Err(RungsError::SampleOutOfOrder as u32));
+    }
+
+    /// P1-M1 on a simulated path: 4 days of 1 s GBM at σ = 70 %; every grid
+    /// point's crossing print is wide with probability 5 % (in runs, as wide
+    /// conf clusters). The skip rule keeps σ̂ unbiased (merged returns carry the
+    /// skipped intervals) and never stalls; the old rule froze for 6 h at the
+    /// first wide print.
+    #[test]
+    fn wide_prints_keep_the_sampler_running_and_unbiased() {
+        use airbag_guard::pricing::{ewma_update, var_bits_from_sigma_bps};
+        let (sigma, h, interval) = (0.70f64, 6 * 3_600i64, 60i64);
+        let secs = 4 * 86_400usize;
+        let mut st = 0x9e37_79b9_7f4a_7c15u64;
+        let mut unif = || {
+            st ^= st << 13;
+            st ^= st >> 7;
+            st ^= st << 17;
+            ((st >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        };
+        let mut ln = vec![0.0f64; secs + 1];
+        for t in 1..=secs {
+            let z = (-2.0 * unif().ln()).sqrt() * (2.0 * std::f64::consts::PI * unif()).cos();
+            ln[t] = ln[t - 1] + z * sigma / 31_536_000f64.sqrt();
+        }
+        let px = |t: usize| (10_000_000_000.0 * ln[t].exp()) as i64;
+        let sig = |v: u128| (airbag_math::I80F48::from_bits(v as i128).to_num::<f64>()).sqrt();
+        let (mut var, mut last_grid, mut last_pub) = (var_bits_from_sigma_bps(7_000).unwrap(), 0i64, 0i64);
+        let (mut acc, mut w, mut skipped, mut wide_run) = (0.0f64, 0.0f64, 0u32, 0u32);
+        let mut g = interval;
+        while (g as usize) < secs {
+            if wide_run == 0 && unif() < 0.01 {
+                wide_run = 1 + (unif() * 9.0) as u32; // a run of 1–9 wide grid points
+            }
+            let usable = wide_run == 0;
+            wide_run = wide_run.saturating_sub(1);
+            let (step, grid) = vol_step(1, last_grid, g - 1, g, interval, g + 1, h, true).unwrap();
+            assert_eq!((step, grid), (VolStep::Sample, g), "always the next grid point: no stall");
+            match vol_action(step, usable, g - last_pub, 1_800).unwrap() {
+                VolStep::Skip => skipped += 1,
+                a => {
+                    let next = ewma_update(var, px(last_pub as usize), px(g as usize), g - last_pub, h).unwrap();
+                    var = if a == VolStep::CatchUp { next.max(var) } else { next };
+                    if last_pub > 86_400 {
+                        acc += sig(var).powi(2) * (g - last_pub) as f64;
+                        w += (g - last_pub) as f64;
+                    }
+                    last_pub = g;
+                }
+            }
+            last_grid = grid;
+            g += interval;
+        }
+        let ratio = (acc / w).sqrt() / sigma;
+        println!("σ̂/σ with {skipped} skipped grid points: {ratio:.3}");
+        assert!(skipped > 100, "{skipped}");
+        assert!((ratio - 1.0).abs() < 0.08, "{ratio}");
+    }
+
+    /// P1-H1: chunked staging, a session per writer, hash-bound consumption.
+    #[test]
+    fn staged_writes_are_chunked_and_hash_bound() {
+        let ser = |v: &dyn Fn(&mut Vec<u8>)| {
+            let mut b = Vec::new();
+            v(&mut b);
+            b
+        };
+        let code = |r: core::result::Result<(), RungsError>| r.map_err(|e| e as u32);
+        let take = |st: &mut Stage, kind: u8, w: &Pubkey, h: &[u8; 32]| take_stage(st, kind, w, h).map(|_| ()).map_err(|e| e as u32);
+        let admin = Pubkey::new_unique();
+        let cfg = default_config_params(admin, Pubkey::new_unique(), Pubkey::new_unique());
+        let bytes = ser(&|b| cfg.serialize(b).unwrap());
+        assert_eq!(bytes.len(), ConfigParams::INIT_SPACE, "fixed-size Borsh");
+        assert_eq!(stage_len(STAGE_KIND_CONFIG), Some(bytes.len()));
+        assert!(bytes.len() > 1_232, "the reason for staging: more than a packet");
+        let mut st = Stage { kind: 0, writer: Pubkey::default(), bytes: vec![], bump: 0 };
+        // chunks must start at offset 0, stay inside the object and below the cap
+        assert_eq!(code(stage_chunk(&mut st, STAGE_KIND_CONFIG, &admin, 620, &bytes[620..])), Err(RungsError::StageNotAuthorized as u32));
+        assert_eq!(code(stage_chunk(&mut st, STAGE_KIND_CONFIG, &admin, 0, &bytes[..STAGE_CHUNK_MAX + 1])), Err(RungsError::StageInvalid as u32));
+        assert_eq!(code(stage_chunk(&mut st, 7, &admin, 0, &bytes[..10])), Err(RungsError::StageInvalid as u32));
+        stage_chunk(&mut st, STAGE_KIND_CONFIG, &admin, 0, &bytes[..620]).unwrap();
+        assert_eq!(code(stage_chunk(&mut st, STAGE_KIND_CONFIG, &admin, 1_000, &bytes[..300])), Err(RungsError::StageInvalid as u32), "past the end");
+        let other = Pubkey::new_unique();
+        assert_eq!(code(stage_chunk(&mut st, STAGE_KIND_CONFIG, &other, 620, &bytes[620..])), Err(RungsError::StageNotAuthorized as u32));
+        let h = stage_hash(&bytes);
+        // incomplete: the hash does not match
+        assert_eq!(take(&mut st, STAGE_KIND_CONFIG, &admin, &h), Err(RungsError::StageHashMismatch as u32));
+        stage_chunk(&mut st, STAGE_KIND_CONFIG, &admin, 620, &bytes[620..]).unwrap();
+        assert_eq!(take(&mut st, STAGE_KIND_TABLES, &admin, &h), Err(RungsError::StageInvalid as u32), "wrong kind");
+        assert_eq!(take(&mut st, STAGE_KIND_CONFIG, &other, &h), Err(RungsError::StageNotAuthorized as u32));
+        let got = take_stage(&mut st, STAGE_KIND_CONFIG, &admin, &h).unwrap();
+        assert_eq!(ConfigParams::try_from_slice(&got).unwrap(), cfg);
+        assert_eq!(take(&mut st, STAGE_KIND_CONFIG, &admin, &h), Err(RungsError::StageInvalid as u32), "consumed once");
+        // the field-by-field decoder equals the derived one, and refuses bad lengths
+        let mut dst = default_config_params(Pubkey::new_unique(), Pubkey::new_unique(), Pubkey::new_unique());
+        let mut other = cfg;
+        other.policy.arm_delay_s = 77;
+        other.assets[2].size_threshold = 123;
+        other.pins[5].slot = 9;
+        let ob = ser(&|b| other.serialize(b).unwrap());
+        decode_config_into(&mut dst, &ob).unwrap();
+        assert_eq!(dst, other);
+        assert_eq!(dst, ConfigParams::try_from_slice(&ob).unwrap());
+        assert_eq!(decode_config_into(&mut dst, &ob[..ob.len() - 1]).map_err(|e| e as u32), Err(RungsError::StageInvalid as u32));
+        let mut long = ob.clone();
+        long.push(0);
+        assert_eq!(decode_config_into(&mut dst, &long).map_err(|e| e as u32), Err(RungsError::StageInvalid as u32));
+        // a new session at offset 0 zero-fills: stale bytes never mix in
+        stage_chunk(&mut st, STAGE_KIND_CONFIG, &admin, 0, &[1, 2, 3]).unwrap();
+        assert!(st.bytes[3..].iter().all(|&b| b == 0));
+        // the config fits two chunks, the format-v2 tables six (3,264 B, V2.12)
+        let tables = neutral_tables();
+        let t = ser(&|b| tables.serialize(b).unwrap());
+        assert_eq!(Some(t.len()), stage_len(STAGE_KIND_TABLES));
+        assert_eq!(t.len(), 3_264);
+        assert!(t.len() > 5 * STAGE_CHUNK_MAX && t.len() <= 6 * STAGE_CHUNK_MAX, "six chunks");
+        assert!(bytes.len() <= 2 * STAGE_CHUNK_MAX, "two chunks");
+        // the sha256 is the standard one
+        assert_eq!(stage_hash(b"abc")[..4], [0xba, 0x78, 0x16, 0xbf]);
     }
 
     /// P6/O1 regression (port of crates/airbag_math `tests/review2.rs` R13 to
@@ -946,6 +1832,8 @@ mod tests {
             settled_at: 0,
             rungs_resolved: 0,
             bump: 0,
+            pyth_feed_id: ids::FEED_BTC_USD,
+            chainlink_stream_id: [0; 32],
         };
         for (i, v) in [5i128, 1, 4, 2, 3].iter().enumerate() {
             f.checkpoints[i] = CheckpointRecord { status: CheckpointStatus::Recorded as u8, value_e18: *v, recorded_at: 1_000, ..Default::default() };
@@ -970,6 +1858,8 @@ mod tests {
             settled_at: 0,
             rungs_resolved: 0,
             bump: 0,
+            pyth_feed_id: ids::FEED_BTC_USD,
+            chainlink_stream_id: [0; 32],
         };
         for i in 0..5 {
             f.checkpoints[i] = CheckpointRecord { status: CheckpointStatus::Recorded as u8, value_e18: i as i128, recorded_at: 1_100, ..Default::default() };
@@ -998,9 +1888,18 @@ mod account_sizes {
         assert_eq!(8 + Config::INIT_SPACE, 1_347);
         assert_eq!(8 + PendingConfig::INIT_SPACE, 1_254);
         assert_eq!(8 + PendingRepin::INIT_SPACE, 258);
-        assert_eq!(8 + Rung::INIT_SPACE, 240);
-        assert_eq!(8 + Fixing::INIT_SPACE, 654);
+        // + class (1) and the frozen RungTerms (144), P1-L1
+        assert_eq!(8 + Rung::INIT_SPACE, 385);
+        // + the frozen Pyth feed and Chainlink stream ids (64), P1-L1
+        assert_eq!(8 + Fixing::INIT_SPACE, 718);
         assert_eq!(8 + VolState::INIT_SPACE, 70);
-        assert_eq!(8 + Tables::INIT_SPACE, 712);
+        // format v2 (docs/TABLES.md V2.1): k-keyed, with the class axis
+        // + the k and horizon nodes and the anchor grid (V2.12)
+        assert_eq!(8 + Tables::INIT_SPACE, 3_292);
+        assert_eq!(ConfigParams::INIT_SPACE, 1_237);
+        assert_eq!(TablesParams::INIT_SPACE, 3_264);
+        // P1-H1: the staging buffer holds the larger object (now the tables)
+        assert_eq!(STAGE_CAPACITY, 3_264);
+        assert_eq!(8 + Stage::SPACE, 3_310);
     }
 }

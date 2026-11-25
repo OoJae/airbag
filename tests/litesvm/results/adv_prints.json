@@ -1,14 +1,77 @@
 [
   {
-    "label": "initialize_config",
+    "label": "stage_write (config chunk 0, deployer)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 63598,
-    "size": 1753,
+    "tx_cu": 17662,
+    "size": 1011,
     "version": "legacy",
-    "static_keys": 12,
+    "static_keys": 8,
     "alt_keys": 0,
-    "total_keys": 12,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 17512,
+        "self_cu": 17512
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "stage_write (config chunk 1, deployer)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 15190,
+    "size": 1008,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 15040,
+        "self_cu": 15040
+      }
+    ]
+  },
+  {
+    "label": "initialize_config (from the stage)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 64566,
+    "size": 580,
+    "version": "legacy",
+    "static_keys": 13,
+    "alt_keys": 0,
+    "total_keys": 13,
     "signatures": 1,
     "frames": [
       {
@@ -22,8 +85,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "InitializeConfig",
-        "cu": 63448,
-        "self_cu": 49938
+        "cu": 64416,
+        "self_cu": 50906
       },
       {
         "depth": 2,
@@ -73,8 +136,8 @@
     "label": "initialize_vault",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 68446,
-    "size": 824,
+    "tx_cu": 71854,
+    "size": 840,
     "version": "legacy",
     "static_keys": 15,
     "alt_keys": 0,
@@ -92,8 +155,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "InitializeVault",
-        "cu": 68296,
-        "self_cu": 54087
+        "cu": 71704,
+        "self_cu": 55995
       },
       {
         "depth": 2,
@@ -106,8 +169,8 @@
         "depth": 2,
         "program": "ATA",
         "ix": "",
-        "cu": 13510,
-        "self_cu": 13061
+        "cu": 15010,
+        "self_cu": 14561
       },
       {
         "depth": 3,
@@ -182,15 +245,190 @@
     ]
   },
   {
-    "label": "update_tables",
+    "label": "stage_write (tables chunk 0)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 32713,
-    "size": 1037,
+    "tx_cu": 18716,
+    "size": 1011,
     "version": "legacy",
-    "static_keys": 7,
+    "static_keys": 8,
     "alt_keys": 0,
-    "total_keys": 7,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 18566,
+        "self_cu": 18566
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "stage_write (tables chunk 1)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 16247,
+    "size": 1011,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 16097,
+        "self_cu": 16097
+      }
+    ]
+  },
+  {
+    "label": "stage_write (tables chunk 2)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 16247,
+    "size": 1011,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 16097,
+        "self_cu": 16097
+      }
+    ]
+  },
+  {
+    "label": "stage_write (tables chunk 3)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 16247,
+    "size": 1011,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 16097,
+        "self_cu": 16097
+      }
+    ]
+  },
+  {
+    "label": "stage_write (tables chunk 4)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 16247,
+    "size": 1011,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 16097,
+        "self_cu": 16097
+      }
+    ]
+  },
+  {
+    "label": "stage_write (tables chunk 5)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 16247,
+    "size": 555,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 16097,
+        "self_cu": 16097
+      }
+    ]
+  },
+  {
+    "label": "update_tables (from the stage)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 154349,
+    "size": 417,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
     "signatures": 1,
     "frames": [
       {
@@ -204,8 +442,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 32563,
-        "self_cu": 32563
+        "cu": 154199,
+        "self_cu": 154199
       },
       {
         "depth": 2,
@@ -220,7 +458,7 @@
     "label": "init_vol (BTC)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 14586,
+    "tx_cu": 14763,
     "size": 359,
     "version": "legacy",
     "static_keys": 7,
@@ -239,8 +477,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "InitVol",
-        "cu": 14436,
-        "self_cu": 14436
+        "cu": 14613,
+        "self_cu": 14613
       },
       {
         "depth": 2,
@@ -255,7 +493,7 @@
     "label": "init_vol (SOL)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 17585,
+    "tx_cu": 25262,
     "size": 359,
     "version": "legacy",
     "static_keys": 7,
@@ -274,8 +512,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "InitVol",
-        "cu": 17435,
-        "self_cu": 17435
+        "cu": 25112,
+        "self_cu": 25112
       },
       {
         "depth": 2,
@@ -290,7 +528,7 @@
     "label": "team_deposit",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 13563,
+    "tx_cu": 13916,
     "size": 391,
     "version": "legacy",
     "static_keys": 8,
@@ -309,8 +547,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "TeamDeposit",
-        "cu": 13413,
-        "self_cu": 13337
+        "cu": 13766,
+        "self_cu": 13690
       },
       {
         "depth": 2,
@@ -325,7 +563,7 @@
     "label": "activate_tables",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 28703,
+    "tx_cu": 99866,
     "size": 283,
     "version": "legacy",
     "static_keys": 5,
@@ -344,8 +582,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "ActivateTables",
-        "cu": 28553,
-        "self_cu": 28553
+        "cu": 99716,
+        "self_cu": 99716
       }
     ]
   },
@@ -353,7 +591,7 @@
     "label": "set_pause (open sales)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 11330,
+    "tx_cu": 11507,
     "size": 286,
     "version": "legacy",
     "static_keys": 5,
@@ -372,8 +610,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "SetPause",
-        "cu": 11180,
-        "self_cu": 11180
+        "cu": 11357,
+        "self_cu": 11357
       }
     ]
   },
@@ -381,7 +619,7 @@
     "label": "vol_sample (start)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 15870,
+    "tx_cu": 28186,
     "size": 415,
     "version": "legacy",
     "static_keys": 9,
@@ -400,8 +638,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "VolSample",
-        "cu": 15720,
-        "self_cu": 15720
+        "cu": 28036,
+        "self_cu": 28036
       }
     ]
   },
@@ -409,7 +647,7 @@
     "label": "vol_sample (sample)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 66789,
+    "tx_cu": 79112,
     "size": 415,
     "version": "legacy",
     "static_keys": 9,
@@ -428,8 +666,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "VolSample",
-        "cu": 66639,
-        "self_cu": 66639
+        "cu": 78962,
+        "self_cu": 78962
       }
     ]
   },
@@ -437,12 +675,12 @@
     "label": "create_rung + seed_rung",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 948341,
-    "size": 1182,
-    "version": "legacy",
-    "static_keys": 28,
-    "alt_keys": 0,
-    "total_keys": 28,
+    "tx_cu": 1055898,
+    "size": 857,
+    "version": "v0",
+    "static_keys": 16,
+    "alt_keys": 17,
+    "total_keys": 33,
     "signatures": 2,
     "frames": [
       {
@@ -456,8 +694,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "CreateRung",
-        "cu": 176924,
-        "self_cu": 58073
+        "cu": 178783,
+        "self_cu": 59932
       },
       {
         "depth": 2,
@@ -589,8 +827,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "SeedRung",
-        "cu": 771267,
-        "self_cu": 35189
+        "cu": 876965,
+        "self_cu": 140904
       },
       {
         "depth": 2,
@@ -603,8 +841,8 @@
         "depth": 2,
         "program": "pm-AMM",
         "ix": "DepositLiquidity",
-        "cu": 736078,
-        "self_cu": 736002
+        "cu": 736061,
+        "self_cu": 735985
       },
       {
         "depth": 3,
@@ -626,7 +864,7 @@
     "label": "init_rung_escrow",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 86173,
+    "tx_cu": 104613,
     "size": 614,
     "version": "legacy",
     "static_keys": 15,
@@ -645,8 +883,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "InitRungEscrow",
-        "cu": 86023,
-        "self_cu": 42493
+        "cu": 104463,
+        "self_cu": 54933
       },
       {
         "depth": 2,
@@ -659,8 +897,8 @@
         "depth": 2,
         "program": "ATA",
         "ix": "",
-        "cu": 13510,
-        "self_cu": 13061
+        "cu": 15010,
+        "self_cu": 14561
       },
       {
         "depth": 3,
@@ -694,8 +932,8 @@
         "depth": 2,
         "program": "ATA",
         "ix": "",
-        "cu": 16510,
-        "self_cu": 16061
+        "cu": 15010,
+        "self_cu": 14561
       },
       {
         "depth": 3,
@@ -729,8 +967,8 @@
         "depth": 2,
         "program": "ATA",
         "ix": "",
-        "cu": 13510,
-        "self_cu": 13061
+        "cu": 19510,
+        "self_cu": 19061
       },
       {
         "depth": 3,
@@ -766,7 +1004,7 @@
     "label": "buy_claim",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 409694,
+    "tx_cu": 458893,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -785,8 +1023,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 409544,
-        "self_cu": 157083
+        "cu": 458743,
+        "self_cu": 205010
       },
       {
         "depth": 2,
@@ -918,8 +1156,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "LockReserve",
-        "cu": 38199,
-        "self_cu": 38199
+        "cu": 39471,
+        "self_cu": 39471
       }
     ]
   },
@@ -969,7 +1207,7 @@
     "label": "prove_touch with the real Partial{3} print (rec5EKMG atomic)",
     "ok": false,
     "custom_code": 7002,
-    "tx_cu": 52693,
+    "tx_cu": 62266,
     "size": 406,
     "version": "v0",
     "static_keys": 6,
@@ -988,15 +1226,15 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "ProveTouch",
-        "cu": 52543,
-        "self_cu": 37533
+        "cu": 62116,
+        "self_cu": 48606
       },
       {
         "depth": 2,
         "program": "ATA",
         "ix": "",
-        "cu": 15010,
-        "self_cu": 14561
+        "cu": 13510,
+        "self_cu": 13061
       },
       {
         "depth": 3,
@@ -1032,7 +1270,7 @@
     "label": "prove_touch with a Partial{5} print",
     "ok": false,
     "custom_code": 7002,
-    "tx_cu": 52702,
+    "tx_cu": 62275,
     "size": 406,
     "version": "v0",
     "static_keys": 6,
@@ -1051,15 +1289,15 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "ProveTouch",
-        "cu": 52552,
-        "self_cu": 37542
+        "cu": 62125,
+        "self_cu": 48615
       },
       {
         "depth": 2,
         "program": "ATA",
         "ix": "",
-        "cu": 15010,
-        "self_cu": 14561
+        "cu": 13510,
+        "self_cu": 13061
       },
       {
         "depth": 3,
@@ -1095,7 +1333,7 @@
     "label": "prove_touch with a push-oracle-owned account",
     "ok": false,
     "custom_code": 6018,
-    "tx_cu": 51527,
+    "tx_cu": 61103,
     "size": 406,
     "version": "v0",
     "static_keys": 6,
@@ -1114,15 +1352,15 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "ProveTouch",
-        "cu": 51377,
-        "self_cu": 36367
+        "cu": 60953,
+        "self_cu": 47443
       },
       {
         "depth": 2,
         "program": "ATA",
         "ix": "",
-        "cu": 15010,
-        "self_cu": 14561
+        "cu": 13510,
+        "self_cu": 13061
       },
       {
         "depth": 3,
@@ -1158,7 +1396,7 @@
     "label": "prove_touch with a System-owned forged account",
     "ok": false,
     "custom_code": 6018,
-    "tx_cu": 51527,
+    "tx_cu": 61103,
     "size": 406,
     "version": "v0",
     "static_keys": 6,
@@ -1177,15 +1415,15 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "ProveTouch",
-        "cu": 51377,
-        "self_cu": 36367
+        "cu": 60953,
+        "self_cu": 47443
       },
       {
         "depth": 2,
         "program": "ATA",
         "ix": "",
-        "cu": 15010,
-        "self_cu": 14561
+        "cu": 13510,
+        "self_cu": 13061
       },
       {
         "depth": 3,
@@ -1221,7 +1459,7 @@
     "label": "prove_touch with a wrong discriminator",
     "ok": false,
     "custom_code": 7001,
-    "tx_cu": 52220,
+    "tx_cu": 61793,
     "size": 406,
     "version": "v0",
     "static_keys": 6,
@@ -1240,15 +1478,15 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "ProveTouch",
-        "cu": 52070,
-        "self_cu": 37060
+        "cu": 61643,
+        "self_cu": 48133
       },
       {
         "depth": 2,
         "program": "ATA",
         "ix": "",
-        "cu": 15010,
-        "self_cu": 14561
+        "cu": 13510,
+        "self_cu": 13061
       },
       {
         "depth": 3,
@@ -1284,7 +1522,7 @@
     "label": "prove_touch with the other receiver's ProgramData",
     "ok": false,
     "custom_code": 7027,
-    "tx_cu": 52088,
+    "tx_cu": 61661,
     "size": 406,
     "version": "v0",
     "static_keys": 6,
@@ -1303,15 +1541,15 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "ProveTouch",
-        "cu": 51938,
-        "self_cu": 36928
+        "cu": 61511,
+        "self_cu": 48001
       },
       {
         "depth": 2,
         "program": "ATA",
         "ix": "",
-        "cu": 15010,
-        "self_cu": 14561
+        "cu": 13510,
+        "self_cu": 13061
       },
       {
         "depth": 3,
@@ -1347,7 +1585,7 @@
     "label": "prove_touch with a SOL print on a BTC rung",
     "ok": false,
     "custom_code": 7003,
-    "tx_cu": 52405,
+    "tx_cu": 61978,
     "size": 406,
     "version": "v0",
     "static_keys": 6,
@@ -1366,15 +1604,15 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "ProveTouch",
-        "cu": 52255,
-        "self_cu": 37245
+        "cu": 61828,
+        "self_cu": 48318
       },
       {
         "depth": 2,
         "program": "ATA",
         "ix": "",
-        "cu": 15010,
-        "self_cu": 14561
+        "cu": 13510,
+        "self_cu": 13061
       },
       {
         "depth": 3,
@@ -1410,7 +1648,7 @@
     "label": "prove_touch with a print one unit above B",
     "ok": false,
     "custom_code": 7013,
-    "tx_cu": 53176,
+    "tx_cu": 62749,
     "size": 406,
     "version": "v0",
     "static_keys": 6,
@@ -1429,15 +1667,15 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "ProveTouch",
-        "cu": 53026,
-        "self_cu": 38016
+        "cu": 62599,
+        "self_cu": 49089
       },
       {
         "depth": 2,
         "program": "ATA",
         "ix": "",
-        "cu": 15010,
-        "self_cu": 14561
+        "cu": 13510,
+        "self_cu": 13061
       },
       {
         "depth": 3,
@@ -1473,7 +1711,7 @@
     "label": "prove_touch rule (a) with conf 26 bps",
     "ok": false,
     "custom_code": 7011,
-    "tx_cu": 53864,
+    "tx_cu": 63437,
     "size": 406,
     "version": "v0",
     "static_keys": 6,
@@ -1492,15 +1730,15 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "ProveTouch",
-        "cu": 53714,
-        "self_cu": 38704
+        "cu": 63287,
+        "self_cu": 49777
       },
       {
         "depth": 2,
         "program": "ATA",
         "ix": "",
-        "cu": 15010,
-        "self_cu": 14561
+        "cu": 13510,
+        "self_cu": 13061
       },
       {
         "depth": 3,
@@ -1533,10 +1771,10 @@
     ]
   },
   {
-    "label": "prove_touch with a print 31 s in the future",
+    "label": "prove_touch with a print 11 s in the future",
     "ok": false,
     "custom_code": 7007,
-    "tx_cu": 53434,
+    "tx_cu": 63006,
     "size": 406,
     "version": "v0",
     "static_keys": 6,
@@ -1555,15 +1793,15 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "ProveTouch",
-        "cu": 53284,
-        "self_cu": 38274
+        "cu": 62856,
+        "self_cu": 49346
       },
       {
         "depth": 2,
         "program": "ATA",
         "ix": "",
-        "cu": 15010,
-        "self_cu": 14561
+        "cu": 13510,
+        "self_cu": 13061
       },
       {
         "depth": 3,
@@ -1599,7 +1837,7 @@
     "label": "prove_touch after an unflagged Wormhole receiver redeploy (R1)",
     "ok": false,
     "custom_code": 7029,
-    "tx_cu": 53169,
+    "tx_cu": 62743,
     "size": 406,
     "version": "v0",
     "static_keys": 6,
@@ -1618,15 +1856,15 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "ProveTouch",
-        "cu": 53019,
-        "self_cu": 38009
+        "cu": 62593,
+        "self_cu": 49083
       },
       {
         "depth": 2,
         "program": "ATA",
         "ix": "",
-        "cu": 15010,
-        "self_cu": 14561
+        "cu": 13510,
+        "self_cu": 13061
       },
       {
         "depth": 3,
@@ -1662,7 +1900,7 @@
     "label": "prove_touch with a print exactly at B",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 86322,
+    "tx_cu": 94920,
     "size": 406,
     "version": "v0",
     "static_keys": 6,
@@ -1681,15 +1919,15 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "ProveTouch",
-        "cu": 86172,
-        "self_cu": 47094
+        "cu": 94770,
+        "self_cu": 56473
       },
       {
         "depth": 2,
         "program": "ATA",
         "ix": "",
-        "cu": 15010,
-        "self_cu": 14561
+        "cu": 13510,
+        "self_cu": 13061
       },
       {
         "depth": 3,
@@ -1723,8 +1961,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "PayClaim",
-        "cu": 23992,
-        "self_cu": 23916
+        "cu": 24711,
+        "self_cu": 24635
       },
       {
         "depth": 3,

@@ -5,6 +5,12 @@
 //! - Config and table changes are queued with an ETA of `now + timelock` and
 //!   applied by anyone after it, so the admin can never skip the delay.
 //! - The guardian can pause new sales and re-anchoring only.
+//! - `ConfigParams` (1,237 B) and `TablesParams` (2,208 B) do not fit one transaction as
+//!   arguments (review P1-H1): they are written in chunks with `stage_write`
+//!   and consumed by `initialize_config`, `propose_config` and `update_tables`,
+//!   each naming the sha256 of the bytes it expects. Every admin instruction,
+//!   chunks included, fits one 1,232-byte packet and one Squads v4
+//!   `vault_transaction_create` (tests/litesvm/tests/hardening.rs).
 
 use crate::constants::*;
 use crate::errors::RungsError;
@@ -16,6 +22,66 @@ use anchor_lang::prelude::*;
 use anchor_lang::solana_program::bpf_loader_upgradeable;
 use anchor_spl::associated_token::AssociatedToken;
 use anchor_spl::token::{Mint, Token, TokenAccount};
+
+#[derive(Accounts)]
+#[instruction(kind: u8)]
+pub struct StageWrite<'info> {
+    /// Before `initialize_config`: this program's upgrade authority (config
+    /// stage only). Afterwards: the admin. Pays the stage's rent once.
+    #[account(mut)]
+    pub writer: Signer<'info>,
+    #[account(
+        init_if_needed,
+        payer = writer,
+        space = 8 + Stage::SPACE,
+        seeds = [STAGE, &kind.to_le_bytes()],
+        bump
+    )]
+    pub stage: Box<Account<'info, Stage>>,
+    /// CHECK: the config PDA, read raw: it does not exist before
+    /// `initialize_config`; afterwards its admin (bytes 8..40, after the
+    /// discriminator) is the only writer.
+    #[account(seeds = [CONFIG], bump)]
+    pub config: UncheckedAccount<'info>,
+    /// This program's ProgramData: its upgrade authority writes the config
+    /// stage before initialisation (as it signs `initialize_config`).
+    #[account(seeds = [crate::ID.as_ref()], bump, seeds::program = bpf_loader_upgradeable::ID)]
+    pub program_data: Account<'info, ProgramData>,
+    /// CHECK: instructions sysvar.
+    #[account(address = INSTRUCTIONS_SYSVAR_ID)]
+    pub instructions: UncheckedAccount<'info>,
+    pub system_program: Program<'info, System>,
+}
+
+/// Admin (or, before initialisation, the upgrade authority): write `data` at
+/// `offset` of the staged object of `kind` (0 config, 1 tables). A write at
+/// offset 0 starts a new zero-filled session; chunks are at most
+/// `STAGE_CHUNK_MAX` (620) bytes. Durable nonces are refused.
+pub fn handle_stage_write(ctx: Context<StageWrite>, kind: u8, offset: u16, data: Vec<u8>) -> Result<()> {
+    reject_durable_nonce(&ctx.accounts.instructions)?;
+    let authority = stage_authority(&ctx.accounts.config, &ctx.accounts.program_data, kind)?;
+    let writer = ctx.accounts.writer.key();
+    require_keys_eq!(writer, authority, RungsError::StageNotAuthorized);
+    let s = &mut ctx.accounts.stage;
+    logic::stage_chunk(s, kind, &writer, offset, &data)?;
+    s.bump = ctx.bumps.stage;
+    emit!(StageWritten { kind, writer, offset, len: data.len() as u16, stage_hash: logic::stage_hash(&s.bytes) });
+    Ok(())
+}
+
+/// Who may write a stage of `kind`: the admin once the config exists, the
+/// upgrade authority before (config stage only).
+fn stage_authority(config: &UncheckedAccount, program_data: &ProgramData, kind: u8) -> Result<Pubkey> {
+    use anchor_lang::Discriminator;
+    if *config.owner == crate::ID && !config.data_is_empty() {
+        let d = config.try_borrow_data()?;
+        require!(d.len() >= 40 && d[..8] == *Config::DISCRIMINATOR, RungsError::StageInvalid);
+        Ok(Pubkey::try_from(&d[8..40]).map_err(|_| error!(RungsError::StageInvalid))?)
+    } else {
+        require!(kind == STAGE_KIND_CONFIG, RungsError::StageInvalid);
+        program_data.upgrade_authority_address.ok_or_else(|| error!(RungsError::StageNotAuthorized))
+    }
+}
 
 #[derive(Accounts)]
 pub struct InitializeConfig<'info> {
@@ -31,6 +97,9 @@ pub struct InitializeConfig<'info> {
     pub program_data: Account<'info, ProgramData>,
     #[account(init, payer = deployer, space = 8 + Config::INIT_SPACE, seeds = [CONFIG], bump)]
     pub config: Box<Account<'info, Config>>,
+    /// The staged `ConfigParams`, written by the deployer (review P1-H1).
+    #[account(mut, seeds = [STAGE, &STAGE_KIND_CONFIG.to_le_bytes()], bump = stage.bump)]
+    pub stage: Box<Account<'info, Stage>>,
     /// CHECK: System-owned PDA with no data; signs pm-AMM CPIs and pays their rent.
     #[account(seeds = [MARKET_AUTHORITY], bump)]
     pub market_authority: UncheckedAccount<'info>,
@@ -54,14 +123,15 @@ pub struct InitializeConfig<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn handle_initialize_config(ctx: Context<InitializeConfig>, params: ConfigParams) -> Result<()> {
+pub fn handle_initialize_config(ctx: Context<InitializeConfig>, params_hash: [u8; 32]) -> Result<()> {
     reject_durable_nonce(&ctx.accounts.instructions)?;
-    logic::validate_config(&params)?;
-    let admin = params.admin;
+    let deployer = ctx.accounts.deployer.key();
+    let a = &mut *ctx.accounts;
+    staged_config_into(&mut a.config.params, &mut a.stage, &deployer, &params_hash)?;
     let c = &mut ctx.accounts.config;
+    let admin = c.params.admin;
     c.admin = admin;
     c.usdc_mint = ctx.accounts.usdc_mint.key();
-    c.params = params;
     c.active_tables_version = 0;
     c.sales_paused = true; // nothing sells until tables are active and the admin unpauses
     c.reanchor_paused = false;
@@ -75,7 +145,17 @@ pub fn handle_initialize_config(ctx: Context<InitializeConfig>, params: ConfigPa
         admin,
         usdc_mint: c.usdc_mint,
         market_authority: ctx.accounts.market_authority.key(),
+        params_hash,
     });
+    Ok(())
+}
+
+/// Decode a finished config stage written by `writer` into `dst` (an account
+/// field, on the heap) and validate it (review P1-H1).
+fn staged_config_into(dst: &mut ConfigParams, stage: &mut Stage, writer: &Pubkey, params_hash: &[u8; 32]) -> Result<()> {
+    let bytes = logic::take_stage(stage, STAGE_KIND_CONFIG, writer, params_hash)?;
+    logic::decode_config_into(dst, &bytes)?;
+    logic::validate_config(dst)?;
     Ok(())
 }
 
@@ -87,22 +167,29 @@ pub struct ProposeConfig<'info> {
     pub config: Box<Account<'info, Config>>,
     #[account(init_if_needed, payer = admin, space = 8 + PendingConfig::INIT_SPACE, seeds = [PENDING_CONFIG], bump)]
     pub pending: Box<Account<'info, PendingConfig>>,
+    /// The staged `ConfigParams`, written by the admin (review P1-H1).
+    #[account(mut, seeds = [STAGE, &STAGE_KIND_CONFIG.to_le_bytes()], bump = stage.bump)]
+    pub stage: Box<Account<'info, Stage>>,
     /// CHECK: instructions sysvar.
     #[account(address = INSTRUCTIONS_SYSVAR_ID)]
     pub instructions: UncheckedAccount<'info>,
     pub system_program: Program<'info, System>,
 }
 
-pub fn handle_propose_config(ctx: Context<ProposeConfig>, params: ConfigParams) -> Result<()> {
+/// Admin: queue the staged config (the bytes whose sha256 is `params_hash`)
+/// behind the timelock. The decoded params sit in `PendingConfig` for anyone
+/// to read until the ETA.
+pub fn handle_propose_config(ctx: Context<ProposeConfig>, params_hash: [u8; 32]) -> Result<()> {
     reject_durable_nonce(&ctx.accounts.instructions)?;
-    logic::validate_config(&params)?;
+    let admin = ctx.accounts.admin.key();
+    let a = &mut *ctx.accounts;
+    staged_config_into(&mut a.pending.params, &mut a.stage, &admin, &params_hash)?;
     let now = Clock::get()?.unix_timestamp;
     let eta = airbag_guard::caps::timelock_eta(now, ctx.accounts.config.params.timelock_s)?;
     let p = &mut ctx.accounts.pending;
-    p.params = params;
     p.eta = eta;
     p.bump = ctx.bumps.pending;
-    emit!(ConfigProposed { eta });
+    emit!(ConfigProposed { eta, params_hash });
     Ok(())
 }
 
@@ -446,19 +533,31 @@ pub struct UpdateTables<'info> {
     pub config: Box<Account<'info, Config>>,
     #[account(init, payer = admin, space = 8 + Tables::INIT_SPACE, seeds = [TABLES, &version.to_le_bytes()], bump)]
     pub tables: Box<Account<'info, Tables>>,
+    /// The staged `TablesParams`, written by the admin (review P1-H1).
+    #[account(mut, seeds = [STAGE, &STAGE_KIND_TABLES.to_le_bytes()], bump = stage.bump)]
+    pub stage: Box<Account<'info, Stage>>,
     /// CHECK: instructions sysvar.
     #[account(address = INSTRUCTIONS_SYSVAR_ID)]
     pub instructions: UncheckedAccount<'info>,
     pub system_program: Program<'info, System>,
 }
 
-/// Admin: stage a new table version; it activates after the timelock.
-pub fn handle_update_tables(ctx: Context<UpdateTables>, version: u16, params: TablesParams) -> Result<()> {
+/// Admin: queue the staged tables (sha256 `params_hash`) as version
+/// `version`; it activates after the timelock, or at once while no version is
+/// active yet (docs/TABLES.md V2.18).
+pub fn handle_update_tables(ctx: Context<UpdateTables>, version: u16, params_hash: [u8; 32]) -> Result<()> {
     reject_durable_nonce(&ctx.accounts.instructions)?;
+    let admin = ctx.accounts.admin.key();
+    let bytes = logic::take_stage(&mut ctx.accounts.stage, STAGE_KIND_TABLES, &admin, &params_hash)?;
+    // the grids deserialise into the heap (TablesParams boxes them), so this frame
+    // holds only the small fields
+    let params = TablesParams::try_from_slice(&bytes).map_err(|_| error!(RungsError::StageInvalid))?;
     logic::validate_tables(&params)?;
     require!(version > ctx.accounts.config.active_tables_version, RungsError::InvalidParams);
     let now = Clock::get()?.unix_timestamp;
-    let eta = airbag_guard::caps::timelock_eta(now, ctx.accounts.config.params.timelock_s)?;
+    // docs/TABLES.md V2.18: before any version is active nothing can be seeded or sold, so the
+    // timelock protects nobody: the first version may activate at once; every later one waits
+    let eta = logic::tables_eta(ctx.accounts.config.active_tables_version, now, ctx.accounts.config.params.timelock_s)?;
     let t = &mut ctx.accounts.tables;
     t.version = version;
     t.status = TABLES_STAGED;
@@ -466,7 +565,7 @@ pub fn handle_update_tables(ctx: Context<UpdateTables>, version: u16, params: Ta
     t.activates_at = eta;
     t.params = params;
     t.bump = ctx.bumps.tables;
-    emit!(TablesStaged { version, activates_at: eta });
+    emit!(TablesStaged { version, activates_at: eta, params_hash });
     Ok(())
 }
 
@@ -509,7 +608,10 @@ pub fn handle_activate_tables(ctx: Context<ActivateTables>) -> Result<()> {
     let t = &mut ctx.accounts.tables;
     require!(t.status == TABLES_STAGED, RungsError::TablesNotStaged);
     require!(t.version > ctx.accounts.config.active_tables_version, RungsError::InvalidParams);
-    airbag_guard::caps::check_timelock(t.activates_at, now)?;
+    // V2.18: a version staged while none was active carries an immediate ETA; once one is
+    // active, it still waits the timelock from its staging (no queued bypass)
+    let eta = logic::tables_activation_eta(ctx.accounts.config.active_tables_version, t.activates_at, t.staged_at, ctx.accounts.config.params.timelock_s)?;
+    airbag_guard::caps::check_timelock(eta, now)?;
     t.status = TABLES_ACTIVE;
     ctx.accounts.config.active_tables_version = t.version;
     emit!(TablesActivated { version: t.version });

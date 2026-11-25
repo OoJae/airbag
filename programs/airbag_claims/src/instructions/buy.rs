@@ -32,7 +32,7 @@ use crate::state::*;
 use airbag_guard::claim::{escrow_tokens, ClaimMode, ClaimStatus};
 use airbag_guard::onchain::{check_pm_amm_pin, read_market, with_view};
 use airbag_guard::pricing;
-use airbag_guard::pyth::{self, check_fresh_print};
+use airbag_guard::pyth::check_fresh_print;
 use airbag_guard::BarrierDirection;
 use airbag_rungs::state::{Config as RungsConfig, Rung, Tables, VolState, RUNG_LIVE, TABLES_ACTIVE};
 use airbag_vault::program::AirbagVault;
@@ -121,7 +121,8 @@ pub struct BuyClaim<'info> {
 }
 
 struct Gate {
-    /// The gate's anchor D* (I80F48): the floor of the premium's loading (F7).
+    /// The gate's premium D* (I80F48, the bracket's largest smile): the floor of the
+    /// premium's loading (F7).
     dstar: airbag_math::I80F48,
     dstar_bps: u64,
     path_mult_e4: u16,
@@ -219,28 +220,47 @@ fn gates(a: &BuyClaim, args: &BuyArgs, now: i64) -> Result<Gate> {
     let event_locked = airbag_rungs::logic::event_lock_active(t, a.rung.asset, now, p.event_lock_s);
     logic::check_sale_window(now, a.rung.end_ts, p.min_time_to_expiry_s, p.final_lock_s, event_locked)?;
 
-    let asset = *cfg.asset(a.rung.asset).ok_or(ClaimsError::AssetNotEnabled)?;
+    // new business needs the asset enabled; the gate prices on the rung's own
+    // frozen feed, the one its claims will be proven with (P1-L1)
+    cfg.asset(a.rung.asset).ok_or(ClaimsError::AssetNotEnabled)?;
+    let feed = a.rung.terms.pyth_feed_id;
     airbag_rungs::logic::check_print_pins(&cfg.params, &a.price_update, &a.receiver_program_data, &a.wormhole_program_data)?;
     let receivers = cfg.receivers();
     let u = with_view(&a.price_update, |v| {
-        check_fresh_print(v, &receivers, &asset.pyth_feed_id, now, p.buy_max_staleness_s, p.max_future_skew_s, p.buy_max_conf_bps)
+        // V2.13: the print window is capped at 8 s back and 2 s ahead of the chain clock
+        let skew = airbag_rungs::logic::buy_future_skew_s(&p);
+        check_fresh_print(v, &receivers, &feed, now, p.buy_max_staleness_s, skew, p.buy_max_conf_bps)
     })?;
     let m = u.price_message;
     let tau = a.rung.end_ts - now;
-    let dist = pricing::distance_bps(pyth::price_e8(m.price, m.exponent)?, a.rung.barrier_e8)?;
-    let (path_mult_e4, smile_e4) = airbag_rungs::logic::table_entry(t, a.rung.asset, a.rung.direction, tau, dist).ok_or(ClaimsError::AssetNotEnabled)?;
+    // format-v2 table keys (docs/TABLES.md V2.4): k = |ln(S/B)| / (σ̂·√(τ/year)), with
+    // the print moved ±k_margin_lp_bps; ln(S/B) and √(τ/year) are shared with D*
     require!(a.vol.fresh(now, p.vol_max_staleness_s), ClaimsError::VolStale);
-    let sigma = pricing::sigma_eff(a.vol.var_bits, smile_e4)?;
-    let dir = BarrierDirection::from_u8(a.rung.direction).ok_or(ClaimsError::InvalidMode)?;
     let spot = pricing::price_to_fixed(m.price, m.exponent)?;
     let barrier = pricing::barrier_to_fixed(a.rung.barrier_e8)?;
-    let dstar = pricing::dstar(dir, spot, barrier, sigma, tau)?;
+    let (parts, keys, sigma_hat) = pricing::table_keys(spot, barrier, a.vol.var_bits, tau, t.k_margin_lp_bps)?;
+    // V2.16: the class from the frozen end and creation times
+    let class = airbag_rungs::logic::rung_class(a.rung.end_ts, a.rung.created_at);
+    let (path_mult_e4, smile_e4) =
+        airbag_rungs::logic::table_entry(t, a.rung.asset, class, a.rung.direction, tau, keys.k_lo_e4, keys.k_hi_e4)
+            .ok_or(ClaimsError::AssetNotEnabled)?;
+    let dir = BarrierDirection::from_u8(a.rung.direction).ok_or(ClaimsError::InvalidMode)?;
+    // V2.15: fail closed near where a larger smile lowers an up rung's D* (v̂·s² > 2k):
+    // refuse at v̂·s_max² ≥ k_lo, a safety factor of 2
+    require!(!pricing::up_smile_refused(dir, &parts, sigma_hat, smile_e4, keys.k_lo_e4)?, ClaimsError::SmileNotMonotone);
+    // the premium: the bracket's largest smile (V2.5)
+    let sigma = pricing::sigma_eff(a.vol.var_bits, smile_e4)?;
+    let dstar = pricing::dstar_parts(dir, &parts, sigma)?;
     pricing::check_sales_band(dstar, p.min_dstar_bps, p.max_dstar_bps)?;
 
-    // stale-pool guard: the pool must sit within max_dz (z units) of the anchor
+    // stale-pool guard: the pool must sit within max_dz (z units) of the anchor, whose
+    // smile is the continuous anchor grid at the print's own k (V2.12)
+    let s_anchor = airbag_rungs::logic::anchor_smile(t, a.rung.asset, class, a.rung.direction, tau, keys.k_e4)
+        .ok_or(ClaimsError::AssetNotEnabled)?;
+    let dstar_anchor = pricing::dstar_parts(dir, &parts, pricing::sigma_eff(a.vol.var_bits, s_anchor)?)?;
     let pool_z = pricing::pool_z(&read_market(&a.market)?)?;
     let max_dz = pricing::e4_to_fixed(t.max_dz_e4 as u64)?;
-    pricing::check_pool_band(pool_z, pricing::anchor_z(dstar)?, max_dz)?;
+    pricing::check_pool_band(pool_z, pricing::anchor_z(dstar_anchor)?, max_dz)?;
 
     Ok(Gate {
         dstar,

@@ -14,22 +14,42 @@ use airbag_math::pm_amm::MarketState;
 pub struct Books {
     pub locked_total: u64,
     pub locked_by_asset_dir: [u64; ASSET_DIRS],
+    pub locked_by_class: [u64; NUM_CLASSES],
     pub open_claims: u64,
 }
 
 impl Books {
     pub fn from_vault(v: &Vault) -> Self {
-        Books { locked_total: v.locked_total, locked_by_asset_dir: v.locked_by_asset_dir, open_claims: v.open_claims }
+        Books {
+            locked_total: v.locked_total,
+            locked_by_asset_dir: v.locked_by_asset_dir,
+            locked_by_class: v.locked_by_class,
+            open_claims: v.open_claims,
+        }
     }
 
     pub fn store(&self, v: &mut Vault) {
         v.locked_total = self.locked_total;
         v.locked_by_asset_dir = self.locked_by_asset_dir;
+        v.locked_by_class = self.locked_by_class;
         v.open_claims = self.open_claims;
     }
 
-    /// Lock `cover` for a new claim on a rung (asset-direction index `ad`).
-    pub fn lock(&mut self, rung_locked: &mut u64, ad: usize, cover: u64, reserve_balance: u64, pool_value: u64, p: &CapParams) -> GuardResult<()> {
+    fn class_index(class: u8) -> GuardResult<usize> {
+        let c = class as usize;
+        if c < NUM_CLASSES {
+            Ok(c)
+        } else {
+            Err(GuardError::ArithmeticRange)
+        }
+    }
+
+    /// Lock `cover` for a new claim on a rung (asset-direction index `ad`,
+    /// product class `class`). `own_pool_value` is the vault's share of the
+    /// pool's value ([`airbag_guard::pricing::own_pool_value`], P1-L3).
+    #[allow(clippy::too_many_arguments)]
+    pub fn lock(&mut self, rung_locked: &mut u64, ad: usize, class: u8, cover: u64, reserve_balance: u64, own_pool_value: u64, p: &CapParams) -> GuardResult<()> {
+        let c = Self::class_index(class)?;
         let t = caps::check_lock(
             &LockRequest {
                 cover,
@@ -37,25 +57,35 @@ impl Books {
                 locked_total: self.locked_total,
                 locked_rung: *rung_locked,
                 locked_asset_dir: self.locked_by_asset_dir[ad],
-                pool_value,
+                class,
+                locked_class: self.locked_by_class[c],
+                pool_value: own_pool_value,
             },
             p,
         )?;
         self.locked_total = t.locked_total;
         self.locked_by_asset_dir[ad] = t.locked_asset_dir;
+        self.locked_by_class[c] = t.locked_class;
         *rung_locked = t.locked_rung;
         self.open_claims = self.open_claims.checked_add(1).ok_or(GuardError::MathOverflow)?;
         Ok(())
     }
 
     /// Release `cover` (payout, expiry or sell-back).
-    pub fn release(&mut self, rung_locked: &mut u64, ad: usize, cover: u64, claims: u64) -> GuardResult<()> {
+    pub fn release(&mut self, rung_locked: &mut u64, ad: usize, class: u8, cover: u64, claims: u64) -> GuardResult<()> {
+        let c = Self::class_index(class)?;
         let t = caps::release(
-            &LockTotals { locked_total: self.locked_total, locked_rung: *rung_locked, locked_asset_dir: self.locked_by_asset_dir[ad] },
+            &LockTotals {
+                locked_total: self.locked_total,
+                locked_rung: *rung_locked,
+                locked_asset_dir: self.locked_by_asset_dir[ad],
+                locked_class: self.locked_by_class[c],
+            },
             cover,
         )?;
         self.locked_total = t.locked_total;
         self.locked_by_asset_dir[ad] = t.locked_asset_dir;
+        self.locked_by_class[c] = t.locked_class;
         *rung_locked = t.locked_rung;
         self.open_claims = self.open_claims.checked_sub(claims).ok_or(GuardError::MathOverflow)?;
         Ok(())
@@ -112,6 +142,9 @@ pub fn check_first_deposit(m: &MarketState, now: i64, market_authority: &[u8; 32
     Ok(())
 }
 
+/// Largest per-rung pool-value multiple a config may set (0 = off).
+pub const MAX_POOL_MULTIPLE: u64 = 100;
+
 /// Vault params sanity limits. `timelock_s` has the same compile-time 72 h
 /// floor as the rungs config (`airbag_rungs::state::MIN_TIMELOCK_S`, review O3;
 /// relaxed only by the `devnet` feature).
@@ -123,7 +156,9 @@ pub fn validate_params(p: &VaultParams) -> bool {
         && p.tier_caps[0] > 0
         && p.rung_cap_bps_of_reserve <= caps::BPS_DENOM
         && p.asset_dir_cap_bps <= caps::BPS_DENOM
-        && p.rung_cap_pool_multiple > 0
+        // 0 = the pool-value cap is off (capital model v2); otherwise a sane multiple
+        && p.rung_cap_pool_multiple <= MAX_POOL_MULTIPLE
+        && p.class_cap_bps.iter().all(|&c| c <= caps::BPS_DENOM)
         && p.drawdown_bps > 0
         && p.drawdown_window_s > 0
         && p.max_seed_per_rung >= pm_amm_cpi::limits::MIN_DEPOSIT
@@ -177,13 +212,15 @@ mod tests {
         let mut b = Books::default();
         let mut rung = 0u64;
         let ad = Vault::asset_dir_index(1, 0);
-        b.lock(&mut rung, ad, 100 * USD, 3_000 * USD, 1_000 * USD, &p).unwrap();
-        b.lock(&mut rung, ad, 50 * USD, 3_000 * USD, 1_000 * USD, &p).unwrap();
+        b.lock(&mut rung, ad, CLASS_LADDER, 100 * USD, 3_000 * USD, 1_000 * USD, &p).unwrap();
+        b.lock(&mut rung, ad, CLASS_LADDER, 50 * USD, 3_000 * USD, 1_000 * USD, &p).unwrap();
         assert_eq!((b.locked_total, rung, b.locked_by_asset_dir[ad], b.open_claims), (150 * USD, 150 * USD, 150 * USD, 2));
-        b.release(&mut rung, ad, 100 * USD, 1).unwrap();
-        b.release(&mut rung, ad, 50 * USD, 1).unwrap();
+        assert_eq!(b.locked_by_class, [0, 150 * USD]);
+        b.release(&mut rung, ad, CLASS_LADDER, 100 * USD, 1).unwrap();
+        b.release(&mut rung, ad, CLASS_LADDER, 50 * USD, 1).unwrap();
         assert_eq!(b, Books::default());
-        assert!(b.release(&mut rung, ad, 1, 1).is_err(), "double release is an error");
+        assert!(b.release(&mut rung, ad, CLASS_LADDER, 1, 1).is_err(), "double release is an error");
+        assert!(b.lock(&mut rung, ad, 2, 1, 3_000 * USD, 1_000 * USD, &p).is_err(), "no third class");
     }
 
     /// Randomized sequences of buys, payouts, expiries, team withdrawals and
@@ -197,12 +234,14 @@ mod tests {
             s ^= s << 17;
             s
         };
-        let p = CapParams::STARTER;
-        for _ in 0..50 {
+        for (round, p) in [CapParams::STARTER, CapParams::RECOVERABLE_FIRST].iter().cycle().take(50).enumerate() {
+            let p = *p;
             let mut reserve = 3_000 * USD;
             let mut b = Books::default();
             let mut rungs = [0u64; 6];
             let mut open: Vec<(usize, usize, u64)> = Vec::new();
+            let class_of = |r: usize| (r % 2) as u8;
+            let _ = round;
             for _ in 0..2_000 {
                 match rnd() % 6 {
                     0 | 1 => {
@@ -213,11 +252,16 @@ mod tests {
                         reserve += loading; // the loading lands before the lock
                         let pool = (rnd() % 400) * USD;
                         let before = b;
-                        match b.lock(&mut rungs[r], ad, cover, reserve, pool, &p) {
+                        match b.lock(&mut rungs[r], ad, class_of(r), cover, reserve, pool, &p) {
                             Ok(()) => {
                                 assert!(cover <= p.tier_cap);
-                                assert!(rungs[r] <= caps::bps_of(reserve, p.rung_cap_bps_of_reserve).min(pool * 5));
+                                assert!(rungs[r] <= caps::rung_cap(reserve, pool, &p));
+                                if p.rung_cap_pool_multiple > 0 {
+                                    assert!(rungs[r] <= pool * p.rung_cap_pool_multiple);
+                                }
                                 assert!(b.locked_by_asset_dir[ad] <= caps::bps_of(reserve, p.asset_dir_cap_bps));
+                                let c = class_of(r) as usize;
+                                assert!(b.locked_by_class[c] <= caps::bps_of(reserve, p.class_cap_bps[c]));
                                 open.push((r, ad, cover));
                             }
                             Err(_) => assert_eq!(b, before, "a failed lock changes nothing"),
@@ -226,13 +270,13 @@ mod tests {
                     2 if !open.is_empty() => {
                         // payout: the reserve pays exactly the cover
                         let (r, ad, cover) = open.swap_remove((rnd() as usize) % open.len());
-                        b.release(&mut rungs[r], ad, cover, 1).unwrap();
+                        b.release(&mut rungs[r], ad, class_of(r), cover, 1).unwrap();
                         reserve -= cover;
                     }
                     3 if !open.is_empty() => {
                         // expiry or sell-back: the lock is released, no USDC moves
                         let (r, ad, cover) = open.swap_remove((rnd() as usize) % open.len());
-                        b.release(&mut rungs[r], ad, cover, 1).unwrap();
+                        b.release(&mut rungs[r], ad, class_of(r), cover, 1).unwrap();
                     }
                     4 => {
                         // team withdrawal or a seed: free reserve only
@@ -245,6 +289,7 @@ mod tests {
                 }
                 caps::check_reserve_covers(reserve, b.locked_total).unwrap();
                 assert_eq!(b.locked_total, open.iter().map(|o| o.2).sum::<u64>());
+                assert_eq!(b.locked_by_class.iter().sum::<u64>(), b.locked_total, "every lock is in exactly one class");
                 assert_eq!(b.open_claims as usize, open.len());
             }
         }
@@ -295,6 +340,24 @@ mod tests {
         }
     }
 
+    /// Capital model v2 (research/montecarlo/FINDINGS_v2.md "Recommendation"):
+    /// the launch default is Recoverable-first.
+    #[test]
+    fn recoverable_first_is_the_v2_launch_setup() {
+        let k = anchor_lang::prelude::Pubkey::new_unique();
+        let p = VaultParams::recoverable_first(k, k, k, k);
+        assert!(validate_params(&p));
+        assert_eq!(p.max_seed_per_rung, 5_000 * USD, "pm-AMM depth bound (reported privately; see the seed cap)");
+        assert_eq!(p.rung_cap_pool_multiple, 0, "no 5 × pool-value cap");
+        assert_eq!(p.class_cap_bps, [3_000, 7_000], "cover <= 30 %, ladder <= 70 %");
+        assert_eq!((p.tier_caps, p.tier), ([100 * USD, 250 * USD, 500 * USD], 0));
+        assert_eq!(p.caps(), CapParams { tier_cap: 100 * USD, ..CapParams::RECOVERABLE_FIRST });
+        // the PLAN Starter the VM suites boot with is still valid
+        let s = VaultParams::starter(k, k, k, k);
+        assert!(validate_params(&s));
+        assert_eq!((s.rung_cap_pool_multiple, s.class_cap_bps), (5, [10_000, 10_000]));
+    }
+
     /// O10: the 4σ breaker accepts exactly one pair per later grid point.
     #[test]
     fn breaker_pair_is_fixed_on_the_grid() {
@@ -320,6 +383,11 @@ mod tests {
         let mut bad = p;
         bad.asset_dir_cap_bps = 10_001;
         assert!(!validate_params(&bad));
+        let mut bad = p;
+        bad.class_cap_bps[1] = 10_001;
+        assert!(!validate_params(&bad));
+        assert!(validate_params(&VaultParams { rung_cap_pool_multiple: 0, ..p }), "0 = the pool-value cap is off");
+        assert!(!validate_params(&VaultParams { rung_cap_pool_multiple: MAX_POOL_MULTIPLE + 1, ..p }));
         assert!(sigma_breach(airbag_math::I80F48::from_num(4.01), 400));
         assert!(!sigma_breach(airbag_math::I80F48::from_num(4), 400));
     }
@@ -329,8 +397,10 @@ mod tests {
     #[test]
     fn documented_account_sizes() {
         use anchor_lang::Space;
-        assert_eq!(8 + Vault::INIT_SPACE, 910);
-        assert_eq!(8 + RungInventory::INIT_SPACE, 112);
+        // + class caps in params and pending (2 × 16) and the class books (16)
+        assert_eq!(8 + Vault::INIT_SPACE, 958);
+        // + the vault's LP shares (16), P1-L3
+        assert_eq!(8 + RungInventory::INIT_SPACE, 128);
     }
 
     #[test]

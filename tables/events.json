@@ -1,0 +1,29 @@
+{
+  "$comment": "Scheduled prints written into TablesParams.events (max 8). Each gets the event add-on e (bps of cover) to_tables.py computes from the calibration's event sigma multiplier (x1.7 over the 2 h around the print), and the program locks sales within PolicyParams.event_lock_s (300 s) of it. Times are UTC. The calibration's list (research/calibration/airbag_calib/events.py) ends with CPI 2026-11-10; these two fall inside the launch period. Both were checked against the official calendars on 2026-11-25 (FOMC 8-9 Dec 2026, statement 2:00 p.m. ET = 19:00 UTC; November CPI 10 Dec 2026 8:30 a.m. ET = 13:30 UTC). Both agencies call their schedules tentative: re-check before staging a table that carries them (docs/TABLES.md 'Events').",
+  "events": [
+    {
+      "kind": "FOMC",
+      "utc": "2026-12-09T19:00:00Z",
+      "assets": [
+        "BTC",
+        "SOL",
+        "ETH"
+      ],
+      "source": "federalreserve.gov/monetarypolicy/fomccalendars.htm: 2026 meeting 8-9 December, statement 2:00 p.m. EST",
+      "verified": true,
+      "verified_on": "2026-11-25"
+    },
+    {
+      "kind": "CPI",
+      "utc": "2026-12-10T13:30:00Z",
+      "assets": [
+        "BTC",
+        "SOL",
+        "ETH"
+      ],
+      "source": "bls.gov/schedule/news_release/cpi.htm: November 2026 CPI, 8:30 a.m. EST",
+      "verified": true,
+      "verified_on": "2026-11-25"
+    }
+  ]
+}

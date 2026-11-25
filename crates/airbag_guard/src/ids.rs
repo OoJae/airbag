@@ -2,10 +2,10 @@
 //!
 //! Every external value here was read from mainnet or from pinned source code
 //! by the P0 spikes; the source is cited next to each group. The three Airbag
-//! program ids are PLACEHOLDERS (valid base58 with no known keypair) until real
-//! deploy keypairs exist; `anchor keys sync` must update them together with
-//! `Anchor.toml` and each `declare_id!` (a unit test in each program checks
-//! that `crate::ID` equals the constant here).
+//! program ids are the real program ids (2026-11-25; keypairs in the git-ignored
+//! `keys/programs/`, not yet deployed). They must change together with
+//! `Anchor.toml`, each `declare_id!` and `airbag_vault::constants::CLAIMS_PROGRAM_ID`
+//! (a unit test in each program checks that `crate::ID` equals the constant here).
 //!
 //! Keys are decoded from base58 at compile time by [`b58`]; an invalid string
 //! or one that does not encode exactly 32 bytes fails the build.
@@ -87,11 +87,11 @@ const fn nibble(c: u8) -> u8 {
 }
 
 // ---------------------------------------------------------------------------
-// Airbag programs (PLACEHOLDERS, see module docs)
+// Airbag programs (real ids, see module docs)
 // ---------------------------------------------------------------------------
-pub const AIRBAG_RUNGS_ID_STR: &str = "AirbagRungs11111111111111111111111111111111";
-pub const AIRBAG_VAULT_ID_STR: &str = "AirbagVau1t11111111111111111111111111111111";
-pub const AIRBAG_CLAIMS_ID_STR: &str = "AirbagC1aims1111111111111111111111111111111";
+pub const AIRBAG_RUNGS_ID_STR: &str = "AirRsqwKxr5Ggo48HH5YukQAQLE6EvvSQk7SbqH6toN2";
+pub const AIRBAG_VAULT_ID_STR: &str = "AirVE1A5tkzCBy4RqznqPXvVQW47um1w79mMRFXhqsB6";
+pub const AIRBAG_CLAIMS_ID_STR: &str = "AirC5y2kifutGfwgeuz9i1G7unUDG1EvNZ4NLT3dbBxe";
 pub const AIRBAG_RUNGS_ID: Key = b58(AIRBAG_RUNGS_ID_STR);
 pub const AIRBAG_VAULT_ID: Key = b58(AIRBAG_VAULT_ID_STR);
 pub const AIRBAG_CLAIMS_ID: Key = b58(AIRBAG_CLAIMS_ID_STR);
@@ -106,6 +106,9 @@ pub mod seeds {
     pub const PENDING_CONFIG: &[u8] = b"pending_config";
     /// airbag_rungs: the pin-only re-allowlist queue (24 h, review O2).
     pub const PENDING_REPIN: &[u8] = b"pending_repin";
+    /// airbag_rungs: the staging buffer of a config or tables write too large
+    /// for one packet (`["stage", kind]`, review P1-H1).
+    pub const STAGE: &[u8] = b"stage";
     pub const RUNG: &[u8] = b"rung";
     pub const FIXING: &[u8] = b"fixing";
     pub const VOL: &[u8] = b"vol";
@@ -287,7 +290,7 @@ mod tests {
     }
 
     #[test]
-    fn placeholder_program_ids_are_distinct() {
+    fn program_ids_are_distinct() {
         assert_ne!(AIRBAG_RUNGS_ID, AIRBAG_VAULT_ID);
         assert_ne!(AIRBAG_VAULT_ID, AIRBAG_CLAIMS_ID);
         assert_ne!(AIRBAG_RUNGS_ID, AIRBAG_CLAIMS_ID);

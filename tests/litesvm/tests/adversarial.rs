@@ -78,7 +78,8 @@ fn squatted_market_id_and_create_without_seed() {
     w.env.send("create_rung alone (no seed_rung after it)", &[i], &f, &[]).expect(g(GuardCode::MissingCompanionInstruction));
     // seed_rung for a rung created in an earlier second cannot exist: create needs it in-tx.
     // A second seed of an already seeded rung fails (inventory exists).
-    let i = w.ix().seed_rung(&r2, 1_000 * USD);
+    let pu = w.env.inject_print("adv/reseed", Print::new(FEED_BTC, 6_290_000_000_000, now - 1));
+    let i = w.ix().seed_rung(&r2, 1_000 * USD, &pu, &REC_PRO);
     let kpr = w.actors.keeper.insecure_clone();
     // System Program `Custom(0)` = AccountAlreadyInUse on the inventory PDA (docs/REVIEW-p1.md V2)
     w.env.send("seed_rung again (re-seed)", &[i], &kpr, &[]).expect_code(0);
@@ -337,7 +338,7 @@ fn pm_amm_program_data_slot_mismatch() {
     let spot = w.spot_matching_pool(r, w.env.now());
     let (i, _) = buy_ix(w, r, &b, spot, 100 * USD, "pin2");
     w.env.send_v0("buy_claim while the vault is pm-AMM-halted", &[i], &b, &[], std::slice::from_ref(alt)).expect(va(VaultError::SalesHalted));
-    // O9: apply_params while the pin is stale keeps the halt
+    // O9: apply_params while the pin is stale keeps the halt, and consumes the queue
     let admin = w.actors.admin.insecure_clone();
     let vp = v.params;
     let i = w.ix().queue_params(vp);
@@ -347,13 +348,16 @@ fn pm_amm_program_data_slot_mismatch() {
     let i = w.ix().apply_params();
     w.env.send("apply_params with a stale pm-AMM pin (halt kept, O9)", &[i], &c, &[]).expect_ok();
     assert!(w.read::<airbag_vault::Vault>(&w.k.vault).pm_amm_halted);
+    // P1-L2: clearing no longer needs a second 72 h params queue. Anyone clears
+    // the halt as soon as the live build matches the pin, and not before.
+    let i = w.ix().clear_pm_amm_halt();
+    w.env.send("clear_pm_amm_halt with a stale pin (refused)", &[i], &c, &[]).expect(g(GuardCode::ProgramUpgraded));
     w.env.set_program_data(&PM_AMM, airbag_guard::ids::PM_AMM_DEPLOY_SLOT, None);
-    let i = w.ix().queue_params(vp);
-    w.env.send("queue_params", &[i], &admin, &[]).expect_ok();
-    w.env.set_time(w.env.now() + 72 * 3_600 + 1);
-    let i = w.ix().apply_params();
-    w.env.send("apply_params with the pinned build (halt cleared)", &[i], &c, &[]).expect_ok();
+    let i = w.ix().clear_pm_amm_halt();
+    w.env.send("clear_pm_amm_halt with the pinned build (anyone, no queue)", &[i], &c, &[]).expect_ok();
     assert!(!w.read::<airbag_vault::Vault>(&w.k.vault).pm_amm_halted);
+    let i = w.ix().clear_pm_amm_halt();
+    w.env.send("clear_pm_amm_halt when not halted (refused)", &[i], &c, &[]).expect(va(VaultError::NotHalted));
     w.vol_catch_up(BTC, FEED_BTC, 6_291_000_000_000, (w.env.now() + 60) / 60 * 60).expect_ok();
     w.buy(l, r, &b, 100 * USD, true, Some(alt), "accrue + buy_claim after the halt is cleared").expect_ok();
     report::write(&w.env, "adv_pm_amm_pin");
@@ -404,8 +408,9 @@ fn forged_partial_and_misowned_prints_are_refused() {
     try_prove(w, "prove_touch with a print one unit above B", &p, &REC_PRO, g(GuardCode::NotThroughBarrier));
     let p = w.env.inject_print("wide", Print { conf_bps: 26, ..Print::new(FEED_BTC, B - 1, now - 1) });
     try_prove(w, "prove_touch rule (a) with conf 26 bps", &p, &REC_PRO, g(GuardCode::ConfTooWide));
-    let p = w.env.inject_print("future", Print::new(FEED_BTC, B - 1, now + 31));
-    try_prove(w, "prove_touch with a print 31 s in the future", &p, &REC_PRO, g(GuardCode::FuturePrint));
+    // P1-L6: the accepted clock skew is 10 s (strictly below the 30 s arm delay)
+    let p = w.env.inject_print("future", Print::new(FEED_BTC, B - 1, now + 11));
+    try_prove(w, "prove_touch with a print 11 s in the future", &p, &REC_PRO, g(GuardCode::FuturePrint));
     // R1: a redeployed Wormhole receiver behind an unchanged receiver
     w.env.set_program_data(&WH_PRO, SLOT0 - 9, None);
     let p = w.env.inject_print("wh-redeployed", Print::new(FEED_BTC, B - 1, now - 1));
@@ -482,8 +487,15 @@ fn durable_nonce_admin_transactions_are_rejected() {
     w.env.svm.expire_blockhash();
     let params = airbag_rungs::logic::default_config_params(admin.pubkey(), guardian.pubkey(), w.actors.factory.pubkey());
     let adv = solana_system_interface::instruction::advance_nonce_account(&nonce, &admin.pubkey());
-    let i = w.ix().propose_config(&admin.pubkey(), params);
+    // the stage itself is written without a nonce; the proposal behind one is refused
+    let bytes = borsh_bytes(&params);
+    w.stage(&admin, airbag_rungs::STAGE_KIND_CONFIG, &bytes);
+    let i = w.ix().propose_config(&admin.pubkey(), airbag_rungs::logic::stage_hash(&bytes));
     w.env.send_with_blockhash("propose_config behind AdvanceNonceAccount", &[adv.clone(), i], &admin, &[], value).expect(g(GuardCode::DurableNonceRejected));
+    let value = nonce_value(w, &nonce);
+    let i = w.ix().stage_write(&admin.pubkey(), airbag_rungs::STAGE_KIND_CONFIG, 0, &bytes[..64]);
+    w.env.send_with_blockhash("stage_write behind AdvanceNonceAccount", &[adv.clone(), i], &admin, &[], value).expect(g(GuardCode::DurableNonceRejected));
+    let value = nonce_value(w, &nonce);
     let i = w.ix().init_vol(2, 6_000);
     w.env.send_with_blockhash("init_vol behind AdvanceNonceAccount", &[adv.clone(), i], &admin, &[], value).expect(g(GuardCode::DurableNonceRejected));
     let i = w.ix().queue_params(w.read::<airbag_vault::Vault>(&w.k.vault).params);
@@ -505,20 +517,17 @@ fn durable_nonce_admin_transactions_are_rejected() {
     let mut p0 = params;
     p0.timelock_s = 0;
     p0.repin_delay_s = 0;
-    let i = w.ix().propose_config(&admin.pubkey(), p0);
-    w.env.send("propose_config with timelock 0 (mainnet build)", &[i], &admin, &[]).expect(rg(RungsError::InvalidParams));
+    w.stage_and_propose_config(&p0).expect(rg(RungsError::InvalidParams));
     let mut p1 = params;
     p1.timelock_s = 72 * 3_600 - 1;
     p1.repin_delay_s = 24 * 3_600;
-    let i = w.ix().propose_config(&admin.pubkey(), p1);
-    w.env.send("propose_config with timelock 72 h - 1 s", &[i], &admin, &[]).expect(rg(RungsError::InvalidParams));
+    w.stage_and_propose_config(&p1).expect(rg(RungsError::InvalidParams));
     let mut vp = w.read::<airbag_vault::Vault>(&w.k.vault).params;
     vp.timelock_s = 0;
     let i = w.ix().queue_params(vp);
     w.env.send("vault queue_params with timelock 0", &[i], &admin, &[]).expect(va(VaultError::InvalidParams));
     // a valid proposal (the only admin path to a config change), then apply after 72 h
-    let i = w.ix().propose_config(&admin.pubkey(), params);
-    w.env.send("propose_config (valid, 72 h timelock)", &[i], &admin, &[]).expect_ok();
+    w.stage_and_propose_config(&params).expect_ok();
     let c = w.actors.cranker.insecure_clone();
     let i = w.ix().apply_config();
     w.env.send("apply_config before the ETA", &[i], &c, &[]).expect(g(GuardCode::TimelockNotElapsed));

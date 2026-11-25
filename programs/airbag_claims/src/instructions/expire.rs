@@ -86,7 +86,8 @@ pub fn handle_expire_batch<'info>(ctx: Context<'info, ExpireBatch<'info>>) -> Re
     // O4: only outage time accrued since this rung was created extends it
     let extension = ctx.accounts.rung.proof_extension(cfg);
     require!(
-        expiry_due(now, ctx.accounts.rung.end_ts, cfg.params.policy.proof_grace_s, extension, cfg.outage_active()),
+        // P1-L1: the rung's frozen grace, not the live config
+        expiry_due(now, ctx.accounts.rung.end_ts, ctx.accounts.rung.terms.proof_grace_s, extension, cfg.outage_active()),
         ClaimsError::ExpiryNotDue
     );
     require!(one_stack_pinned(ctx.accounts), ClaimsError::NoPinnedOracleStack);

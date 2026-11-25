@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Airbag</title>
+  <rect width="512" height="512" fill="#15171b"/>
+  <g transform="translate(76 76) scale(0.703)">
+    <path d="M64 344H448" stroke="#f2a900" stroke-width="30" stroke-dasharray="50 34"/>
+    <path d="M72 136L144 184L200 152L264 240L304 216L346 344" fill="none" stroke="#fbfaf6" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="346" cy="344" r="42" fill="#f2a900" stroke="#15171b" stroke-width="18"/>
+  </g>
+</svg>

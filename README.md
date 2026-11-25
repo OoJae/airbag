@@ -32,6 +32,7 @@ The market never closes, and neither do liquidations. Options and prediction mar
 | `spikes/` | P0 feasibility spikes: pm-AMM, oracles, Phoenix | in progress |
 | `research/calibration/`, `research/montecarlo/` | Touch-rate calibration from historical data; vault Monte Carlo launch gate | in progress / planned |
 | `idls/` | Third-party IDLs (pm-AMM) | in progress |
+| [`docs/DEVNET.md`](docs/DEVNET.md), `scripts/devnet/` | The devnet runbook: costs, build, deploy by hand, pins, test collateral (dUSDC), bootstrap, keepers, indexer, app, faucet, teardown; `airbag devnet …` | ready, not deployed |
 | `docs/compliance/` | Geofence policy, terms, risk disclosure, non-claims, legal-memo brief. **Drafts; require legal review.** | draft |
 | Outreach drafts (private correspondence, not published) | Questions for the organizers, Spark/PREDICT, Ellipsis, Pyth and Chainlink. **Not sent.** | draft |
 | [`JUDGES.md`](JUDGES.md) · [`THREAT_MODEL.md`](THREAT_MODEL.md) · [`BUILD_LOG.md`](BUILD_LOG.md) | 10-minute review path · threats and mitigations · dated work log | skeleton / skeleton / live |

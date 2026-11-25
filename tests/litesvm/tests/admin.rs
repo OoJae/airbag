@@ -24,11 +24,17 @@ fn initialisation_cannot_be_front_run() {
     let ix = Ix::new(&k, &actors);
     let attacker = kp("init-attacker");
     env.fund(&attacker.pubkey(), 10_000_000_000);
-    // the attacker's own params, signed by the attacker, not the upgrade authority
+    // the attacker's own params, signed by the attacker, not the upgrade authority:
+    // before initialisation only the upgrade authority may write the config stage
+    // (review P1-H1), and initialize_config itself checks the upgrade authority
     let params = airbag_rungs::logic::default_config_params(attacker.pubkey(), attacker.pubkey(), attacker.pubkey());
-    let mut i = ix.initialize_config(params);
+    let bytes = borsh_bytes(&params);
+    let i = ix.stage_write(&attacker.pubkey(), airbag_rungs::STAGE_KIND_CONFIG, 0, &bytes[..airbag_rungs::STAGE_CHUNK_MAX]);
+    env.send("stage_write (config) by a non-upgrade-authority", &[i], &attacker, &[]).expect(rungs_err(RungsError::StageNotAuthorized));
+    // with no stage at all, Anchor refuses the missing stage account (3012)
+    let mut i = ix.initialize_config(airbag_rungs::logic::stage_hash(&bytes));
     i.accounts[0].pubkey = attacker.pubkey();
-    env.send("initialize_config by a non-upgrade-authority", &[i], &attacker, &[]).expect(rungs_err(RungsError::InvalidParams));
+    env.send("initialize_config by a non-upgrade-authority, no stage", &[i], &attacker, &[]).expect_code(3012);
     let vp = airbag_vault::VaultParams::starter(attacker.pubkey(), attacker.pubkey(), attacker.pubkey(), k.treasury_usdc);
     let mut i = ix.initialize_vault(vp);
     i.accounts[0].pubkey = attacker.pubkey();
@@ -36,9 +42,28 @@ fn initialisation_cannot_be_front_run() {
     // a sub-72 h timelock is refused even from the deployer (mainnet build)
     let deployer = actors.deployer.insecure_clone();
     env.fund(&deployer.pubkey(), 10_000_000_000);
+    // no tables stage before the config exists (its writer is the admin)
+    let t = borsh_bytes(&suite_tables());
+    let i = ix.stage_write(&deployer.pubkey(), airbag_rungs::STAGE_KIND_TABLES, 0, &t[..100]);
+    env.send("stage_write (tables) before initialisation", &[i], &deployer, &[]).expect(rungs_err(RungsError::StageInvalid));
     let mut p = airbag_rungs::logic::default_config_params(actors.admin.pubkey(), actors.guardian.pubkey(), actors.factory.pubkey());
     p.timelock_s = 3_600;
-    env.send("initialize_config with a 1 h timelock", &[ix.initialize_config(p)], &deployer, &[]).expect(rungs_err(RungsError::InvalidParams));
+    let bytes = borsh_bytes(&p);
+    let chunks = ix.stage_chunks(&deployer.pubkey(), airbag_rungs::STAGE_KIND_CONFIG, &bytes);
+    // half a stage: the hash of the full object does not match
+    env.send("stage_write (config chunk 0, deployer)", &chunks[..1], &deployer, &[]).expect_ok();
+    env.send("initialize_config from an incomplete stage", &[ix.initialize_config(airbag_rungs::logic::stage_hash(&bytes))], &deployer, &[])
+        .expect(rungs_err(RungsError::StageHashMismatch));
+    for (n, c) in chunks.iter().enumerate().skip(1) {
+        env.send(&format!("stage_write (config chunk {n}, deployer)"), std::slice::from_ref(c), &deployer, &[]).expect_ok();
+    }
+    env.send("initialize_config naming another hash", &[ix.initialize_config([7; 32])], &deployer, &[]).expect(rungs_err(RungsError::StageHashMismatch));
+    // the deployer's complete stage cannot be consumed by anyone else
+    let mut i = ix.initialize_config(airbag_rungs::logic::stage_hash(&bytes));
+    i.accounts[0].pubkey = attacker.pubkey();
+    env.send("initialize_config by a non-upgrade-authority from the deployer's stage", &[i], &attacker, &[]).expect(rungs_err(RungsError::InvalidParams));
+    env.send("initialize_config with a 1 h timelock", &[ix.initialize_config(airbag_rungs::logic::stage_hash(&bytes))], &deployer, &[])
+        .expect(rungs_err(RungsError::InvalidParams));
     report::write(&env, "admin_init");
 }
 
@@ -50,8 +75,7 @@ fn cancel_paths_withdrawals_and_vault_entry_points() {
     let c = w.actors.cranker.insecure_clone();
     // config queue: propose, cancel, apply refused
     let params = airbag_rungs::logic::default_config_params(admin.pubkey(), guardian.pubkey(), w.actors.factory.pubkey());
-    let i = w.ix().propose_config(&admin.pubkey(), params);
-    w.env.send("propose_config", &[i], &admin, &[]).expect_ok();
+    w.stage_and_propose_config(&params).expect_ok();
     let i = Instruction {
         program_id: RUNGS_ID,
         accounts: airbag_rungs::accounts::CancelConfig { admin: admin.pubkey(), config: w.k.config, pending: w.k.pending_config, instructions: SYSVAR_INSTRUCTIONS }.to_account_metas(None),
@@ -62,8 +86,7 @@ fn cancel_paths_withdrawals_and_vault_entry_points() {
     let i = w.ix().apply_config();
     w.env.send("apply_config after a cancel", &[i], &c, &[]).expect(guard_err(GuardCode::TimelockNotElapsed));
     // tables queue: stage v2, cancel, activation refused
-    let i = w.ix().update_tables(2, suite_tables());
-    w.env.send("update_tables (v2)", &[i], &admin, &[]).expect_ok();
+    w.stage_tables_and_update(2, &suite_tables()).expect_ok();
     let i = Instruction {
         program_id: RUNGS_ID,
         accounts: airbag_rungs::accounts::CancelTables { admin: admin.pubkey(), config: w.k.config, tables: Keys::tables(2), instructions: SYSVAR_INSTRUCTIONS }.to_account_metas(None),

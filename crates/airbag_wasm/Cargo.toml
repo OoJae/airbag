@@ -1,0 +1,33 @@
+[package]
+name = "airbag_wasm"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "WebAssembly build of Airbag's bit-exact quote engine (airbag_math + the airbag_guard pricing gates) behind raw extern \"C\" exports over byte buffers. No wasm-bindgen: the TS wrapper is clients/ts/src/wasm."
+
+# Build (from the repo root; target installed with the host toolchain):
+#   cargo build -p airbag_wasm --release --target wasm32-unknown-unknown
+# The SDK copies target/wasm32-unknown-unknown/release/airbag_wasm.wasm to
+# clients/ts/wasm/ (clients/ts/scripts/build-wasm.mjs).
+
+[lib]
+# cdylib: the .wasm module; rlib: host tests call the same safe `dispatch`.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+airbag_math = { workspace = true }
+# Plain-Rust checks over byte slices and integers (no Anchor): the on-chain D*
+# gate, z-band, pool value, `buy_cost` and the EWMA helpers, exactly as the
+# programs run them. A path dependency, not `workspace = true`: the workspace
+# entry keeps airbag_guard's default `onchain` feature (anchor-lang), and a
+# member cannot turn a default feature off through it.
+airbag_guard = { path = "../airbag_guard", default-features = false }
+
+[dev-dependencies]
+serde_json = "1"
+hex = "0.4"
+# The Anchor-side error numbering (GuardCode = 7000 + index) the ABI mirrors
+# (host tests only; the .wasm never links Anchor).
+airbag_guard = { path = "../airbag_guard" }

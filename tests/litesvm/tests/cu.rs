@@ -13,18 +13,23 @@ use airbag_litesvm::pyth::*;
 use airbag_litesvm::report;
 use airbag_litesvm::world::*;
 use airbag_math::pm_amm::{self, Direction};
+use airbag_math::I80F48;
 use solana_address::Address;
 use solana_keypair::Keypair;
 use solana_signer::Signer;
 
 const B: i64 = 6_200_000_000_000;
-const BATCHES: [usize; 14] = [1, 2, 5, 8, 9, 10, 11, 12, 13, 14, 16, 20, 22, 23];
+/// Batch sizes measured. Before the heap fix the 13th payout ran out of the
+/// 32 KB heap; now every batch the 64-account lock limit admits (20 claims
+/// with distinct owners) pays in full, and 21 is refused before execution.
+const BATCHES: [usize; 13] = [1, 2, 5, 8, 10, 12, 13, 14, 16, 18, 19, 20, 21];
+const MAX_LOCKED: usize = 20;
 
 #[test]
 fn prove_touch_batch_limits() {
     let mut live = Live::new("cu/batch", B, P_BTC + 1_800);
     let (w, r, alt, l) = (&mut live.w, &live.r, &live.alt, &mut live.l);
-    let n = 26;
+    let n = 40;
     let buyers: Vec<Keypair> = (0..n).map(|i| w.buyer(&format!("batch{i}"), 1_000 * USD)).collect();
     w.ledger_adopt(l);
     for (i, b) in buyers.iter().enumerate() {
@@ -64,24 +69,52 @@ fn prove_touch_batch_limits() {
                 println!("      | {line}");
             }
         }
+        if k <= MAX_LOCKED {
+            assert!(rep.ok && paid as usize == k, "batch {k}: every claim paid (heap no longer binds): {:?}", rep.error);
+            assert!(rep.total_keys() <= 64);
+        } else {
+            assert_eq!(rep.error.as_deref(), Some("TooManyAccountLocks"), "batch {k}: the lock limit binds first");
+        }
         rows.push(rep);
     }
-    // per-claim marginal cost from the successful runs
-    let ok: Vec<&TxReport> = rows.iter().filter(|r| r.ok).collect();
-    let (a, b) = (ok.first().unwrap(), ok.last().unwrap());
-    let ka = BATCHES[rows.iter().position(|r| r.label == a.label).unwrap()];
-    let kb = BATCHES[rows.iter().position(|r| r.label == b.label).unwrap()];
-    println!("marginal CU per paid claim: {:.0}", (b.tx_cu - a.tx_cu) as f64 / (kb - ka) as f64);
+    // MAX_PROVE_BATCH: duplicates add no account locks, so a 33-pair batch can
+    // be sent; the program refuses it (32 pairs, all but 16 duplicates, pass)
+    for (pairs, ok) in [(32usize, true), (33, false)] {
+        let mut f = w.fork();
+        let mut lf = Ledger { usdc: l.usdc.clone(), claims: l.claims.iter().map(|c| ClaimRec { owner: c.owner.insecure_clone(), ..*c_ref(c) }).collect(), ..Ledger::default() };
+        let batch: Vec<usize> = (0..pairs).map(|i| i % 16).collect();
+        let addrs: Vec<Address> = (0..16).flat_map(|i| [lf.claims[i].addr, ata(&lf.claims[i].owner.pubkey(), &USDC)]).collect();
+        let balt = f.env.create_alt(&format!("dup{pairs}"), &addrs);
+        let label = format!("prove_touch rule (a), {pairs} pairs (16 distinct claims, duplicates)");
+        if ok {
+            let (rep, paid) = f.prove(&mut lf, r, TouchRule::Single, (&touch, &REC_PRO), None, None, &batch, &[alt.clone(), balt], now - 1, &label);
+            rep.expect_ok();
+            assert_eq!(paid, 16, "duplicates are skipped, never paid twice");
+            rows.push(rep);
+        } else {
+            let pairs_v: Vec<(Address, Address)> = batch.iter().map(|&i| (lf.claims[i].addr, ata(&lf.claims[i].owner.pubkey(), &USDC))).collect();
+            let prover = f.actors.prover.insecure_clone();
+            let i = f.ix().prove_touch(r, TABLES_V, &prover.pubkey(), 0, (&touch, &REC_PRO), None, None, &pairs_v);
+            let rep = f.env.send_v0(&label, &[i], &prover, &[], &[alt.clone(), balt]);
+            rep.expect(claims_err(airbag_claims::errors::ClaimsError::BatchTooLarge));
+            rows.push(rep);
+        }
+    }
+    // per-claim marginal cost from the successful batch runs (1 and 20 claims)
+    let (a, b) = (&rows[0], &rows[BATCHES.iter().position(|&k| k == MAX_LOCKED).unwrap()]);
+    println!("marginal CU per paid claim: {:.0}", (b.tx_cu - a.tx_cu) as f64 / (MAX_LOCKED - 1) as f64);
     // expire_batch scaling (one transfer + one release per batch)
     let rung: airbag_rungs::Rung = w.read(&r.rung);
-    for k in [10usize, 20, 26] {
+    for k in [10usize, 20, 26, 40] {
         let mut f = w.fork();
         f.env.set_time(rung.end_ts + 3_601);
         let addrs: Vec<Address> = l.claims[..k].iter().map(|c| c.addr).collect();
         let i = f.ix().expire_batch(r, &f.actors.cranker.pubkey(), &addrs);
         let c = f.actors.cranker.insecure_clone();
-        let rep = f.env.send_v0(&format!("expire_batch, {k} claims"), &[i], &c, &[], std::slice::from_ref(alt));
-        println!("expire {k:>2}: ok={} CU={} keys={}+{} err={:?}", rep.ok, rep.tx_cu, rep.static_keys, rep.alt_keys, rep.error);
+        let eal = f.env.create_alt(&format!("expire{k}"), &addrs);
+        let rep = f.env.send_v0(&format!("expire_batch, {k} claims"), &[i], &c, &[], &[alt.clone(), eal]);
+        println!("expire {k:>2}: ok={} CU={} keys={}+{} {} B err={:?}", rep.ok, rep.tx_cu, rep.static_keys, rep.alt_keys, rep.size, rep.error);
+        rep.expect_ok();
         rows.push(rep);
     }
     let mut all = w.env.reports.clone();
@@ -114,7 +147,10 @@ fn create_and_seed_across_seed_prices() {
     let r = RungKeys::new(BTC, DOWN, B + 500_000_000, P_BTC + 86_400, market_id("cu/seed/longname"));
     let name = "X".repeat(64);
     let i1 = w.ix().create_rung(&r, 500, &name);
-    let i2 = w.ix().seed_rung(&r, 1_000 * USD);
+    let now = w.env.now();
+    let spot = w.spot_for_dstar(&r, now, 0.05);
+    let pu = w.env.inject_print("cu/seed/longname", Print::new(FEED_BTC, spot, now - 1));
+    let i2 = w.ix().seed_rung(&r, 1_000 * USD, &pu, &REC_PRO);
     let mut price = vec![3u8];
     price.extend_from_slice(&1_000u64.to_le_bytes());
     let fee = solana_instruction::Instruction { program_id: COMPUTE_BUDGET, accounts: vec![], data: price };
@@ -200,6 +236,83 @@ fn buy_sell_and_reanchor_variants() {
     let rep = w.env.send("reanchor YesToNo (30 s pending accrual)", &[i], &kpr, &[]);
     println!("pending-accrual reanchor: ok={} CU={} {:?}", rep.ok, rep.tx_cu, rep.error);
     report::write(&w.env, "cu_variants");
+}
+
+/// The re-anchoring case the SDK's `CU.reanchor` is sized on (docs/CU_TABLE.md §1): a rung
+/// whose oracle anchor jumped far above the pool (the spot fell 1 % through the barrier),
+/// stepped toward it by fee-free NO→YES swaps of the vault's inventory with pending accrual
+/// (30 s, 5 min, 20 min, 1 h; the sampler caught up across the long gaps), each a partial
+/// move that stays below the anchor.
+fn crashed_rung(label: &str, end_ts: i64, gaps: &[i64], report_name: &str) -> u64 {
+    let mut live = Live::new(&format!("cu/crash/{label}"), B, end_ts);
+    let (w, r, alt, l) = (&mut live.w, &live.r, &live.alt, &mut live.l);
+    let b = w.buyer("crash", 20_000 * USD);
+    w.ledger_adopt(l);
+    for n in 0..3 {
+        w.buy(l, r, &b, 100 * USD, false, Some(alt), &format!("buy_claim $100 (#{n})")).expect_ok();
+    }
+    w.env.set_time(w.env.now() + 60);
+    let kpr = w.actors.keeper.insecure_clone();
+    let i = w.ix().claim_residuals(r);
+    w.env.send("claim_residuals (keeper)", &[i], &kpr, &[]).expect_ok();
+    let spot = B - B / 100;
+    let mut worst = 0u64;
+    for &gap in gaps {
+        if gap >= 1_200 {
+            // keep the EWMA fresh across the gap: one catch-up print at the crashed spot
+            let g = (w.env.now() + gap) / 60 * 60;
+            w.vol_catch_up(BTC, FEED_BTC, spot, g).expect_ok();
+        } else {
+            w.env.set_time(w.env.now() + gap);
+        }
+        let now = w.env.now();
+        let pu = w.env.inject_print(&format!("crash/{gap}"), Print::new(FEED_BTC, spot, now - 1));
+        let z_anchor = pricing::anchor_z(w.gate(r, spot, now).dstar).unwrap();
+        let mut m = w.market(r);
+        pm_amm::accrue(&mut m, now).unwrap();
+        let z0 = pricing::pool_z(&m).unwrap();
+        // toward the anchor with the vault's inventory on that side: NO→YES below it, YES→NO above
+        let up = z_anchor > z0;
+        let (dir, code, inv) = if up { (Direction::NoToYes, 5u8, w.env.token_balance(&r.vault_no)) } else { (Direction::YesToNo, 4u8, w.env.token_balance(&r.vault_yes)) };
+        // the largest step that stays on this side of the anchor (a keeper's biggest legal partial move)
+        let z_after = |amount: u64| {
+            let mut m = m.clone();
+            pm_amm::swap(&mut m, now, dir, amount, 0, Some(&w.guards(r))).ok().map(|_| pricing::pool_z(&m).unwrap())
+        };
+        let short = |z: I80F48| if up { z < z_anchor } else { z > z_anchor };
+        let (mut lo, mut hi) = (1u64, inv);
+        while hi - lo > inv / 1_000 + 1 {
+            let mid = lo + (hi - lo) / 2;
+            if z_after(mid).is_some_and(short) {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
+        }
+        let amount = (lo * 9 / 10).max(1);
+        let s = pm_amm::swap(&mut m, now, dir, amount, 0, Some(&w.guards(r))).unwrap();
+        let z1 = pricing::pool_z(&m).unwrap();
+        println!("crash step: gap {gap} s, z {z0} -> {z1} toward {z_anchor}; {dir:?} in {amount} of {inv}, out {}", s.output);
+        assert!(short(z1), "a partial step that stays on its side of the anchor");
+        let i = w.ix().reanchor(r, TABLES_V, &pu, &REC_PRO, code, amount, s.output);
+        let rep = w.env.send(&format!("reanchor {dir:?} on a crashed rung ({gap} s pending accrual, {:.0} % of the vault inventory)", 100.0 * amount as f64 / inv as f64), &[i], &kpr, &[]);
+        rep.expect_ok();
+        worst = worst.max(rep.tx_cu);
+    }
+    println!("crashed-rung reanchor ({label}): worst {worst} CU");
+    let _ = alt;
+    report::write(&w.env, report_name);
+    worst
+}
+
+#[test]
+fn reanchor_on_a_crashed_rung() {
+    // a 4-hour rung, and the shortest rung the default policy allows (1 h 5 min) stepped into its
+    // last minutes, 30 s before re-anchoring closes (the localnet's failing case was a crashed 12-minute
+    // rung under the demo policy, docs/QA-p1.md §8.1)
+    let long = crashed_rung("4h", P_BTC + 4 * 3_600, &[30, 300, 1_200, 3_600], "cu_crash");
+    let short = crashed_rung("65m", P_BTC - 7_138 + 65 * 60, &[30, 600, 1_200, 1_200, 240], "cu_crash_short");
+    println!("crashed-rung reanchor worst: 4 h rung {long} CU, 65 min rung {short} CU");
 }
 
 #[test]

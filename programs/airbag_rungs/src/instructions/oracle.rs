@@ -10,7 +10,7 @@ use crate::state::*;
 use airbag_guard::fixing::{self, CheckpointStatus, ChallengeOutcome, FALLBACK_SLOT, TOTAL_SLOTS};
 use airbag_guard::onchain::with_view;
 use airbag_guard::pricing;
-use airbag_guard::pyth::{self, check_checkpoint_at_or_after, check_print};
+use airbag_guard::pyth::{self, check_checkpoint_at_or_after, check_print_uncapped};
 use anchor_lang::prelude::*;
 
 #[derive(Accounts)]
@@ -50,6 +50,14 @@ pub struct VolSample<'info> {
 /// can re-post one to backfill. The first sample, and a re-base after a stall
 /// longer than the EWMA half-life, need a fresh grid crossing (at most
 /// `checkpoint_max_lag_s` late, within `vol_max_age_s`) and update nothing.
+///
+/// A due grid point whose only crossing print is too wide (conf above
+/// `checkpoint_max_conf_bps`) or non-positive is a MISSING point (review
+/// P1-M1, `logic::vol_action`): showing that print moves the sampler past it
+/// with no update, and the next usable crossing print closes one return over
+/// the whole span (raise-only beyond `vol_max_staleness_s`). Before, that
+/// print was refused, no later print could be sampled in order, and the
+/// sampler froze for the 6 h half-life.
 pub fn handle_vol_sample(ctx: Context<VolSample>) -> Result<()> {
     let now = Clock::get()?.unix_timestamp;
     let cfg = &ctx.accounts.config;
@@ -59,10 +67,9 @@ pub fn handle_vol_sample(ctx: Context<VolSample>) -> Result<()> {
     let asset = *cfg.asset(ctx.accounts.vol.asset).ok_or(RungsError::AssetNotEnabled)?;
     logic::check_print_pins(&cfg.params, &ctx.accounts.price_update, &ctx.accounts.receiver_program_data, &ctx.accounts.wormhole_program_data)?;
     let receivers = cfg.receivers();
-    let u = with_view(&ctx.accounts.price_update, |v| {
-        check_print(v, &receivers, &asset.pyth_feed_id, now, p.max_future_skew_s, p.checkpoint_max_conf_bps)
-    })?;
+    let u = with_view(&ctx.accounts.price_update, |v| check_print_uncapped(v, &receivers, &asset.pyth_feed_id, now, p.max_future_skew_s))?;
     let m = u.price_message;
+    let usable = pyth::sample_usable(&m, p.checkpoint_max_conf_bps);
     let max_age = now.saturating_sub(p.vol_max_age_s);
     let fresh_crossing = m.publish_time >= max_age
         && pyth::grid_crossing(&m, p.vol_min_interval_s, p.checkpoint_max_lag_s).is_ok_and(|g| g >= max_age);
@@ -78,24 +85,37 @@ pub fn handle_vol_sample(ctx: Context<VolSample>) -> Result<()> {
         half_life,
         fresh_crossing,
     )?;
-    if step == logic::VolStep::Sample {
-        let dt = m.publish_time - vol.last_publish_time;
-        require!(dt > 0, RungsError::SampleOutOfOrder);
-        if m.exponent == vol.last_exponent {
-            let z = pricing::return_sigmas(vol.last_price, m.price, dt, vol.var_bits)?;
-            vol.last_return_sigmas_e4 = pricing::to_bps(z);
-            vol.var_bits = pricing::ewma_update(vol.var_bits, vol.last_price, m.price, dt, half_life)?;
+    let span = m.publish_time.saturating_sub(vol.last_publish_time);
+    let Some(action) = logic::vol_action(step, usable.is_ok(), span, p.vol_max_staleness_s) else {
+        // a Start or Rebase print must itself be usable: its own error
+        return Err(usable.unwrap_err().into());
+    };
+    let mut span_s = 0;
+    if action == logic::VolStep::Skip {
+        // P1-M1: a missing grid point; the reference print and σ̂ are untouched
+        vol.last_grid_ts = grid_ts;
+    } else {
+        if matches!(action, logic::VolStep::Sample | logic::VolStep::CatchUp) {
+            require!(span > 0, RungsError::SampleOutOfOrder);
+            span_s = span;
+            if m.exponent == vol.last_exponent {
+                let z = pricing::return_sigmas(vol.last_price, m.price, span, vol.var_bits)?;
+                vol.last_return_sigmas_e4 = pricing::to_bps(z);
+                let next = pricing::ewma_update(vol.var_bits, vol.last_price, m.price, span, half_life)?;
+                // a return over more than the merge bound may raise σ̂, never lower it
+                vol.var_bits = if action == logic::VolStep::CatchUp { next.max(vol.var_bits) } else { next };
+            }
+            // A feed whose exponent changed only re-bases the reference print below
+            // (no return across exponents). Refusing the sample instead, as before
+            // the review, froze the EWMA forever: VolState cannot be re-initialised
+            // (review finding L3).
         }
-        // A feed whose exponent changed only re-bases the reference print below
-        // (no return across exponents). Refusing the sample instead, as before
-        // the review, froze the EWMA forever: VolState cannot be re-initialised
-        // (review finding L3).
+        vol.last_price = m.price;
+        vol.last_exponent = m.exponent;
+        vol.last_publish_time = m.publish_time;
+        vol.last_grid_ts = grid_ts;
+        vol.samples = vol.samples.saturating_add(1);
     }
-    vol.last_price = m.price;
-    vol.last_exponent = m.exponent;
-    vol.last_publish_time = m.publish_time;
-    vol.last_grid_ts = grid_ts;
-    vol.samples = vol.samples.saturating_add(1);
     emit!(VolSampled {
         asset: vol.asset,
         grid_ts,
@@ -103,7 +123,9 @@ pub fn handle_vol_sample(ctx: Context<VolSample>) -> Result<()> {
         price: m.price,
         var_bits: vol.var_bits,
         return_sigmas_e4: vol.last_return_sigmas_e4,
-        rebased: step != logic::VolStep::Sample,
+        rebased: matches!(action, logic::VolStep::Start | logic::VolStep::Rebase),
+        step: action as u8,
+        span_s,
     });
     Ok(())
 }
@@ -141,13 +163,14 @@ fn slot_print(a: &RecordCheckpoint, slot: usize, now: i64, fresh: bool) -> Resul
         fixing::record_allowed(slot, now, a.fixing.end_ts, &policy)?;
     }
     let t_k = fixing::checkpoint_time(a.fixing.end_ts, &policy, slot)?;
-    // Settlement of existing rungs never depends on the asset's `enabled` flag.
-    let asset = *cfg.asset_terms(a.fixing.asset).ok_or(RungsError::AssetNotEnabled)?;
+    // Settlement of existing rungs never depends on the asset's `enabled` flag
+    // (M1), and uses the feed frozen in the fixing at creation (P1-L1).
+    let feed = a.fixing.pyth_feed_id;
     logic::check_print_pins(&cfg.params, &a.price_update, &a.receiver_program_data, &a.wormhole_program_data)?;
     let receivers = cfg.receivers();
     let max_lag = fixing::slot_max_lag(&policy, slot);
     with_view(&a.price_update, |v| {
-        check_checkpoint_at_or_after(v, &asset.pyth_feed_id, t_k, policy.max_conf_bps, max_lag, &receivers)
+        check_checkpoint_at_or_after(v, &feed, t_k, policy.max_conf_bps, max_lag, &receivers)
     })
 }
 
@@ -269,7 +292,7 @@ pub fn handle_record_chainlink_checkpoint(ctx: Context<RecordChainlinkCheckpoint
         airbag_guard::onchain::check_pin(&a.verifier_program_data, &logic::to_pin(a.config.params.pins[PIN_CHAINLINK]))?;
         let policy = a.config.params.policy.fixing();
         let t_k = fixing::checkpoint_time(a.fixing.end_ts, &policy, s)?;
-        let asset = *a.config.asset_terms(a.fixing.asset).ok_or(RungsError::AssetNotEnabled)?;
+        let stream = a.fixing.chainlink_stream_id;
         let bump = [ctx.bumps.cl_user];
         let seeds: &[&[u8]] = &[CHAINLINK_USER, &bump];
         let report = chainlink::cpi::verify(
@@ -281,7 +304,7 @@ pub fn handle_record_chainlink_checkpoint(ctx: Context<RecordChainlinkCheckpoint
             compressed_report,
             seeds,
         )?;
-        let value = chainlink::checkpoint_value(&report, &asset.chainlink_stream_id, t_k, policy.max_lag_s, policy.max_conf_bps)?;
+        let value = chainlink::checkpoint_value(&report, &stream, t_k, policy.max_lag_s, policy.max_conf_bps)?;
         if replacing {
             let opened_at = rec.recorded_at.max(a.config.last_outage_end);
             require!(fixing::challenge_open(opened_at, now, &policy), RungsError::ChallengeWindowClosed);

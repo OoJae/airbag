@@ -79,6 +79,44 @@ pub fn dstar(direction: BarrierDirection, spot: I80F48, barrier: I80F48, sigma_e
     })
 }
 
+pub use airbag_math::pricing::{DigitalParts, TableKeys};
+
+/// The format-v2 table keys of a rung (docs/TABLES.md "Format v2", V2.4) and the digital
+/// parts they share with D*: `ln(S/B)` and `√(τ/year)` are computed once here, then
+/// [`dstar_parts`] prices D* from the same parts (bit-identical to [`dstar`]).
+///
+/// σ̂ is the EWMA sigma before the smile, `√var` (= [`sigma_eff`] with s = 1).
+pub fn table_keys(
+    spot: I80F48,
+    barrier: I80F48,
+    var_bits: u128,
+    tau_secs: i64,
+    k_margin_lp_bps: u16,
+) -> GuardResult<(DigitalParts, TableKeys, I80F48)> {
+    let parts = mp::digital_parts(spot, barrier, tau_secs)?;
+    let sigma_hat = vol::sigma_eff(I80F48::from_bits(var_bits as i128), I80F48::ONE)?;
+    let keys = parts.table_keys(sigma_hat, k_margin_lp_bps)?;
+    Ok((parts, keys, sigma_hat))
+}
+
+/// docs/TABLES.md V2.15: refuse an **up** rung whose bracket smile `s_max_e4` puts it where a
+/// larger smile lowers D* (`v̂·s_max² ≥ k_lo`, safety factor 2); down rungs never refuse.
+pub fn up_smile_refused(direction: BarrierDirection, parts: &DigitalParts, sigma_hat: I80F48, s_max_e4: u16, k_lo_e4: u64) -> GuardResult<bool> {
+    match direction {
+        BarrierDirection::Down => Ok(false),
+        BarrierDirection::Up => Ok(parts.up_smile_refused(sigma_hat, s_max_e4, k_lo_e4)?),
+    }
+}
+
+/// [`dstar`] from the parts of [`table_keys`] (the same bits as `dstar` on the same
+/// spot, barrier and τ).
+pub fn dstar_parts(direction: BarrierDirection, parts: &DigitalParts, sigma_eff: I80F48) -> GuardResult<I80F48> {
+    Ok(match direction {
+        BarrierDirection::Down => parts.below_lut(sigma_eff)?,
+        BarrierDirection::Up => parts.above_lut(sigma_eff)?,
+    })
+}
+
 /// Sales only while `min_bps <= D* <= max_bps` (PLAN.md: 1 %–35 %).
 pub fn check_sales_band(dstar: I80F48, min_bps: u64, max_bps: u64) -> GuardResult<()> {
     let scaled = dstar.checked_mul(I80F48::from_num(E4)).ok_or(GuardError::MathOverflow)?;
@@ -178,6 +216,28 @@ pub fn pool_value_now(m: &MarketState, now: i64) -> GuardResult<u64> {
     let l_now = pool::l_eff(m.l_zero(), m.end_ts - t_now)?;
     let v = l_now.checked_mul(pm_amm::phi_lut(z)).ok_or(GuardError::MathOverflow)?;
     v.checked_floor()
+        .and_then(|x| x.checked_to_num::<u64>())
+        .ok_or(GuardError::MathOverflow)
+}
+
+/// The vault's own share of a pool value: `value · shares / total_shares`
+/// (floored; LP shares are I80F48 bits as the pm-AMM stores them). The
+/// per-rung cap counts only this share, so a third party's
+/// `deposit_liquidity` (open to anyone, INTERFACE.md §0 item 4, §13.3.5)
+/// cannot lift it (review P1-L3). Zero when the vault holds no shares.
+pub fn own_pool_value(value: u64, shares_bits: u128, total_shares_bits: u128) -> GuardResult<u64> {
+    if shares_bits == 0 || total_shares_bits == 0 {
+        return Ok(0);
+    }
+    if shares_bits >= total_shares_bits {
+        return Ok(value);
+    }
+    let ratio = I80F48::from_bits(shares_bits as i128)
+        .checked_div(I80F48::from_bits(total_shares_bits as i128))
+        .ok_or(GuardError::MathOverflow)?;
+    I80F48::checked_from_num(value)
+        .and_then(|v| v.checked_mul(ratio))
+        .and_then(|x| x.checked_floor())
         .and_then(|x| x.checked_to_num::<u64>())
         .ok_or(GuardError::MathOverflow)
 }
@@ -341,6 +401,18 @@ mod tests {
         I80F48::from_num(v)
     }
 
+    /// P1-L3: only the vault's own LP share of the pool counts for the cap.
+    #[test]
+    fn own_pool_value_is_the_vault_share() {
+        let one = I80F48::ONE.to_bits() as u128;
+        assert_eq!(own_pool_value(1_000, one, one).unwrap(), 1_000, "sole LP");
+        assert_eq!(own_pool_value(1_000, one, 2 * one).unwrap(), 500, "an outsider doubled the pool");
+        assert_eq!(own_pool_value(1_000, one, 3 * one).unwrap(), 333, "floored");
+        assert_eq!(own_pool_value(1_000, 0, one).unwrap(), 0);
+        assert_eq!(own_pool_value(1_000, one, 0).unwrap(), 0);
+        assert_eq!(own_pool_value(u64::MAX / 4, one, 2 * one).unwrap(), u64::MAX / 8);
+    }
+
     #[test]
     fn price_conversions() {
         assert_eq!(price_to_fixed(7_000_000_000, -8).unwrap(), I80F48::from_num(70));
@@ -353,6 +425,57 @@ mod tests {
         assert_eq!(bucket_index(800, &[300, 700, 1_500, 10_000]), 2);
         assert_eq!(bucket_index(20_000, &[300, 700, 1_500, 10_000]), 3);
         assert_eq!(bucket_index(0, &[300, 700, 1_500, 10_000]), 0);
+    }
+
+    /// tables/launch-v2.golden.json (docs/TABLES.md V2.8): the k keys, σ_eff, D* and the
+    /// anchor z of every case, bit for bit. The table lookup half (class, ranges, m, s)
+    /// is checked in `airbag_rungs` (`logic::tests::golden_v2_lookup`).
+    #[test]
+    fn golden_v2_keys_and_dstar() {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tables/launch-v2.golden.json");
+        let doc: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        let tables_path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tables/launch-v2.json");
+        let tables: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(tables_path).unwrap()).unwrap();
+        let margin = tables["params"]["kMarginLpBps"].as_u64().unwrap() as u16;
+        let num = |v: &serde_json::Value| -> i128 {
+            match v {
+                serde_json::Value::String(s) => s.parse().unwrap(),
+                other => other.as_i64().unwrap() as i128,
+            }
+        };
+        let cases = doc["cases"].as_array().unwrap();
+        assert_eq!(cases.len(), 15);
+        for c in cases {
+            let (i, e) = (&c["inputs"], &c["expected"]);
+            let name = c["name"].as_str().unwrap();
+            let spot = price_to_fixed(num(&i["price"]) as i64, num(&i["exponent"]) as i32).unwrap();
+            let barrier = barrier_to_fixed(num(&i["barrier_e8"]) as i64).unwrap();
+            let var_bits = num(&i["var_bits"]) as u128;
+            let tau = num(&i["end_ts"]) as i64 - num(&i["now"]) as i64;
+            assert_eq!(tau as i128, num(&e["tau_s"]), "{name}: tau");
+            let (parts, keys, sigma_hat) = table_keys(spot, barrier, var_bits, tau, margin).unwrap();
+            assert_eq!(keys.k_e4 as i128, num(&e["k_e4"]), "{name}: k_e4");
+            assert_eq!(keys.k_lo_e4 as i128, num(&e["k_lo_e4"]), "{name}: k_lo_e4");
+            assert_eq!(keys.k_hi_e4 as i128, num(&e["k_hi_e4"]), "{name}: k_hi_e4");
+            let s_e4 = num(&e["s_e4"]) as u16;
+            let sig = sigma_eff(var_bits, s_e4).unwrap();
+            assert_eq!(sig.to_bits(), num(&e["sigma_eff_bits"]), "{name}: sigma_eff");
+            let dir = BarrierDirection::from_u8(num(&i["direction"]) as u8).unwrap();
+            let d = dstar_parts(dir, &parts, sig).unwrap();
+            assert_eq!(d, dstar(dir, spot, barrier, sig, tau).unwrap(), "{name}: parts == direct");
+            assert_eq!(d.to_bits(), num(&e["dstar_bits"]), "{name}: dstar");
+            assert_eq!(to_bps(d) as i128, num(&e["dstar_bps"]), "{name}: dstar_bps");
+            // V2.12: the anchor D* at the anchor smile (the interpolation itself is checked in
+            // airbag_rungs), and its z; V2.15: the up-rung refusal
+            let sa = num(&e["s_anchor_e4"]) as u16;
+            let siga = sigma_eff(var_bits, sa).unwrap();
+            assert_eq!(siga.to_bits(), num(&e["sigma_anchor_bits"]), "{name}: sigma anchor");
+            let da = dstar_parts(dir, &parts, siga).unwrap();
+            assert_eq!(da.to_bits(), num(&e["dstar_anchor_bits"]), "{name}: anchor dstar");
+            assert_eq!(anchor_z(da).unwrap().to_bits(), num(&e["anchor_z_bits"]), "{name}: anchor z");
+            let refused = up_smile_refused(dir, &parts, sigma_hat, s_e4, keys.k_lo_e4).unwrap();
+            assert_eq!(refused, e["up_smile_refused"].as_bool().unwrap(), "{name}: up smile");
+        }
     }
 
     #[test]

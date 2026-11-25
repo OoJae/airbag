@@ -1178,7 +1178,7 @@ fn depth_table(env: &mut Env, rec: &mut Recorder, creator: &Actor, trader: &Acto
 /// invoke_signed presents to the callee. (CPI depth/CU overhead is NOT measured.)
 pub fn pda_signer_simulation() -> Value {
     let mut env = Env::new_with_sigverify(false);
-    let fake_wrapper = Address::from_str_const("AirbagRungs11111111111111111111111111111111");
+    let fake_wrapper = Address::from_str_const("AirRsqwKxr5Ggo48HH5YukQAQLE6EvvSQk7SbqH6toN2");
     let (pda, bump) = Address::find_program_address(&[b"authority"], &fake_wrapper);
     let payer = test_keypair("pda-sim-payer");
     env.fund(&payer.pubkey(), 10_000_000_000);
@@ -1191,7 +1191,7 @@ pub fn pda_signer_simulation() -> Value {
         env.send(&[ix], &payer, &[])
     };
     let mut out = Map::new();
-    out.insert("pda".into(), json!({"address": pda.to_string(), "bump": bump, "is_on_curve": pda.is_on_curve(), "seeds": "[\"authority\"] under a placeholder program id"}));
+    out.insert("pda".into(), json!({"address": pda.to_string(), "bump": bump, "is_on_curve": pda.is_on_curve(), "seeds": "[\"authority\"] under a stand-in wrapper id (airbag_rungs')"}));
     let o = send_as_pda(&mut env, pm_ix::initialize_market(&pda, &k, now + 3600, "pda-authority", 2000));
     out.insert("initialize_market_with_pda_authority".into(), json!({"ok": o.ok, "error": o.error, "cu": o.program_cu}));
     if o.ok {

@@ -161,6 +161,79 @@ proptest! {
     }
 
     #[test]
+    fn digital_parts_are_bit_identical_to_the_lut_digitals(
+        s_bits in 1i128..(1i128 << 80), k_bits in 1i128..(1i128 << 80), sg_bits in 0i128..(40i128 << 48),
+        tau in 0i64..(1i64 << 31),
+    ) {
+        // the buy gate / seed / reanchor split (format v2): ln(S/K) and √(τ/year) once, then
+        // the table key and D*; D* must be the same bits (or the same error) as the direct call
+        let (s, k, sg) = (i80(s_bits), i80(k_bits), i80(sg_bits));
+        let parts = pricing::digital_parts(s, k, tau);
+        let direct_b = pricing::digital_below_lut(s, k, sg, tau);
+        let direct_a = pricing::digital_above_lut(s, k, sg, tau);
+        match parts {
+            Ok(p) => {
+                prop_assert_eq!(p.below_lut(sg), direct_b);
+                prop_assert_eq!(p.above_lut(sg), direct_a);
+            }
+            Err(_) => prop_assert!(direct_b.is_err() && direct_a.is_err()),
+        }
+    }
+
+    #[test]
+    fn table_keys_track_the_f64_definition(
+        lnr in -0.7f64..0.7, sigma in 0.02f64..3.0, tau in 60i64..40_000_000, margin in 5u16..=1000,
+    ) {
+        // k = |ln(S/B)| / (σ̂·√(τ/year)), the ends with the print moved ±margin (log-price)
+        let s = fx(100.0);
+        let b = fx(100.0 * (-lnr).exp());
+        let p = pricing::digital_parts(s, b, tau).unwrap();
+        let keys = p.table_keys(fx(sigma), margin).unwrap();
+        let ln_fx = (f(s) / f(b)).ln().abs();
+        let vhat = sigma * (tau as f64 / 31_536_000.0).sqrt();
+        let d = margin as f64 / 1e4;
+        let want = |x: f64| x * 1e4 / vhat;
+        for (got, x) in [(keys.k_e4, ln_fx), (keys.k_lo_e4, (ln_fx - d).max(0.0)), (keys.k_hi_e4, ln_fx + d)] {
+            let w = want(x);
+            if w < 2.0e9 {
+                // floor of a value within ~1e-12 relative of the f64 one
+                prop_assert!((got as f64 - w.floor()).abs() <= 1.0 && (got as f64) <= w + 1e-6 * w.max(1.0), "{got} vs {w}");
+            }
+        }
+        prop_assert!(keys.k_lo_e4 <= keys.k_e4 && keys.k_e4 <= keys.k_hi_e4);
+    }
+
+    /// docs/TABLES.md V2.15: the up-smile refusal matches its f64 definition
+    /// (`v̂·s² ≥ k_lo/1e4`) away from the boundary, and where it does not refuse an up
+    /// digital's D* rises with the smile from 1 to s_max (so the bracket's max is the
+    /// conservative premium).
+    #[test]
+    fn up_smile_refusal_tracks_its_definition_and_guards_monotonicity(
+        lnr in 0.0005f64..0.7, sigma in 0.05f64..3.0, tau in 600i64..40_000_000, s_e4 in 5_000u16..=40_000, margin in 5u16..=100,
+    ) {
+        let s = fx(100.0);
+        let b = fx(100.0 * lnr.exp());
+        let p = pricing::digital_parts(s, b, tau).unwrap();
+        let keys = p.table_keys(fx(sigma), margin).unwrap();
+        let refused = p.up_smile_refused(fx(sigma), s_e4, keys.k_lo_e4).unwrap();
+        let vhat = sigma * (tau as f64 / 31_536_000.0).sqrt();
+        let sm = s_e4 as f64 / 1e4;
+        let lhs = vhat * sm * sm * 1e4;
+        let k_lo = keys.k_lo_e4 as f64;
+        if (lhs - k_lo).abs() > 1e-6 * k_lo.max(1.0) + 1e-6 {
+            prop_assert_eq!(refused, lhs >= k_lo, "lhs {} k_lo {}", lhs, k_lo);
+        }
+        if !refused {
+            // D*_up at s_max is at least D*_up at any smaller smile down to s_max / 2
+            let at = |s_e4: u16| p.above_lut(fx(sigma * s_e4 as f64 / 1e4)).unwrap();
+            let top = at(s_e4);
+            for lower in [s_e4 as u32 / 2, s_e4 as u32 * 3 / 4, s_e4 as u32 * 9 / 10].map(|x| x as u16) {
+                prop_assert!(at(lower) <= top + i80(1 << 16), "s {} vs {}", lower, s_e4);
+            }
+        }
+    }
+
+    #[test]
     fn touch_is_monotone_in_distance_and_vol(
         dist in 0.001f64..0.4, extra in 0.0001f64..0.1, sigma in 0.1f64..2.0, dv in 0.0f64..0.5, tau in 600i64..2_592_000,
     ) {
@@ -432,5 +505,11 @@ proptest! {
         let _ = vol::ewma_variance_update(x, y, z, t, tau);
         let _ = vol::log_return_sigmas(x, y, t, z);
         let _ = vol::sigma_eff(x, y);
+        if let Ok(p) = pricing::digital_parts(x, y, tau) {
+            let _ = p.below_lut(z);
+            let _ = p.above_lut(z);
+            let _ = p.table_keys(z, g as u16);
+            let _ = p.up_smile_refused(z, g as u16, u);
+        }
     }
 }

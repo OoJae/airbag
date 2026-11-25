@@ -5,8 +5,11 @@
 //!
 //! Invariants enforced here:
 //! - I1: reserve balance >= Σ open cover (`locked_total`) after every lock.
-//! - I8: per-claim tier cap; per rung <= min(25 % of reserve, 5 × pool value);
-//!   per asset-direction <= 60 % of reserve.
+//! - I8: per-claim tier cap; per rung <= 25 % of reserve and, when the
+//!   pool-value multiple is on, <= k × the vault's OWN share of pool value;
+//!   per asset-direction <= 60 % of reserve; per product class (cover /
+//!   ladder) <= its share of the reserve (capital model v2,
+//!   research/montecarlo/FINDINGS_v2.md "Recommendation").
 //! - I6: the fee split is exact (the four parts sum to the input).
 
 use crate::error::{GuardError, GuardResult};
@@ -23,6 +26,13 @@ pub fn free_reserve(balance: u64, locked: u64) -> u64 {
     balance.saturating_sub(locked)
 }
 
+/// Product classes of a rung (`airbag_rungs::state::Rung::class`). Each class
+/// has its own share of the reserve (capital model v2: cover <= 30 %, ladder
+/// <= 70 % in the "Recoverable-first" launch setup).
+pub const CLASS_COVER: u8 = 0;
+pub const CLASS_LADDER: u8 = 1;
+pub const NUM_CLASSES: usize = 2;
+
 /// Cap parameters (stored in the vault, timelocked).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CapParams {
@@ -30,19 +40,36 @@ pub struct CapParams {
     pub tier_cap: u64,
     /// Per-rung cap as a share of the reserve (2,500 bps = 25 %).
     pub rung_cap_bps_of_reserve: u64,
-    /// Per-rung cap as a multiple of current pool value (5).
+    /// Per-rung cap as a multiple of the vault's own share of the current pool
+    /// value (PLAN: 5). **0 turns this cap off** (capital model v2: it threw
+    /// away 32–48 % of claims; VERIFY_v2 §9 notes it trims the 1-in-100 tail by
+    /// $214–$353 at Starter/Lean, so turning it off is a disclosed trade).
     pub rung_cap_pool_multiple: u64,
     /// Per asset-direction cap as a share of the reserve (6,000 bps = 60 %).
     pub asset_dir_cap_bps: u64,
+    /// Per product-class cap as a share of the reserve, by class
+    /// ([`CLASS_COVER`], [`CLASS_LADDER`]).
+    pub class_cap_bps: [u64; NUM_CLASSES],
 }
 
 impl CapParams {
-    /// Starter tier (PLAN.md "Capital plan"): $100 per claim.
+    /// PLAN.md's Starter tier: $100 per claim, 5 × pool value, no class split.
     pub const STARTER: CapParams = CapParams {
         tier_cap: 100_000_000,
         rung_cap_bps_of_reserve: 2_500,
         rung_cap_pool_multiple: 5,
         asset_dir_cap_bps: 6_000,
+        class_cap_bps: [BPS_DENOM, BPS_DENOM],
+    };
+    /// Capital model v2 "Recoverable-first" (research/montecarlo/FINDINGS_v2.md,
+    /// "Recommendation"): $100 per claim, no 5 × pool-value cap, cover <= 30 %
+    /// and ladder <= 70 % of the reserve.
+    pub const RECOVERABLE_FIRST: CapParams = CapParams {
+        tier_cap: 100_000_000,
+        rung_cap_bps_of_reserve: 2_500,
+        rung_cap_pool_multiple: 0,
+        asset_dir_cap_bps: 6_000,
+        class_cap_bps: [3_000, 7_000],
     };
 }
 
@@ -55,7 +82,12 @@ pub struct LockRequest {
     pub locked_total: u64,
     pub locked_rung: u64,
     pub locked_asset_dir: u64,
-    /// Current pool value of the rung, base units.
+    /// The rung's product class and the cover locked in that class.
+    pub class: u8,
+    pub locked_class: u64,
+    /// The VAULT'S OWN share of the rung's current pool value, base units
+    /// ([`crate::pricing::own_pool_value`]): outside liquidity must not lift
+    /// the cap (review P1-L3). Ignored when the pool multiple is 0.
     pub pool_value: u64,
 }
 
@@ -65,6 +97,18 @@ pub struct LockTotals {
     pub locked_total: u64,
     pub locked_rung: u64,
     pub locked_asset_dir: u64,
+    pub locked_class: u64,
+}
+
+/// The per-rung cap: 25 % of the reserve, and k × the vault's own pool value
+/// when the multiple k is on (k > 0).
+pub fn rung_cap(reserve_balance: u64, own_pool_value: u64, p: &CapParams) -> u64 {
+    let by_reserve = bps_of(reserve_balance, p.rung_cap_bps_of_reserve);
+    if p.rung_cap_pool_multiple == 0 {
+        by_reserve
+    } else {
+        by_reserve.min(own_pool_value.saturating_mul(p.rung_cap_pool_multiple))
+    }
 }
 
 /// Check every cap and I1 for a new claim of `cover`.
@@ -80,18 +124,22 @@ pub fn check_lock(r: &LockRequest, p: &CapParams) -> GuardResult<LockTotals> {
         return Err(GuardError::ReserveInsufficient { needed: locked_total, reserve: r.reserve_balance });
     }
     let locked_rung = r.locked_rung.checked_add(r.cover).ok_or(GuardError::MathOverflow)?;
-    let by_reserve = bps_of(r.reserve_balance, p.rung_cap_bps_of_reserve);
-    let by_pool = r.pool_value.saturating_mul(p.rung_cap_pool_multiple);
-    let rung_cap = by_reserve.min(by_pool);
-    if locked_rung > rung_cap {
-        return Err(GuardError::RungCapExceeded { would_be: locked_rung, cap: rung_cap });
+    let cap = rung_cap(r.reserve_balance, r.pool_value, p);
+    if locked_rung > cap {
+        return Err(GuardError::RungCapExceeded { would_be: locked_rung, cap });
     }
     let locked_asset_dir = r.locked_asset_dir.checked_add(r.cover).ok_or(GuardError::MathOverflow)?;
     let ad_cap = bps_of(r.reserve_balance, p.asset_dir_cap_bps);
     if locked_asset_dir > ad_cap {
         return Err(GuardError::AssetDirectionCapExceeded { would_be: locked_asset_dir, cap: ad_cap });
     }
-    Ok(LockTotals { locked_total, locked_rung, locked_asset_dir })
+    let class_bps = *p.class_cap_bps.get(r.class as usize).ok_or(GuardError::ArithmeticRange)?;
+    let locked_class = r.locked_class.checked_add(r.cover).ok_or(GuardError::MathOverflow)?;
+    let class_cap = bps_of(r.reserve_balance, class_bps);
+    if locked_class > class_cap {
+        return Err(GuardError::ClassCapExceeded { would_be: locked_class, cap: class_cap });
+    }
+    Ok(LockTotals { locked_total, locked_rung, locked_asset_dir, locked_class })
 }
 
 /// Undo a lock (payout, expiry or sell-back). Underflow means the books are
@@ -101,6 +149,7 @@ pub fn release(t: &LockTotals, cover: u64) -> GuardResult<LockTotals> {
         locked_total: t.locked_total.checked_sub(cover).ok_or(GuardError::MathOverflow)?,
         locked_rung: t.locked_rung.checked_sub(cover).ok_or(GuardError::MathOverflow)?,
         locked_asset_dir: t.locked_asset_dir.checked_sub(cover).ok_or(GuardError::MathOverflow)?,
+        locked_class: t.locked_class.checked_sub(cover).ok_or(GuardError::MathOverflow)?,
     })
 }
 
@@ -253,6 +302,8 @@ mod tests {
             locked_total: 0,
             locked_rung: 0,
             locked_asset_dir: 0,
+            class: CLASS_COVER,
+            locked_class: 0,
             pool_value: 1_000 * USD,
         }
     }
@@ -267,7 +318,7 @@ mod tests {
 
     #[test]
     fn reserve_invariant_i1() {
-        let p = CapParams { tier_cap: u64::MAX, rung_cap_bps_of_reserve: 10_000, rung_cap_pool_multiple: u64::MAX, asset_dir_cap_bps: 10_000 };
+        let p = CapParams { tier_cap: u64::MAX, rung_cap_bps_of_reserve: 10_000, rung_cap_pool_multiple: u64::MAX, asset_dir_cap_bps: 10_000, class_cap_bps: [10_000; NUM_CLASSES] };
         let mut r = req(60 * USD, 100 * USD);
         r.locked_total = 50 * USD;
         assert_eq!(
@@ -296,10 +347,41 @@ mod tests {
         assert!(check_lock(&r, &p).is_ok());
     }
 
+    /// Capital model v2 (FINDINGS_v2 "Recommendation"): the pool-value cap can
+    /// be turned off (multiple 0), and each product class has its own share of
+    /// the reserve (cover <= 30 %, ladder <= 70 %).
+    #[test]
+    fn pool_cap_off_and_class_shares() {
+        let p = CapParams { tier_cap: u64::MAX, ..CapParams::RECOVERABLE_FIRST };
+        // a $10 pool would cap the rung at $50 with the multiple on; off, 25 % of reserve binds
+        let mut r = req(700 * USD, 3_000 * USD);
+        r.pool_value = 10 * USD;
+        assert!(check_lock(&r, &p).is_ok(), "no 5 × V cap");
+        assert!(matches!(check_lock(&r, &CapParams { rung_cap_pool_multiple: 5, ..p }), Err(GuardError::RungCapExceeded { cap, .. }) if cap == 50 * USD));
+        assert_eq!(rung_cap(3_000 * USD, 10 * USD, &p), 750 * USD);
+        // cover class: 30 % of $3,000 = $900
+        let mut r = req(100 * USD, 3_000 * USD);
+        r.locked_class = 800 * USD;
+        assert!(check_lock(&r, &p).is_ok());
+        r.locked_class = 800 * USD + 1;
+        assert_eq!(check_lock(&r, &p), Err(GuardError::ClassCapExceeded { would_be: 900 * USD + 1, cap: 900 * USD }));
+        // ladder class: 70 % of $3,000 = $2,100, its own book
+        r.class = CLASS_LADDER;
+        r.locked_class = 2_000 * USD;
+        assert_eq!(check_lock(&r, &p).unwrap().locked_class, 2_100 * USD);
+        r.locked_class = 2_000 * USD + 1;
+        assert!(matches!(check_lock(&r, &p), Err(GuardError::ClassCapExceeded { .. })));
+        r.class = 2;
+        assert_eq!(check_lock(&r, &p), Err(GuardError::ArithmeticRange), "no third class");
+        // the PLAN Starter keeps one shared book (100 % each) and the 5 × V cap
+        assert_eq!(CapParams::STARTER.class_cap_bps, [BPS_DENOM; NUM_CLASSES]);
+        assert_eq!(CapParams::STARTER.rung_cap_pool_multiple, 5);
+    }
+
     #[test]
     fn release_never_saturates() {
-        let t = LockTotals { locked_total: 10, locked_rung: 5, locked_asset_dir: 5 };
-        assert_eq!(release(&t, 5).unwrap(), LockTotals { locked_total: 5, locked_rung: 0, locked_asset_dir: 0 });
+        let t = LockTotals { locked_total: 10, locked_rung: 5, locked_asset_dir: 5, locked_class: 7 };
+        assert_eq!(release(&t, 5).unwrap(), LockTotals { locked_total: 5, locked_rung: 0, locked_asset_dir: 0, locked_class: 2 });
         assert_eq!(release(&t, 6), Err(GuardError::MathOverflow));
     }
 

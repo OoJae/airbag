@@ -1,0 +1,20 @@
+{
+  "available": true,
+  "wasm": "/wasm/airbag_verify.wasm",
+  "sha256": "056e63212c9459f63c930ba37d59dc4029f4566aa6405b03505bb418fd91427d",
+  "bytes": 140720,
+  "abi_version": 1,
+  "exports": [
+    "memory",
+    "abi_version",
+    "alloc",
+    "decode_price_update",
+    "result_len",
+    "verify",
+    "__data_end",
+    "__heap_base"
+  ],
+  "source": "app/verifier = spikes/oracles/decoder/src/{wire,price_update,ids}.rs (included by path)",
+  "rustc": "rustc 1.96.0 (ac68faa20 2026-05-25)",
+  "target": "wasm32-unknown-unknown"
+}

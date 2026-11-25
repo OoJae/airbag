@@ -1,0 +1,96 @@
+{
+  "$comment": "Localnet demo: 6-hour rolling windows (create_rung needs >= min_rung_duration_s, 1 h), small seeds, BTC and SOL. Not a launch setup.",
+  "preset": "recoverable-first",
+  "products": [
+    {
+      "id": "demo-btc-down",
+      "class": "cover",
+      "window": "rolling",
+      "durationS": 21600,
+      "asset": "BTC",
+      "direction": "down",
+      "k": [
+        1.0
+      ],
+      "seedUsd": 100,
+      "claimCapUsd": 25
+    },
+    {
+      "id": "demo-btc-up",
+      "class": "ladder",
+      "window": "rolling",
+      "durationS": 21600,
+      "asset": "BTC",
+      "direction": "up",
+      "k": [
+        1.0
+      ],
+      "seedUsd": 100,
+      "claimCapUsd": 25
+    },
+    {
+      "id": "demo-sol-down",
+      "class": "cover",
+      "window": "rolling",
+      "durationS": 21600,
+      "asset": "SOL",
+      "direction": "down",
+      "k": [
+        1.0
+      ],
+      "seedUsd": 100,
+      "claimCapUsd": 25
+    }
+  ],
+  "roundUsd": {
+    "BTC": 50,
+    "SOL": 0.05,
+    "ETH": 1
+  },
+  "minRemainingS": 3600,
+  "seedBandFrac": 0.5,
+  "freshPrintS": 3,
+  "reanchor": {
+    "innerBand": 0.5,
+    "outerBand": 1.0,
+    "aimFrac": 0.9,
+    "holdBack": 0.25,
+    "crashBands": 3,
+    "slippageBps": 30
+  },
+  "reanchorBudget": {
+    "enabled": true,
+    "windowS": 3600,
+    "maxTxPerRung": 30,
+    "maxCuPerRung": 30000000,
+    "maxFeeLamportsPerRung": 1000000,
+    "maxFeeLamportsTotal": 5000000,
+    "crashMult": 2,
+    "minIntervalS": 20,
+    "backoffBaseS": 10,
+    "backoffMaxS": 600,
+    "alarmFrac": 0.8
+  },
+  "accrue": {
+    "enabled": false,
+    "everyS": 2,
+    "activeWithinS": 600
+  },
+  "events": [],
+  "sweep": {
+    "everyS": 86400,
+    "minUsd": 1
+  },
+  "breakers": true,
+  "vol": {
+    "enabled": true,
+    "maxPerTick": 10
+  },
+  "create": true,
+  "tickMs": 2000,
+  "dryPowder": {
+    "enabled": false,
+    "usd": 0,
+    "perRungUsd": 0
+  }
+}

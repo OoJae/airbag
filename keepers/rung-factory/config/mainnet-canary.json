@@ -1,0 +1,61 @@
+{
+  "$comment": "Mainnet canary (docs/MAINNET.md 'Canary'): team-only, $50 seeds, 2-hour rolling rungs on BTC and SOL in both directions at k 1.0 (the factory steps each barrier until D* sits inside the 1-35 % sales band, about 34 % touch odds per rung), so one round of 4 rungs usually gives a touch to prove and a no-touch to expire. minRemainingS 3900: a rung is created only in the first 55 minutes of its window (create_rung needs >= 1 h to run). Not a launch setup: switch to recoverable-first.json after the go/no-go.",
+  "preset": "recoverable-first",
+  "products": [
+    { "id": "canary-btc-down", "class": "cover", "window": "rolling", "durationS": 7200, "asset": "BTC", "direction": "down", "k": [1.0], "seedUsd": 50, "claimCapUsd": 10 },
+    { "id": "canary-btc-up", "class": "ladder", "window": "rolling", "durationS": 7200, "asset": "BTC", "direction": "up", "k": [1.0], "seedUsd": 50, "claimCapUsd": 10 },
+    { "id": "canary-sol-down", "class": "cover", "window": "rolling", "durationS": 7200, "asset": "SOL", "direction": "down", "k": [1.0], "seedUsd": 50, "claimCapUsd": 10 },
+    { "id": "canary-sol-up", "class": "ladder", "window": "rolling", "durationS": 7200, "asset": "SOL", "direction": "up", "k": [1.0], "seedUsd": 50, "claimCapUsd": 10 }
+  ],
+  "roundUsd": {
+    "BTC": 50,
+    "SOL": 0.05,
+    "ETH": 1
+  },
+  "minRemainingS": 3900,
+  "seedBandFrac": 0.5,
+  "freshPrintS": 3,
+  "reanchor": {
+    "innerBand": 0.5,
+    "outerBand": 1.0,
+    "aimFrac": 0.9,
+    "holdBack": 0.25,
+    "crashBands": 3,
+    "slippageBps": 30
+  },
+  "reanchorBudget": {
+    "enabled": true,
+    "windowS": 3600,
+    "maxTxPerRung": 30,
+    "maxCuPerRung": 30000000,
+    "maxFeeLamportsPerRung": 5000000,
+    "maxFeeLamportsTotal": 20000000,
+    "crashMult": 2,
+    "minIntervalS": 20,
+    "backoffBaseS": 10,
+    "backoffMaxS": 600,
+    "alarmFrac": 0.8
+  },
+  "accrue": {
+    "enabled": false,
+    "everyS": 2,
+    "activeWithinS": 600
+  },
+  "events": [],
+  "sweep": {
+    "everyS": 3600,
+    "minUsd": 0.01
+  },
+  "breakers": true,
+  "vol": {
+    "enabled": true,
+    "maxPerTick": 10
+  },
+  "create": true,
+  "tickMs": 2000,
+  "dryPowder": {
+    "enabled": false,
+    "usd": 0,
+    "perRungUsd": 0
+  }
+}

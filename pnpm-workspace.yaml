@@ -1,0 +1,9 @@
+# Airbag JS/TS workspace: the SDK, keepers, indexer, CLI and the web app.
+# app/ consumes @airbag/sdk through `workspace:*`, so `pnpm -r build` builds the SDK
+# (and its WASM quote engine) before the app.
+packages:
+  - clients/ts
+  - keepers/*
+  - indexer
+  - cli
+  - app

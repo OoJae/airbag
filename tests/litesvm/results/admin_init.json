@@ -1,14 +1,49 @@
 [
   {
-    "label": "initialize_config by a non-upgrade-authority",
+    "label": "stage_write (config) by a non-upgrade-authority",
     "ok": false,
-    "custom_code": 6021,
-    "tx_cu": 43619,
-    "size": 1753,
+    "custom_code": 6035,
+    "tx_cu": 18200,
+    "size": 1011,
     "version": "legacy",
-    "static_keys": 12,
+    "static_keys": 8,
     "alt_keys": 0,
-    "total_keys": 12,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 18050,
+        "self_cu": 18050
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "initialize_config by a non-upgrade-authority, no stage",
+    "ok": false,
+    "custom_code": 3012,
+    "tx_cu": 6503,
+    "size": 580,
+    "version": "legacy",
+    "static_keys": 13,
+    "alt_keys": 0,
+    "total_keys": 13,
     "signatures": 1,
     "frames": [
       {
@@ -22,8 +57,36 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "InitializeConfig",
-        "cu": 43469,
-        "self_cu": 29950
+        "cu": 6353,
+        "self_cu": 6353
+      }
+    ]
+  },
+  {
+    "label": "initialize_vault by a non-upgrade-authority",
+    "ok": false,
+    "custom_code": 6019,
+    "tx_cu": 65318,
+    "size": 840,
+    "version": "legacy",
+    "static_keys": 15,
+    "alt_keys": 0,
+    "total_keys": 15,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_vault",
+        "ix": "InitializeVault",
+        "cu": 65168,
+        "self_cu": 49459
       },
       {
         "depth": 2,
@@ -36,8 +99,8 @@
         "depth": 2,
         "program": "ATA",
         "ix": "",
-        "cu": 13519,
-        "self_cu": 13070
+        "cu": 15010,
+        "self_cu": 14561
       },
       {
         "depth": 3,
@@ -66,19 +129,61 @@
         "ix": "",
         "cu": 233,
         "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
       }
     ]
   },
   {
-    "label": "initialize_vault by a non-upgrade-authority",
+    "label": "stage_write (tables) before initialisation",
     "ok": false,
-    "custom_code": 6019,
-    "tx_cu": 63707,
-    "size": 824,
+    "custom_code": 6034,
+    "tx_cu": 17688,
+    "size": 490,
     "version": "legacy",
-    "static_keys": 15,
+    "static_keys": 8,
     "alt_keys": 0,
-    "total_keys": 15,
+    "total_keys": 8,
     "signatures": 1,
     "frames": [
       {
@@ -90,10 +195,80 @@
       },
       {
         "depth": 1,
-        "program": "airbag_vault",
-        "ix": "InitializeVault",
-        "cu": 63557,
-        "self_cu": 49348
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 17538,
+        "self_cu": 17538
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "stage_write (config chunk 0, deployer)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 17662,
+    "size": 1011,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 17512,
+        "self_cu": 17512
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "initialize_config from an incomplete stage",
+    "ok": false,
+    "custom_code": 6036,
+    "tx_cu": 43896,
+    "size": 580,
+    "version": "legacy",
+    "static_keys": 13,
+    "alt_keys": 0,
+    "total_keys": 13,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "InitializeConfig",
+        "cu": 43746,
+        "self_cu": 30236
       },
       {
         "depth": 2,
@@ -136,61 +311,47 @@
         "ix": "",
         "cu": 233,
         "self_cu": 233
-      },
-      {
-        "depth": 2,
-        "program": "System",
-        "ix": "",
-        "cu": 0,
-        "self_cu": 0
-      },
-      {
-        "depth": 2,
-        "program": "SPL Token",
-        "ix": "",
-        "cu": 233,
-        "self_cu": 233
-      },
-      {
-        "depth": 2,
-        "program": "System",
-        "ix": "",
-        "cu": 0,
-        "self_cu": 0
-      },
-      {
-        "depth": 2,
-        "program": "SPL Token",
-        "ix": "",
-        "cu": 233,
-        "self_cu": 233
-      },
-      {
-        "depth": 2,
-        "program": "System",
-        "ix": "",
-        "cu": 0,
-        "self_cu": 0
-      },
-      {
-        "depth": 2,
-        "program": "SPL Token",
-        "ix": "",
-        "cu": 233,
-        "self_cu": 233
       }
     ]
   },
   {
-    "label": "initialize_config with a 1 h timelock",
-    "ok": false,
-    "custom_code": 6021,
-    "tx_cu": 45898,
-    "size": 1753,
+    "label": "stage_write (config chunk 1, deployer)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 15190,
+    "size": 1008,
     "version": "legacy",
-    "static_keys": 12,
+    "static_keys": 8,
     "alt_keys": 0,
-    "total_keys": 12,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 15040,
+        "self_cu": 15040
+      }
+    ]
+  },
+  {
+    "label": "initialize_config naming another hash",
+    "ok": false,
+    "custom_code": 6036,
+    "tx_cu": 43896,
+    "size": 580,
+    "version": "legacy",
+    "static_keys": 13,
+    "alt_keys": 0,
+    "total_keys": 13,
     "signatures": 1,
     "frames": [
       {
@@ -204,8 +365,148 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "InitializeConfig",
-        "cu": 45748,
-        "self_cu": 32238
+        "cu": 43746,
+        "self_cu": 30236
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13510,
+        "self_cu": 13061
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      }
+    ]
+  },
+  {
+    "label": "initialize_config by a non-upgrade-authority from the deployer's stage",
+    "ok": false,
+    "custom_code": 6021,
+    "tx_cu": 38199,
+    "size": 580,
+    "version": "legacy",
+    "static_keys": 13,
+    "alt_keys": 0,
+    "total_keys": 13,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "InitializeConfig",
+        "cu": 38049,
+        "self_cu": 24539
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13510,
+        "self_cu": 13061
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      }
+    ]
+  },
+  {
+    "label": "initialize_config with a 1 h timelock",
+    "ok": false,
+    "custom_code": 6021,
+    "tx_cu": 46433,
+    "size": 580,
+    "version": "legacy",
+    "static_keys": 13,
+    "alt_keys": 0,
+    "total_keys": 13,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "InitializeConfig",
+        "cu": 46283,
+        "self_cu": 32773
       },
       {
         "depth": 2,

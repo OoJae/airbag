@@ -12,4 +12,5 @@ pub mod env;
 pub mod flows;
 pub mod pyth;
 pub mod report;
+pub mod squads;
 pub mod world;

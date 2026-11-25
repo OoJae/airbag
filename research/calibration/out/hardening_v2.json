@@ -1,0 +1,1179 @@
+{
+ "$comment": "research/calibration/hardening_v2.py: the numbers behind docs/TABLES.md V2.12-V2.17 (the three review concerns of 2026-11-25).",
+ "constants": {
+  "k_nodes_e4": [
+   3600,
+   6170,
+   8690,
+   11200,
+   13710,
+   16220,
+   18730,
+   21670
+  ],
+  "h_nodes_s": [
+   30600,
+   154800,
+   388800,
+   1533600
+  ],
+  "buy_max_staleness_s": 8,
+  "buy_max_future_skew_s": 2,
+  "sigma_stress": 1.5,
+  "k_margin_lp_bps": 25,
+  "max_m_step_k_e4": 15000,
+  "up_safety": 2.0
+ },
+ "anchor_before": {
+  "k_boundary_jumps": {
+   "boundaries": 294,
+   "above_max_dz": 68,
+   "max": 0.3359,
+   "p90": 0.1595,
+   "median": 0.065,
+   "in_band": {
+    "boundaries": 235,
+    "above_max_dz": 68,
+    "max": 0.3359
+   }
+  },
+  "horizon_boundary_jumps": {
+   "boundaries": 240,
+   "above_max_dz": 126,
+   "max": 0.6745,
+   "p90": 0.3398,
+   "median": 0.1134,
+   "in_band": {
+    "boundaries": 205,
+    "above_max_dz": 126,
+    "max": 0.6745
+   }
+  },
+  "ten_bps_move_at_jump_points": {
+   "max_dz_for_a_10bps_move": 0.3096,
+   "ratio_to_fixed_smile_sensitivity_p50": 1.0,
+   "ratio_p90": 4.751,
+   "ratio_max": 39.982
+  },
+  "bracket_dstar_inflation": {
+   "BTC weekend cover, 2 h left": {
+    "in_band_positions": 2040,
+    "spanning_two_or_more": 0.9,
+    "dstar_inflation_max": 0.3312,
+    "p90": 0.2586,
+    "mean": 0.0719,
+    "v_hat": 0.00638,
+    "k_margin": 0.1568
+   },
+   "SOL weekend cover, 1 h left": {
+    "in_band_positions": 2389,
+    "spanning_two_or_more": 0.7438,
+    "dstar_inflation_max": 0.4765,
+    "p90": 0.309,
+    "mean": 0.0684,
+    "v_hat": 0.00786,
+    "k_margin": 0.1272
+   },
+   "BTC weekend cover, 52 h left": {
+    "in_band_positions": 1781,
+    "spanning_two_or_more": 0.2375,
+    "dstar_inflation_max": 0.3631,
+    "p90": 0.1835,
+    "mean": 0.0273,
+    "v_hat": 0.03251,
+    "k_margin": 0.0308
+   },
+   "BTC ladder down, 820 h": {
+    "in_band_positions": 2914,
+    "spanning_two_or_more": 0.0374,
+    "dstar_inflation_max": 0.3938,
+    "p90": 0.0,
+    "mean": 0.0039,
+    "v_hat": 0.12911,
+    "k_margin": 0.0077
+   },
+   "SOL ladder up, 66 h": {
+    "in_band_positions": 2352,
+    "spanning_two_or_more": 0.094,
+    "dstar_inflation_max": 0.4729,
+    "p90": 0.1546,
+    "mean": 0.0598,
+    "v_hat": 0.06385,
+    "k_margin": 0.0157
+   }
+  }
+ },
+ "anchor_after": {
+  "bias": {
+   "interpolated": {
+    "cells": 336,
+    "abs_median": 0.0001,
+    "abs_p90": 0.008,
+    "abs_max": 0.4997,
+    "worst": [
+     [
+      0.49968754122861636,
+      "BTC",
+      "to_monday",
+      "up",
+      1,
+      7,
+      1.4997
+     ],
+     [
+      0.32629901428163155,
+      "BTC",
+      "to_monday",
+      "down",
+      1,
+      7,
+      1.3263
+     ],
+     [
+      0.27906301988210314,
+      "BTC",
+      "to_monday",
+      "up",
+      1,
+      6,
+      1.2791
+     ],
+     [
+      0.1544077947442597,
+      "ETH",
+      "to_monday",
+      "down",
+      1,
+      0,
+      1.1544
+     ],
+     [
+      0.13142628643146015,
+      "BTC",
+      "to_monday",
+      "down",
+      1,
+      6,
+      1.1314
+     ]
+    ]
+   },
+   "point_s_step_table_today": {
+    "cells": 336,
+    "abs_median": 0.0225,
+    "abs_p90": 0.0629,
+    "abs_max": 0.8222
+   }
+  },
+  "ten_bps_move_at_old_jump_points": {
+   "max_dz_for_a_10bps_move": 0.0975,
+   "ratio_to_fixed_smile_sensitivity_p50": 0.766,
+   "ratio_p90": 1.023,
+   "ratio_max": 1.467
+  },
+  "jumps": "none: the anchor smile is a continuous (piecewise-bilinear) function of (tau, k); its z moves continuously with the print and the clock"
+ },
+ "validation": {
+  "today (launch-v2)": {
+   "launch": {
+    "median": 1.122,
+    "p25": 1.0465,
+    "p75": 1.28,
+    "p90": 1.5206,
+    "worst_margin_after_lambda": 0.3025,
+    "below_reliable": 0,
+    "below_thin": 22,
+    "below_thin_after_lambda": 1,
+    "sellable_points": 543
+   },
+   "sweep": {
+    "median": 1.1253,
+    "p25": 1.0379,
+    "p75": 1.3275,
+    "p90": 1.5746,
+    "worst_margin_after_lambda": 0.3018,
+    "below_reliable": 0,
+    "below_thin": 45,
+    "below_thin_after_lambda": 10,
+    "sellable_points": 1222
+   }
+  },
+  "margin 25 bps only": {
+   "launch": {
+    "median": 1.1433,
+    "p25": 1.0573,
+    "p75": 1.3283,
+    "p90": 1.5607,
+    "worst_margin_after_lambda": 0.303,
+    "below_reliable": 0,
+    "below_thin": 22,
+    "below_thin_after_lambda": 1,
+    "sellable_points": 543
+   },
+   "sweep": {
+    "median": 1.1571,
+    "p25": 1.0515,
+    "p75": 1.3509,
+    "p90": 1.6454,
+    "worst_margin_after_lambda": 0.303,
+    "below_reliable": 0,
+    "below_thin": 45,
+    "below_thin_after_lambda": 10,
+    "sellable_points": 1222
+   }
+  },
+  "m-step 1.5 only": {
+   "launch": {
+    "median": 1.1225,
+    "p25": 1.0484,
+    "p75": 1.2833,
+    "p90": 1.5206,
+    "worst_margin_after_lambda": 0.3025,
+    "below_reliable": 0,
+    "below_thin": 22,
+    "below_thin_after_lambda": 1,
+    "sellable_points": 543
+   },
+   "sweep": {
+    "median": 1.127,
+    "p25": 1.0398,
+    "p75": 1.3275,
+    "p90": 1.5796,
+    "worst_margin_after_lambda": 0.3018,
+    "below_reliable": 0,
+    "below_thin": 43,
+    "below_thin_after_lambda": 10,
+    "sellable_points": 1222
+   }
+  },
+  "proposed premium (margin 25 + m-step 1.5)": {
+   "launch": {
+    "median": 1.1475,
+    "p25": 1.0603,
+    "p75": 1.3283,
+    "p90": 1.5607,
+    "worst_margin_after_lambda": 0.303,
+    "below_reliable": 0,
+    "below_thin": 22,
+    "below_thin_after_lambda": 1,
+    "sellable_points": 543
+   },
+   "sweep": {
+    "median": 1.1586,
+    "p25": 1.0522,
+    "p75": 1.3537,
+    "p90": 1.6529,
+    "worst_margin_after_lambda": 0.303,
+    "below_reliable": 0,
+    "below_thin": 43,
+    "below_thin_after_lambda": 10,
+    "sellable_points": 1222
+   }
+  },
+  "rejected: one grid for anchor and premium (node smiles priced, margin 10)": {
+   "launch": {
+    "median": 1.1873,
+    "p25": 1.0968,
+    "p75": 1.4219,
+    "p90": 1.7399,
+    "worst_margin_after_lambda": 0.2816,
+    "below_reliable": 1,
+    "below_thin": 5,
+    "below_thin_after_lambda": 0,
+    "sellable_points": 529
+   },
+   "sweep": {
+    "median": 1.1941,
+    "p25": 1.0928,
+    "p75": 1.456,
+    "p90": 1.866,
+    "worst_margin_after_lambda": 0.2816,
+    "below_reliable": 1,
+    "below_thin": 15,
+    "below_thin_after_lambda": 6,
+    "sellable_points": 1199
+   }
+  },
+  "margin 25 + m-step 1.25": {
+   "launch": {
+    "median": 1.1555,
+    "p25": 1.0688,
+    "p75": 1.3445,
+    "p90": 1.5645,
+    "worst_margin_after_lambda": 0.303,
+    "below_reliable": 0,
+    "below_thin": 22,
+    "below_thin_after_lambda": 1,
+    "sellable_points": 543
+   },
+   "sweep": {
+    "median": 1.1659,
+    "p25": 1.0555,
+    "p75": 1.376,
+    "p90": 1.6749,
+    "worst_margin_after_lambda": 0.303,
+    "below_reliable": 0,
+    "below_thin": 43,
+    "below_thin_after_lambda": 10,
+    "sellable_points": 1222
+   }
+  },
+  "margin 25 + m-step 2.00": {
+   "launch": {
+    "median": 1.1433,
+    "p25": 1.0573,
+    "p75": 1.3283,
+    "p90": 1.5607,
+    "worst_margin_after_lambda": 0.303,
+    "below_reliable": 0,
+    "below_thin": 22,
+    "below_thin_after_lambda": 1,
+    "sellable_points": 543
+   },
+   "sweep": {
+    "median": 1.1571,
+    "p25": 1.0515,
+    "p75": 1.3509,
+    "p90": 1.6454,
+    "worst_margin_after_lambda": 0.303,
+    "below_reliable": 0,
+    "below_thin": 45,
+    "below_thin_after_lambda": 10,
+    "sellable_points": 1222
+   }
+  }
+ },
+ "m_step": {
+  "today_max": [
+   2.11,
+   [
+    "ETH",
+    "to_monday",
+    "up",
+    1,
+    6
+   ]
+  ],
+  "cells_raised_by_1.5": 12,
+  "max_raise": 1.407
+ },
+ "print_window": {
+  "range_mc": {
+   "W5s sigma0.50 delta10bps": 0.0,
+   "W5s sigma0.50 delta15bps": 0.0,
+   "W5s sigma0.50 delta20bps": 0.0,
+   "W5s sigma0.50 delta25bps": 0.0,
+   "W5s sigma0.50 delta30bps": 0.0,
+   "W5s sigma0.74 delta10bps": 0.0009,
+   "W5s sigma0.74 delta15bps": 0.0,
+   "W5s sigma0.74 delta20bps": 0.0,
+   "W5s sigma0.74 delta25bps": 0.0,
+   "W5s sigma0.74 delta30bps": 0.0,
+   "W5s sigma1.50 delta10bps": 0.18071,
+   "W5s sigma1.50 delta15bps": 0.01853,
+   "W5s sigma1.50 delta20bps": 0.00103,
+   "W5s sigma1.50 delta25bps": 2e-05,
+   "W5s sigma1.50 delta30bps": 0.0,
+   "W5s sigma3.00 delta10bps": 0.82044,
+   "W5s sigma3.00 delta15bps": 0.43953,
+   "W5s sigma3.00 delta20bps": 0.18071,
+   "W5s sigma3.00 delta25bps": 0.06169,
+   "W5s sigma3.00 delta30bps": 0.01853,
+   "W8s sigma0.50 delta10bps": 0.0001,
+   "W8s sigma0.50 delta15bps": 0.0,
+   "W8s sigma0.50 delta20bps": 0.0,
+   "W8s sigma0.50 delta25bps": 0.0,
+   "W8s sigma0.50 delta30bps": 0.0,
+   "W8s sigma0.74 delta10bps": 0.01426,
+   "W8s sigma0.74 delta15bps": 8e-05,
+   "W8s sigma0.74 delta20bps": 0.0,
+   "W8s sigma0.74 delta25bps": 0.0,
+   "W8s sigma0.74 delta30bps": 0.0,
+   "W8s sigma1.50 delta10bps": 0.45615,
+   "W8s sigma1.50 delta15bps": 0.10632,
+   "W8s sigma1.50 delta20bps": 0.01605,
+   "W8s sigma1.50 delta25bps": 0.00153,
+   "W8s sigma1.50 delta30bps": 0.0001,
+   "W8s sigma3.00 delta10bps": 0.97154,
+   "W8s sigma3.00 delta15bps": 0.75838,
+   "W8s sigma3.00 delta20bps": 0.45615,
+   "W8s sigma3.00 delta25bps": 0.23329,
+   "W8s sigma3.00 delta30bps": 0.10632,
+   "W10s sigma0.50 delta10bps": 0.00074,
+   "W10s sigma0.50 delta15bps": 0.0,
+   "W10s sigma0.50 delta20bps": 0.0,
+   "W10s sigma0.50 delta25bps": 0.0,
+   "W10s sigma0.50 delta30bps": 0.0,
+   "W10s sigma0.74 delta10bps": 0.03716,
+   "W10s sigma0.74 delta15bps": 0.0006,
+   "W10s sigma0.74 delta20bps": 0.0,
+   "W10s sigma0.74 delta25bps": 0.0,
+   "W10s sigma0.74 delta30bps": 0.0,
+   "W10s sigma1.50 delta10bps": 0.60266,
+   "W10s sigma1.50 delta15bps": 0.18674,
+   "W10s sigma1.50 delta20bps": 0.04066,
+   "W10s sigma1.50 delta25bps": 0.00623,
+   "W10s sigma1.50 delta30bps": 0.00074,
+   "W10s sigma3.00 delta10bps": 0.99191,
+   "W10s sigma3.00 delta15bps": 0.86721,
+   "W10s sigma3.00 delta20bps": 0.60266,
+   "W10s sigma3.00 delta25bps": 0.35463,
+   "W10s sigma3.00 delta30bps": 0.18674,
+   "W15s sigma0.50 delta10bps": 0.00923,
+   "W15s sigma0.50 delta15bps": 3e-05,
+   "W15s sigma0.50 delta20bps": 0.0,
+   "W15s sigma0.50 delta25bps": 0.0,
+   "W15s sigma0.50 delta30bps": 0.0,
+   "W15s sigma0.74 delta10bps": 0.13624,
+   "W15s sigma0.74 delta15bps": 0.00808,
+   "W15s sigma0.74 delta20bps": 0.00024,
+   "W15s sigma0.74 delta25bps": 0.0,
+   "W15s sigma0.74 delta30bps": 0.0,
+   "W15s sigma1.50 delta10bps": 0.84198,
+   "W15s sigma1.50 delta15bps": 0.41321,
+   "W15s sigma1.50 delta20bps": 0.14503,
+   "W15s sigma1.50 delta25bps": 0.04,
+   "W15s sigma1.50 delta30bps": 0.00923,
+   "W15s sigma3.00 delta10bps": 0.99972,
+   "W15s sigma3.00 delta15bps": 0.9747,
+   "W15s sigma3.00 delta20bps": 0.84198,
+   "W15s sigma3.00 delta25bps": 0.62536,
+   "W15s sigma3.00 delta30bps": 0.41321
+  },
+  "liveness": {
+   "S5s": 0.0415,
+   "S6s": 0.2925,
+   "S7s": 0.7094,
+   "S8s": 0.9584,
+   "S9s": 1.0,
+   "S10s": 1.0
+  }
+ },
+ "up_regime": {
+  "today": {
+   "launch": {
+    "sellable_up_rows": 212,
+    "refused": {
+     "1.0": 0,
+     "1.5": 0,
+     "2.0": 0,
+     "3.0": 0
+    }
+   },
+   "sweep": {
+    "sellable_up_rows": 619,
+    "refused": {
+     "1.0": 0,
+     "1.5": 0,
+     "2.0": 0,
+     "3.0": 0
+    }
+   },
+   "worst": [
+    [
+     0.21669798937696091,
+     "SOL",
+     "all",
+     3,
+     772.4,
+     0.361,
+     0.2289
+    ],
+    [
+     0.18440902957247107,
+     "ETH",
+     "all",
+     3,
+     772.5,
+     0.361,
+     0.1943
+    ],
+    [
+     0.17408321658746467,
+     "SOL",
+     "all",
+     3,
+     499.2,
+     0.361,
+     0.1835
+    ],
+    [
+     0.15282878727722105,
+     "SOL",
+     "all",
+     3,
+     772.8,
+     0.617,
+     0.2289
+    ],
+    [
+     0.1481735394571478,
+     "ETH",
+     "all",
+     3,
+     499.3,
+     0.361,
+     0.1556
+    ],
+    [
+     0.13881279985199768,
+     "BTC",
+     "all",
+     3,
+     772.5,
+     0.36,
+     0.1318
+    ]
+   ]
+  },
+  "proposed": {
+   "launch": {
+    "sellable_up_rows": 212,
+    "refused": {
+     "1.0": 0,
+     "1.5": 0,
+     "2.0": 0,
+     "3.0": 0
+    }
+   },
+   "sweep": {
+    "sellable_up_rows": 619,
+    "refused": {
+     "1.0": 0,
+     "1.5": 0,
+     "2.0": 0,
+     "3.0": 0
+    }
+   },
+   "worst": [
+    [
+     0.22075506033167064,
+     "SOL",
+     "all",
+     3,
+     772.4,
+     0.361,
+     0.2289
+    ],
+    [
+     0.18850377352678743,
+     "ETH",
+     "all",
+     3,
+     772.5,
+     0.361,
+     0.1943
+    ],
+    [
+     0.17817817664207297,
+     "SOL",
+     "all",
+     3,
+     499.2,
+     0.361,
+     0.1835
+    ],
+    [
+     0.15448151010299893,
+     "SOL",
+     "all",
+     3,
+     772.8,
+     0.617,
+     0.2289
+    ],
+    [
+     0.15231749046860993,
+     "ETH",
+     "all",
+     3,
+     499.3,
+     0.361,
+     0.1556
+    ],
+    [
+     0.1434428181549272,
+     "BTC",
+     "all",
+     3,
+     772.5,
+     0.36,
+     0.1318
+    ]
+   ]
+  }
+ },
+ "leakage_mc": {
+  "step_s": {
+   "weekend": 60,
+   "ladder": 300
+  },
+  "paths": 240,
+  "weekend": {
+   "BTC weekend cover (52 h, k 1.6)": {
+    "before": {
+     "mean_bps": 4212.587,
+     "p90_bps": 8858.033
+    },
+    "after": {
+     "mean_bps": 623.963,
+     "p90_bps": 1287.225
+    },
+    "jumps_above_max_dz_per_path": {
+     "before": 38.708,
+     "after": 0.125
+    }
+   },
+   "SOL weekend cover (52 h, k 1.6)": {
+    "before": {
+     "mean_bps": 6056.811,
+     "p90_bps": 11986.01
+    },
+    "after": {
+     "mean_bps": 671.1,
+     "p90_bps": 1545.964
+    },
+    "jumps_above_max_dz_per_path": {
+     "before": 38.929,
+     "after": 0.142
+    }
+   }
+  },
+  "ladder": {
+   "BTC ladder down (820 h, k 0.9)": {
+    "before": {
+     "mean_bps": 13381.134,
+     "p90_bps": 27454.602
+    },
+    "after": {
+     "mean_bps": 996.434,
+     "p90_bps": 2084.346
+    },
+    "jumps_above_max_dz_per_path": {
+     "before": 66.612,
+     "after": 0.013
+    }
+   },
+   "SOL ladder up (820 h, k 0.9)": {
+    "before": {
+     "mean_bps": 8459.693,
+     "p90_bps": 19453.261
+    },
+    "after": {
+     "mean_bps": 595.949,
+     "p90_bps": 1275.598
+    },
+    "jumps_above_max_dz_per_path": {
+     "before": 51.362,
+     "after": 0.0
+    }
+   }
+  }
+ },
+ "nodes": {
+  "BTC/other/down": [
+   [
+    8039,
+    8378,
+    8861,
+    9366,
+    9848,
+    10276,
+    10753,
+    11539
+   ],
+   [
+    9514,
+    9648,
+    9498,
+    9563,
+    9986,
+    10488,
+    11150,
+    11834
+   ],
+   [
+    7609,
+    7813,
+    8269,
+    8573,
+    9064,
+    9404,
+    9815,
+    11192
+   ],
+   [
+    7280,
+    7887,
+    8798,
+    9474,
+    10650,
+    11423,
+    12592,
+    13722
+   ]
+  ],
+  "BTC/other/up": [
+   [
+    8332,
+    8341,
+    8649,
+    9019,
+    9439,
+    10038,
+    10501,
+    11423
+   ],
+   [
+    10296,
+    10185,
+    10301,
+    10452,
+    10523,
+    11035,
+    11335,
+    12111
+   ],
+   [
+    7448,
+    7364,
+    7547,
+    7958,
+    8891,
+    9564,
+    10470,
+    11975
+   ],
+   [
+    9022,
+    9493,
+    9603,
+    9634,
+    9857,
+    10365,
+    11348,
+    13330
+   ]
+  ],
+  "BTC/to_monday/down": [
+   [
+    8282,
+    8383,
+    8258,
+    8145,
+    8647,
+    9499,
+    9750,
+    10117
+   ],
+   [
+    5097,
+    5685,
+    6501,
+    7188,
+    7342,
+    7520,
+    7728,
+    9014
+   ],
+   [
+    10193,
+    9398,
+    9356,
+    9438,
+    9585,
+    9937,
+    10418,
+    11457
+   ],
+   [
+    10193,
+    9398,
+    9356,
+    9438,
+    9585,
+    9937,
+    10418,
+    11457
+   ]
+  ],
+  "BTC/to_monday/up": [
+   [
+    9082,
+    9597,
+    9305,
+    9442,
+    9397,
+    9852,
+    10420,
+    11124
+   ],
+   [
+    7782,
+    6974,
+    6624,
+    6068,
+    6902,
+    6992,
+    7796,
+    9228
+   ],
+   [
+    7817,
+    8222,
+    8089,
+    8270,
+    8899,
+    9921,
+    10930,
+    12830
+   ],
+   [
+    7817,
+    8222,
+    8089,
+    8270,
+    8899,
+    9921,
+    10930,
+    12830
+   ]
+  ],
+  "SOL/other/down": [
+   [
+    8436,
+    8560,
+    8837,
+    9109,
+    9445,
+    9879,
+    10175,
+    10780
+   ],
+   [
+    10107,
+    9747,
+    9545,
+    9542,
+    9691,
+    10091,
+    10514,
+    10893
+   ],
+   [
+    8354,
+    8442,
+    8692,
+    9091,
+    9578,
+    9714,
+    9985,
+    10584
+   ],
+   [
+    11429,
+    9987,
+    10059,
+    10199,
+    10137,
+    10503,
+    11138,
+    12405
+   ]
+  ],
+  "SOL/other/up": [
+   [
+    8172,
+    8333,
+    8552,
+    8850,
+    9294,
+    9663,
+    10150,
+    10680
+   ],
+   [
+    9009,
+    9165,
+    9503,
+    9701,
+    10314,
+    10813,
+    10704,
+    11869
+   ],
+   [
+    7048,
+    7922,
+    8601,
+    9121,
+    9269,
+    9331,
+    10211,
+    10964
+   ],
+   [
+    8744,
+    9456,
+    9337,
+    9308,
+    9910,
+    10684,
+    11515,
+    13560
+   ]
+  ],
+  "SOL/to_monday/down": [
+   [
+    8697,
+    8316,
+    8383,
+    8905,
+    9325,
+    10088,
+    10653,
+    11663
+   ],
+   [
+    5879,
+    5944,
+    6713,
+    7217,
+    7925,
+    8351,
+    8888,
+    8831
+   ],
+   [
+    9855,
+    9275,
+    9754,
+    10273,
+    10510,
+    10608,
+    10512,
+    10655
+   ],
+   [
+    9855,
+    9275,
+    9754,
+    10273,
+    10510,
+    10608,
+    10512,
+    10655
+   ]
+  ],
+  "SOL/to_monday/up": [
+   [
+    6931,
+    7990,
+    8814,
+    9063,
+    9548,
+    10048,
+    10304,
+    10781
+   ],
+   [
+    7404,
+    6677,
+    6894,
+    7076,
+    6874,
+    7470,
+    8426,
+    9000
+   ],
+   [
+    7889,
+    8944,
+    9607,
+    9873,
+    10324,
+    11115,
+    11896,
+    13260
+   ],
+   [
+    7889,
+    8944,
+    9607,
+    9873,
+    10324,
+    11115,
+    11896,
+    13260
+   ]
+  ],
+  "ETH/other/down": [
+   [
+    7710,
+    8081,
+    8617,
+    9081,
+    9652,
+    10159,
+    10680,
+    11592
+   ],
+   [
+    10347,
+    9998,
+    9857,
+    9973,
+    10371,
+    10480,
+    10893,
+    11610
+   ],
+   [
+    7065,
+    7812,
+    8621,
+    9425,
+    9981,
+    10443,
+    10771,
+    11487
+   ],
+   [
+    12355,
+    10976,
+    11202,
+    10861,
+    10899,
+    11193,
+    11740,
+    13071
+   ]
+  ],
+  "ETH/other/up": [
+   [
+    7758,
+    7999,
+    8367,
+    8873,
+    9420,
+    9975,
+    10522,
+    11451
+   ],
+   [
+    8957,
+    9570,
+    10098,
+    10573,
+    11184,
+    11967,
+    12392,
+    13149
+   ],
+   [
+    7089,
+    7565,
+    7927,
+    8481,
+    8836,
+    9312,
+    9936,
+    11936
+   ],
+   [
+    8722,
+    9381,
+    10091,
+    10997,
+    12298,
+    13911,
+    15168,
+    15865
+   ]
+  ],
+  "ETH/to_monday/down": [
+   [
+    8040,
+    7264,
+    7574,
+    8584,
+    9610,
+    10581,
+    11702,
+    12568
+   ],
+   [
+    5433,
+    5660,
+    6767,
+    7706,
+    8607,
+    9070,
+    9784,
+    11558
+   ],
+   [
+    10866,
+    9409,
+    9703,
+    10131,
+    10268,
+    10839,
+    11001,
+    11058
+   ],
+   [
+    10866,
+    9409,
+    9703,
+    10131,
+    10268,
+    10839,
+    11001,
+    11058
+   ]
+  ],
+  "ETH/to_monday/up": [
+   [
+    6830,
+    7762,
+    8271,
+    8926,
+    9719,
+    10676,
+    10955,
+    11740
+   ],
+   [
+    6724,
+    6470,
+    6678,
+    7239,
+    7663,
+    7603,
+    7121,
+    7661
+   ],
+   [
+    7224,
+    8405,
+    8767,
+    9088,
+    9894,
+    10906,
+    11926,
+    14118
+   ],
+   [
+    7224,
+    8405,
+    8767,
+    9088,
+    9894,
+    10906,
+    11926,
+    14118
+   ]
+  ]
+ }
+}

@@ -7,7 +7,11 @@ Date: 2026-11-20 (UTC), **[pre-launch]**. Scope:
 
 The earlier reviews are `docs/REVIEW-programs.md` (R1–R7, O1–O16) and `crates/airbag_math/REVIEW.md` (F1–F7, P1–P6). Finding ids here start with `P1-` (program findings) or `V` (test-suite findings).
 
-Nothing was sent to any network. Nothing was committed. No program source was changed: every finding below that needs a program change is **open**, with a repro and a proposed fix. The reason: a change would invalidate the hashes recorded in `docs/SBF_BUILD.md` §3 and `docs/CU_TABLE.md` §0, and those files have other owners. The test suite was changed (V1–V3).
+Nothing was sent to any network. Nothing was committed. No program source was changed by this review: every finding below that needed a program change was left **open**, with a repro and a proposed fix. The test suite was changed (V1–V3).
+
+> **Update, same day: deployment-hardening pass.** Every finding marked open below has since been fixed in code or closed with a written rationale; the status column of the table is current, and §8 gives the fix, the SBF test and the measured evidence for each. The original text of §§1–7 is kept as the record of what was found.
+>
+> **Update, 2026-11-24: verification pass (§9).** The hardening pass was re-run independently and reproduced (host 189 / 251, VM 29/29 in both feature modes with byte-identical results). One follow-up gap in the P1-L1 fix was found and fixed (P1-L7: a new rung on an existing fixing after a feed change); the programs were rebuilt (new hashes in `docs/SBF_BUILD.md` §3) and the suite is now **30/30**.
 
 ## Verdict
 
@@ -30,20 +34,21 @@ Nothing was sent to any network. Nothing was committed. No program source was ch
 
 | id | severity | title | status |
 |---|---|---|---|
-| P1-H1 | **High** (deploy blocker) | `initialize_config` / `propose_config` carry 1,245 B of instruction data, more than one packet | open: owner decision before devnet |
-| P1-M1 | **Medium** | One wide-conf grid print stalls the in-order sampler for ≥ 6 h; the stall's returns are dropped from σ̂ | open; VM characterisation test |
-| P1-M2 | **Medium** | `create_rung` + `seed_rung` accept any seed price; nothing ties it to the oracle anchor | open; VM characterisation test |
-| P1-L1 | Low | Claim terms are read live from a config whose bounds are sign checks only | open |
-| P1-L2 | Low | Clearing the pm-AMM halt needs a second 72 h vault queue, which anyone can consume early | open (ops workaround) |
-| P1-L3 | Low | Outside liquidity lifts the per-rung cap and can outgrow the keeper's re-anchoring stock | open |
-| P1-L4 | Low | Table buckets are step functions; the buyer picks the print and the second | open (calibration) |
-| P1-L5 | Low | In the deploy build, a one-print wick pays at most $1,000 per rung, first come first served | by design; disclose |
-| P1-L6 | Low | Arm delay (30 s) equals the accepted clock skew (30 s) | open |
-| P1-I1–I4 | Info | see §3 | — |
+| P1-H1 | **High** (deploy blocker) | `initialize_config` / `propose_config` carry 1,245 B of instruction data, more than one packet | **fixed**: staged config/tables (`stage_write` ≤ 620 B chunks + hash-bound finalize); every admin tx ≤ 1,011 B, every Squads v4 proposal ≤ 1,213 B (§8) |
+| P1-M1 | **Medium** | One wide-conf grid print stalls the in-order sampler for ≥ 6 h; the stall's returns are dropped from σ̂ | **fixed**: the grid point is skipped as missing; the next return spans it; > 30 min spans are raise-only (§8) |
+| P1-M2 | **Medium** | `create_rung` + `seed_rung` accept any seed price; nothing ties it to the oracle anchor | **fixed**: `seed_rung` checks the seeded pool against D* in the z-band; the review's 35 % vs 4.72 % seed is refused (§8) |
+| P1-L1 | Low | Claim terms are read live from a config whose bounds are sign checks only | **fixed**: terms frozen per rung (`RungTerms`, feeds in `Fixing`), plus bounds in `validate_config` (§8) |
+| P1-L2 | Low | Clearing the pm-AMM halt needs a second 72 h vault queue, which anyone can consume early | **fixed**: permissionless `clear_pm_amm_halt` (§8) |
+| P1-L3 | Low | Outside liquidity lifts the per-rung cap and can outgrow the keeper's re-anchoring stock | **fixed** (cap on the vault's own LP share); the re-anchoring-stock griefing stays **open, documented** (§8) |
+| P1-L4 | Low | Table buckets are step functions; the buyer picks the print and the second | **fixed**: dearer-bucket rule within a 10 % boundary margin (§8) |
+| P1-L5 | Low | In the deploy build, a one-print wick pays at most $1,000 per rung, first come first served | by design; **disclose** (unchanged, §8) |
+| P1-L6 | Low | Arm delay (30 s) equals the accepted clock skew (30 s) | **fixed**: skew 10 s, `arm_delay_s > max_future_skew_s` enforced (§8) |
+| P1-L7 | Low | (verification pass) After a feed change, a new rung on an existing fixing would prove on the new feed and settle on the old one | **fixed**: `create_rung` refuses it, `FixingFeedMismatch` 6038 (§9) |
+| P1-I1–I4 | Info | see §3 | I1–I3 unchanged; I4 unchanged (batches stay atomic; heap no longer binds) |
 | V1 | test | Vacuous cross-rung step; the non-owner `sell_back` step hit a non-existent account | **fixed** (`tests/litesvm/tests/review_p1.rs`) |
 | V2 | test | Five refusals asserted with a bare `expect_err()` | **fixed** (exact codes) |
-| V3 | test | LiteSVM ignores the packet limit; the smoke buy was a 1,242 B legacy tx | **fixed** (`env::check_packet_size`) |
-| V4 | test | Error paths with no VM case | open (list in §4) |
+| V3 | test | LiteSVM ignores the packet limit; the smoke buy was a 1,242 B legacy tx | **fixed** (`env::check_packet_size`); `KNOWN_OVERSIZE` now lists no admin instruction |
+| V4 | test | Error paths with no VM case | partly closed (§8); the rest open |
 
 ---
 
@@ -249,3 +254,75 @@ I did not re-run `anchor build`. It rewrites `target/deploy` and, by SBF_BUILD �
 - **Oracle policy:** `max_future_skew_s` ≤ 10 s, below `arm_delay_s`; the keeper pauses sales on Clock-vs-Pyth drift.
 - **Caps:** the per-rung pool-value cap should count only the vault's own LP share.
 - **Verification:** keep the VM packet-size guard in CI. Add VM cases for V4.
+
+## 8. Resolution: deployment-hardening pass (2026-11-20)
+
+Every number below was measured on the rebuilt SBF bytecode (hashes in `docs/SBF_BUILD.md` §3) in LiteSVM 0.16.0 next to the mainnet-dumped dependency ELFs. Suite: `cd tests/litesvm && cargo test` → **29/29** (25 before; the new file is `tests/hardening.rs`). Host: `cargo test --workspace` **189** passed, `--all-features` **251**; clippy `-D warnings` clean in both modes.
+
+| id | fix (code) | SBF evidence |
+|---|---|---|
+| P1-H1 | `airbag_rungs::stage_write(kind, offset, data)` writes ≤ 620 B chunks (`STAGE_CHUNK_MAX`) of the Borsh `ConfigParams` (kind 0) or `TablesParams` (kind 1) into the `["stage", kind]` PDA. `initialize_config(params_hash)`, `propose_config(params_hash)` and `update_tables(version, params_hash)` consume the stage only if its writer is the signer (the upgrade authority before init, the admin after) and its sha256 equals `params_hash`; a write at offset 0 starts a new zero-filled session. The config is decoded field by field into the destination account (`logic::decode_config_into`) so the 1,237-byte struct never sits twice on the SBF stack | `hardening.rs::admin_instructions_fit_a_packet_and_a_squads_proposal`: 29 admin / deployer / guardian / permissionless instructions, largest legacy tx 1,011 B (a 620 B chunk); every Squads v4 `vault_transaction_create` carrying one of them ≤ 1,213 B **with** SetComputeUnitLimit + SetComputeUnitPrice (19 B to spare), sizes from the Squads v4 layout @ `887627b3` (`tests/litesvm/src/squads.rs`). The boot path of every suite is staged (2 config chunks + init, 2 tables chunks + `update_tables`), so the packet guard checks it on every run; `env::KNOWN_OVERSIZE` lists no admin instruction. Negative cases on SBF: stage by a non-upgrade-authority before init → `StageNotAuthorized`; tables stage before init → `StageInvalid`; incomplete stage or wrong hash → `StageHashMismatch`; the deployer's stage consumed by someone else → `InvalidParams`; guardian writer → `StageNotAuthorized`; chunk past the end → `StageInvalid`; a durable-nonce `stage_write` or `propose_config` → `DurableNonceRejected`. Results: `results/hardening_sizes.json`, `results/hardening_admin.json` |
+| P1-M1 | `vol_sample` parses the print without the conf cap (`pyth::check_print_uncapped`); `logic::vol_action` turns an in-order `Sample` whose print is unusable (conf > `checkpoint_max_conf_bps` or price ≤ 0) into `Skip`: `last_grid_ts` moves past it, the reference print and σ̂ do not change, and the next usable crossing closes one return over the whole span. A return spanning more than `vol_max_staleness_s` (30 min) is a `CatchUp` that may only raise σ̂. `vol_step` (the in-order rule) is unchanged | `review_p1.rs::wide_conf_grid_print_is_a_missing_point` (the old characterisation flipped): the 150 bps crossing print of `g + 60` is skipped (stall **0 s**, was 21,660 s); a wide print of a later grid point is still `SampleOutOfOrder`; the next sample spans 120 s and equals the host EWMA over 120 s; a buy right after succeeds; 31 consecutive wide grid points then a −3 % print → catch-up spanning 1,920 s raises σ̂ 0.50 → 1.09. Host: `in_order_sampling_defeats_the_skip_attack` unchanged (σ̂/σ 0.757 if skipping were allowed, 1.003 enforced); `wide_prints_keep_the_sampler_running_and_unbiased` (4 days, 298 skipped grid points in runs of 1–9: σ̂/σ 1.006, never a stall). CU: skip 16.1–16.5K, sample 66.8–67.8K |
+| P1-M2 | `seed_rung` takes `tables`, `vol`, `price_update` and the two pin ProgramData accounts, computes the oracle anchor exactly as `reanchor` (fresh Full print ≤ 5 s, pinned receiver + Wormhole receiver, fresh EWMA, active smile, no outage; shared `oracle_anchor_z`), and after the deposit requires the pool's own score within `max_dz` of `Φ⁻¹(D*)` (`SeedOutOfBand` 6025 otherwise). The `RungSeeded` event records both scores | `review_p1.rs::seed_price_must_match_the_oracle_anchor`: the review's rung (fair D* **4.72 %**, z −1.672) seeded at 35 % (Δz 1.29) → `SeedOutOfBand`, nothing created; 2 × D* (Δz 0.36) → refused; 1.1 × D* (Δz 0.046) → accepted; a 30-min-old sampler → `VolStale`. Cost: `seed_rung` self CU 97–121K (was 34–44K); create + seed 0.730M (50 % seed) to 1.184M (1 % seed), 857 B v0 + ALT (16 static + 17 ALT keys) |
+| P1-L1 | `Rung.terms: RungTerms` (arm delay, grace, conf caps, pair separations, skew, conf k, rule-(a) budget, Pyth feed, Chainlink stream) is copied from the config at `create_rung`; `prove_touch` and `expire_batch` read only the rung's terms. `Fixing` freezes the feed ids its checkpoints settle on. `validate_config` now bounds the terms new rungs get: `max_future_skew_s < arm_delay_s ≤ 300 s`, grace 1 h–7 d, rule-(a) conf 25–200 bps, rule-(b) ≤ 500 bps, pair separation ≤ 60 s, conf k ≤ 1, every enabled asset with a feed and a rule-(a) budget ≥ $500 | `hardening.rs::frozen_terms_survive_a_config_change`: after a config with a 300 s arm delay, a $500 budget and a 2 h grace is applied, a touch 40 s after six $100 buys pays all six (the live terms would pay none); a claim bought on the old rung after the change expires at T + 1 h + 1 s (frozen grace); a rung created after the change carries the new terms. Host: `claim_terms_and_clock_skew_are_bounded` |
+| P1-L2 | `airbag_vault::clear_pm_amm_halt` (anyone): clears the halt iff the live pm-AMM ProgramData (address-constrained) matches the rungs config's pin; `NotHalted` otherwise | `adversarial.rs::pm_amm_program_data_slot_mismatch`: `apply_params` with a stale pin still keeps the halt (O9) and consumes the queue; `clear_pm_amm_halt` with the stale pin → `ProgramUpgraded`; with the pinned build → cleared at once (no second 72 h queue); again → `NotHalted`. 13.3K CU |
+| P1-L3 | `RungInventory.lp_shares` (set by `seed_rung`); `lock_reserve` counts `pool_value × own shares / total shares` (`pricing::own_pool_value`), and skips the pool entirely when the multiple is 0 | `hardening.rs::outside_liquidity_does_not_lift_the_rung_cap`: an outsider's $20K `deposit_liquidity` doubles the pool ($1,104 → $2,251); the vault's counted share stays $1,120 and the cap $5,520 → $5,600 (a whole-pool cap would be $11,254). **New info finding:** right after a follow-up deposit every USDC-in swap fails with 6015 for the rest of that clock second (the bit-exact replica agrees) and succeeds one second later, so an outside LP can delay buys by one second per deposit; buyers retry. **Still open:** a deeper pool than the keeper's YES/NO stock can be pushed out of band by a fee-free swap (sales on that rung halt via `PoolOutOfBand` until the keeper re-anchors in partial steps); the keeper should alert on foreign LP positions |
+| P1-L4 | `logic::table_entry` takes the larger `m` and the larger smile of the neighbouring buckets whenever τ or the distance lies within `TablesParams.bucket_margin_bps` (default 10 %, ≤ 50 %) of a boundary; `reanchor` and `seed_rung` use the same function, so the anchor stays consistent | host `table_and_event_lookups`: a print 50 bps past the 800 bps boundary (margin 80 bps) and a buy 1 h past the 1 d boundary (margin 2.4 h) both price at the dearer bucket; 881 bps or 1 d + 8,641 s get the cheaper entry. The VM suites use uniform tables, so their prices are unchanged. Interpolation was rejected: with bucket midpoints as knots it would move a 40-day ladder 18 % toward the weekly entry, a change the calibration tables were not fitted for |
+| P1-L5 | unchanged (by design) | disclose in the terms and JUDGES.md: in the deploy build (no rule c) a one-print wick pays at most the $1,000 rule-(a) budget per rung, in proof order |
+| P1-L6 | `PolicyParams::DEFAULT.max_future_skew_s` 30 → 10 s; `validate_config` requires `arm_delay_s > max_future_skew_s` | `adversarial.rs::forged_partial_and_misowned_prints_are_refused`: a print 11 s in the future → `FuturePrint`; host `claim_terms_and_clock_skew_are_bounded` (skew = arm delay refused). The keeper still has to pause sales on Clock-vs-Pyth drift of a few seconds (off-chain) |
+
+**Heap limit of `prove_touch` (CU_TABLE §6.2, found by the CPI agent).** The payout CPI is now built once per batch (`PayCpi`, its account order pinned to the vault's generated `PayClaim` by `pay_cpi_matches_the_vault_accounts`) and `ClaimPaid` is logged from a stack buffer (byte-identical to `emit!`, `stack_events_match_anchor_events`): a paid claim allocates no heap. `cu.rs::prove_touch_batch_limits`: every batch the 64-account lock limit admits pays in full, **20 claims, 0.650M CU** (13 used to run out of memory); 21 → `TooManyAccountLocks` before execution; marginal 29.9K CU per paid claim (was 31.2K). An explicit cap `MAX_PROVE_BATCH = 32` pairs bounds CU if the lock limit is raised: 32 pairs (16 distinct claims, duplicates skipped) pay 16; 33 → `BatchTooLarge`. `expire_batch` measured to 40 claims (164K CU, 58 keys).
+
+**V4 (VM cases still missing):** `BountyRecipientMismatch`; `PairSamePrint` / `PairTooClose` / `PairTooFar`; `ExpiryNotDue`; `RepinStale` and `merge_pins` on SBF; `NotFullyVerified` on rule (b); `apply_config` ending an outage (R2). New error paths now covered on SBF: `StageNotAuthorized`, `StageInvalid`, `StageHashMismatch`, `SeedOutOfBand`, `NotHalted`, `ClassCapExceeded`, `BatchTooLarge`, `SeedTooLarge`.
+
+**Attack checklist rows that changed (§5):** "Keeper or factory misbehaviour?" → re-anchors **and seeds** are band-checked against the oracle anchor. "Admin misbehaviour?" → claim terms are frozen per rung; a config change binds new rungs only, within bounds; the guardian veto (O3) is still open.
+
+## 9. Verification pass (2026-11-24)
+
+**Scope.** An independent re-run and code read of the deployment-hardening pass (§8), then one fix. Nothing was sent to any network and nothing was committed.
+
+**Reproduced before any change** (hardening-pass ELFs `44452899…` / `876f4505…` / `4c1688ae…`):
+
+| check | result |
+|---|---|
+| `cargo test --workspace` / `--all-features` | **189** / **251** passed, 26 binaries, 0 failed |
+| `cargo clippy --workspace --all-targets [--all-features] -- -D warnings` | clean in both modes |
+| `cd tests/litesvm && cargo test` and `cargo test --features "chainlink phoenix"` | **29/29** in both; all 29 `results/*.json` rewritten byte for byte (deterministic) |
+| `idls/airbag_*.json` vs `target/idl/` and the sources | identical; the instruction docs match the current `lib.rs` |
+| Squads v4 sizes (`tests/litesvm/src/squads.rs`) | layout re-checked against the saved source of Squads-Protocol/v4 @ `887627b3` (`VaultTransactionCreateArgs`, `TransactionMessage`, `SmallVec`): matches |
+
+**Code read of every §8 fix** (no defect found except P1-L7):
+- staging (P1-H1): the writer is bound per session (upgrade authority before init, admin after; the guardian cannot write); offset 0 resets the session; the consumer must be the writer and name the sha256; the decoder rejects trailing or missing bytes;
+- sampler (P1-M1): the skip is decided by the unique crossing print's own conf and price; `vol_step` (in-order rule) is untouched and `in_order_sampling_defeats_the_skip_attack` still passes;
+- seed anchor (P1-M2): `seed_rung` uses the same `oracle_anchor_z` as `reanchor`; `Tables`, `VolState` and `Rung` are owner-checked by Anchor and the vol state must be the rung's asset;
+- frozen terms (P1-L1): nothing writes `Rung.terms` after `create_rung`; proofs, expiries, the buy gate and the seed anchor read the rung's feed;
+- `clear_pm_amm_halt` (P1-L2): the ProgramData is address-constrained and the pin comes from the rungs config;
+- own-share cap (P1-L3), dearer bucket (P1-L4), skew bound (P1-L6), heap-free payout and `MAX_PROVE_BATCH` (§8): as described.
+
+**New finding, fixed.**
+
+| id | severity | finding | fix | evidence (SBF) |
+|---|---|---|---|---|
+| P1-L7 | Low | A `Fixing` freezes its Pyth feed and Chainlink stream when its first rung is created; each rung freezes the asset's **current** feeds into its `RungTerms`. After a timelocked config moves an asset to another feed, a new rung on an existing fixing (same asset and end time) would prove touches and price buys and its seed anchor on the new feed, while its pm-AMM market settles on the old one. If the old feed stops publishing, that rung cannot settle at all: normal and fallback settlement (`fixing::settle_fallback`) both use only checkpoints recorded on the fixing's frozen feed (or its frozen Chainlink stream in the feature build). Needs an admin feed change plus a factory choice; no unprivileged path. | `create_rung` checks `logic::fixing_feeds_match` before the pm-AMM CPI and refuses with `FixingFeedMismatch` (6038, appended, so no earlier code moved). The factory picks another end time, which opens a new fixing on the current feeds. | `hardening.rs::a_rung_joins_a_fixing_only_on_its_frozen_feeds`: after `apply_config` moves BTC to a new feed id, a second rung on the existing (BTC, T) fixing → **6038** at 39.4K CU, nothing created; the first rung and its fixing keep the old feed; a rung at T + 1 d is created and seeded on the new feed (sampler caught up on the new feed, seed anchor in band), 1.044M CU. Host: `logic::tests::a_new_rung_joins_a_fixing_only_on_its_frozen_feeds` |
+
+**After the fix.**
+- Host: `cargo test --workspace` **190**, `--all-features` **252**, `-p airbag_rungs --features devnet` **26**; clippy `-D warnings` clean in both modes.
+- SBF (rustup-free, `docs/SBF_BUILD.md` §2): rungs `72ccc378…6a6f`, vault `2e03b3ae…4b12`, claims `1594a0e9…b04a`, ELF flags `0x0`. A second build into a new, empty `CARGO_TARGET_DIR` gave the same bytes, and `rustup toolchain list` was unchanged. Stack scan: deepest real access 3,008 B (`ProposeConfig::try_accounts`), nothing beyond 4 KB.
+- VM: **30/30** in both feature modes. `create_rung` costs +17–41 CU; failed paths moved ±2–3 CU (a larger error table); every other number, and the admin size table, is unchanged.
+- Spikes: **38/38** (`spikes/pm-amm/harness` 9, `oracles/decoder` 10, `oracles/replay` 8, `phoenix/harness` 11).
+- IDLs: rungs gained error 6038 (`26e99cad…6fc9`); vault and claims are unchanged. All three are copied to `idls/`.
+
+**Still open, with rationale.**
+- **P1-L3 residual.** An outside LP can deepen a pool beyond the keeper's YES/NO stock, so a fee-free swap can push it out of band and halt sales on that rung until the keeper re-anchors in steps. The pm-AMM's `deposit_liquidity` is permissionless (`spikes/pm-amm/INTERFACE.md` §0 item 4), so our programs cannot refuse it. The keeper alerts on foreign LP positions. The cap side is fixed.
+- **P1-L5.** By design; disclose it in the terms.
+- **P1-I1.** The conf-wide breaker pair can be cherry-picked. It only halts sales, which is the fail-safe direction.
+- **P1-I2: not changed, on purpose.** The outage flag is global: it stops Pyth proofs through **both** receiver stacks.
+  - Flagging a closed ProgramData of one stack would also stop proofs through the healthy stack. Today those proofs continue, and O13 blocks expiries only while no stack is fully pinned.
+  - The proper fix is a per-stack outage, which is a design change for the owner.
+- **P1-I3.** The production backfill cost is not measured in the VM.
+- **P1-I4.** Batches stay atomic; keepers pre-filter.
+- **V4.** The VM cases listed in §8 are still missing.
+- **O3.** The guardian veto is still open (`docs/REVIEW-programs.md`).
+- **The Squads v4 path is computed, not executed.**
+  - The Squads program is not in the VM.
+  - `vault_transaction_execute` was not sized by the suite. By the cited layout (`vault_transaction_execute.rs`), it carries no inner instruction data: only `multisig`, `proposal`, `transaction`, `member` and the inner message's keys. Our largest admin instruction has 13 accounts, so we estimate about 20 keys (≈ 0.7 KB). This is an estimate, not a measurement.

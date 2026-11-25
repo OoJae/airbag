@@ -6,7 +6,7 @@
 //!
 //! | module | what | source of the interface facts |
 //! |---|---|---|
-//! | [`ids`] | every external program id, pinned ProgramData slot and our placeholder ids | spikes/*/NOTES.md, INTERFACE.md (RPC reads cited per constant) |
+//! | [`ids`] | every external program id, pinned ProgramData slot and our program ids | spikes/*/NOTES.md, INTERFACE.md (RPC reads cited per constant) |
 //! | [`pyth`] | `PriceUpdateV2` parser and the touch / freshness / checkpoint rules | spikes/oracles/NOTES.md §1.2, §5a, §5b |
 //! | [`fixing`] | 5-checkpoint median, fallback selection, settlement outcome | PLAN.md "Rung settlement"; NOTES.md §5b |
 //! | [`program_data`] | upgradeable-loader ProgramData header and the slot pin | solana-loader-v3-interface `UpgradeableLoaderState` |

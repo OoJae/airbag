@@ -3,8 +3,12 @@
 Status on 2026-11-20:
 - Three Anchor 1.x programs and two shared crates compile on the host. Both `cargo check --workspace` and `cargo test --workspace` pass, with the default features and with `--all-features`; clippy is clean in both modes. Counts and commands are in `tests/README.md`.
 - The host suite includes a cross-program lifecycle model (`programs/airbag_claims/tests/lifecycle.rs`). It drives one rung through a full cycle using the programs' own pure functions and the bit-exact pm-AMM replica, and reconciles USDC to the base unit.
-- **All three programs build for SBF** (Agave 4.1.2, platform-tools v1.54, SBPF v0, the same ELF version as the deployed pm-AMM) with no stack-frame diagnostics. Sizes, hashes and the reproduce commands are in `docs/SBF_BUILD.md`. Nothing has been executed in a VM yet: the LiteSVM suites are the next step (§9).
-- Program ids are placeholders (§1). `anchor keys sync` was deliberately not run (§1).
+- **All three programs build for SBF** (Agave 4.1.2, platform-tools v1.54, SBPF v0, the same ELF version as the deployed pm-AMM) with no stack-frame diagnostics. Sizes, hashes and the reproduce commands are in `docs/SBF_BUILD.md`.
+- **They run in a VM.** The LiteSVM suite (`tests/litesvm`, 38 tests) executes the SBF bytecode next to the mainnet-dumped pm-AMM, SPL, Metaplex, Pyth, Wormhole, Chainlink, Hawkeye and Phoenix ELFs; CU and sizes are in `docs/CU_TABLE.md`.
+- **Deployment-hardening pass (2026-11-20, §11 last table):** staged config and tables writes so every admin instruction fits one packet and one Squads v4 proposal (P1-H1), the sampler skips an unusable grid print instead of freezing (P1-M1), seeds are band-checked against the oracle anchor (P1-M2), claim terms are frozen per rung (P1-L1), a permissionless halt clear (P1-L2), the per-rung cap counts only the vault's LP share (P1-L3), dearer-bucket pricing near table boundaries (P1-L4), clock skew 10 s < arm delay 30 s (P1-L6), capital model v2 parameters, and a heap-free payout loop (20 payouts per transaction). A verification pass (2026-11-24) added one guard: a new rung may join an existing `Fixing` only on the feeds that fixing froze (P1-L7, `FixingFeedMismatch`).
+- **Format-v2 pricing tables (2026-11-25, docs/TABLES.md "Format v2").** `Tables` is keyed by asset × class (to-Monday or other, from the rung's `end_ts`) × direction × horizon × k, where k = |ln(S/B)| ÷ (σ̂·√(τ/yr)) is computed in fixed point from the same `ln(S/B)` and `√(τ/yr)` as D\*. The buy gate, `seed_rung` and `reanchor` share one lookup. Format v1 (distance buckets) is retired, with no legacy decode path.
+- **Tables hardening (2026-11-25, docs/TABLES.md V2.12–V2.18).** The pool anchor (`seed_rung`, `reanchor`, the buy's pool band) prices from a separate anchor grid interpolated in (τ, k) at the print's own k, so it no longer jumps at bucket boundaries; the premium keeps the bracket's dearer entry. The buy print window is capped (≤ 8 s old, ≤ 2 s ahead) and the k margin is 25 bps; m may step at most 1.5× between k buckets; up rungs where a larger smile lowers D\* are refused (`SmileNotMonotone`); the to-Monday class needs a window ≤ 8 d; the first tables version activates at once.
+- Program ids are the real ones since 2026-11-25 (§1; keypairs in the git-ignored `keys/programs/`). Nothing is deployed. `anchor keys sync` is deliberately not run (§1).
 - The adversarial review of 2026-11-20 is in `docs/REVIEW-programs.md`. It fixed R1–R7 and listed O1–O16. The P1 correctness pass (§11, "P" rows) then fixed F7, I6 and P6 from `crates/airbag_math/REVIEW.md`, P0_STATUS.md §4 risk 9, and O1–O5 and O8–O13. O6, O7 and O14–O16 stay open (§11, last table).
 
 Sources:
@@ -18,7 +22,7 @@ Sources:
 
 ```
 Cargo.toml                 workspace: 3 programs + airbag_guard + pm_amm_cpi + airbag_math
-Anchor.toml                anchor 1.2.0, program ids (placeholders), mainnet ELFs for a local validator
+Anchor.toml                anchor 1.2.0, program ids (real, not deployed), mainnet ELFs for a local validator
 programs/airbag_rungs      rung factory + resolver
 programs/airbag_vault      reserve, LP, breakers, fees, team capital
 programs/airbag_claims     buy / prove / sell / expire / close
@@ -32,20 +36,20 @@ crates/airbag_math         fixed-point math and the bit-exact pm-AMM replica (me
   - The host uses Rust 1.96. The workspace `rust-version` is 1.89, which is anchor-lang 1.2.2's own `rust-version` (read from its Cargo.toml).
   - anchor-spl uses the features `solana-v3`, `token`, `token_2022` and `associated_token`. `token_2022` is needed because `init` with `token::mint`/`token::authority` expands to `anchor_spl::token_interface`.
 - **Excluded from the workspace:** `spikes`, `research`, `keepers`, `indexer`, `app`, `cli`, `clients`, `node_modules`, `target`. The spikes keep their own `[workspace]` tables and their `litesvm =0.16.0` pins.
-- **Program ids are PLACEHOLDERS.** They are valid base58 strings with no known keypair: `AirbagRungs1111…`, `AirbagVau1t1111…` and `AirbagC1aims111…`.
-  - These must change together: each `declare_id!`, `Anchor.toml`, `airbag_guard::ids` and `airbag_vault::constants::CLAIMS_PROGRAM_ID`. Unit tests in each program fail if they disagree.
-  - To replace them: generate the deploy keypairs on the deployment machine, run `anchor keys sync`, then update `ids.rs`.
-  - **Why `anchor keys sync` was not run with the local build keypairs.** `cargo-build-sbf` and `anchor build` created throwaway keypairs in `target/deploy/` (git-ignored, never funded). Syncing to them would (a) give the repository ids whose keypairs sit on one laptop, which is exactly what the placeholder design avoids (nobody can deploy to a placeholder id), and (b) update only `declare_id!` and `Anchor.toml`, not `ids.rs` or the vault's `CLAIMS_PROGRAM_ID`, so the id-consistency tests would fail. `anchor build` therefore runs with `--ignore-keys` (without it, anchor-cli 1.2.0 prints a "Program ID mismatch" notice and continues). LiteSVM loads a program at any address, so the placeholders work for the VM suites. See `docs/SBF_BUILD.md` §4.
+- **Program ids are the real ones** (since 2026-11-25; nothing deployed yet): `airbag_rungs` `AirRsqwKxr5Ggo48HH5YukQAQLE6EvvSQk7SbqH6toN2`, `airbag_vault` `AirVE1A5tkzCBy4RqznqPXvVQW47um1w79mMRFXhqsB6`, `airbag_claims` `AirC5y2kifutGfwgeuz9i1G7unUDG1EvNZ4NLT3dbBxe`. They replaced the repository placeholders (`AirbagRungs1111…`, `AirbagVau1t1111…`, `AirbagC1aims111…`).
+  - Their keypairs are in `keys/programs/<pubkey>.json`, git-ignored. Never commit, print or copy them outside `keys/`.
+  - These must change together: each `declare_id!`, `Anchor.toml` (localnet, devnet and mainnet sections), `airbag_guard::ids` and `airbag_vault::constants::CLAIMS_PROGRAM_ID`. Unit tests in each program fail if they disagree. The IDLs, the generated TS client (`pnpm --filter @airbag/sdk generate`) and the recorded VM fixtures follow from them.
+  - **Why `anchor keys sync` is not run.** `cargo-build-sbf` and `anchor build` create throwaway keypairs in `target/deploy/` (git-ignored, never funded) that do not match the real ids; syncing to them would replace the real ids, and would update only `declare_id!` and `Anchor.toml`, not `ids.rs` or the vault's `CLAIMS_PROGRAM_ID`. `anchor build` therefore runs with `--ignore-keys`. LiteSVM loads a program at any address, so the VM suites need no keypair. See `docs/SBF_BUILD.md` §4.
 - **pm-AMM bindings** come from `declare_program!(pm_amm)`. The IDL is new-format spec 0.1.0, matched to the deployed bytecode by the spike, and a test asserts its sha256. No hand-written CPI layouts are used.
 - **IDLs for our programs.** `anchor idl build -p <program>` works on the host:
 
   | program | instructions | events | accounts | errors |
   |---|---|---|---|---|
-  | rungs | 21 | 20 | 7 | 34 |
-  | vault | 19 | 18 | 2 | 25 |
-  | claims | 6 | 7 | 2 | 24 |
+  | rungs | 22 | 21 | 8 | 38 |
+  | vault | 20 | 19 | 2 | 27 |
+  | claims | 6 | 7 | 2 | 25 |
 
-  Counts from the IDLs `anchor build` wrote to `target/idl/` after the P1 correctness pass (before it: 18/17/6/31, 18/17/2/25, 6/7/2/23). The "accounts" column counts the IDL's account types (rungs adds `PendingRepin`).
+  Counts from the IDLs of the deployment-hardening pass (`target/idl/`, copied to `idls/airbag_*.json`; docs/SBF_BUILD.md §3). After the P1 correctness pass they were 21/20/7/34, 19/18/2/25, 6/7/2/24; before it 18/17/6/31, 18/17/2/25, 6/7/2/23. The "accounts" column counts the IDL's account types (rungs adds `PendingRepin` and `Stage`).
 
 ## 2. Programs and trust boundaries
 
@@ -82,22 +86,23 @@ Rent-exempt cost is (128 + size) × 6,960 lamports. The formula reproduces the s
 | rungs | `Config` | `["config"]` | 1,347 | 0.01027 | admin (Squads; also in the timelocked params, O5), guardian, rung factory, timelock (≥ 72 h on mainnet builds, O3), re-pin delay (≥ 24 h, O2), pm-AMM slot pin, 2 receivers, 6 dependency pins, 4 assets, policy, pauses, outage clock (`oracle_outage_since`, `proof_extension_s`, `last_outage_end`) |
 | rungs | `PendingConfig` | `["pending_config"]` | 1,254 | 0.00962 | queued config + ETA (kept out of `Config` so the hot account stays small on the SBF stack) |
 | rungs | `PendingRepin` | `["pending_repin"]` | 258 | 0.00269 | queued pin-only re-allowlisting (O2): pin mask, new deploy slots, the ProgramData each was proposed for, ETA |
+| rungs | `Stage` | `["stage", kind]` (kind 0 config, 1 tables) | 3,310 | 0.02393 (one per kind, paid once) | a staged `ConfigParams` (1,237 B, 2 chunks) or `TablesParams` (3,264 B, 6 chunks) being written in ≤ 620 B chunks, and its writer (P1-H1) |
 | rungs | MarketAuthority | `["authority"]` | 0 (System-owned) | — | SOL for pm-AMM rent (~0.0392 SOL per market, never returned); signs `initialize_market`/`resolve_market`; owns ATA(USDC), which receives the 1 % creator fee |
-| rungs | `Rung` | `["rung", asset u8, dir u8, barrier_e8 i64 LE, end_ts i64 LE]` | 240 | 0.00256 | market address (not only the id), mints, pm vault, fixing, seed price, status, outcome, settlement value, the global outage extension at creation (O4) |
-| rungs | `Fixing` | `["fixing", asset u8, end_ts i64 LE]` | 654 | 0.00544 | 5 checkpoints + 1 fallback slot (publish/prev time, price, conf, exponent, slot, value in 1e-18, source, recorded_at), settlement |
+| rungs | `Rung` | `["rung", asset u8, dir u8, barrier_e8 i64 LE, end_ts i64 LE]` | 385 | 0.00357 | market address (not only the id), mints, pm vault, fixing, seed price, status, outcome, settlement value, the global outage extension at creation (O4), the product class (cover/ladder) and the claim terms frozen at creation (`RungTerms`, P1-L1) |
+| rungs | `Fixing` | `["fixing", asset u8, end_ts i64 LE]` | 718 | 0.00589 | 5 checkpoints + 1 fallback slot (publish/prev time, price, conf, exponent, slot, value in 1e-18, source, recorded_at), settlement, the Pyth feed and Chainlink stream frozen at creation (P1-L1) |
 | rungs | `VolState` | `["vol", asset u8]` | 70 | 0.00138 | EWMA annualised variance (I80F48 bits), last sample and its grid point (P6/O1) |
-| rungs | `Tables` | `["tables", version u16 LE]` | 712 | 0.00585 | path multiplier m and smile s per [asset][direction][horizon][distance], λ, g, max Δz, 8 event windows; status and activation time |
-| vault | `Vault` | `["vault"]` | 910 | 0.00722 | params + pending params (timelocked; both carry the admin, O5), locks (total and per asset-direction), breakers, 24 h drawdown window, lifetime books, queued withdrawal |
+| rungs | `Tables` | `["tables", version u16 LE]` | 3,292 | 0.02380 | format v2 (docs/TABLES.md): path multiplier m and smile s per [asset][class][direction][horizon][k], the horizon and k bounds, λ, g, max Δz, 8 event windows, the horizon margin (P1-L4) and the k margin (±25 bps of log-price), the pool anchor's smile grid and its k and horizon nodes (V2.12); status, staging and activation time. The three grids are boxed on the heap when decoded (4 KB frames) |
+| vault | `Vault` | `["vault"]` | 958 | 0.00756 | params + pending params (timelocked; both carry the admin, O5, and the class shares), locks (total, per asset-direction, per product class), breakers, 24 h drawdown window, lifetime books, queued withdrawal |
 | vault | VaultAuthority | `["vault_authority"]` | 0 (System-owned) | — | owns the reserve and the pools, is the LP of every rung, pays LpPosition rent (refunded on full withdrawal) |
 | vault | reserve | ATA(VaultAuthority, USDC) | 165 | 0.00204 | backs open claims (I1) |
 | vault | fee / bounty / captains pools | `["fee_pool"]`, `["bounty_pool"]`, `["captains_pool"]` | 165 each | 0.00204 each | USDC token accounts owned by VaultAuthority |
-| vault | `RungInventory` | `["inventory", rung]` | 112 | 0.00167 | seed, cover locked on the rung, LP status (seeded/locked), USDC collected |
+| vault | `RungInventory` | `["inventory", rung]` | 128 | 0.00178 | seed, cover locked on the rung, LP status (seeded/locked), USDC collected, the vault's LP shares (P1-L3) |
 | claims | ClaimsAuthority | `["claims_authority"]` | 0 | — | the CPI signer the vault trusts |
 | claims | `RungEscrow` | `["escrow", rung]` | 293 | 0.00293 | escrow books (I2), its YES/NO/USDC ATAs (`swap` and `claim_winnings` need all three), cumulative rule-(a) payouts (risk 9) |
 | claims | `Claim` | `["claim", rung, owner, nonce u64 LE]` | 295 | 0.00294 (refundable via `close_claim`) | X, t0, fill, premium, loading, D*, m, mode, Phoenix binding, status, proof evidence |
 | claims | cl_user | `["cl_user"]` | 0 | — | Chainlink `verify` signer (feature `chainlink`) |
 
-- **Per rung**, Airbag's own accounts cost about 0.0133 SOL: `Rung`, `RungInventory`, `RungEscrow` and its 3 ATAs. The pm-AMM locks another 0.0392 SOL forever.
+- **Per rung**, Airbag's own accounts cost about 0.0144 SOL: `Rung`, `RungInventory`, `RungEscrow` and its 3 ATAs (0.0133 before the frozen terms). The pm-AMM locks another 0.0392 SOL forever.
 - **The fixing is shared** by every rung with the same (asset, T).
 - **A first buy on a rung** costs the buyer about 0.0070 SOL of rent: the `Claim` plus the YES and NO ATAs. All of it is refundable.
 
@@ -116,7 +121,7 @@ pm-AMM PDAs used (INTERFACE.md §2.1):
 |---|---|---|
 | T − days | `create_rung` (rungs, rung factory) **+ `seed_rung` (vault, keeper) in the same transaction** | see "Creating a rung" below |
 | after creation | `init_rung_escrow` (claims, anyone) | escrow PDA + its YES/NO/USDC ATAs (`init_if_needed`, so a pre-created ATA cannot block it) |
-| every 60 s grid point | `vol_sample` (rungs, anyone) | the one print that crosses the NEXT grid point g (`prev_publish_time < g ≤ publish_time`) → EWMA update (half-life from `Tables`). Every grid point is sampled in order and anyone may backfill a missed one, so the cranker chooses neither the print nor which returns count (P6/O1, §11). After a Pythnet gap, the crossing print moves the sampler to the latest grid point it spans. The first sample, and a re-base after a stall longer than the half-life, need a fresh crossing (≤ 10 s late, ≤ 30 s old) and update nothing; an exponent change also re-bases |
+| every 60 s grid point | `vol_sample` (rungs, anyone) | the one print that crosses the NEXT grid point g (`prev_publish_time < g ≤ publish_time`) → EWMA update (half-life from `Tables`). Every grid point is sampled in order and anyone may backfill a missed one, so the cranker chooses neither the print nor which returns count (P6/O1, §11). After a Pythnet gap, the crossing print moves the sampler to the latest grid point it spans. **If that one crossing print is unusable (conf above 1 % or price ≤ 0), the grid point is skipped as missing and the next usable crossing closes one return over the whole span; a span above 30 min may only raise σ̂ (P1-M1).** The first sample, and a re-base after a stall longer than the half-life, need a usable fresh crossing (≤ 10 s late, ≤ 30 s old) and update nothing; an exponent change also re-bases |
 | while live | `buy_claim` (claims, buyer) | §4.2 |
 | while live | `reanchor` (vault, keeper) | see "Re-anchoring" below |
 | any time | `claim_residuals` (vault, keeper) | pulls released residuals and excess into inventory (re-anchoring stock) |
@@ -137,8 +142,12 @@ pm-AMM PDAs used (INTERFACE.md §2.1):
 4. `seed_rung` then checks the market:
    - `market.start_ts == now` (the same clock second);
    - `total_lp_shares == 0`;
-   - `authority == MarketAuthority`.
-5. `seed_rung` CPIs `deposit_liquidity`, signed by VaultAuthority, from free reserve. Afterwards exactly `amount` must have left the reserve, and I1 is re-checked (R6).
+   - `authority == MarketAuthority`;
+   - the oracle anchor's score `Φ⁻¹(D*_anchor)` from a fresh Full print, the EWMA and the anchor grid's smile at the print's k and τ, exactly as `reanchor` computes it (no outage, fresh sampler, active tables, seed ≤ `max_seed_per_rung`); an up rung in the refused smile regime is not seeded (`SmileNotMonotone`, docs/TABLES.md V2.15), while `reanchor` still runs there.
+5. `seed_rung` CPIs `deposit_liquidity`, signed by VaultAuthority, from free reserve. Afterwards exactly `amount` must have left the reserve, I1 is re-checked (R6), and the seeded pool's own score must lie within `max_dz` of the anchor (`SeedOutOfBand` otherwise, P1-M2). It stores the vault's LP shares (P1-L3).
+6. `create_rung` freezes the rung's claim terms (`RungTerms`: arm delay, grace, conf caps, pair separations, skew, conf k, rule-(a) budget, feed and stream) and its product class (P1-L1). A new `Fixing` freezes its feed ids. A rung joining an existing `Fixing` must have the same feeds, i.e. the asset's current Pyth feed and Chainlink stream must equal the fixing's; otherwise `FixingFeedMismatch` (P1-L7), and the factory uses another end time, so a rung never proves on one feed and settles on another.
+
+The transaction is v0 with a lookup table of the deployment's static accounts (857 B, `docs/CU_TABLE.md` §6.4).
 
 A rung is never re-seeded.
 
@@ -156,10 +165,12 @@ Arguments: `cover, nonce, amount_in, max_premium, mode, attached`. There is no p
    - sales not paused and no oracle outage; the pm-AMM pin; the rung is live; cover ≥ 1 USDC;
    - `creator_usdc` = ATA(MarketAuthority, USDC);
    - `T − now ≥ 10 min` and before the final lock; not within ±5 min of a table event for the asset;
-   - a fresh Full Pyth print: ≤ 5 s old, conf ≤ 0.25 %. Its receiver and that receiver's Wormhole receiver must both match their pins (R1);
+   - a fresh Full Pyth print: ≤ 8 s old (`buy_max_staleness_s`, capped at 8 by `validate_config`) and ≤ 2 s ahead of the clock, conf ≤ 0.25 %. Its receiver and that receiver's Wormhole receiver must both match their pins (R1);
    - a fresh EWMA sampler;
-   - D* inside [1 %, 35 %] (LUT Φ);
-   - the stale-pool guard: the pool's own score `z = (y − x)/L_eff(last)` must be within `max_dz` of Φ⁻¹(D*). The band is in z-space because breaching it costs a constant ≈ V·Δz²/2 on every rung (airbag_math README, finding 1).
+   - the table entry (format v2, docs/TABLES.md V2.4–V2.5): the class from `end_ts` and `created_at` (to-Monday iff it ends Monday 00:00 UTC and its window is ≤ 8 d); the k keys k = |ln(S/B)| ÷ (σ̂·√(τ/yr)) with the print moved ±`k_margin_lp_bps` (25 bps), computed in fixed point from the same `ln(S/B)` and `√(τ/yr)` as D\*; the larger m and the larger smile over every k bucket between the two keys and the horizon buckets within `bucket_margin_bps` (10 %) of a boundary (P1-L4);
+   - an up rung where a larger smile could lower D\* (v̂·s_max² ≥ k_lo, a safety factor 2) is refused, `SmileNotMonotone` (docs/TABLES.md V2.15);
+   - the premium D* (at that larger smile) inside [1 %, 35 %] (LUT Φ);
+   - the stale-pool guard: the pool's own score `z = (y − x)/L_eff(last)` must be within `max_dz` of Φ⁻¹(D*_anchor), the anchor D\* at the anchor grid's smile interpolated at the print's own k and τ (docs/TABLES.md V2.12). The band is in z-space because breaching it costs a constant ≈ V·Δz²/2 on every rung (airbag_math README, finding 1).
 2. **Attached cover** (feature `phoenix`). This runs before the swap, because the swap overwrites return data.
    - Bind the trader account: owner Phoenix, discriminant, header authority = buyer, portfolio index 0.
    - Call Hawkeye `view_liquidation_price`.
@@ -171,12 +182,12 @@ Arguments: `cover, nonce, amount_in, max_premium, mode, attached`. There is no p
    - The floor is the F7 fix: a fee-free `YesToNo` before the buy and `NoToYes` after it, inside the z-band, used to lower p̄ and with it the loading by 10–42 %. With the floor the loading never falls below `(m(1+λ) − 1)·2X·D*` (`self_sandwich_cannot_shrink_the_floored_loading`).
    - Refused, never repaired: a fee rate below 1/49 (`FeeRateTooLow`) and π < amount_in (`PremiumTooLow`). π must also be ≤ `max_premium`.
 5. **Moves (buyer-signed):** the loading (total − amount_in) goes to the reserve, and exactly 2X YES go to the escrow. Any YES above 2X stays with the buyer, who has paid the loading on it.
-6. **CPI** `airbag_vault::lock_reserve(cover, loading)`, signed by the claims PDA. It checks the breakers, the tier cap, the per-rung cap min(25 % reserve, 5 × pool value), the per asset-direction cap of 60 % of reserve, and I1. A wrong `reserve` account makes this CPI, and with it the whole buy, fail.
+6. **CPI** `airbag_vault::lock_reserve(cover, loading)`, signed by the claims PDA. It checks the breakers, the tier cap, the per-rung cap (25 % of reserve, and k × the vault's OWN share of the pool value when k > 0; P1-L3, k = 0 in the v2 launch params), the per asset-direction cap of 60 % of reserve, the rung's product-class share of the reserve (cover / ladder), and I1. A wrong `reserve` account makes this CPI, and with it the whole buy, fail.
 7. **Books:** escrow `open` (I2, checked against the token balance), then the `Claim` account and a `ClaimBought` event.
 
 ### 4.3 `prove_touch` (claims, anyone)
 
-Arguments: `rule` (0 single, 1 pair, 2 Chainlink) and `chainlink_report` (empty unless rule 2).
+Arguments: `rule` (0 single, 1 pair, 2 Chainlink) and `chainlink_report` (empty unless rule 2). Every term below (times, conf caps, feed, rule-(a) budget) is the rung's frozen `RungTerms`, never the live config (P1-L1). A batch is at most `MAX_PROVE_BATCH` = 32 pairs; the payout loop allocates no heap, so 20 claims (the account-lock limit) pay in one transaction.
 - **Print validation** (`airbag_guard::pyth`, ported from the oracle spike's tested guard), once per batch:
   - owner ∈ {rec5EKMG…, rec2HHDD…}. That receiver's ProgramData slot, and the slot of the Wormhole receiver it verifies with (Core → `HDwcJ…`, Pro-compatible → `HDw2E…`), must equal their pins (R1, `logic::check_print_pins`);
   - the `PriceUpdateV2` discriminator; Full only;
@@ -205,7 +216,7 @@ Arguments: `rule` (0 single, 1 pair, 2 Chainlink) and `chainlink_report` (empty 
   - The escrow PDA swaps 2X YES → USDC (`min_usdc_out` comes from the owner) and forwards the proceeds to the owner, then `release_reserve` runs.
   - It is allowed while sales are paused, but not after the final lock (the pool has no liquidity then). The loading is not refunded.
 - **`expire_batch`** (anyone).
-  - It runs only after `T + grace + extension` (the rung's own share of the extension, O4), never during an oracle outage, and only while at least one Pyth stack (receiver + its Wormhole receiver) is on its pinned build (O13: four ProgramData accounts at the pinned addresses), so an unflagged redeploy of both stacks cannot expire claims that nobody could prove.
+  - It runs only after `T + grace + extension` (the rung's frozen grace, P1-L1, and its own share of the extension, O4), never during an oracle outage, and only while at least one Pyth stack (receiver + its Wormhole receiver) is on its pinned build (O13: four ProgramData accounts at the pinned addresses), so an unflagged redeploy of both stacks cannot expire claims that nobody could prove.
   - Claims are marked Expired, their escrowed YES go to the vault in one transfer, and one `release_reserve(Σ X, n)` follows.
   - There is no pm-AMM call.
 - **`close_claim`** (owner). Terminal claims only; the rent goes back to the owner.
@@ -234,9 +245,9 @@ Arguments: `rule` (0 single, 1 pair, 2 Chainlink) and `chainlink_report` (empty 
 
 ### 4.6 Vault controls
 
-- **Caps.** Tier caps are $100 / $250 / $500. The per-rung and per asset-direction caps are as in §4.2. All of them are timelocked in `VaultParams`. Seeds and team withdrawals use free reserve only.
+- **Caps.** Tier caps are $100 / $250 / $500. The per-rung, per asset-direction and per-class caps are as in §4.2. All of them are timelocked in `VaultParams`. Seeds and team withdrawals use free reserve only. The launch default is capital model v2 "Recoverable-first" (`VaultParams::recoverable_first`, research/montecarlo/FINDINGS_v2.md "Recommendation"): no 5 × pool-value cap (VERIFY_v2 §9: the 1-in-100 month at caps is $214–$353 worse without it at Starter/Lean sizes; the class split is what bounds the weekend tail), at most $5,000 of seed per rung (FINDINGS_v2 §1.5: a pm-AMM behaviour that matters for deep pools has been reported privately to the pm-AMM maintainers; details are withheld until they have responded, and the cap is the mitigation), cover ≤ 30 % and ladder ≤ 70 % of the reserve. The VM suites boot with PLAN's Starter (`VaultParams::starter`: 5 × V, $25K seeds, one book) to exercise depth.
 - **Breakers** (`trip_breaker`, anyone, with on-chain proof). They stop new sales only.
-  - (0) pm-AMM ProgramData slot ≠ pin: halts all sales. `apply_params` clears the halt only when the live pm-AMM build matches the rungs config's pin (O9; `pm_amm_program_data` is address-constrained so a caller cannot keep the halt on).
+  - (0) pm-AMM ProgramData slot ≠ pin: halts all sales. Anyone clears the halt with `clear_pm_amm_halt` once the live pm-AMM build matches the rungs config's pin (P1-L2; the pin itself moves only through the 72 h config). `apply_params` also clears it only on a match (O9; `pm_amm_program_data` is address-constrained so a caller cannot keep the halt on).
   - (1) |ln(S₂/S₁)| / (σ√(Δt/yr)) > 4, where S₁ and S₂ are the crossing prints of two sampler-grid points exactly `breaker_grid_lag` apart (300 s by default, inside the 240–360 s window) and the later grid point is ≤ 30 s old: halts the asset for the cooldown. The pair is a function of the later grid point, so it cannot be cherry-picked (O10).
   - (2) two prints ≥ 30 s apart, both with conf > 0.25 % (and a positive price): halts the asset for the cooldown.
   - (3) drawdown: payouts minus loadings over 24 h > 10 % of the reserve at the window start. `pay_claim` also trips it automatically.
@@ -252,6 +263,8 @@ Arguments: `rule` (0 single, 1 pair, 2 Chainlink) and `chainlink_report` (empty 
 ### 4.7 Admin, timelocks, pins
 
 - **Initialisation.** `initialize_config` and `initialize_vault` must be signed by the program's upgrade authority (an Anchor `ProgramData` constraint), so nobody can front-run the init.
+- **Staged writes (P1-H1).** `ConfigParams` (1,237 B) does not fit a packet. The writer (the upgrade authority before init, the admin after) sends `stage_write(kind, offset, data)` chunks of ≤ 620 B into `["stage", kind]`; `initialize_config(params_hash)`, `propose_config(params_hash)` and `update_tables(version, params_hash)` consume the stage only if its writer signs and its sha256 is `params_hash`. A write at offset 0 starts a new session. Through Squads v4 a config change is three proposals (two chunks, then `propose_config`), each ≤ 1,213 B with a priority fee (`docs/CU_TABLE.md` §7). The decoded params are readable in `PendingConfig` for the whole timelock; `StageWritten` events carry the running stage hash.
+- **Claim terms (P1-L1, P1-L6).** A config change applies to rungs created after it: open claims keep their rung's `RungTerms`. `validate_config` bounds the terms new rungs get (`max_future_skew_s < arm_delay_s ≤ 300 s`, grace 1 h–7 d, rule-(a) conf 25–200 bps, rule-(b) ≤ 500 bps, pair separation ≤ 60 s, conf k ≤ 1, an enabled asset has a feed and a rule-(a) budget ≥ $500). The default accepted clock skew is 10 s, strictly below the 30 s arm delay.
 - **Durable-nonce rejection.** Every admin instruction rejects transactions whose instruction 0 is `AdvanceNonceAccount` (System tag 4). The check reads the instructions sysvar; its host test builds a real sysvar image. `set_pause` rejects a durable nonce only when it lifts a pause, so a pre-signed emergency pause still works.
 - **Timelocks.** Config (`propose_config` → `apply_config`, or `cancel_config`), tables (`update_tables` → `activate_tables`, or `cancel_tables` before the ETA) and vault params (`queue_params` → `apply_params`, or `cancel_params`, O3) are all queued with ETA = now + timelock. Applying is permissionless after the ETA, so the admin cannot skip the delay.
   - **Compile-time floor (O3).** `timelock_s ≥ MIN_TIMELOCK_S` = 72 h in `validate_config` and `validate_params`. Only the `devnet` cargo feature (tests, devnet) lowers it to 0; mainnet builds (`docs/SBF_BUILD.md`) never enable it. Before, a compromised admin could queue `timelock_s = 0` and then make instant changes.
@@ -295,18 +308,19 @@ At the end it checks that the vault reconciles: reserve = start − seed + loadi
 - **rungs:**
   - `create_rung(args)`, `record_checkpoint(slot)`, `challenge_checkpoint(slot)`, `record_chainlink_checkpoint(slot, compressed_report)`, `vol_sample()`;
   - `settle_rungs()`, `fallback_settle()`, `forward_creator_fees()`, `flag_dependency_change(pin_index)`;
-  - admin: `initialize_config(params)` (the admin is `params.admin`, O5), `propose_config(params)`, `apply_config()`, `cancel_config()`, `propose_repin(mask, slots[6])`, `apply_repin()`, `cancel_repin()`, `set_pause(sales, reanchor)`, `init_vol(asset, initial_sigma_bps)`, `update_tables(version, params)`, `activate_tables()`, `cancel_tables()`.
+  - admin: `stage_write(kind, offset, data)`, `initialize_config(params_hash)` (the admin is the staged `params.admin`, O5), `propose_config(params_hash)`, `apply_config()`, `cancel_config()`, `propose_repin(mask, slots[6])`, `apply_repin()`, `cancel_repin()`, `set_pause(sales, reanchor)`, `init_vol(asset, initial_sigma_bps)`, `update_tables(version, params_hash)`, `activate_tables()`, `cancel_tables()`.
+  - `create_rung(args)` now carries `args.class` (0 cover, 1 ladder).
 - **vault:**
   - `lock_reserve(cover, loading)`, `release_reserve(cover, claims)`, `pay_claim(cover)`, `pay_bounty(amount)` (claims PDA only);
-  - `seed_rung(amount)`, `reanchor(direction ∈ {YesToNo, NoToYes}, amount_in, min_output)`, `claim_residuals()`, `final_lock()`, `collect()`, `trip_breaker(kind)`, `sweep_fees()`;
+  - `seed_rung(amount)` (reads a print, P1-M2), `reanchor(direction ∈ {YesToNo, NoToYes}, amount_in, min_output)`, `claim_residuals()`, `final_lock()`, `collect()`, `trip_breaker(kind)`, `clear_pm_amm_halt()`, `sweep_fees()`;
   - admin and timelock: `initialize_vault(params)`, `queue_params`, `cancel_params` (O3), `apply_params`, `team_deposit`, `request_withdrawal`, `cancel_withdrawal`, `execute_withdrawal`.
 - **claims:** `init_rung_escrow()`, `buy_claim(cover, nonce, amount_in, max_premium, mode, attached)`, `prove_touch(rule, chainlink_report)`, `sell_back(min_usdc_out)`, `expire_batch()`, `close_claim()`.
 
-No instruction accepts a price, odds, a time of touch, or an outcome. Those come only from signed prints, account bytes and the clock. `propose_repin` takes deploy slots, and each must equal the slot the shown ProgramData account already carries.
+No instruction accepts a price, odds, a time of touch, or an outcome. `stage_write` takes raw bytes, but they only become config or tables through the timelocked, hash-bound finalize instructions and `validate_config` / `validate_tables`. Those come only from signed prints, account bytes and the clock. `propose_repin` takes deploy slots, and each must equal the slot the shown ProgramData account already carries.
 
 ## 7. Compute budget expectations
 
-"Measured" means the spike ran the deployed bytecode in LiteSVM. "est." means it still has to be measured on SBF (§9).
+These were the pre-SBF estimates. **Every row is now measured on SBF: see `docs/CU_TABLE.md`** (create + seed 0.73–1.18M; buy 0.35–0.44M, 0.80–0.90M with accrual; `prove_touch` 51K + 29.9K per paid claim, 20 per transaction; `settle_rungs` 29.6K + 13.7K per rung). The table is kept for the record. "Measured" means the spike ran the deployed bytecode in LiteSVM; "est." was an estimate.
 
 | transaction | components | expected | source |
 |---|---|---|---|
@@ -324,8 +338,8 @@ No instruction accepts a price, odds, a time of touch, or an outcome. Those come
 | `sell_back` | YesToUsdc 98K (+ accrual) + vault release | 0.12–0.7M | INTERFACE.md §10 |
 
 **Account counts:**
-- `buy_claim` has 31 accounts and `prove_touch` 31 plus 2 per claim (after R1); both need v0 transactions with an address lookup table. The P1 pass added 4 to `expire_batch` (O13), 3 to `collect` (payer, ATA and System programs, O11) and 2 to `apply_params` (O9).
-- A `prove_touch` batch is bounded by the transaction account limit and by CU. The batch size still has to be measured.
+- `buy_claim` has 31 accounts and `prove_touch` 31 plus 2 per claim (after R1); both need v0 transactions with an address lookup table. The P1 pass added 4 to `expire_batch` (O13), 3 to `collect` (payer, ATA and System programs, O11) and 2 to `apply_params` (O9). The hardening pass added 5 to `seed_rung` (tables, vol, print and its two pin ProgramData accounts, P1-M2) and one stage account to `initialize_config`, `propose_config` and `update_tables`.
+- A `prove_touch` batch is bounded by the 64-account lock limit: 20 claims with distinct owners (measured, 0.650M CU).
 - A transaction with a Pyth post, `prove_touch` and payouts needs v1 (4 KB) or v0 with an ALT (NOTES.md §5a).
 
 ## 8. Unconfirmed interfaces (feature-flagged, default off)
@@ -343,10 +357,10 @@ Without the feature, these paths return `FeatureDisabled`, so the IDL is the sam
 1. **SBF build: DONE (2026-11-20).** `anchor build` and `cargo-build-sbf` build all three programs with platform-tools v1.54 (rustc 1.89.0), so anchor-lang 1.2.2 (MSRV 1.89) and `fixed` 1.28 compile for SBF, and so does `airbag_math` (every program links it). Sizes, sha256 and commands: `docs/SBF_BUILD.md`. Still to do: a verified (`anchor build -v`, Docker) build.
 2. **SBF stack check: DONE.** No "overflows the maximum allowed frame space" diagnostic for any program (a negative control with an 8 KB local triggers it), and a disassembly scan of the unstripped ELFs finds no stack access beyond 4,096 bytes in any function, including `create_rung`, `buy_claim`, `prove_touch` and `reanchor` (`docs/SBF_BUILD.md` §3). The boxed accounts and the split `Config` were enough; no zero-copy was needed.
 3. **Program ids.**
-   - Create real deploy keypairs, run `anchor keys sync`, and update `airbag_guard::ids`.
+   - Real program ids: **DONE (2026-11-25).** Keypairs in `keys/programs/` (git-ignored); `declare_id!`, `Anchor.toml`, `airbag_guard::ids` and `CLAIMS_PROGRAM_ID` updated together, rebuilt (`docs/SBF_BUILD.md` §3).
    - Make Squads v4 the upgrade authority.
    - Publish the IDLs.
-4. **LiteSVM CPI suites** (`tests/README.md` §4), against the mainnet ELFs the spikes dumped:
+4. **LiteSVM CPI suites: DONE** (`tests/README.md` §4; 30 tests on the hardened build), against the mainnet ELFs the spikes dumped:
    - the full rung lifecycle;
    - buys with and without a pending accrual;
    - both proof rules, with archived real prints re-posted as Full;
@@ -354,7 +368,7 @@ Without the feature, these paths return `FeatureDisabled`, so the IDL is the sam
    - the adversarial table.
 
    The host `lifecycle.rs` model is the oracle these suites should agree with, balance for balance.
-5. **CU measurement and CI assertions** for every instruction in §7 (`TODO(sbf)` tags in `create_rung.rs`, `buy.rs`, `prove.rs`, `settle.rs`, `chainlink.rs`, `phoenix.rs`). This includes:
+5. **CU measurement: DONE** (`docs/CU_TABLE.md`); CI assertions still to wire. For every instruction in §7 (`TODO(sbf)` tags in `create_rung.rs`, `buy.rs`, `prove.rs`, `settle.rs`, `chainlink.rs`, `phoenix.rs`). This includes:
    - the still-open P0 gate: the wrapper-CPI overhead of the pm-AMM swap (research said 611–625K via a wrapper; unverified);
    - the CU of `prove_touch` validation and of each payout, and the maximum batch size;
    - `pool_z` (fixed's exact sqrt) and `sf64` on SBF.
@@ -385,7 +399,7 @@ Without the feature, these paths return `FeatureDisabled`, so the IDL is the sam
    - The pm-AMM takes 2 % of the gross input, which is 2.04 % = 1/49 of the curve amount (airbag_math finding 3).
    - A premium below the swap input refuses the buy.
 3. **The stale-pool band is in z-space** (`max_dz` in `Tables`). A price-space band costs very different amounts to breach on different rungs (airbag_math finding 1).
-4. **The table buckets are by distance |B/S − 1| in bps, not by z, plus a direction axis.** Distance keeps on-chain lookups to integer math, and up barriers get their own m (M3).
+4. **The table buckets are by k (σ̂-sigmas to the barrier) and horizon, with a class axis (to-Monday or other, from `end_ts`) and a direction axis (M3)** (format v2, 2026-11-25; docs/TABLES.md). Format v1 keyed by distance |B/S − 1|: a single (m, s) per distance cell spread over k ≈ 0.4–2.3 as σ̂ moved and over-priced most claims about 1.6× (research/calibration/FORMAT_STUDY.md). The k keys cost about 13K CU per gate because they reuse D\*'s `ln` and `√`.
 5. **The "Pyth staleness > 5 s" breaker is dropped.** The absence of data cannot be proven on-chain, so every buy requires its own fresh print instead. "Conf > 0.25 % for 30 s" is proven by two wide prints at least 30 s apart.
 6. **The drawdown breaker uses underwriting loss** (payouts − loadings) against the reserve at the window start, instead of a full NAV mark. Seeding and collection move USDC but are not losses.
 7. **Escrowed YES go to the vault at expiry as well as at payout.** Every claim's 2X YES leave the escrow at its terminal state, so `collect` can redeem them.
@@ -401,6 +415,13 @@ Without the feature, these paths return `FeatureDisabled`, so the IDL is the sam
 13. **The volatility sampler is a fixed 60 s grid sampled in order** (P6/O1). PLAN says "an EWMA volatility sampler that anyone can crank"; it still is, but each crank must be the print that crosses the next grid point. The keeper therefore needs every grid point's exact-second print (Hermes), and sales pause (30 min staleness) while the sampler is behind.
 14. **The rule-(a) size threshold is per rung, not per claim** (P0_STATUS.md §4 risk 9), and **the 4σ breaker uses grid prints exactly 300 s apart** (O10).
 15. **Dependency re-pins have their own 24 h queue** (O2), as PLAN "Dependency changes" asks; before, they went through the 72 h config timelock.
+16. **Config and tables are written in chunks** (`stage_write`) and finalized by hash (P1-H1): `ConfigParams` is larger than a packet. PLAN's "Squads multisig plus a 72 h timelock" holds: a change is three Squads proposals plus the timelock.
+17. **A grid point whose only crossing print is too wide is skipped, not sampled** (P1-M1); σ̂ then sees one return over the merged span (raise-only beyond 30 min).
+18. **Seeding is band-checked against the oracle anchor** like re-anchoring (P1-M2); PLAN only band-checked re-anchors.
+19. **Claim terms are frozen per rung** (P1-L1): a timelocked config change affects new rungs only.
+20. **Capital model v2 replaces PLAN's caps at launch:** no 5 × pool-value cap by default (and, when on, it counts only the vault's LP share), $5,000 max seed per rung, cover ≤ 30 % / ladder ≤ 70 % of the reserve (FINDINGS_v2 "Recommendation"; VERIFY_v2's tail caveat in §4.6).
+21. **Table lookups near bucket boundaries take the dearer bucket** (P1-L4): within 10 % of a horizon boundary, and over every k bucket a ±25 bps move of the print can reach (format v2, V2.13). The pool anchor uses a continuous smile instead (V2.12).
+22. **Prints are accepted at most 10 s ahead of the chain clock** (was 30 s), strictly below the 30 s arm delay (P1-L6); buys, seeds and re-anchors at most 2 s ahead and 8 s back (docs/TABLES.md V2.13).
 
 ## 11. Hardening log
 
@@ -456,7 +477,23 @@ Code comments cite these ids ("review finding M2", "(L7)", "H1", "R1", "O4", "F7
 | O13 | An unflagged redeploy of both receiver stacks let claims expire while proofs were impossible | `expire_batch` takes the four Pyth-path ProgramData accounts (pinned addresses) and needs one fully pinned stack | claims `expire.rs`, `logic::one_stack_pinned` | `expiry_needs_one_fully_pinned_stack` |
 | risk 9 | The $1,000 size threshold was per claim and never fired against $100–500 caps | rule (a) pays a rung at most the threshold in total (`RungEscrow.single_rule_paid`); the rest needs rule (b) or (c) | `airbag_guard::claim::single_rule_budget`, claims `logic::claim_payable`, `prove.rs` | `single_print_payouts_are_budgeted_per_rung`, `single_print_payouts_stop_at_the_rung_threshold`, `lifecycle.rs` (pair proofs after the budget) |
 
-**Still open after the P1 pass** (documented, not changed):
+**Deployment-hardening pass (2026-11-20).** Items from `docs/REVIEW-p1.md` (P1-ids), `docs/CU_TABLE.md` §6 and research/montecarlo/FINDINGS_v2.md. New error codes are appended (rungs 6034–6037, vault 6025–6026, claims 6024, guard 7056). Evidence per item: `docs/REVIEW-p1.md` §8.
+
+| id | problem | fix | where | test (host / SBF) |
+|---|---|---|---|---|
+| P1-H1 | `initialize_config` / `propose_config` carried 1,245 B of data: no cluster (and no Squads v4 proposal) could carry them | `stage_write` ≤ 620 B chunks into `["stage", kind]`; hash-bound `initialize_config(params_hash)`, `propose_config(params_hash)`, `update_tables(version, params_hash)`; field-by-field decode into the account (stack) | rungs `state.rs` (`Stage`), `logic::{stage_chunk, take_stage, stage_hash, decode_config_into}`, `admin.rs` | `staged_writes_are_chunked_and_hash_bound` / `hardening.rs::admin_instructions_fit_a_packet_and_a_squads_proposal`, `admin.rs::initialisation_cannot_be_front_run` |
+| P1-M1 | one wide-conf crossing print froze the in-order sampler for the 6 h half-life and dropped its returns | `check_print_uncapped`; `logic::vol_action`: Skip (missing point), merged return, raise-only CatchUp beyond `vol_max_staleness_s` | guard `pyth.rs`, rungs `logic.rs`, `oracle.rs` | `unusable_grid_prints_are_skipped_not_frozen`, `wide_prints_keep_the_sampler_running_and_unbiased`, `in_order_sampling_defeats_the_skip_attack` (unchanged) / `review_p1.rs::wide_conf_grid_print_is_a_missing_point` |
+| P1-M2 | a rung could be seeded at any price | `seed_rung` reads the oracle anchor (shared `oracle_anchor_z`) and requires the seeded pool in its z-band (`SeedOutOfBand`) | vault `liquidity.rs` | / `review_p1.rs::seed_price_must_match_the_oracle_anchor` |
+| P1-L1 | proofs and expiries read live, loosely bounded terms | `RungTerms` frozen at `create_rung`; `Fixing` feeds frozen; `claim_terms_bounded` in `validate_config` | rungs `state.rs`, `create_rung.rs`, `logic.rs`; claims `prove.rs`, `expire.rs` | `claim_terms_and_clock_skew_are_bounded` / `hardening.rs::frozen_terms_survive_a_config_change` |
+| P1-L2 | clearing the pm-AMM halt needed a second 72 h params queue anyone could consume early | permissionless `clear_pm_amm_halt` (pin match) | vault `admin.rs` | / `adversarial.rs::pm_amm_program_data_slot_mismatch` |
+| P1-L3 | outside liquidity lifted the per-rung cap | `RungInventory.lp_shares`; `pricing::own_pool_value`; cap skipped when the multiple is 0 | guard `pricing.rs`, `caps.rs`; vault `reserve.rs`, `liquidity.rs` | `own_pool_value_is_the_vault_share` / `hardening.rs::outside_liquidity_does_not_lift_the_rung_cap` |
+| P1-L4 | step-function buckets let a buyer pick the cheaper side of a boundary | dearer-bucket rule within `bucket_margin_bps` (default 10 %) | rungs `logic::{bucket_range, table_entry}` | `table_and_event_lookups` |
+| P1-L6 | arm delay (30 s) equalled the accepted skew (30 s) | default skew 10 s; `arm_delay_s > max_future_skew_s` enforced | rungs `state.rs`, `logic.rs` | `claim_terms_and_clock_skew_are_bounded` / `adversarial.rs` (+11 s → `FuturePrint`) |
+| v2 caps | the 5 × V cap discarded 32–48 % of claims; a pm-AMM behaviour that matters for deep pools was reported privately (FINDINGS_v2 §1.5); no reserve split | `rung_cap_pool_multiple = 0` means off; `VaultParams::recoverable_first` ($5,000 max seed, cover 30 % / ladder 70 %); `Rung.class`, `Vault.locked_by_class`, `ClassCapExceeded` | guard `caps.rs`; vault `state.rs`, `logic.rs`, `reserve.rs`; rungs `CreateRungArgs.class` | `pool_cap_off_and_class_shares`, `recoverable_first_is_the_v2_launch_setup`, randomized vault test (both param sets) / `hardening.rs::recoverable_first_parameters` |
+| heap | `prove_touch` ran out of its 32 KB heap at the 13th payout | payout CPI built once per batch; `ClaimPaid` from a stack buffer; `MAX_PROVE_BATCH` = 32 | claims `prove.rs`, `logic.rs` | `pay_cpi_matches_the_vault_accounts`, `stack_events_match_anchor_events` / `cu.rs::prove_touch_batch_limits` (20 paid, 0.650M CU) |
+| P1-L7 (verification pass) | after a feed change, a new rung on an existing fixing would prove on the new feed and settle on the old | `create_rung` refuses it before the pm-AMM CPI (`logic::fixing_feeds_match`, `FixingFeedMismatch` 6038) | rungs `create_rung.rs`, `logic.rs`, `errors.rs` | `a_new_rung_joins_a_fixing_only_on_its_frozen_feeds` / `hardening.rs::a_rung_joins_a_fixing_only_on_its_frozen_feeds` |
+
+**Still open after the P1 pass** (documented, not changed; still open after the hardening pass, plus P1-L5 by design and the P1-L3 re-anchoring-stock griefing, `docs/REVIEW-p1.md` §8):
 
 | id | why it stays open |
 |---|---|

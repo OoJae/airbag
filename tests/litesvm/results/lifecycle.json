@@ -1,14 +1,77 @@
 [
   {
-    "label": "initialize_config",
+    "label": "stage_write (config chunk 0, deployer)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 63598,
-    "size": 1753,
+    "tx_cu": 17662,
+    "size": 1011,
     "version": "legacy",
-    "static_keys": 12,
+    "static_keys": 8,
     "alt_keys": 0,
-    "total_keys": 12,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 17512,
+        "self_cu": 17512
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "stage_write (config chunk 1, deployer)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 15190,
+    "size": 1008,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 15040,
+        "self_cu": 15040
+      }
+    ]
+  },
+  {
+    "label": "initialize_config (from the stage)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 64566,
+    "size": 580,
+    "version": "legacy",
+    "static_keys": 13,
+    "alt_keys": 0,
+    "total_keys": 13,
     "signatures": 1,
     "frames": [
       {
@@ -22,8 +85,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "InitializeConfig",
-        "cu": 63448,
-        "self_cu": 49938
+        "cu": 64416,
+        "self_cu": 50906
       },
       {
         "depth": 2,
@@ -73,8 +136,8 @@
     "label": "initialize_vault",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 68446,
-    "size": 824,
+    "tx_cu": 71854,
+    "size": 840,
     "version": "legacy",
     "static_keys": 15,
     "alt_keys": 0,
@@ -92,8 +155,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "InitializeVault",
-        "cu": 68296,
-        "self_cu": 54087
+        "cu": 71704,
+        "self_cu": 55995
       },
       {
         "depth": 2,
@@ -106,8 +169,8 @@
         "depth": 2,
         "program": "ATA",
         "ix": "",
-        "cu": 13510,
-        "self_cu": 13061
+        "cu": 15010,
+        "self_cu": 14561
       },
       {
         "depth": 3,
@@ -182,15 +245,190 @@
     ]
   },
   {
-    "label": "update_tables",
+    "label": "stage_write (tables chunk 0)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 32713,
-    "size": 1037,
+    "tx_cu": 18716,
+    "size": 1011,
     "version": "legacy",
-    "static_keys": 7,
+    "static_keys": 8,
     "alt_keys": 0,
-    "total_keys": 7,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 18566,
+        "self_cu": 18566
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "stage_write (tables chunk 1)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 16247,
+    "size": 1011,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 16097,
+        "self_cu": 16097
+      }
+    ]
+  },
+  {
+    "label": "stage_write (tables chunk 2)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 16247,
+    "size": 1011,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 16097,
+        "self_cu": 16097
+      }
+    ]
+  },
+  {
+    "label": "stage_write (tables chunk 3)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 16247,
+    "size": 1011,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 16097,
+        "self_cu": 16097
+      }
+    ]
+  },
+  {
+    "label": "stage_write (tables chunk 4)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 16247,
+    "size": 1011,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 16097,
+        "self_cu": 16097
+      }
+    ]
+  },
+  {
+    "label": "stage_write (tables chunk 5)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 16247,
+    "size": 555,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 16097,
+        "self_cu": 16097
+      }
+    ]
+  },
+  {
+    "label": "update_tables (from the stage)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 154349,
+    "size": 417,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
     "signatures": 1,
     "frames": [
       {
@@ -204,8 +442,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 32563,
-        "self_cu": 32563
+        "cu": 154199,
+        "self_cu": 154199
       },
       {
         "depth": 2,
@@ -220,7 +458,7 @@
     "label": "init_vol (BTC)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 14586,
+    "tx_cu": 14763,
     "size": 359,
     "version": "legacy",
     "static_keys": 7,
@@ -239,8 +477,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "InitVol",
-        "cu": 14436,
-        "self_cu": 14436
+        "cu": 14613,
+        "self_cu": 14613
       },
       {
         "depth": 2,
@@ -255,7 +493,7 @@
     "label": "init_vol (SOL)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 17585,
+    "tx_cu": 25262,
     "size": 359,
     "version": "legacy",
     "static_keys": 7,
@@ -274,8 +512,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "InitVol",
-        "cu": 17435,
-        "self_cu": 17435
+        "cu": 25112,
+        "self_cu": 25112
       },
       {
         "depth": 2,
@@ -290,7 +528,7 @@
     "label": "team_deposit",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 13563,
+    "tx_cu": 13916,
     "size": 391,
     "version": "legacy",
     "static_keys": 8,
@@ -309,8 +547,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "TeamDeposit",
-        "cu": 13413,
-        "self_cu": 13337
+        "cu": 13766,
+        "self_cu": 13690
       },
       {
         "depth": 2,
@@ -325,7 +563,7 @@
     "label": "activate_tables",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 28703,
+    "tx_cu": 99866,
     "size": 283,
     "version": "legacy",
     "static_keys": 5,
@@ -344,8 +582,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "ActivateTables",
-        "cu": 28553,
-        "self_cu": 28553
+        "cu": 99716,
+        "self_cu": 99716
       }
     ]
   },
@@ -353,7 +591,7 @@
     "label": "set_pause (open sales)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 11330,
+    "tx_cu": 11507,
     "size": 286,
     "version": "legacy",
     "static_keys": 5,
@@ -372,8 +610,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "SetPause",
-        "cu": 11180,
-        "self_cu": 11180
+        "cu": 11357,
+        "self_cu": 11357
       }
     ]
   },
@@ -409,7 +647,7 @@
     "label": "vol_sample (first, Start)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 15870,
+    "tx_cu": 28186,
     "size": 415,
     "version": "legacy",
     "static_keys": 9,
@@ -428,8 +666,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "VolSample",
-        "cu": 15720,
-        "self_cu": 15720
+        "cu": 28036,
+        "self_cu": 28036
       }
     ]
   },
@@ -437,7 +675,7 @@
     "label": "vol_sample (in-order Sample, EWMA update)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 67021,
+    "tx_cu": 79344,
     "size": 415,
     "version": "legacy",
     "static_keys": 9,
@@ -456,8 +694,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "VolSample",
-        "cu": 66871,
-        "self_cu": 66871
+        "cu": 79194,
+        "self_cu": 79194
       }
     ]
   },
@@ -465,12 +703,12 @@
     "label": "create_rung + seed_rung (A, 437 bps)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 952824,
-    "size": 1182,
-    "version": "legacy",
-    "static_keys": 28,
-    "alt_keys": 0,
-    "total_keys": 28,
+    "tx_cu": 1066573,
+    "size": 857,
+    "version": "v0",
+    "static_keys": 16,
+    "alt_keys": 17,
+    "total_keys": 33,
     "signatures": 2,
     "frames": [
       {
@@ -484,8 +722,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "CreateRung",
-        "cu": 181424,
-        "self_cu": 61073
+        "cu": 183283,
+        "self_cu": 62932
       },
       {
         "depth": 2,
@@ -617,8 +855,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "SeedRung",
-        "cu": 771250,
-        "self_cu": 35189
+        "cu": 883140,
+        "self_cu": 144079
       },
       {
         "depth": 2,
@@ -631,8 +869,8 @@
         "depth": 2,
         "program": "pm-AMM",
         "ix": "DepositLiquidity",
-        "cu": 736061,
-        "self_cu": 735985
+        "cu": 739061,
+        "self_cu": 738985
       },
       {
         "depth": 3,
@@ -654,7 +892,7 @@
     "label": "init_rung_escrow",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 86173,
+    "tx_cu": 95613,
     "size": 614,
     "version": "legacy",
     "static_keys": 15,
@@ -673,8 +911,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "InitRungEscrow",
-        "cu": 86023,
-        "self_cu": 42493
+        "cu": 95463,
+        "self_cu": 48933
       },
       {
         "depth": 2,
@@ -722,8 +960,8 @@
         "depth": 2,
         "program": "ATA",
         "ix": "",
-        "cu": 16510,
-        "self_cu": 16061
+        "cu": 13510,
+        "self_cu": 13061
       },
       {
         "depth": 3,
@@ -757,8 +995,8 @@
         "depth": 2,
         "program": "ATA",
         "ix": "",
-        "cu": 13510,
-        "self_cu": 13061
+        "cu": 19510,
+        "self_cu": 19061
       },
       {
         "depth": 3,
@@ -794,12 +1032,12 @@
     "label": "create_rung + seed_rung (B, 2253 bps)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 911056,
-    "size": 1182,
-    "version": "legacy",
-    "static_keys": 28,
-    "alt_keys": 0,
-    "total_keys": 28,
+    "tx_cu": 987284,
+    "size": 857,
+    "version": "v0",
+    "static_keys": 16,
+    "alt_keys": 17,
+    "total_keys": 33,
     "signatures": 2,
     "frames": [
       {
@@ -813,8 +1051,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "CreateRung",
-        "cu": 171358,
-        "self_cu": 51007
+        "cu": 176223,
+        "self_cu": 55872
       },
       {
         "depth": 2,
@@ -939,8 +1177,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "SeedRung",
-        "cu": 739548,
-        "self_cu": 44189
+        "cu": 810911,
+        "self_cu": 126052
       },
       {
         "depth": 2,
@@ -953,8 +1191,8 @@
         "depth": 2,
         "program": "pm-AMM",
         "ix": "DepositLiquidity",
-        "cu": 695359,
-        "self_cu": 695283
+        "cu": 684859,
+        "self_cu": 684783
       },
       {
         "depth": 3,
@@ -976,7 +1214,7 @@
     "label": "init_rung_escrow",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 90673,
+    "tx_cu": 92613,
     "size": 614,
     "version": "legacy",
     "static_keys": 15,
@@ -995,8 +1233,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "InitRungEscrow",
-        "cu": 90523,
-        "self_cu": 45493
+        "cu": 92463,
+        "self_cu": 48933
       },
       {
         "depth": 2,
@@ -1079,8 +1317,8 @@
         "depth": 2,
         "program": "ATA",
         "ix": "",
-        "cu": 15010,
-        "self_cu": 14561
+        "cu": 13510,
+        "self_cu": 13061
       },
       {
         "depth": 3,
@@ -1116,7 +1354,7 @@
     "label": "buy_claim (A, same second as seed: no pending accrual, first buy creates YES/NO ATAs)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 424491,
+    "tx_cu": 476999,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1135,8 +1373,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 424341,
-        "self_cu": 165880
+        "cu": 476849,
+        "self_cu": 217116
       },
       {
         "depth": 2,
@@ -1268,8 +1506,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "LockReserve",
-        "cu": 38199,
-        "self_cu": 38199
+        "cu": 39471,
+        "self_cu": 39471
       }
     ]
   },
@@ -1277,7 +1515,7 @@
     "label": "buy_claim (A, fresh, ATAs exist)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 371922,
+    "tx_cu": 416787,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1296,8 +1534,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 371772,
-        "self_cu": 150193
+        "cu": 416637,
+        "self_cu": 193786
       },
       {
         "depth": 2,
@@ -1359,8 +1597,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "LockReserve",
-        "cu": 38133,
-        "self_cu": 38133
+        "cu": 39405,
+        "self_cu": 39405
       }
     ]
   },
@@ -1368,7 +1606,7 @@
     "label": "buy_claim (A #1, 7 s of pending accrual)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 872770,
+    "tx_cu": 920896,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1387,8 +1625,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 872620,
-        "self_cu": 147974
+        "cu": 920746,
+        "self_cu": 194828
       },
       {
         "depth": 2,
@@ -1520,8 +1758,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "LockReserve",
-        "cu": 37823,
-        "self_cu": 37823
+        "cu": 39095,
+        "self_cu": 39095
       }
     ]
   },
@@ -1529,7 +1767,7 @@
     "label": "accrue + buy_claim (A #2, bundled: accrual paid by accrue)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 879262,
+    "tx_cu": 923648,
     "size": 546,
     "version": "v0",
     "static_keys": 9,
@@ -1555,8 +1793,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 400262,
-        "self_cu": 150698
+        "cu": 444648,
+        "self_cu": 193812
       },
       {
         "depth": 2,
@@ -1688,8 +1926,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "LockReserve",
-        "cu": 38073,
-        "self_cu": 38073
+        "cu": 39345,
+        "self_cu": 39345
       }
     ]
   },
@@ -1697,7 +1935,7 @@
     "label": "buy_claim (A #3, 7 s of pending accrual)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 886136,
+    "tx_cu": 934364,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1716,8 +1954,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 885986,
-        "self_cu": 157274
+        "cu": 934214,
+        "self_cu": 204230
       },
       {
         "depth": 2,
@@ -1849,8 +2087,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "LockReserve",
-        "cu": 37979,
-        "self_cu": 37979
+        "cu": 39251,
+        "self_cu": 39251
       }
     ]
   },
@@ -1858,7 +2096,7 @@
     "label": "accrue + buy_claim (A #4, bundled: accrual paid by accrue)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 876699,
+    "tx_cu": 922721,
     "size": 546,
     "version": "v0",
     "static_keys": 9,
@@ -1884,8 +2122,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 397946,
-        "self_cu": 147941
+        "cu": 443968,
+        "self_cu": 192691
       },
       {
         "depth": 2,
@@ -2017,8 +2255,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "LockReserve",
-        "cu": 38016,
-        "self_cu": 38016
+        "cu": 39288,
+        "self_cu": 39288
       }
     ]
   },
@@ -2026,7 +2264,7 @@
     "label": "buy_claim (A #5, 7 s of pending accrual)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 887040,
+    "tx_cu": 935268,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -2045,8 +2283,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 886890,
-        "self_cu": 158578
+        "cu": 935118,
+        "self_cu": 205534
       },
       {
         "depth": 2,
@@ -2178,8 +2416,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "LockReserve",
-        "cu": 38027,
-        "self_cu": 38027
+        "cu": 39299,
+        "self_cu": 39299
       }
     ]
   },
@@ -2187,7 +2425,7 @@
     "label": "accrue + buy_claim (A #6, bundled: accrual paid by accrue)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 881957,
+    "tx_cu": 928006,
     "size": 546,
     "version": "v0",
     "static_keys": 9,
@@ -2213,8 +2451,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 404295,
-        "self_cu": 152919
+        "cu": 450344,
+        "self_cu": 197696
       },
       {
         "depth": 2,
@@ -2346,8 +2584,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "LockReserve",
-        "cu": 38027,
-        "self_cu": 38027
+        "cu": 39299,
+        "self_cu": 39299
       }
     ]
   },
@@ -2355,7 +2593,7 @@
     "label": "buy_claim (A #7, 7 s of pending accrual)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 875778,
+    "tx_cu": 921731,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -2374,8 +2612,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 875628,
-        "self_cu": 150707
+        "cu": 921581,
+        "self_cu": 195388
       },
       {
         "depth": 2,
@@ -2507,8 +2745,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "LockReserve",
-        "cu": 38144,
-        "self_cu": 38144
+        "cu": 39416,
+        "self_cu": 39416
       }
     ]
   },
@@ -2516,7 +2754,7 @@
     "label": "accrue + buy_claim (A #8, bundled: accrual paid by accrue)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 889313,
+    "tx_cu": 938830,
     "size": 546,
     "version": "v0",
     "static_keys": 9,
@@ -2542,8 +2780,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 411423,
-        "self_cu": 157347
+        "cu": 460940,
+        "self_cu": 205592
       },
       {
         "depth": 2,
@@ -2675,8 +2913,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "LockReserve",
-        "cu": 38158,
-        "self_cu": 38158
+        "cu": 39430,
+        "self_cu": 39430
       }
     ]
   },
@@ -2684,7 +2922,7 @@
     "label": "buy_claim (A #9, 7 s of pending accrual)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 872177,
+    "tx_cu": 918183,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -2703,8 +2941,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 872027,
-        "self_cu": 148536
+        "cu": 918033,
+        "self_cu": 193270
       },
       {
         "depth": 2,
@@ -2836,8 +3074,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "LockReserve",
-        "cu": 38116,
-        "self_cu": 38116
+        "cu": 39388,
+        "self_cu": 39388
       }
     ]
   },
@@ -2845,7 +3083,7 @@
     "label": "accrue + buy_claim (A #10, bundled: accrual paid by accrue)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 887082,
+    "tx_cu": 930183,
     "size": 546,
     "version": "v0",
     "static_keys": 9,
@@ -2871,8 +3109,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 409187,
-        "self_cu": 156685
+        "cu": 452288,
+        "self_cu": 198514
       },
       {
         "depth": 2,
@@ -3004,8 +3242,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "LockReserve",
-        "cu": 37854,
-        "self_cu": 37854
+        "cu": 39126,
+        "self_cu": 39126
       }
     ]
   },
@@ -3013,7 +3251,7 @@
     "label": "buy_claim (A #11, 7 s of pending accrual)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 900931,
+    "tx_cu": 948699,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -3032,8 +3270,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 900781,
-        "self_cu": 168695
+        "cu": 948549,
+        "self_cu": 215191
       },
       {
         "depth": 2,
@@ -3165,8 +3403,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "LockReserve",
-        "cu": 37978,
-        "self_cu": 37978
+        "cu": 39250,
+        "self_cu": 39250
       }
     ]
   },
@@ -3174,7 +3412,7 @@
     "label": "buy_claim (B, legacy transaction, pending accrual)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 838668,
+    "tx_cu": 891231,
     "size": 1242,
     "version": "legacy",
     "static_keys": 33,
@@ -3193,8 +3431,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 838518,
-        "self_cu": 140678
+        "cu": 891081,
+        "self_cu": 191968
       },
       {
         "depth": 2,
@@ -3326,8 +3564,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "LockReserve",
-        "cu": 37999,
-        "self_cu": 37999
+        "cu": 39272,
+        "self_cu": 39272
       }
     ]
   },
@@ -3335,7 +3573,7 @@
     "label": "buy_claim (B #1, pending accrual)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 833557,
+    "tx_cu": 881062,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -3354,8 +3592,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 833407,
-        "self_cu": 137535
+        "cu": 880912,
+        "self_cu": 183767
       },
       {
         "depth": 2,
@@ -3487,8 +3725,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "LockReserve",
-        "cu": 38266,
-        "self_cu": 38266
+        "cu": 39539,
+        "self_cu": 39539
       }
     ]
   },
@@ -3496,7 +3734,7 @@
     "label": "buy_claim (B #2, pending accrual)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 834583,
+    "tx_cu": 879164,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -3515,8 +3753,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 834433,
-        "self_cu": 139104
+        "cu": 879014,
+        "self_cu": 182412
       },
       {
         "depth": 2,
@@ -3648,8 +3886,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "LockReserve",
-        "cu": 37688,
-        "self_cu": 37688
+        "cu": 38961,
+        "self_cu": 38961
       }
     ]
   },
@@ -3657,7 +3895,7 @@
     "label": "sell_back (A #3, pending accrual)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 625176,
+    "tx_cu": 626333,
     "size": 952,
     "version": "legacy",
     "static_keys": 25,
@@ -3676,8 +3914,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "SellBack",
-        "cu": 625026,
-        "self_cu": 46695
+        "cu": 626183,
+        "self_cu": 47137
       },
       {
         "depth": 2,
@@ -3725,8 +3963,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "ReleaseReserve",
-        "cu": 15425,
-        "self_cu": 15425
+        "cu": 16140,
+        "self_cu": 16140
       }
     ]
   },
@@ -3769,7 +4007,7 @@
     "label": "prove_touch rule (a), real print, batch of 15 entries",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 390711,
+    "tx_cu": 392914,
     "size": 461,
     "version": "v0",
     "static_keys": 5,
@@ -3788,8 +4026,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "ProveTouch",
-        "cu": 390561,
-        "self_cu": 119406
+        "cu": 392764,
+        "self_cu": 114097
       },
       {
         "depth": 2,
@@ -3830,8 +4068,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "PayClaim",
-        "cu": 23990,
-        "self_cu": 23914
+        "cu": 24709,
+        "self_cu": 24633
       },
       {
         "depth": 3,
@@ -3844,8 +4082,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "PayClaim",
-        "cu": 23990,
-        "self_cu": 23914
+        "cu": 24709,
+        "self_cu": 24633
       },
       {
         "depth": 3,
@@ -3858,8 +4096,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "PayClaim",
-        "cu": 24009,
-        "self_cu": 23933
+        "cu": 24711,
+        "self_cu": 24635
       },
       {
         "depth": 3,
@@ -3872,8 +4110,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "PayClaim",
-        "cu": 23992,
-        "self_cu": 23916
+        "cu": 24711,
+        "self_cu": 24635
       },
       {
         "depth": 3,
@@ -3886,8 +4124,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "PayClaim",
-        "cu": 23992,
-        "self_cu": 23916
+        "cu": 24711,
+        "self_cu": 24635
       },
       {
         "depth": 3,
@@ -3900,8 +4138,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "PayClaim",
-        "cu": 24009,
-        "self_cu": 23933
+        "cu": 24711,
+        "self_cu": 24635
       },
       {
         "depth": 3,
@@ -3914,8 +4152,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "PayClaim",
-        "cu": 24009,
-        "self_cu": 23933
+        "cu": 24711,
+        "self_cu": 24635
       },
       {
         "depth": 3,
@@ -3928,8 +4166,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "PayClaim",
-        "cu": 23992,
-        "self_cu": 23916
+        "cu": 24711,
+        "self_cu": 24635
       },
       {
         "depth": 3,
@@ -3942,8 +4180,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "PayClaim",
-        "cu": 23992,
-        "self_cu": 23916
+        "cu": 24711,
+        "self_cu": 24635
       },
       {
         "depth": 3,
@@ -3956,8 +4194,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "PayClaim",
-        "cu": 23992,
-        "self_cu": 23916
+        "cu": 24711,
+        "self_cu": 24635
       },
       {
         "depth": 3,
@@ -3977,8 +4215,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "PayBounty",
-        "cu": 17602,
-        "self_cu": 17526
+        "cu": 17975,
+        "self_cu": 17899
       },
       {
         "depth": 3,
@@ -3993,7 +4231,7 @@
     "label": "prove_touch rule (b), two prints, 2 claims",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 97506,
+    "tx_cu": 109357,
     "size": 414,
     "version": "v0",
     "static_keys": 5,
@@ -4012,15 +4250,15 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "ProveTouch",
-        "cu": 97356,
-        "self_cu": 49296
+        "cu": 109207,
+        "self_cu": 59709
       },
       {
         "depth": 2,
         "program": "airbag_vault",
         "ix": "PayClaim",
-        "cu": 23992,
-        "self_cu": 23916
+        "cu": 24711,
+        "self_cu": 24635
       },
       {
         "depth": 3,
@@ -4033,8 +4271,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "PayClaim",
-        "cu": 23992,
-        "self_cu": 23916
+        "cu": 24711,
+        "self_cu": 24635
       },
       {
         "depth": 3,
@@ -4056,7 +4294,7 @@
     "label": "prove_touch replay (all claims already terminal)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 50142,
+    "tx_cu": 64504,
     "size": 461,
     "version": "v0",
     "static_keys": 5,
@@ -4075,8 +4313,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "ProveTouch",
-        "cu": 49992,
-        "self_cu": 49992
+        "cu": 64354,
+        "self_cu": 64354
       }
     ]
   },
@@ -4084,7 +4322,7 @@
     "label": "prove_touch rule (a), real print, 3 claims (B)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 167669,
+    "tx_cu": 183151,
     "size": 570,
     "version": "v0",
     "static_keys": 11,
@@ -4103,15 +4341,15 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "ProveTouch",
-        "cu": 167519,
-        "self_cu": 64338
+        "cu": 183001,
+        "self_cu": 75807
       },
       {
         "depth": 2,
         "program": "ATA",
         "ix": "",
-        "cu": 13510,
-        "self_cu": 13061
+        "cu": 15010,
+        "self_cu": 14561
       },
       {
         "depth": 3,
@@ -4145,8 +4383,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "PayClaim",
-        "cu": 24009,
-        "self_cu": 23933
+        "cu": 24711,
+        "self_cu": 24635
       },
       {
         "depth": 3,
@@ -4159,8 +4397,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "PayClaim",
-        "cu": 23992,
-        "self_cu": 23916
+        "cu": 24711,
+        "self_cu": 24635
       },
       {
         "depth": 3,
@@ -4173,8 +4411,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "PayClaim",
-        "cu": 23992,
-        "self_cu": 23916
+        "cu": 24711,
+        "self_cu": 24635
       },
       {
         "depth": 3,
@@ -4194,8 +4432,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "PayBounty",
-        "cu": 17602,
-        "self_cu": 17526
+        "cu": 17975,
+        "self_cu": 17899
       },
       {
         "depth": 3,
@@ -4210,7 +4448,7 @@
     "label": "vol_sample (gap catch-up)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 66946,
+    "tx_cu": 79279,
     "size": 415,
     "version": "legacy",
     "static_keys": 9,
@@ -4229,8 +4467,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "VolSample",
-        "cu": 66796,
-        "self_cu": 66796
+        "cu": 79129,
+        "self_cu": 79129
       }
     ]
   },
@@ -4238,7 +4476,7 @@
     "label": "accrue + buy_claim (A #12, after the touch)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 863204,
+    "tx_cu": 913771,
     "size": 546,
     "version": "v0",
     "static_keys": 9,
@@ -4264,8 +4502,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 389341,
-        "self_cu": 145310
+        "cu": 439908,
+        "self_cu": 194605
       },
       {
         "depth": 2,
@@ -4397,8 +4635,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "LockReserve",
-        "cu": 37693,
-        "self_cu": 37693
+        "cu": 38965,
+        "self_cu": 38965
       }
     ]
   },
@@ -4406,7 +4644,7 @@
     "label": "accrue + buy_claim (A #13, after the touch)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 874925,
+    "tx_cu": 919967,
     "size": 546,
     "version": "v0",
     "static_keys": 9,
@@ -4432,8 +4670,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 405797,
-        "self_cu": 156827
+        "cu": 450839,
+        "self_cu": 200597
       },
       {
         "depth": 2,
@@ -4565,8 +4803,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "LockReserve",
-        "cu": 37983,
-        "self_cu": 37983
+        "cu": 39255,
+        "self_cu": 39255
       }
     ]
   },
@@ -4574,7 +4812,7 @@
     "label": "final_lock (A: withdraw_liquidity, all shares)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 550263,
+    "tx_cu": 540315,
     "size": 779,
     "version": "legacy",
     "static_keys": 20,
@@ -4593,15 +4831,15 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "FinalLock",
-        "cu": 550113,
-        "self_cu": 48202
+        "cu": 540165,
+        "self_cu": 42754
       },
       {
         "depth": 2,
         "program": "ATA",
         "ix": "",
-        "cu": 18010,
-        "self_cu": 17561
+        "cu": 13510,
+        "self_cu": 13061
       },
       {
         "depth": 3,
@@ -4658,7 +4896,7 @@
     "label": "final_lock (B)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 525576,
+    "tx_cu": 517141,
     "size": 779,
     "version": "legacy",
     "static_keys": 20,
@@ -4677,15 +4915,15 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "FinalLock",
-        "cu": 525426,
-        "self_cu": 52697
+        "cu": 516991,
+        "self_cu": 44271
       },
       {
         "depth": 2,
         "program": "ATA",
         "ix": "",
-        "cu": 15019,
-        "self_cu": 14570
+        "cu": 15010,
+        "self_cu": 14561
       },
       {
         "depth": 3,
@@ -4742,7 +4980,7 @@
     "label": "collect (A, pre-resolution: redeem_pair)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 60964,
+    "tx_cu": 57360,
     "size": 812,
     "version": "legacy",
     "static_keys": 21,
@@ -4761,15 +4999,15 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "Collect",
-        "cu": 60814,
-        "self_cu": 43361
+        "cu": 57210,
+        "self_cu": 39726
       },
       {
         "depth": 2,
         "program": "pm-AMM",
         "ix": "RedeemPair",
-        "cu": 17453,
-        "self_cu": 17115
+        "cu": 17484,
+        "self_cu": 17146
       },
       {
         "depth": 3,
@@ -4798,7 +5036,7 @@
     "label": "collect (B, pre-resolution: redeem_pair)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 57959,
+    "tx_cu": 60307,
     "size": 812,
     "version": "legacy",
     "static_keys": 21,
@@ -4817,8 +5055,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "Collect",
-        "cu": 57809,
-        "self_cu": 40356
+        "cu": 60157,
+        "self_cu": 42704
       },
       {
         "depth": 2,
@@ -4854,7 +5092,7 @@
     "label": "record_checkpoint (slot 0)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 14624,
+    "tx_cu": 14902,
     "size": 384,
     "version": "legacy",
     "static_keys": 8,
@@ -4873,8 +5111,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "RecordCheckpoint",
-        "cu": 14474,
-        "self_cu": 14474
+        "cu": 14752,
+        "self_cu": 14752
       }
     ]
   },
@@ -4882,7 +5120,7 @@
     "label": "record_checkpoint (slot 1)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 14623,
+    "tx_cu": 14901,
     "size": 384,
     "version": "legacy",
     "static_keys": 8,
@@ -4901,8 +5139,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "RecordCheckpoint",
-        "cu": 14473,
-        "self_cu": 14473
+        "cu": 14751,
+        "self_cu": 14751
       }
     ]
   },
@@ -4910,7 +5148,7 @@
     "label": "record_checkpoint (slot 2)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 14624,
+    "tx_cu": 14902,
     "size": 384,
     "version": "legacy",
     "static_keys": 8,
@@ -4929,8 +5167,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "RecordCheckpoint",
-        "cu": 14474,
-        "self_cu": 14474
+        "cu": 14752,
+        "self_cu": 14752
       }
     ]
   },
@@ -4938,7 +5176,7 @@
     "label": "record_checkpoint (slot 3)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 14624,
+    "tx_cu": 14902,
     "size": 384,
     "version": "legacy",
     "static_keys": 8,
@@ -4957,8 +5195,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "RecordCheckpoint",
-        "cu": 14474,
-        "self_cu": 14474
+        "cu": 14752,
+        "self_cu": 14752
       }
     ]
   },
@@ -4966,7 +5204,7 @@
     "label": "record_checkpoint (slot 4)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 14624,
+    "tx_cu": 14902,
     "size": 384,
     "version": "legacy",
     "static_keys": 8,
@@ -4985,8 +5223,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "RecordCheckpoint",
-        "cu": 14474,
-        "self_cu": 14474
+        "cu": 14752,
+        "self_cu": 14752
       }
     ]
   },
@@ -4994,7 +5232,7 @@
     "label": "settle_rungs (2 rungs: median -> resolve_market x2 via PDA CPI)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 33034,
+    "tx_cu": 34997,
     "size": 514,
     "version": "legacy",
     "static_keys": 12,
@@ -5013,8 +5251,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "SettleRungs",
-        "cu": 32884,
-        "self_cu": 24093
+        "cu": 34847,
+        "self_cu": 26056
       },
       {
         "depth": 2,
@@ -5036,7 +5274,7 @@
     "label": "expire_batch (2 open + 2 terminal)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 51187,
+    "tx_cu": 53847,
     "size": 944,
     "version": "legacy",
     "static_keys": 25,
@@ -5055,8 +5293,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "ExpireBatch",
-        "cu": 51037,
-        "self_cu": 35536
+        "cu": 53697,
+        "self_cu": 37481
       },
       {
         "depth": 2,
@@ -5069,8 +5307,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "ReleaseReserve",
-        "cu": 15425,
-        "self_cu": 15425
+        "cu": 16140,
+        "self_cu": 16140
       }
     ]
   },
@@ -5078,7 +5316,7 @@
     "label": "collect (A, post-resolution: claim_winnings)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 65306,
+    "tx_cu": 61702,
     "size": 812,
     "version": "legacy",
     "static_keys": 21,
@@ -5097,15 +5335,15 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "Collect",
-        "cu": 65156,
-        "self_cu": 43347
+        "cu": 61552,
+        "self_cu": 39712
       },
       {
         "depth": 2,
         "program": "pm-AMM",
         "ix": "ClaimWinnings",
-        "cu": 21809,
-        "self_cu": 21231
+        "cu": 21840,
+        "self_cu": 21262
       },
       {
         "depth": 3,
@@ -5148,7 +5386,7 @@
     "label": "collect (B, post-resolution: claim_winnings)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 58511,
+    "tx_cu": 60859,
     "size": 812,
     "version": "legacy",
     "static_keys": 21,
@@ -5167,8 +5405,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "Collect",
-        "cu": 58361,
-        "self_cu": 40345
+        "cu": 60709,
+        "self_cu": 42693
       },
       {
         "depth": 2,
@@ -5260,7 +5498,7 @@
     "label": "forward_creator_fees",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 14794,
+    "tx_cu": 16471,
     "size": 382,
     "version": "legacy",
     "static_keys": 8,
@@ -5279,8 +5517,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "ForwardCreatorFees",
-        "cu": 14644,
-        "self_cu": 14568
+        "cu": 16321,
+        "self_cu": 16245
       },
       {
         "depth": 2,
@@ -5295,7 +5533,7 @@
     "label": "sweep_fees",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 25175,
+    "tx_cu": 25528,
     "size": 481,
     "version": "legacy",
     "static_keys": 11,
@@ -5314,8 +5552,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "SweepFees",
-        "cu": 25025,
-        "self_cu": 24721
+        "cu": 25378,
+        "self_cu": 25074
       },
       {
         "depth": 2,
@@ -5351,7 +5589,7 @@
     "label": "close_claim",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 4343,
+    "tx_cu": 4345,
     "size": 251,
     "version": "legacy",
     "static_keys": 4,
@@ -5370,8 +5608,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "CloseClaim",
-        "cu": 4193,
-        "self_cu": 4193
+        "cu": 4195,
+        "self_cu": 4195
       }
     ]
   }

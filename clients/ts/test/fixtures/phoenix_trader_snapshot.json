@@ -1,0 +1,80 @@
+{
+ "about": "One-slot mainnet snapshot of a Phoenix isolated BTC trader account (public on-chain data) and the Hawkeye view results decoded by the Rise SDK on mainnet bytecode; copied from spikes/phoenix/harness/fixtures/{manifest.json,accounts/trader.bin} and results/hawkeye_views.json.",
+ "snapshot_slot": 471531826,
+ "trader": {
+  "trader_account": "DnVTGSiJRV85q4d4PvVFFwCHwnM3mD9pUMSn7hLQGm4T",
+  "authority": "HSAxeaos35XJAAeua67Bdw3rnSCecPziCokXSGWR4fQD",
+  "trader_pda_index": 0,
+  "trader_subaccount_index": 1,
+  "symbol": "BTC",
+  "asset_id": 1
+ },
+ "account": {
+  "pubkey": "DnVTGSiJRV85q4d4PvVFFwCHwnM3mD9pUMSn7hLQGm4T",
+  "owner": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+  "lamports": 2072640,
+  "executable": false,
+  "rent_epoch": 18446744073709551615,
+  "data_len": 280,
+  "sha256": "a0e560cc7330a4c2c65ccbd67e89c96f76412ddf02b25a56e317ec5e364aaf70",
+  "file": "accounts/trader.bin",
+  "data_base64": "KWFJaW7WcAlPAAAAAAAAAPPIGhwAAAAAvfONIOmpEJLEurz0uz6DQk8XRmv94zt9ts4MFYhRmqD0LcWxApXpzd6+X18TJhYr2FBrf49TLA84GQKgN9TT8grmbAQAAAAAPgAAAAAl//8AAAAAAAAAAAEAAAAAAAAA9C3FsQKV6c3evl9fEyYWK9hQa3+PUywPOBkCoDfU0/IAAAAB8AZcTgKGAfMiQqJQZeJgtjKfOjuyweOX4NtYQI4/yswAAAAAxm7wGwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAQAAAAAAAABMAAAAAAAAAPD72+L/////gMUAAAAAAAAlDJL6/////w=="
+ },
+ "hawkeye_views": {
+  "view_margin": {
+   "decoded": {
+    "_padding": 0,
+    "backstop_margin_quote_lots": 2357520,
+    "cancel_margin_quote_lots": 8251320,
+    "collateral_quote_lots": 74245642,
+    "discounted_unrealized_pnl_quote_lots": -17395600,
+    "effective_collateral_quote_lots": 56844114,
+    "free_collateral_quote_lots": 45056514,
+    "high_risk_margin_quote_lots": 1178760,
+    "initial_margin_quote_lots": 11787600,
+    "is_liquidatable": 0,
+    "magic": 10763422365346899263,
+    "maintenance_margin_quote_lots": 5893800,
+    "position_count": 1,
+    "risk_state": 0,
+    "risk_tier": 0,
+    "unrealized_pnl_quote_lots": -17395600,
+    "unsettled_funding_quote_lots": -5928,
+    "version": 1,
+    "withdrawable_collateral_quote_lots": 45056514
+   },
+   "hawkeye_cu": 13598,
+   "return_hex": "3f25ff3d9d5b5f9501000100000000000ae66c0400000000525f6303000000000282af02000000000282af020000000050ddb30000000000a8ee590000000000b8e77d000000000010f923000000000088fc1100000000007090f6feffffffff7090f6feffffffffd8e8ffffffffffff",
+   "return_len": 112,
+   "tx_cu": 13598,
+   "usd": {
+    "collateral": 74.245642,
+    "effective_collateral": 56.844114,
+    "maintenance_margin": 5.8938,
+    "unrealized_pnl": -17.3956
+   }
+  },
+  "view_liquidation_price": {
+   "decoded": {
+    "asset_id": 1,
+    "effective_collateral_quote_lots": 56844114,
+    "entry_price_quote_lots_per_base_lot": 6432889,
+    "liquidation_price_ticks": 55251,
+    "magic": 15149322657984374849,
+    "maintenance_margin_quote_lots": 5893800,
+    "mark_price_ticks": 62040,
+    "side": 1,
+    "status": 1,
+    "version": 1
+   },
+   "hawkeye_cu": 27601,
+   "return_hex": "4168ef60b1343dd20100000001000101d3d700000000000058f20000000000007928620000000000525f630300000000a8ee590000000000",
+   "return_len": 56,
+   "tx_cu": 27601,
+   "usd": {
+    "liquidation_price": 55251.0,
+    "mark_price": 62040.0
+   }
+  }
+ }
+}

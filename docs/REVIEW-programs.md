@@ -10,6 +10,8 @@ What was checked against:
 
 Earlier passes are logged in `docs/ARCHITECTURE.md` §11 as H1–H2, M1–M7, L1–L7 and N1–N5. This review adds **R1–R7**. They are fixed in code and covered by host tests. It also leaves **O1–O16** open, each with a recommendation.
 
+> **Status update (2026-11-20, after the P1 correctness pass, the P1 verification `docs/REVIEW-p1.md` and the deployment-hardening pass).** §6 below gives the current status of every R and O item; §5's "not verifiable here" items have all been run on SBF in LiteSVM next to the mainnet-dumped dependency ELFs (`tests/litesvm`, 30/30 after the 2026-11-24 verification pass, `docs/REVIEW-p1.md` §9, which added one `create_rung` guard, P1-L7). The original text of §§1–5 is kept as the record of what was found.
+
 How the review was done:
 - Every handler and every account struct was read line by line, along with the guard modules they call.
 - The checklist was:
@@ -163,7 +165,7 @@ Status after the fixes (Rust 1.96, anchor-lang 1.2.2, host only):
 
 ---
 
-## 2. Open findings (recommendations)
+## 2. Open findings (recommendations, as found; current status in §6)
 
 | id | severity | finding | recommendation |
 |---|---|---|---|
@@ -347,3 +349,37 @@ Instruction counts are unchanged (18 / 18 / 6), and so is every instruction's da
   - a wrong reserve;
   - a durable-nonce admin transaction;
   - a modified pm-AMM ProgramData slot.
+
+---
+
+## 6. Current status of every finding (2026-11-20, after the deployment-hardening pass)
+
+Evidence column: host test / SBF test in `tests/litesvm` (all on the build of `docs/SBF_BUILD.md` §3).
+
+| id | status | evidence |
+|---|---|---|
+| R1 | fixed | host `print_pins_pair_each_receiver_with_its_wormhole_receiver` / SBF `adversarial.rs::forged_partial_and_misowned_prints_are_refused` (unflagged Wormhole redeploy → `ProgramUpgraded`) |
+| R2 | fixed | host `an_outage_ends_only_on_a_matching_repin` / SBF `adversarial.rs::oracle_redeploys_repins_and_expiry_stack_rule` (outage ends only after the 24 h re-pin of the live build) |
+| R3 | fixed | host `collect_waits_for_the_final_lock_before_resolution` / SBF `lifecycle.rs` (redeem after `final_lock`, `claim_winnings` after resolution) |
+| R4 | fixed | host `only_the_admin_lifts_a_pause` / SBF `adversarial.rs::durable_nonce_admin_transactions_are_rejected` (guardian `set_pause(false)` → `NotGuardian`) |
+| R5 | fixed | host `record_windows` |
+| R6 | fixed | host `reserve_moves_around_pm_amm_cpis` / SBF: every seed, re-anchor and collect in the suites asserts the reserve delta |
+| R7 | fixed | code (`max` with the existing halt) |
+| O1 | fixed (P1 pass, in-order grid sampler); extended by P1-M1 (an unusable grid print is skipped, not frozen) | host `in_order_sampling_defeats_the_skip_attack`, `wide_prints_keep_the_sampler_running_and_unbiased` / SBF `adversarial.rs::sampler_and_breakers_cannot_be_steered`, `review_p1.rs::wide_conf_grid_print_is_a_missing_point` |
+| O2 | part 1 fixed (24 h pin-only queue); parts 2–3 (per-stack outages, per-record slots) **open** | SBF `adversarial.rs::oracle_redeploys_repins_and_expiry_stack_rule` |
+| O3 | floor and cancel fixed; the guardian **veto stays open** (governance decision) | host `timelock_and_repin_delay_floors`, `vault_timelock_floor` / SBF `adversarial.rs::durable_nonce_admin_transactions_are_rejected` |
+| O4 | fixed | host `outage_extension_is_per_rung` |
+| O5 | fixed | host `admin_is_a_timelocked_param` |
+| O6 | **open** (product decision on the immutable 40/25/15/20 split) | — |
+| O7 | **open**; the per-rung rent is now about 0.0144 SOL (the frozen terms added 145 B to `Rung`) | docs/ARCHITECTURE.md §3 |
+| O8 | fixed | host `even_count_median_is_the_midpoint` / SBF `cu.rs::settlement_batches_fallback_and_challenges` (4-slot midpoint) |
+| O9 | fixed; and the halt now also clears without any params queue (`clear_pm_amm_halt`, P1-L2) | SBF `adversarial.rs::pm_amm_program_data_slot_mismatch` |
+| O10 | fixed | host `breaker_pair_is_fixed_on_the_grid` / SBF `adversarial.rs::sampler_and_breakers_cannot_be_steered` |
+| O11 | fixed | SBF `lifecycle.rs` (second `collect` after `claim_winnings`) |
+| O12 | fixed; tightened to k ≤ 1 (P1-L1) | host `confidence_parameters_are_bounded` |
+| O13 | fixed | host `expiry_needs_one_fully_pinned_stack` / SBF `adversarial.rs::oracle_redeploys_repins_and_expiry_stack_rule` |
+| O14 | **open** (operational) | — |
+| O15 | **open** (optional): the staleness risk is smaller now that `seed_rung` requires a print ≤ 5 s old (P1-M2), so a stale pre-signed create+seed fails | — |
+| O16 | fixed (tested) | SBF `adversarial.rs::squatted_market_id_and_create_without_seed` |
+
+Findings of the later passes (`docs/REVIEW-p1.md`): P1-H1, P1-M1, P1-M2, P1-L1, P1-L2, P1-L3 (cap), P1-L4, P1-L6 and P1-L7 (verification pass, §9: a new rung on an existing fixing must share its frozen feeds) are **fixed**; P1-L5 is by design (disclose); the P1-L3 re-anchoring-stock griefing and P1-I1–I4 stay documented. Details and measurements: `docs/REVIEW-p1.md` §8.

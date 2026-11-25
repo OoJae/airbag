@@ -1,0 +1,52 @@
+{
+  "name": "@airbag/archivist-prover",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Airbag archivist-prover keeper: signed-print intake (Hermes SSE / ledger scrape / push accounts / Chainlink), touch proofs, the 5-checkpoint fixing, settlement and expiry. Also hosts the shared keeper runtime (@airbag/archivist-prover/kit) used by the rung-factory.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "bin": {
+    "archivist-prover": "./dist/main.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./kit": {
+      "types": "./dist/kit/index.d.ts",
+      "import": "./dist/kit/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "config",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "start": "node dist/main.js run",
+    "dry-run": "node dist/main.js once --dry-run",
+    "smoke:localnet": "node scripts/smoke-localnet.mjs",
+    "selftest:rpc": "node scripts/rpc-selftest.mjs"
+  },
+  "dependencies": {
+    "@airbag/sdk": "workspace:*",
+    "@solana-program/address-lookup-table": "0.16.0",
+    "@solana-program/token": "0.18.0",
+    "@solana/kit": "8.6.0"
+  },
+  "devDependencies": {
+    "@solana-program/system": "0.16.0",
+    "@types/node": "24.19.2",
+    "typescript": "6.0.3",
+    "vitest": "5.1.0"
+  }
+}

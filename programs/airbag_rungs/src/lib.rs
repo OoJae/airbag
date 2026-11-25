@@ -7,7 +7,8 @@
 //! key and no outcome argument.
 //!
 //! Instructions:
-//! - admin (timelocked, durable-nonce-rejecting): `initialize_config`,
+//! - admin (timelocked, durable-nonce-rejecting): `stage_write` (chunked
+//!   config/tables bytes, review P1-H1), `initialize_config`,
 //!   `propose_config` / `apply_config` / `cancel_config` (72 h floor),
 //!   `propose_repin` / `apply_repin` / `cancel_repin` (pin-only, 24 h), `init_vol`,
 //!   `update_tables` / `activate_tables` / `cancel_tables`; guardian: `set_pause`.
@@ -31,18 +32,26 @@ pub use instructions::*;
 pub use logic::CreateRungArgs;
 pub use state::*;
 
-declare_id!("AirbagRungs11111111111111111111111111111111");
+declare_id!("AirRsqwKxr5Ggo48HH5YukQAQLE6EvvSQk7SbqH6toN2");
 
 #[program]
 pub mod airbag_rungs {
     use super::*;
 
-    pub fn initialize_config(ctx: Context<InitializeConfig>, params: ConfigParams) -> Result<()> {
-        instructions::admin::handle_initialize_config(ctx, params)
+    /// Write one chunk (<= 620 B) of a staged config (kind 0) or tables
+    /// (kind 1) object; offset 0 starts a new session (review P1-H1).
+    pub fn stage_write(ctx: Context<StageWrite>, kind: u8, offset: u16, data: Vec<u8>) -> Result<()> {
+        instructions::admin::handle_stage_write(ctx, kind, offset, data)
     }
 
-    pub fn propose_config(ctx: Context<ProposeConfig>, params: ConfigParams) -> Result<()> {
-        instructions::admin::handle_propose_config(ctx, params)
+    /// Initialise from the staged `ConfigParams` whose sha256 is `params_hash`.
+    pub fn initialize_config(ctx: Context<InitializeConfig>, params_hash: [u8; 32]) -> Result<()> {
+        instructions::admin::handle_initialize_config(ctx, params_hash)
+    }
+
+    /// Queue the staged `ConfigParams` whose sha256 is `params_hash`.
+    pub fn propose_config(ctx: Context<ProposeConfig>, params_hash: [u8; 32]) -> Result<()> {
+        instructions::admin::handle_propose_config(ctx, params_hash)
     }
 
     pub fn apply_config(ctx: Context<ApplyConfig>) -> Result<()> {
@@ -77,8 +86,9 @@ pub mod airbag_rungs {
         instructions::admin::handle_init_vol(ctx, asset, initial_sigma_bps)
     }
 
-    pub fn update_tables(ctx: Context<UpdateTables>, version: u16, params: TablesParams) -> Result<()> {
-        instructions::admin::handle_update_tables(ctx, version, params)
+    /// Queue the staged `TablesParams` whose sha256 is `params_hash` as `version`.
+    pub fn update_tables(ctx: Context<UpdateTables>, version: u16, params_hash: [u8; 32]) -> Result<()> {
+        instructions::admin::handle_update_tables(ctx, version, params_hash)
     }
 
     pub fn activate_tables(ctx: Context<ActivateTables>) -> Result<()> {

@@ -1,0 +1,55 @@
+{
+  "$comment": "FINDINGS_v2 'Traction': only on an explicit owner decision ($25K reserve, $32K seeds in the single-key pm-AMM).",
+  "preset": "traction",
+  "roundUsd": {
+    "BTC": 250,
+    "SOL": 0.25,
+    "ETH": 5
+  },
+  "minRemainingS": 3600,
+  "seedBandFrac": 0.5,
+  "freshPrintS": 3,
+  "reanchor": {
+    "innerBand": 0.5,
+    "outerBand": 1.0,
+    "aimFrac": 0.9,
+    "holdBack": 0.25,
+    "crashBands": 3,
+    "slippageBps": 30
+  },
+  "reanchorBudget": {
+    "enabled": true,
+    "windowS": 3600,
+    "maxTxPerRung": 30,
+    "maxCuPerRung": 30000000,
+    "maxFeeLamportsPerRung": 5000000,
+    "maxFeeLamportsTotal": 20000000,
+    "crashMult": 2,
+    "minIntervalS": 20,
+    "backoffBaseS": 10,
+    "backoffMaxS": 600,
+    "alarmFrac": 0.8
+  },
+  "accrue": {
+    "enabled": false,
+    "everyS": 2,
+    "activeWithinS": 600
+  },
+  "events": [],
+  "sweep": {
+    "everyS": 86400,
+    "minUsd": 1
+  },
+  "breakers": true,
+  "vol": {
+    "enabled": true,
+    "maxPerTick": 10
+  },
+  "create": true,
+  "tickMs": 2000,
+  "dryPowder": {
+    "enabled": false,
+    "usd": 10000,
+    "perRungUsd": 2000
+  }
+}

@@ -1,0 +1,5573 @@
+{
+  "address": "AirVE1A5tkzCBy4RqznqPXvVQW47um1w79mMRFXhqsB6",
+  "metadata": {
+    "name": "airbag_vault",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Airbag vault: fully reserved claim backing (reserve >= open cover), sole LP of every rung, band-checked re-anchoring, breakers and an immutable fee split."
+  },
+  "instructions": [
+    {
+      "name": "apply_params",
+      "discriminator": [
+        188,
+        203,
+        86,
+        124,
+        178,
+        34,
+        133,
+        116
+      ],
+      "accounts": [
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                144,
+                113,
+                226,
+                140,
+                67,
+                193,
+                55,
+                30,
+                234,
+                16,
+                29,
+                183,
+                222,
+                121,
+                244,
+                30,
+                225,
+                169,
+                64,
+                227,
+                107,
+                155,
+                0,
+                253,
+                205,
+                252,
+                219,
+                29,
+                202,
+                85,
+                236,
+                131
+              ]
+            }
+          }
+        },
+        {
+          "name": "pm_amm_program_data",
+          "docs": [
+            "halt on by passing another account); its deploy slot is compared with",
+            "the rungs config's pin."
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "cancel_params",
+      "discriminator": [
+        100,
+        172,
+        113,
+        60,
+        25,
+        68,
+        80,
+        172
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "cancel_withdrawal",
+      "discriminator": [
+        183,
+        104,
+        181,
+        250,
+        28,
+        128,
+        210,
+        70
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "claim_residuals",
+      "discriminator": [
+        121,
+        111,
+        31,
+        137,
+        122,
+        172,
+        116,
+        130
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "vault",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault_authority",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                144,
+                113,
+                226,
+                140,
+                67,
+                193,
+                55,
+                30,
+                234,
+                16,
+                29,
+                183,
+                222,
+                121,
+                244,
+                30,
+                225,
+                169,
+                64,
+                227,
+                107,
+                155,
+                0,
+                253,
+                205,
+                252,
+                219,
+                29,
+                202,
+                85,
+                236,
+                131
+              ]
+            }
+          }
+        },
+        {
+          "name": "rung",
+          "relations": [
+            "inventory"
+          ]
+        },
+        {
+          "name": "inventory",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  110,
+                  118,
+                  101,
+                  110,
+                  116,
+                  111,
+                  114,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "rung"
+              }
+            ]
+          }
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "collateral_mint"
+        },
+        {
+          "name": "yes_mint",
+          "writable": true
+        },
+        {
+          "name": "no_mint",
+          "writable": true
+        },
+        {
+          "name": "lp_position",
+          "writable": true
+        },
+        {
+          "name": "vault_yes",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "vault_authority"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "yes_mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "vault_no",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "vault_authority"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "no_mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "pm_amm_program",
+          "address": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y"
+        },
+        {
+          "name": "pm_amm_program_data"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "clear_pm_amm_halt",
+      "docs": [
+        "Anyone: clear the pm-AMM halt when the live build matches the pin (P1-L2)."
+      ],
+      "discriminator": [
+        166,
+        226,
+        240,
+        96,
+        115,
+        175,
+        130,
+        62
+      ],
+      "accounts": [
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                144,
+                113,
+                226,
+                140,
+                67,
+                193,
+                55,
+                30,
+                234,
+                16,
+                29,
+                183,
+                222,
+                121,
+                244,
+                30,
+                225,
+                169,
+                64,
+                227,
+                107,
+                155,
+                0,
+                253,
+                205,
+                252,
+                219,
+                29,
+                202,
+                85,
+                236,
+                131
+              ]
+            }
+          }
+        },
+        {
+          "name": "pm_amm_program_data",
+          "docs": [
+            "the rungs config's pin."
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "collect",
+      "discriminator": [
+        208,
+        47,
+        194,
+        155,
+        17,
+        98,
+        82,
+        236
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "docs": [
+            "Pays for re-creating the vault's YES/NO ATAs when `claim_winnings`",
+            "closed them (review O11); anyone."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault_authority",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                144,
+                113,
+                226,
+                140,
+                67,
+                193,
+                55,
+                30,
+                234,
+                16,
+                29,
+                183,
+                222,
+                121,
+                244,
+                30,
+                225,
+                169,
+                64,
+                227,
+                107,
+                155,
+                0,
+                253,
+                205,
+                252,
+                219,
+                29,
+                202,
+                85,
+                236,
+                131
+              ]
+            }
+          }
+        },
+        {
+          "name": "rung",
+          "relations": [
+            "inventory"
+          ]
+        },
+        {
+          "name": "inventory",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  110,
+                  118,
+                  101,
+                  110,
+                  116,
+                  111,
+                  114,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "rung"
+              }
+            ]
+          }
+        },
+        {
+          "name": "market"
+        },
+        {
+          "name": "collateral_mint"
+        },
+        {
+          "name": "yes_mint",
+          "writable": true
+        },
+        {
+          "name": "no_mint",
+          "writable": true
+        },
+        {
+          "name": "pm_vault",
+          "writable": true
+        },
+        {
+          "name": "vault_yes",
+          "docs": [
+            "`init_if_needed` (review O11): `claim_winnings` closes both ATAs",
+            "(INTERFACE.md §3), and later payouts or expiries recreate only YES, so a",
+            "second `collect` used to need someone to create the NO ATA first."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "vault_authority"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "yes_mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "vault_no",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "vault_authority"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "no_mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "reserve",
+          "writable": true
+        },
+        {
+          "name": "pm_amm_program",
+          "address": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y"
+        },
+        {
+          "name": "pm_amm_program_data"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "execute_withdrawal",
+      "discriminator": [
+        113,
+        121,
+        203,
+        232,
+        137,
+        139,
+        248,
+        249
+      ],
+      "accounts": [
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault_authority",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "reserve",
+          "writable": true
+        },
+        {
+          "name": "destination",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "final_lock",
+      "discriminator": [
+        73,
+        19,
+        241,
+        155,
+        118,
+        73,
+        98,
+        114
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "vault",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault_authority",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                144,
+                113,
+                226,
+                140,
+                67,
+                193,
+                55,
+                30,
+                234,
+                16,
+                29,
+                183,
+                222,
+                121,
+                244,
+                30,
+                225,
+                169,
+                64,
+                227,
+                107,
+                155,
+                0,
+                253,
+                205,
+                252,
+                219,
+                29,
+                202,
+                85,
+                236,
+                131
+              ]
+            }
+          }
+        },
+        {
+          "name": "rung",
+          "relations": [
+            "inventory"
+          ]
+        },
+        {
+          "name": "inventory",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  110,
+                  118,
+                  101,
+                  110,
+                  116,
+                  111,
+                  114,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "rung"
+              }
+            ]
+          }
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "collateral_mint"
+        },
+        {
+          "name": "yes_mint",
+          "writable": true
+        },
+        {
+          "name": "no_mint",
+          "writable": true
+        },
+        {
+          "name": "lp_position",
+          "writable": true
+        },
+        {
+          "name": "vault_yes",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "vault_authority"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "yes_mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "vault_no",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "vault_authority"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "no_mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "pm_amm_program",
+          "address": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y"
+        },
+        {
+          "name": "pm_amm_program_data"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "initialize_vault",
+      "discriminator": [
+        48,
+        191,
+        163,
+        44,
+        71,
+        129,
+        63,
+        164
+      ],
+      "accounts": [
+        {
+          "name": "deployer",
+          "docs": [
+            "Must be this program's upgrade authority."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "program_data",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  144,
+                  113,
+                  243,
+                  65,
+                  44,
+                  219,
+                  113,
+                  80,
+                  43,
+                  9,
+                  82,
+                  184,
+                  216,
+                  167,
+                  26,
+                  137,
+                  79,
+                  95,
+                  178,
+                  249,
+                  188,
+                  50,
+                  188,
+                  109,
+                  120,
+                  206,
+                  99,
+                  111,
+                  79,
+                  190,
+                  221,
+                  145
+                ]
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                2,
+                168,
+                246,
+                145,
+                78,
+                136,
+                161,
+                176,
+                226,
+                16,
+                21,
+                62,
+                247,
+                99,
+                174,
+                43,
+                0,
+                194,
+                185,
+                61,
+                22,
+                193,
+                36,
+                210,
+                192,
+                83,
+                122,
+                16,
+                4,
+                128,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault_authority",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "usdc_mint"
+        },
+        {
+          "name": "reserve",
+          "docs": [
+            "`init_if_needed`: the VaultAuthority PDA is public, so a pre-created ATA",
+            "must not be able to block the one-time initialisation (review finding H2)."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "vault_authority"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "usdc_mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "fee_pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  101,
+                  101,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "bounty_pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  111,
+                  117,
+                  110,
+                  116,
+                  121,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "captains_pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  97,
+                  112,
+                  116,
+                  97,
+                  105,
+                  110,
+                  115,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "params",
+          "type": {
+            "defined": {
+              "name": "VaultParams"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "lock_reserve",
+      "discriminator": [
+        234,
+        244,
+        120,
+        42,
+        24,
+        126,
+        78,
+        18
+      ],
+      "accounts": [
+        {
+          "name": "claims_authority",
+          "signer": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  108,
+                  97,
+                  105,
+                  109,
+                  115,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                144,
+                113,
+                157,
+                184,
+                167,
+                108,
+                101,
+                145,
+                2,
+                87,
+                73,
+                109,
+                175,
+                86,
+                63,
+                75,
+                78,
+                150,
+                72,
+                91,
+                227,
+                74,
+                101,
+                39,
+                152,
+                131,
+                81,
+                173,
+                210,
+                239,
+                111,
+                211
+              ]
+            }
+          }
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "reserve"
+        },
+        {
+          "name": "rung",
+          "relations": [
+            "inventory"
+          ]
+        },
+        {
+          "name": "inventory",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  110,
+                  118,
+                  101,
+                  110,
+                  116,
+                  111,
+                  114,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "rung"
+              }
+            ]
+          }
+        },
+        {
+          "name": "market",
+          "docs": [
+            "vault's own share of the pool value, when k > 0)."
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "cover",
+          "type": "u64"
+        },
+        {
+          "name": "loading",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "pay_bounty",
+      "discriminator": [
+        62,
+        122,
+        205,
+        103,
+        205,
+        81,
+        250,
+        111
+      ],
+      "accounts": [
+        {
+          "name": "claims_authority",
+          "signer": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  108,
+                  97,
+                  105,
+                  109,
+                  115,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                144,
+                113,
+                157,
+                184,
+                167,
+                108,
+                101,
+                145,
+                2,
+                87,
+                73,
+                109,
+                175,
+                86,
+                63,
+                75,
+                78,
+                150,
+                72,
+                91,
+                227,
+                74,
+                101,
+                39,
+                152,
+                131,
+                81,
+                173,
+                210,
+                239,
+                111,
+                211
+              ]
+            }
+          }
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault_authority",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "bounty_pool",
+          "writable": true
+        },
+        {
+          "name": "destination",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "pay_claim",
+      "discriminator": [
+        73,
+        127,
+        176,
+        110,
+        67,
+        8,
+        221,
+        170
+      ],
+      "accounts": [
+        {
+          "name": "claims_authority",
+          "signer": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  108,
+                  97,
+                  105,
+                  109,
+                  115,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                144,
+                113,
+                157,
+                184,
+                167,
+                108,
+                101,
+                145,
+                2,
+                87,
+                73,
+                109,
+                175,
+                86,
+                63,
+                75,
+                78,
+                150,
+                72,
+                91,
+                227,
+                74,
+                101,
+                39,
+                152,
+                131,
+                81,
+                173,
+                210,
+                239,
+                111,
+                211
+              ]
+            }
+          }
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault_authority",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "reserve",
+          "writable": true
+        },
+        {
+          "name": "destination",
+          "docs": [
+            "The claim owner's USDC account (owner checked by airbag_claims, I7)."
+          ],
+          "writable": true
+        },
+        {
+          "name": "rung",
+          "relations": [
+            "inventory"
+          ]
+        },
+        {
+          "name": "inventory",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  110,
+                  118,
+                  101,
+                  110,
+                  116,
+                  111,
+                  114,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "rung"
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "cover",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "queue_params",
+      "discriminator": [
+        180,
+        46,
+        181,
+        164,
+        140,
+        178,
+        204,
+        127
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "params",
+          "type": {
+            "defined": {
+              "name": "VaultParams"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "reanchor",
+      "discriminator": [
+        196,
+        193,
+        217,
+        230,
+        47,
+        41,
+        117,
+        137
+      ],
+      "accounts": [
+        {
+          "name": "keeper",
+          "signer": true
+        },
+        {
+          "name": "vault",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault_authority",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                144,
+                113,
+                226,
+                140,
+                67,
+                193,
+                55,
+                30,
+                234,
+                16,
+                29,
+                183,
+                222,
+                121,
+                244,
+                30,
+                225,
+                169,
+                64,
+                227,
+                107,
+                155,
+                0,
+                253,
+                205,
+                252,
+                219,
+                29,
+                202,
+                85,
+                236,
+                131
+              ]
+            }
+          }
+        },
+        {
+          "name": "tables"
+        },
+        {
+          "name": "vol"
+        },
+        {
+          "name": "rung",
+          "relations": [
+            "inventory"
+          ]
+        },
+        {
+          "name": "inventory",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  110,
+                  118,
+                  101,
+                  110,
+                  116,
+                  111,
+                  114,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "rung"
+              }
+            ]
+          }
+        },
+        {
+          "name": "price_update"
+        },
+        {
+          "name": "receiver_program_data"
+        },
+        {
+          "name": "wormhole_program_data"
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "collateral_mint"
+        },
+        {
+          "name": "yes_mint",
+          "writable": true
+        },
+        {
+          "name": "no_mint",
+          "writable": true
+        },
+        {
+          "name": "pm_vault",
+          "writable": true
+        },
+        {
+          "name": "reserve",
+          "writable": true
+        },
+        {
+          "name": "vault_yes",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "vault_authority"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "yes_mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "vault_no",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "vault_authority"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "no_mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "dao_usdc",
+          "writable": true
+        },
+        {
+          "name": "creator_usdc",
+          "docs": [
+            "owner == market.authority; required even for fee-free directions)."
+          ],
+          "writable": true
+        },
+        {
+          "name": "pm_amm_program",
+          "address": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y"
+        },
+        {
+          "name": "pm_amm_program_data"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "direction",
+          "type": "u8"
+        },
+        {
+          "name": "amount_in",
+          "type": "u64"
+        },
+        {
+          "name": "min_output",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "release_reserve",
+      "discriminator": [
+        170,
+        102,
+        52,
+        144,
+        33,
+        176,
+        41,
+        60
+      ],
+      "accounts": [
+        {
+          "name": "claims_authority",
+          "signer": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  108,
+                  97,
+                  105,
+                  109,
+                  115,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                144,
+                113,
+                157,
+                184,
+                167,
+                108,
+                101,
+                145,
+                2,
+                87,
+                73,
+                109,
+                175,
+                86,
+                63,
+                75,
+                78,
+                150,
+                72,
+                91,
+                227,
+                74,
+                101,
+                39,
+                152,
+                131,
+                81,
+                173,
+                210,
+                239,
+                111,
+                211
+              ]
+            }
+          }
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "rung",
+          "relations": [
+            "inventory"
+          ]
+        },
+        {
+          "name": "inventory",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  110,
+                  118,
+                  101,
+                  110,
+                  116,
+                  111,
+                  114,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "rung"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "cover",
+          "type": "u64"
+        },
+        {
+          "name": "claims",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "request_withdrawal",
+      "discriminator": [
+        251,
+        85,
+        121,
+        205,
+        56,
+        201,
+        12,
+        177
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "destination",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "seed_rung",
+      "discriminator": [
+        108,
+        173,
+        3,
+        198,
+        58,
+        172,
+        206,
+        73
+      ],
+      "accounts": [
+        {
+          "name": "keeper",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault_authority",
+          "docs": [
+            "The LP signer; pays the LpPosition rent (1,900,080 lamports, refunded on full withdrawal)."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "reserve",
+          "writable": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                144,
+                113,
+                226,
+                140,
+                67,
+                193,
+                55,
+                30,
+                234,
+                16,
+                29,
+                183,
+                222,
+                121,
+                244,
+                30,
+                225,
+                169,
+                64,
+                227,
+                107,
+                155,
+                0,
+                253,
+                205,
+                252,
+                219,
+                29,
+                202,
+                85,
+                236,
+                131
+              ]
+            }
+          }
+        },
+        {
+          "name": "tables",
+          "docs": [
+            "The active tables (smile, max Δz) for the anchor check (P1-M2)."
+          ]
+        },
+        {
+          "name": "vol",
+          "docs": [
+            "The asset's EWMA sampler (must be fresh)."
+          ]
+        },
+        {
+          "name": "rung"
+        },
+        {
+          "name": "inventory",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  110,
+                  118,
+                  101,
+                  110,
+                  116,
+                  111,
+                  114,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "rung"
+              }
+            ]
+          }
+        },
+        {
+          "name": "price_update",
+          "docs": [
+            "`buy_claim` and `reanchor`)."
+          ]
+        },
+        {
+          "name": "receiver_program_data"
+        },
+        {
+          "name": "wormhole_program_data"
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "collateral_mint"
+        },
+        {
+          "name": "pm_vault",
+          "writable": true
+        },
+        {
+          "name": "lp_position",
+          "writable": true
+        },
+        {
+          "name": "pm_amm_program",
+          "address": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y"
+        },
+        {
+          "name": "pm_amm_program_data"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "sweep_fees",
+      "discriminator": [
+        175,
+        225,
+        98,
+        71,
+        118,
+        66,
+        34,
+        148
+      ],
+      "accounts": [
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault_authority",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "fee_pool",
+          "writable": true
+        },
+        {
+          "name": "reserve",
+          "writable": true
+        },
+        {
+          "name": "bounty_pool",
+          "writable": true
+        },
+        {
+          "name": "captains_pool",
+          "writable": true
+        },
+        {
+          "name": "treasury",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "team_deposit",
+      "discriminator": [
+        133,
+        126,
+        158,
+        160,
+        211,
+        242,
+        248,
+        193
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "source",
+          "writable": true
+        },
+        {
+          "name": "reserve",
+          "writable": true
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "trip_breaker",
+      "discriminator": [
+        141,
+        130,
+        124,
+        235,
+        77,
+        100,
+        183,
+        10
+      ],
+      "accounts": [
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                144,
+                113,
+                226,
+                140,
+                67,
+                193,
+                55,
+                30,
+                234,
+                16,
+                29,
+                183,
+                222,
+                121,
+                244,
+                30,
+                225,
+                169,
+                64,
+                227,
+                107,
+                155,
+                0,
+                253,
+                205,
+                252,
+                219,
+                29,
+                202,
+                85,
+                236,
+                131
+              ]
+            }
+          }
+        },
+        {
+          "name": "vol",
+          "optional": true
+        },
+        {
+          "name": "price_a",
+          "optional": true
+        },
+        {
+          "name": "price_b",
+          "optional": true
+        },
+        {
+          "name": "receiver_program_data_a",
+          "optional": true
+        },
+        {
+          "name": "receiver_program_data_b",
+          "optional": true
+        },
+        {
+          "name": "wormhole_program_data_a",
+          "optional": true
+        },
+        {
+          "name": "wormhole_program_data_b",
+          "optional": true
+        },
+        {
+          "name": "pm_amm_program_data",
+          "optional": true
+        }
+      ],
+      "args": [
+        {
+          "name": "kind",
+          "type": "u8"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "RungInventory",
+      "discriminator": [
+        154,
+        144,
+        156,
+        121,
+        242,
+        169,
+        245,
+        202
+      ]
+    },
+    {
+      "name": "Vault",
+      "discriminator": [
+        211,
+        8,
+        232,
+        43,
+        2,
+        152,
+        117,
+        119
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "BountyPaid",
+      "discriminator": [
+        60,
+        72,
+        10,
+        171,
+        122,
+        59,
+        238,
+        148
+      ]
+    },
+    {
+      "name": "BreakerTripped",
+      "discriminator": [
+        248,
+        29,
+        234,
+        230,
+        10,
+        90,
+        65,
+        84
+      ]
+    },
+    {
+      "name": "ClaimPaidOut",
+      "discriminator": [
+        162,
+        92,
+        32,
+        78,
+        119,
+        164,
+        202,
+        13
+      ]
+    },
+    {
+      "name": "Collected",
+      "discriminator": [
+        67,
+        109,
+        138,
+        167,
+        168,
+        239,
+        2,
+        207
+      ]
+    },
+    {
+      "name": "FeesSwept",
+      "discriminator": [
+        96,
+        218,
+        115,
+        136,
+        74,
+        170,
+        202,
+        172
+      ]
+    },
+    {
+      "name": "PmAmmHaltCleared",
+      "discriminator": [
+        186,
+        171,
+        80,
+        133,
+        62,
+        105,
+        88,
+        2
+      ]
+    },
+    {
+      "name": "Reanchored",
+      "discriminator": [
+        65,
+        38,
+        73,
+        85,
+        112,
+        112,
+        9,
+        202
+      ]
+    },
+    {
+      "name": "ReserveLocked",
+      "discriminator": [
+        233,
+        200,
+        55,
+        236,
+        57,
+        26,
+        43,
+        174
+      ]
+    },
+    {
+      "name": "ReserveReleased",
+      "discriminator": [
+        155,
+        224,
+        78,
+        183,
+        56,
+        98,
+        13,
+        147
+      ]
+    },
+    {
+      "name": "ResidualsClaimed",
+      "discriminator": [
+        200,
+        187,
+        152,
+        172,
+        16,
+        217,
+        169,
+        111
+      ]
+    },
+    {
+      "name": "RungSeeded",
+      "discriminator": [
+        28,
+        133,
+        10,
+        143,
+        203,
+        76,
+        34,
+        156
+      ]
+    },
+    {
+      "name": "TeamDeposited",
+      "discriminator": [
+        146,
+        174,
+        131,
+        217,
+        71,
+        37,
+        22,
+        136
+      ]
+    },
+    {
+      "name": "VaultInitialized",
+      "discriminator": [
+        180,
+        43,
+        207,
+        2,
+        18,
+        71,
+        3,
+        75
+      ]
+    },
+    {
+      "name": "VaultParamsApplied",
+      "discriminator": [
+        170,
+        245,
+        243,
+        252,
+        64,
+        13,
+        148,
+        42
+      ]
+    },
+    {
+      "name": "VaultParamsCancelled",
+      "discriminator": [
+        97,
+        255,
+        183,
+        226,
+        70,
+        183,
+        167,
+        119
+      ]
+    },
+    {
+      "name": "VaultParamsQueued",
+      "discriminator": [
+        3,
+        196,
+        173,
+        136,
+        17,
+        16,
+        19,
+        220
+      ]
+    },
+    {
+      "name": "WithdrawalCancelled",
+      "discriminator": [
+        119,
+        175,
+        207,
+        80,
+        186,
+        237,
+        229,
+        9
+      ]
+    },
+    {
+      "name": "WithdrawalExecuted",
+      "discriminator": [
+        37,
+        78,
+        199,
+        192,
+        51,
+        68,
+        173,
+        162
+      ]
+    },
+    {
+      "name": "WithdrawalRequested",
+      "discriminator": [
+        75,
+        207,
+        21,
+        12,
+        160,
+        102,
+        150,
+        55
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "NotKeeper",
+      "msg": "signer is not the keeper"
+    },
+    {
+      "code": 6001,
+      "name": "NotGuardian",
+      "msg": "signer is not the guardian or admin"
+    },
+    {
+      "code": 6002,
+      "name": "SalesHalted",
+      "msg": "new sales are halted by a breaker"
+    },
+    {
+      "code": 6003,
+      "name": "RungNotLive",
+      "msg": "rung is not live"
+    },
+    {
+      "code": 6004,
+      "name": "MarketMismatch",
+      "msg": "market does not belong to this rung"
+    },
+    {
+      "code": 6005,
+      "name": "MarketAuthorityMismatch",
+      "msg": "market authority is not the Airbag MarketAuthority PDA"
+    },
+    {
+      "code": 6006,
+      "name": "NotSameSecondAsInit",
+      "msg": "the first deposit must land in the same second as initialize_market"
+    },
+    {
+      "code": 6007,
+      "name": "AlreadySeeded",
+      "msg": "market already has liquidity; rungs are never re-seeded"
+    },
+    {
+      "code": 6008,
+      "name": "SeedTooLarge",
+      "msg": "seed above the per-rung maximum"
+    },
+    {
+      "code": 6009,
+      "name": "ReanchorPaused",
+      "msg": "re-anchoring is paused"
+    },
+    {
+      "code": 6010,
+      "name": "InvalidDirection",
+      "msg": "direction must be YesToNo (4) or NoToYes (5)"
+    },
+    {
+      "code": 6011,
+      "name": "TooLate",
+      "msg": "too close to expiry"
+    },
+    {
+      "code": 6012,
+      "name": "FinalLockNotReached",
+      "msg": "final lock not reached"
+    },
+    {
+      "code": 6013,
+      "name": "AlreadyLocked",
+      "msg": "inventory already locked"
+    },
+    {
+      "code": 6014,
+      "name": "NothingToCollect",
+      "msg": "nothing to collect"
+    },
+    {
+      "code": 6015,
+      "name": "BreakerConditionNotMet",
+      "msg": "breaker condition not met"
+    },
+    {
+      "code": 6016,
+      "name": "MissingAccount",
+      "msg": "missing account for this breaker kind"
+    },
+    {
+      "code": 6017,
+      "name": "NothingQueued",
+      "msg": "no withdrawal queued"
+    },
+    {
+      "code": 6018,
+      "name": "DestinationMismatch",
+      "msg": "destination does not match the queued withdrawal"
+    },
+    {
+      "code": 6019,
+      "name": "InvalidParams",
+      "msg": "invalid parameters"
+    },
+    {
+      "code": 6020,
+      "name": "TablesNotActive",
+      "msg": "tables are not the active version"
+    },
+    {
+      "code": 6021,
+      "name": "AssetNotEnabled",
+      "msg": "asset not enabled"
+    },
+    {
+      "code": 6022,
+      "name": "MathOverflow",
+      "msg": "math overflow"
+    },
+    {
+      "code": 6023,
+      "name": "OracleOutage",
+      "msg": "oracle dependency changed; re-anchoring paused until re-pinned"
+    },
+    {
+      "code": 6024,
+      "name": "VolStale",
+      "msg": "volatility sampler is stale"
+    },
+    {
+      "code": 6025,
+      "name": "SeedOutOfBand",
+      "msg": "seed price is outside the z-band of the oracle anchor D*"
+    },
+    {
+      "code": 6026,
+      "name": "NotHalted",
+      "msg": "the pm-AMM halt is not set"
+    },
+    {
+      "code": 6027,
+      "name": "SmileNotMonotone",
+      "msg": "up rung where a larger smile lowers D*; not seeded (fail closed)"
+    }
+  ],
+  "types": [
+    {
+      "name": "AssetConfig",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "enabled",
+            "type": "bool"
+          },
+          {
+            "name": "pyth_feed_id",
+            "docs": [
+              "Pyth feed id (hermes id)."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "chainlink_stream_id",
+            "docs": [
+              "Chainlink Data Streams v3 stream id (rule c, feature `chainlink`)."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "size_threshold",
+            "docs": [
+              "Claims above this cover need rule (b) or (c) (base units; PLAN: $1,000)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "phoenix_asset_id",
+            "docs": [
+              "Phoenix asset id (SOL 0, BTC 1, ETH 2) and tick value in 1e-8 USD (feature `phoenix`)."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "phoenix_tick_e8",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "BountyPaid",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "destination",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "BreakerTripped",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "u8"
+          },
+          {
+            "name": "asset",
+            "type": "u8"
+          },
+          {
+            "name": "halted_until",
+            "type": "i64"
+          },
+          {
+            "name": "detail",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ClaimPaidOut",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "rung",
+            "type": "pubkey"
+          },
+          {
+            "name": "destination",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "locked_total",
+            "type": "u64"
+          },
+          {
+            "name": "reserve_after",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Collected",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "rung",
+            "type": "pubkey"
+          },
+          {
+            "name": "usdc",
+            "type": "u64"
+          },
+          {
+            "name": "resolved",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Config",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "docs": [
+              "Squads v4 vault; every admin instruction also rejects durable nonces.",
+              "Always equal to `params.admin` (set on init and on every `apply_config`)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "usdc_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "params",
+            "type": {
+              "defined": {
+                "name": "ConfigParams"
+              }
+            }
+          },
+          {
+            "name": "active_tables_version",
+            "type": "u16"
+          },
+          {
+            "name": "sales_paused",
+            "docs": [
+              "Guardian pauses: new sales and re-anchoring only, never payouts,",
+              "expiries, settlement or reserves."
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "reanchor_paused",
+            "type": "bool"
+          },
+          {
+            "name": "oracle_outage_since",
+            "docs": [
+              "Set when a pinned oracle dependency was redeployed; proofs stop and the",
+              "proof window extends until the multisig re-pins it (PLAN.md \"Safety\")."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "proof_extension_s",
+            "docs": [
+              "Accumulated outage time added to every proof deadline."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "last_outage_end",
+            "docs": [
+              "When the last oracle outage ended (0 = never). Checkpoint challenge",
+              "windows cannot run during an outage (challenges are refused then), so a",
+              "record made before this time gets a full window from it (review M2)."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "rungs_created",
+            "type": "u64"
+          },
+          {
+            "name": "authority_bump",
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ConfigParams",
+      "docs": [
+        "The timelocked part of the config."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "docs": [
+              "The admin (Squads v4 vault). Part of the timelocked params so it can be",
+              "rotated, e.g. on a Squads migration, without a program upgrade; the",
+              "rotation is public for the whole timelock (review O5)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "guardian",
+            "type": "pubkey"
+          },
+          {
+            "name": "rung_factory",
+            "type": "pubkey"
+          },
+          {
+            "name": "timelock_s",
+            "docs": [
+              "Delay of the general config queue (and tables); at least",
+              "[`MIN_TIMELOCK_S`] (72 h) on mainnet builds."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "repin_delay_s",
+            "docs": [
+              "Delay of the pin-only re-allowlist queue (`propose_repin` /",
+              "`apply_repin`): at least [`MIN_REPIN_DELAY_S`] (24 h) on mainnet builds",
+              "and at most `timelock_s`. It can only move an existing pin to a newer",
+              "deploy slot of the same program (review O2)."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "pm_amm_slot",
+            "docs": [
+              "pm-AMM ProgramData deploy slot (457,158,853): every CPI is refused otherwise."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "receivers",
+            "docs": [
+              "Pyth receivers whose `PriceUpdateV2` accounts are accepted."
+            ],
+            "type": {
+              "array": [
+                "pubkey",
+                2
+              ]
+            }
+          },
+          {
+            "name": "pins",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "PinParams"
+                  }
+                },
+                6
+              ]
+            }
+          },
+          {
+            "name": "assets",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "AssetConfig"
+                  }
+                },
+                4
+              ]
+            }
+          },
+          {
+            "name": "policy",
+            "type": {
+              "defined": {
+                "name": "PolicyParams"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "EventWindow",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ts",
+            "docs": [
+              "Scheduled print time (0 = unused slot)."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "asset_mask",
+            "docs": [
+              "Bit i set = applies to asset i."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "addon_bps",
+            "docs": [
+              "Event add-on e for claims whose window contains the event, bps of cover."
+            ],
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "FeesSwept",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "total",
+            "type": "u64"
+          },
+          {
+            "name": "reserve",
+            "type": "u64"
+          },
+          {
+            "name": "bounty",
+            "type": "u64"
+          },
+          {
+            "name": "captains",
+            "type": "u64"
+          },
+          {
+            "name": "treasury",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PinParams",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "program",
+            "type": "pubkey"
+          },
+          {
+            "name": "program_data",
+            "type": "pubkey"
+          },
+          {
+            "name": "slot",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PmAmmHaltCleared",
+      "docs": [
+        "The pm-AMM halt was cleared because the live build matches the pin again",
+        "(permissionless `clear_pm_amm_halt`, review P1-L2)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "slot",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PolicyParams",
+      "docs": [
+        "Every time and threshold the programs enforce, timelocked with the config."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "arm_delay_s",
+            "type": "i64"
+          },
+          {
+            "name": "proof_grace_s",
+            "type": "i64"
+          },
+          {
+            "name": "max_conf_bps_single",
+            "type": "u64"
+          },
+          {
+            "name": "max_conf_bps_pair",
+            "type": "u64"
+          },
+          {
+            "name": "pair_min_sep_s",
+            "type": "i64"
+          },
+          {
+            "name": "pair_max_sep_s",
+            "type": "i64"
+          },
+          {
+            "name": "max_future_skew_s",
+            "type": "i64"
+          },
+          {
+            "name": "conf_k_num",
+            "type": "i64"
+          },
+          {
+            "name": "conf_k_den",
+            "type": "i64"
+          },
+          {
+            "name": "checkpoint_offsets_s",
+            "type": {
+              "array": [
+                "i64",
+                5
+              ]
+            }
+          },
+          {
+            "name": "checkpoint_max_lag_s",
+            "type": "i64"
+          },
+          {
+            "name": "checkpoint_max_conf_bps",
+            "type": "u64"
+          },
+          {
+            "name": "challenge_window_s",
+            "type": "i64"
+          },
+          {
+            "name": "fallback_after_s",
+            "type": "i64"
+          },
+          {
+            "name": "min_fallback_checkpoints",
+            "type": "u8"
+          },
+          {
+            "name": "buy_max_staleness_s",
+            "type": "i64"
+          },
+          {
+            "name": "buy_max_conf_bps",
+            "type": "u64"
+          },
+          {
+            "name": "min_dstar_bps",
+            "type": "u64"
+          },
+          {
+            "name": "max_dstar_bps",
+            "type": "u64"
+          },
+          {
+            "name": "min_time_to_expiry_s",
+            "type": "i64"
+          },
+          {
+            "name": "final_lock_s",
+            "type": "i64"
+          },
+          {
+            "name": "event_lock_s",
+            "type": "i64"
+          },
+          {
+            "name": "min_rung_duration_s",
+            "type": "i64"
+          },
+          {
+            "name": "vol_min_interval_s",
+            "type": "i64"
+          },
+          {
+            "name": "vol_max_age_s",
+            "type": "i64"
+          },
+          {
+            "name": "vol_max_staleness_s",
+            "docs": [
+              "Sales and re-anchoring refuse an EWMA last sampled longer ago than this",
+              "(review finding M6: a stalled sampler must not price sales on an old σ̂)."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "sigma_breaker_e2",
+            "type": "u64"
+          },
+          {
+            "name": "breaker_window_min_s",
+            "type": "i64"
+          },
+          {
+            "name": "breaker_window_max_s",
+            "type": "i64"
+          },
+          {
+            "name": "conf_breaker_bps",
+            "type": "u64"
+          },
+          {
+            "name": "conf_breaker_span_s",
+            "type": "i64"
+          },
+          {
+            "name": "breaker_cooldown_s",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Reanchored",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "rung",
+            "type": "pubkey"
+          },
+          {
+            "name": "direction",
+            "type": "u8"
+          },
+          {
+            "name": "amount_in",
+            "type": "u64"
+          },
+          {
+            "name": "z_before_bits",
+            "type": "i128"
+          },
+          {
+            "name": "z_after_bits",
+            "type": "i128"
+          },
+          {
+            "name": "z_anchor_bits",
+            "type": "i128"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ReserveLocked",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "rung",
+            "type": "pubkey"
+          },
+          {
+            "name": "cover",
+            "type": "u64"
+          },
+          {
+            "name": "loading",
+            "type": "u64"
+          },
+          {
+            "name": "locked_total",
+            "type": "u64"
+          },
+          {
+            "name": "locked_rung",
+            "type": "u64"
+          },
+          {
+            "name": "reserve_balance",
+            "type": "u64"
+          },
+          {
+            "name": "class",
+            "docs": [
+              "The rung's product class and the cover now locked in that class."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "locked_class",
+            "type": "u64"
+          },
+          {
+            "name": "own_pool_value",
+            "docs": [
+              "The vault's own share of the pool value (P1-L3; 0 when the pool-value",
+              "cap is off) and the per-rung cap it produced."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "rung_cap",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ReserveReleased",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "rung",
+            "type": "pubkey"
+          },
+          {
+            "name": "cover",
+            "type": "u64"
+          },
+          {
+            "name": "locked_total",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ResidualsClaimed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "rung",
+            "type": "pubkey"
+          },
+          {
+            "name": "yes_delta",
+            "type": "u64"
+          },
+          {
+            "name": "no_delta",
+            "type": "u64"
+          },
+          {
+            "name": "final_lock",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Rung",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "asset",
+            "type": "u8"
+          },
+          {
+            "name": "direction",
+            "docs": [
+              "0 Down (\"S_T <= B\"), 1 Up (\"S_T >= H\")."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "barrier_e8",
+            "type": "i64"
+          },
+          {
+            "name": "end_ts",
+            "type": "i64"
+          },
+          {
+            "name": "market",
+            "docs": [
+              "The pm-AMM market (stored by address: ids can be squatted, INTERFACE.md §13.2.5)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "market_id",
+            "type": "u64"
+          },
+          {
+            "name": "yes_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "no_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "pm_vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "fixing",
+            "type": "pubkey"
+          },
+          {
+            "name": "seed_price_bps",
+            "type": "u16"
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "status",
+            "type": "u8"
+          },
+          {
+            "name": "outcome",
+            "type": "u8"
+          },
+          {
+            "name": "settled_at",
+            "type": "i64"
+          },
+          {
+            "name": "settle_value_e18",
+            "type": "i128"
+          },
+          {
+            "name": "settle_mode",
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "extension_at_create",
+            "docs": [
+              "`Config.proof_extension_s` when the rung was created: the rung's proof",
+              "deadline extends only by outage time accrued after that (review O4)."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "class",
+            "docs": [
+              "Product class: 0 cover (Phoenix / weekend windows), 1 ladder (Hit",
+              "Board). The vault caps each class at its share of the reserve."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "terms",
+            "docs": [
+              "Claim terms frozen at creation (review P1-L1)."
+            ],
+            "type": {
+              "defined": {
+                "name": "RungTerms"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "RungInventory",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "rung",
+            "type": "pubkey"
+          },
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "asset",
+            "type": "u8"
+          },
+          {
+            "name": "direction",
+            "type": "u8"
+          },
+          {
+            "name": "seeded",
+            "type": "u64"
+          },
+          {
+            "name": "seeded_at",
+            "type": "i64"
+          },
+          {
+            "name": "locked_cover",
+            "docs": [
+              "Σ open cover on this rung (per-rung cap)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "status",
+            "type": "u8"
+          },
+          {
+            "name": "usdc_collected",
+            "type": "u64"
+          },
+          {
+            "name": "reanchors",
+            "type": "u32"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "lp_shares",
+            "docs": [
+              "The vault's LP shares in the pool (I80F48 bits), from `seed_rung`. The",
+              "per-rung pool-value cap counts only this share of the pool (review",
+              "P1-L3): a third party's `deposit_liquidity` cannot lift it."
+            ],
+            "type": "u128"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RungSeeded",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "rung",
+            "type": "pubkey"
+          },
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "lp_shares_bits",
+            "type": "u128"
+          },
+          {
+            "name": "z_pool_bits",
+            "docs": [
+              "Pool score after the seed and the oracle anchor's score it was checked",
+              "against (P1-M2), I80F48 bits."
+            ],
+            "type": "i128"
+          },
+          {
+            "name": "z_anchor_bits",
+            "type": "i128"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RungTerms",
+      "docs": [
+        "The claim terms of a rung, frozen when the rung is created (review P1-L1).",
+        "",
+        "Proofs and expiries of the rung's claims read these, never the live config,",
+        "so a timelocked config change applies to NEW rungs only: it cannot make an",
+        "open claim unpayable (a longer arm delay, a shorter grace, a tighter conf",
+        "cap, a lower rule-(a) budget or another feed). A buyer sees, at buy time,",
+        "the terms that will pay the claim."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "arm_delay_s",
+            "type": "i64"
+          },
+          {
+            "name": "proof_grace_s",
+            "type": "i64"
+          },
+          {
+            "name": "max_conf_bps_single",
+            "type": "u64"
+          },
+          {
+            "name": "max_conf_bps_pair",
+            "type": "u64"
+          },
+          {
+            "name": "pair_min_sep_s",
+            "type": "i64"
+          },
+          {
+            "name": "pair_max_sep_s",
+            "type": "i64"
+          },
+          {
+            "name": "max_future_skew_s",
+            "type": "i64"
+          },
+          {
+            "name": "conf_k_num",
+            "type": "i64"
+          },
+          {
+            "name": "conf_k_den",
+            "type": "i64"
+          },
+          {
+            "name": "size_threshold",
+            "docs": [
+              "Rule-(a) payout budget of the rung (the asset's size threshold)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "pyth_feed_id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "chainlink_stream_id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Tables",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u16"
+          },
+          {
+            "name": "status",
+            "type": "u8"
+          },
+          {
+            "name": "staged_at",
+            "type": "i64"
+          },
+          {
+            "name": "activates_at",
+            "type": "i64"
+          },
+          {
+            "name": "params",
+            "type": {
+              "defined": {
+                "name": "TablesParams"
+              }
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TablesParams",
+      "docs": [
+        "Format v2 (docs/TABLES.md \"Format v2\", V2.1, V2.12): 3,264 B of Borsh.",
+        "",
+        "The three 1,024-byte grids are boxed (heap), so deserialising `Tables` never",
+        "holds two copies of them in one 4 KB SBF stack frame (the unboxed layout",
+        "overflowed `Tables::try_deserialize_unchecked` by 448 B and `update_tables`",
+        "by 2.8 KB). Borsh and the IDL treat `Box<T>` as `T`: the bytes, the account",
+        "layout and the generated clients are those of the plain arrays."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ewma_half_life_s",
+            "type": "i64"
+          },
+          {
+            "name": "horizon_bounds_s",
+            "docs": [
+              "Upper bounds of the horizon buckets (seconds to expiry)."
+            ],
+            "type": {
+              "array": [
+                "u64",
+                4
+              ]
+            }
+          },
+          {
+            "name": "k_bounds_e4",
+            "docs": [
+              "Upper bounds of the k buckets (k × 1e4; the last, 65,535, is a sentinel:",
+              "keys above the last bound fall in the last bucket anyway)."
+            ],
+            "type": {
+              "array": [
+                "u16",
+                8
+              ]
+            }
+          },
+          {
+            "name": "path_mult_e4",
+            "docs": [
+              "Empirical path multiplier m >= 1, × 1e4, by [asset][class][direction][horizon][k]."
+            ],
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    {
+                      "array": [
+                        {
+                          "array": [
+                            {
+                              "array": [
+                                "u16",
+                                8
+                              ]
+                            },
+                            4
+                          ]
+                        },
+                        2
+                      ]
+                    },
+                    2
+                  ]
+                },
+                4
+              ]
+            }
+          },
+          {
+            "name": "smile_e4",
+            "docs": [
+              "Tail smile s > 0 for σ_eff = σ̂·s, × 1e4, by [asset][class][direction][horizon][k]."
+            ],
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    {
+                      "array": [
+                        {
+                          "array": [
+                            {
+                              "array": [
+                                "u16",
+                                8
+                              ]
+                            },
+                            4
+                          ]
+                        },
+                        2
+                      ]
+                    },
+                    2
+                  ]
+                },
+                4
+              ]
+            }
+          },
+          {
+            "name": "margin_bps",
+            "docs": [
+              "Underwriting margin λ, bps."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "gas_usdc",
+            "docs": [
+              "Prover gas g, USDC base units."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "max_dz_e4",
+            "docs": [
+              "Stale-pool band in z units × 1e4 (|z_pool − z_anchor| <= max_dz)."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "events",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "EventWindow"
+                  }
+                },
+                8
+              ]
+            }
+          },
+          {
+            "name": "bucket_margin_bps",
+            "docs": [
+              "Horizon-boundary margin, bps of the boundary value: within it of a horizon",
+              "boundary, the larger entry of the two neighbouring buckets applies, so a",
+              "buyer cannot pick the second that lands in the cheaper bucket (review",
+              "P1-L4; `logic::table_entry`)."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "k_margin_lp_bps",
+            "docs": [
+              "k-axis margin, bps of log-price: the k keys are taken with the print moved",
+              "this far toward and away from the barrier, and every k bucket in between",
+              "applies (the larger entry), so a buyer cannot pick the print that lands in",
+              "the cheaper bucket (V2.5, V2.13)."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "k_nodes_e4",
+            "docs": [
+              "The anchor grid's node points on the k axis (k × 1e4), one inside each k bucket (V2.12)."
+            ],
+            "type": {
+              "array": [
+                "u16",
+                8
+              ]
+            }
+          },
+          {
+            "name": "h_nodes_s",
+            "docs": [
+              "The anchor grid's node points on the horizon axis (seconds), one inside each horizon bucket."
+            ],
+            "type": {
+              "array": [
+                "u32",
+                4
+              ]
+            }
+          },
+          {
+            "name": "anchor_smile_e4",
+            "docs": [
+              "The pool anchor's smile at the node points, by [asset][class][direction][horizon][k]:",
+              "interpolated bilinearly in (τ, k) at the print's own key (`logic::anchor_smile`, V2.12)."
+            ],
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    {
+                      "array": [
+                        {
+                          "array": [
+                            {
+                              "array": [
+                                "u16",
+                                8
+                              ]
+                            },
+                            4
+                          ]
+                        },
+                        2
+                      ]
+                    },
+                    2
+                  ]
+                },
+                4
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "TeamDeposited",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Vault",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "docs": [
+              "Always equal to `params.admin` (set on init and on every `apply_params`)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "usdc_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "reserve",
+            "type": "pubkey"
+          },
+          {
+            "name": "fee_pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "bounty_pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "captains_pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "params",
+            "type": {
+              "defined": {
+                "name": "VaultParams"
+              }
+            }
+          },
+          {
+            "name": "pending",
+            "type": {
+              "defined": {
+                "name": "VaultParams"
+              }
+            }
+          },
+          {
+            "name": "pending_eta",
+            "type": "i64"
+          },
+          {
+            "name": "locked_total",
+            "docs": [
+              "Σ open cover (I1: reserve balance >= this)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "locked_by_asset_dir",
+            "type": {
+              "array": [
+                "u64",
+                8
+              ]
+            }
+          },
+          {
+            "name": "open_claims",
+            "type": "u64"
+          },
+          {
+            "name": "asset_halted_until",
+            "type": {
+              "array": [
+                "i64",
+                4
+              ]
+            }
+          },
+          {
+            "name": "global_halted_until",
+            "type": "i64"
+          },
+          {
+            "name": "pm_amm_halted",
+            "type": "bool"
+          },
+          {
+            "name": "last_breaker_kind",
+            "type": "u8"
+          },
+          {
+            "name": "last_breaker_at",
+            "type": "i64"
+          },
+          {
+            "name": "dd_start",
+            "type": "i64"
+          },
+          {
+            "name": "dd_start_nav",
+            "type": "u64"
+          },
+          {
+            "name": "dd_paid",
+            "type": "u64"
+          },
+          {
+            "name": "dd_premiums",
+            "type": "u64"
+          },
+          {
+            "name": "total_premiums",
+            "type": "u64"
+          },
+          {
+            "name": "total_paid",
+            "type": "u64"
+          },
+          {
+            "name": "total_released",
+            "type": "u64"
+          },
+          {
+            "name": "total_seeded",
+            "type": "u64"
+          },
+          {
+            "name": "total_collected",
+            "type": "u64"
+          },
+          {
+            "name": "team_deposits",
+            "type": "u64"
+          },
+          {
+            "name": "team_withdrawals",
+            "type": "u64"
+          },
+          {
+            "name": "fees_swept",
+            "type": "u64"
+          },
+          {
+            "name": "bounties_paid",
+            "type": "u64"
+          },
+          {
+            "name": "withdrawal_amount",
+            "type": "u64"
+          },
+          {
+            "name": "withdrawal_eta",
+            "type": "i64"
+          },
+          {
+            "name": "withdrawal_destination",
+            "type": "pubkey"
+          },
+          {
+            "name": "authority_bump",
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "locked_by_class",
+            "docs": [
+              "Σ open cover per product class (`Rung::class`), capped by",
+              "`params.class_cap_bps`."
+            ],
+            "type": {
+              "array": [
+                "u64",
+                2
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "VaultInitialized",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "reserve",
+            "type": "pubkey"
+          },
+          {
+            "name": "vault_authority",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "VaultParams",
+      "docs": [
+        "Timelocked vault parameters."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "docs": [
+              "The admin (Squads v4 vault), rotatable through the timelock (review O5)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "keeper",
+            "docs": [
+              "rung-factory keeper: seeds, re-anchors, pulls residuals."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "guardian",
+            "docs": [
+              "Can cancel a queued withdrawal; cannot move funds."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "treasury",
+            "docs": [
+              "USDC token account receiving the treasury share of fees."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "timelock_s",
+            "type": "i64"
+          },
+          {
+            "name": "tier_caps",
+            "docs": [
+              "Per-claim cover caps by tier, base units ($100 / $250 / $500)."
+            ],
+            "type": {
+              "array": [
+                "u64",
+                3
+              ]
+            }
+          },
+          {
+            "name": "tier",
+            "type": "u8"
+          },
+          {
+            "name": "rung_cap_bps_of_reserve",
+            "type": "u64"
+          },
+          {
+            "name": "rung_cap_pool_multiple",
+            "docs": [
+              "Per-rung cap as a multiple of the vault's OWN share of the pool value;",
+              "0 turns the cap off (capital model v2, FINDINGS_v2 §1.2)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "asset_dir_cap_bps",
+            "type": "u64"
+          },
+          {
+            "name": "max_seed_per_rung",
+            "docs": [
+              "Largest seed per rung. pm-AMM depth bound (reported privately; see the seed",
+              "cap), so the launch default is $5,000."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "drawdown_bps",
+            "docs": [
+              "\"24 h drawdown > 10 % of NAV\" breaker."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "drawdown_window_s",
+            "type": "i64"
+          },
+          {
+            "name": "class_cap_bps",
+            "docs": [
+              "Share of the reserve each product class (`Rung::class`: 0 cover,",
+              "1 ladder) may lock, bps. FINDINGS_v2: cover <= 30 %, ladder <= 70 %",
+              "bounds the worst historical weekend below 30 % of the reserve."
+            ],
+            "type": {
+              "array": [
+                "u64",
+                2
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "VaultParamsApplied",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pm_amm_halt_cleared",
+            "docs": [
+              "Whether the pm-AMM halt was cleared: only when the live pm-AMM build",
+              "matches the rungs config's pin (review O9)."
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "admin",
+            "docs": [
+              "The admin after the change (O5)."
+            ],
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "VaultParamsCancelled",
+      "type": {
+        "kind": "struct",
+        "fields": []
+      }
+    },
+    {
+      "name": "VaultParamsQueued",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "eta",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "VolState",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "asset",
+            "type": "u8"
+          },
+          {
+            "name": "var_bits",
+            "docs": [
+              "Annualised EWMA variance, I80F48 bits."
+            ],
+            "type": "u128"
+          },
+          {
+            "name": "last_price",
+            "type": "i64"
+          },
+          {
+            "name": "last_exponent",
+            "type": "i32"
+          },
+          {
+            "name": "last_publish_time",
+            "type": "i64"
+          },
+          {
+            "name": "samples",
+            "type": "u64"
+          },
+          {
+            "name": "last_return_sigmas_e4",
+            "docs": [
+              "Last |return| in sigmas × 1e4 (breaker telemetry)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "last_grid_ts",
+            "docs": [
+              "The grid point of the last sample (P6/O1): the next sample must be the",
+              "crossing print of the next grid point, in order."
+            ],
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "WithdrawalCancelled",
+      "type": {
+        "kind": "struct",
+        "fields": []
+      }
+    },
+    {
+      "name": "WithdrawalExecuted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "destination",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "WithdrawalRequested",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "destination",
+            "type": "pubkey"
+          },
+          {
+            "name": "eta",
+            "type": "i64"
+          }
+        ]
+      }
+    }
+  ]
+}

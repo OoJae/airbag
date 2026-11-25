@@ -166,6 +166,7 @@ dependencies = [
  "anchor-lang",
  "anchor-spl",
  "pm_amm_cpi",
+ "solana-sha256-hasher",
 ]
 
 [[package]]

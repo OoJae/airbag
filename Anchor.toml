@@ -1,11 +1,13 @@
 # Anchor 1.x workspace configuration for Airbag.
 #
-# Program ids below are PLACEHOLDERS: valid base58 keys with no known keypair.
-# On the deployment machine, generate real deploy keypairs, run
-# `anchor keys sync` (it rewrites every `declare_id!` and this file), and update
-# `crates/airbag_guard/src/ids.rs` and `airbag_vault::constants::CLAIMS_PROGRAM_ID`
-# by hand (the ids unit tests fail if they disagree). Do NOT sync to the
-# throwaway keypairs a local build writes to target/deploy/ (docs/SBF_BUILD.md §4).
+# Program ids below are the REAL program ids (2026-11-25). Their keypairs live
+# in keys/programs/<pubkey>.json (git-ignored; never commit, print or copy them
+# outside keys/). Nothing is deployed yet. If an id ever changes, update together:
+# every `declare_id!`, this file, `crates/airbag_guard/src/ids.rs` and
+# `airbag_vault::constants::CLAIMS_PROGRAM_ID` (the ids unit tests fail if they
+# disagree), then rebuild and record the hashes (docs/SBF_BUILD.md). Do NOT
+# `anchor keys sync` to the throwaway keypairs a local build writes to
+# target/deploy/ (docs/SBF_BUILD.md §4).
 
 [toolchain]
 anchor_version = "1.2.0"
@@ -16,14 +18,19 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-airbag_rungs = "AirbagRungs11111111111111111111111111111111"
-airbag_vault = "AirbagVau1t11111111111111111111111111111111"
-airbag_claims = "AirbagC1aims1111111111111111111111111111111"
+airbag_rungs = "AirRsqwKxr5Ggo48HH5YukQAQLE6EvvSQk7SbqH6toN2"
+airbag_vault = "AirVE1A5tkzCBy4RqznqPXvVQW47um1w79mMRFXhqsB6"
+airbag_claims = "AirC5y2kifutGfwgeuz9i1G7unUDG1EvNZ4NLT3dbBxe"
+
+[programs.devnet]
+airbag_rungs = "AirRsqwKxr5Ggo48HH5YukQAQLE6EvvSQk7SbqH6toN2"
+airbag_vault = "AirVE1A5tkzCBy4RqznqPXvVQW47um1w79mMRFXhqsB6"
+airbag_claims = "AirC5y2kifutGfwgeuz9i1G7unUDG1EvNZ4NLT3dbBxe"
 
 [programs.mainnet]
-airbag_rungs = "AirbagRungs11111111111111111111111111111111"
-airbag_vault = "AirbagVau1t11111111111111111111111111111111"
-airbag_claims = "AirbagC1aims1111111111111111111111111111111"
+airbag_rungs = "AirRsqwKxr5Ggo48HH5YukQAQLE6EvvSQk7SbqH6toN2"
+airbag_vault = "AirVE1A5tkzCBy4RqznqPXvVQW47um1w79mMRFXhqsB6"
+airbag_claims = "AirC5y2kifutGfwgeuz9i1G7unUDG1EvNZ4NLT3dbBxe"
 
 [provider]
 cluster = "localnet"
@@ -35,10 +42,12 @@ wallet = "~/.config/solana/id.json"
 test = "cargo test --workspace"
 # The deployable SBF build is NOT `anchor build` with its defaults (anchor-cli
 # 1.2.0 defaults to platform-tools v1.57 / SBPF v3, and [toolchain] cannot pin
-# either). Run, from the repo root (docs/SBF_BUILD.md §2):
-#   anchor build --ignore-keys --tools-version v1.54 --arch v0
+# either). Run, from the repo root (docs/SBF_BUILD.md §2; rustup-free, with
+# PATH and RUSTC pointing at ~/.cache/solana/v1.54/platform-tools/rust):
+#   anchor build --ignore-keys --tools-version v1.54 --arch v0 --no-idl -- --no-rustup-override
+#   anchor idl build -p <program> -o target/idl/<program>.json   (then copy to idls/)
 # (SBPF v0, the same ELF version as the deployed pm-AMM; --ignore-keys because
-# the program ids below are placeholders on purpose). Never add
+# target/deploy/ holds throwaway build keypairs, not the real ones in keys/). Never add
 # `-- --features devnet`: it lowers the 72 h / 24 h timelock floors. It is not
 # an `anchor run` script: nesting `anchor build` under `anchor run` hung through
 # the avm shim in this environment.

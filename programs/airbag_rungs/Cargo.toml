@@ -34,6 +34,11 @@ anchor-spl = { workspace = true }
 airbag_guard = { workspace = true }
 airbag_math = { workspace = true }
 pm_amm_cpi = { workspace = true }
+solana-sha256-hasher = { workspace = true }
+
+[dev-dependencies]
+# logic::tests::golden_v2_lookup reads tables/launch-v2.json and its golden vectors
+serde_json = "1"
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

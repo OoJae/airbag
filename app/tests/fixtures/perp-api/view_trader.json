@@ -1,0 +1,192 @@
+{
+ "about": "GET https://perp-api.phoenix.trade/v1/view/trader/DnVTGSiJRV85q4d4PvVFFwCHwnM3mD9pUMSn7hLQGm4T as recorded by the Phoenix spike (spikes/phoenix/harness/fixtures/manifest.json api_cross_check.trader_view_before, slot 471531320). Public data.",
+ "response": {
+  "flags": 62,
+  "state": "cold",
+  "capabilities": {
+   "placeLimitOrder": {
+    "immediate": false,
+    "viaColdActivation": true
+   },
+   "placeMarketOrder": {
+    "immediate": true
+   },
+   "riskIncreasingTrade": {
+    "immediate": true
+   },
+   "riskReducingTrade": {
+    "immediate": true
+   },
+   "depositCollateral": {
+    "immediate": true
+   },
+   "withdrawCollateral": {
+    "immediate": true
+   }
+  },
+  "slot": 471531320,
+  "slotIndex": 177,
+  "traderKey": "DnVTGSiJRV85q4d4PvVFFwCHwnM3mD9pUMSn7hLQGm4T",
+  "traderPdaIndex": 0,
+  "traderSubaccountIndex": 1,
+  "authority": "HSAxeaos35XJAAeua67Bdw3rnSCecPziCokXSGWR4fQD",
+  "collateralBalance": {
+   "value": 74245642,
+   "decimals": 6,
+   "ui": "74.245642"
+  },
+  "effectiveCollateral": {
+   "value": 56920114,
+   "decimals": 6,
+   "ui": "56.920114"
+  },
+  "effectiveCollateralForWithdrawals": {
+   "value": 56920114,
+   "decimals": 6,
+   "ui": "56.920114"
+  },
+  "withdrawableQuoteCollateral": {
+   "value": 45130614,
+   "decimals": 6,
+   "ui": "45.130614"
+  },
+  "lockedDepositRemaining": {
+   "value": 0,
+   "decimals": 6,
+   "ui": "0.000000"
+  },
+  "unrealizedPnl": {
+   "value": -17319600,
+   "decimals": 6,
+   "ui": "-17.319600"
+  },
+  "discountedUnrealizedPnl": {
+   "value": -17319600,
+   "decimals": 6,
+   "ui": "-17.319600"
+  },
+  "unsettledFundingOwed": {
+   "value": -5928,
+   "decimals": 6,
+   "ui": "-0.005928"
+  },
+  "accumulatedFunding": {
+   "value": -355828,
+   "decimals": 6,
+   "ui": "-0.355828"
+  },
+  "portfolioValue": {
+   "value": 56920114,
+   "decimals": 6,
+   "ui": "56.920114"
+  },
+  "maintenanceMargin": {
+   "value": 5894750,
+   "decimals": 6,
+   "ui": "5.894750"
+  },
+  "cancelMargin": {
+   "value": 8252650,
+   "decimals": 6,
+   "ui": "8.252650"
+  },
+  "initialMargin": {
+   "value": 11789500,
+   "decimals": 6,
+   "ui": "11.789500"
+  },
+  "initialMarginForWithdrawals": {
+   "value": 11789500,
+   "decimals": 6,
+   "ui": "11.789500"
+  },
+  "riskState": "healthy",
+  "riskTier": "safe",
+  "positions": [
+   {
+    "symbol": "BTC",
+    "positionSize": {
+     "value": 76,
+     "decimals": 4,
+     "ui": "0.0076"
+    },
+    "virtualQuotePosition": {
+     "value": -488899600,
+     "decimals": 6,
+     "ui": "-488.899600"
+    },
+    "entryPrice": {
+     "value": 64329000000,
+     "decimals": 6,
+     "ui": "64329.000000"
+    },
+    "unrealizedPnl": {
+     "value": -17319600,
+     "decimals": 6,
+     "ui": "-17.319600"
+    },
+    "discountedUnrealizedPnl": {
+     "value": -17319600,
+     "decimals": 6,
+     "ui": "-17.319600"
+    },
+    "positionInitialMargin": {
+     "value": 11789500,
+     "decimals": 6,
+     "ui": "11.789500"
+    },
+    "initialMargin": {
+     "value": 11789500,
+     "decimals": 6,
+     "ui": "11.789500"
+    },
+    "maintenanceMargin": {
+     "value": 5894750,
+     "decimals": 6,
+     "ui": "5.894750"
+    },
+    "backstopMargin": {
+     "value": 2357900,
+     "decimals": 6,
+     "ui": "2.357900"
+    },
+    "limitOrderMargin": {
+     "value": 0,
+     "decimals": 6,
+     "ui": "0.000000"
+    },
+    "positionValue": {
+     "value": 471580000,
+     "decimals": 6,
+     "ui": "471.580000"
+    },
+    "unsettledFunding": {
+     "value": -5928,
+     "decimals": 6,
+     "ui": "-0.005928"
+    },
+    "accumulatedFunding": {
+     "value": -355828,
+     "decimals": 6,
+     "ui": "-0.355828"
+    },
+    "liquidationPrice": {
+     "value": 5525100,
+     "decimals": 2,
+     "ui": "55251.00"
+    },
+    "takeProfitPrice": null,
+    "stopLossPrice": null
+   }
+  ],
+  "limitOrders": {
+   "BTC": []
+  },
+  "makerFeeOverrideMultiplier": 0.9,
+  "takerFeeOverrideMultiplier": 0.9,
+  "maxPositions": 1,
+  "lastDepositSlot": 468741830,
+  "isInActiveTraders": false,
+  "numMarketsWithSplines": 0
+ }
+}

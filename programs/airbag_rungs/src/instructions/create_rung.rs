@@ -108,15 +108,29 @@ pub fn handle_create_rung(ctx: Context<CreateRung>, args: CreateRungArgs) -> Res
     // The vault's first deposit must follow in this transaction (same clock second).
     require_following_instruction(&ctx.accounts.instructions, &ids::AIRBAG_VAULT_ID, &SEED_RUNG_DISC, &ctx.accounts.rung.key())?;
 
+    // validate_create checked the asset is enabled
+    let asset = *ctx.accounts.config.asset(args.asset).ok_or(RungsError::AssetNotEnabled)?;
+    // P1-L7 (P1-L1 follow-up): a rung joining an existing fixing must prove on
+    // feeds the fixing settles on (its own terms freeze the current feeds)
+    let f = &ctx.accounts.fixing;
+    require!(
+        logic::fixing_feeds_match(f.end_ts, &f.pyth_feed_id, &f.chainlink_stream_id, &asset),
+        RungsError::FixingFeedMismatch
+    );
+
     init_market_cpi(&ctx, &args)?;
 
     let rung_key = ctx.accounts.rung.key();
     let fixing_key = ctx.accounts.fixing.key();
+    let terms = RungTerms::new(&ctx.accounts.config.params.policy, &asset);
     let f = &mut ctx.accounts.fixing;
     if f.end_ts == 0 {
         f.asset = args.asset;
         f.end_ts = args.end_ts;
         f.bump = ctx.bumps.fixing;
+        // P1-L1: the fixing settles on the feeds in force when it was created
+        f.pyth_feed_id = asset.pyth_feed_id;
+        f.chainlink_stream_id = asset.chainlink_stream_id;
     }
     let r = &mut ctx.accounts.rung;
     r.asset = args.asset;
@@ -139,6 +153,9 @@ pub fn handle_create_rung(ctx: Context<CreateRung>, args: CreateRungArgs) -> Res
     r.bump = ctx.bumps.rung;
     // O4: outages that ended before this rung existed never extend its deadline
     r.extension_at_create = ctx.accounts.config.proof_extension_s;
+    r.class = args.class;
+    // P1-L1: the claim terms are frozen for the rung's life
+    r.terms = terms;
     ctx.accounts.config.rungs_created = ctx.accounts.config.rungs_created.saturating_add(1);
 
     emit!(RungCreated {
@@ -151,6 +168,7 @@ pub fn handle_create_rung(ctx: Context<CreateRung>, args: CreateRungArgs) -> Res
         barrier_e8: args.barrier_e8,
         end_ts: args.end_ts,
         seed_price_bps: args.seed_price_bps,
+        class: args.class,
     });
     Ok(())
 }

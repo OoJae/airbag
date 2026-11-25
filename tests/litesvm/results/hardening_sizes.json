@@ -1,0 +1,299 @@
+[
+  {
+    "instruction": "stage_write config chunk 0 (upgrade authority, before init)",
+    "signer": "upgrade authority",
+    "data_bytes": 635,
+    "accounts": 6,
+    "legacy_bytes": 1011,
+    "squads_proposal_bytes": 1161,
+    "squads_proposal_with_priority_fee_bytes": 1213
+  },
+  {
+    "instruction": "stage_write config chunk 1 (upgrade authority, before init)",
+    "signer": "upgrade authority",
+    "data_bytes": 632,
+    "accounts": 6,
+    "legacy_bytes": 1008,
+    "squads_proposal_bytes": 1158,
+    "squads_proposal_with_priority_fee_bytes": 1210
+  },
+  {
+    "instruction": "stage_write config chunk 0 (admin)",
+    "signer": "admin",
+    "data_bytes": 635,
+    "accounts": 6,
+    "legacy_bytes": 1011,
+    "squads_proposal_bytes": 1161,
+    "squads_proposal_with_priority_fee_bytes": 1213
+  },
+  {
+    "instruction": "stage_write config chunk 1 (admin)",
+    "signer": "admin",
+    "data_bytes": 632,
+    "accounts": 6,
+    "legacy_bytes": 1008,
+    "squads_proposal_bytes": 1158,
+    "squads_proposal_with_priority_fee_bytes": 1210
+  },
+  {
+    "instruction": "stage_write tables chunk 0 (admin)",
+    "signer": "admin",
+    "data_bytes": 635,
+    "accounts": 6,
+    "legacy_bytes": 1011,
+    "squads_proposal_bytes": 1161,
+    "squads_proposal_with_priority_fee_bytes": 1213
+  },
+  {
+    "instruction": "stage_write tables chunk 1 (admin)",
+    "signer": "admin",
+    "data_bytes": 635,
+    "accounts": 6,
+    "legacy_bytes": 1011,
+    "squads_proposal_bytes": 1161,
+    "squads_proposal_with_priority_fee_bytes": 1213
+  },
+  {
+    "instruction": "stage_write tables chunk 2 (admin)",
+    "signer": "admin",
+    "data_bytes": 635,
+    "accounts": 6,
+    "legacy_bytes": 1011,
+    "squads_proposal_bytes": 1161,
+    "squads_proposal_with_priority_fee_bytes": 1213
+  },
+  {
+    "instruction": "stage_write tables chunk 3 (admin)",
+    "signer": "admin",
+    "data_bytes": 635,
+    "accounts": 6,
+    "legacy_bytes": 1011,
+    "squads_proposal_bytes": 1161,
+    "squads_proposal_with_priority_fee_bytes": 1213
+  },
+  {
+    "instruction": "stage_write tables chunk 4 (admin)",
+    "signer": "admin",
+    "data_bytes": 635,
+    "accounts": 6,
+    "legacy_bytes": 1011,
+    "squads_proposal_bytes": 1161,
+    "squads_proposal_with_priority_fee_bytes": 1213
+  },
+  {
+    "instruction": "stage_write tables chunk 5 (admin)",
+    "signer": "admin",
+    "data_bytes": 179,
+    "accounts": 6,
+    "legacy_bytes": 555,
+    "squads_proposal_bytes": 705,
+    "squads_proposal_with_priority_fee_bytes": 757
+  },
+  {
+    "instruction": "initialize_config (from the stage)",
+    "signer": "upgrade authority",
+    "data_bytes": 40,
+    "accounts": 11,
+    "legacy_bytes": 580,
+    "squads_proposal_bytes": 731,
+    "squads_proposal_with_priority_fee_bytes": 783
+  },
+  {
+    "instruction": "propose_config (from the stage)",
+    "signer": "admin",
+    "data_bytes": 40,
+    "accounts": 6,
+    "legacy_bytes": 415,
+    "squads_proposal_bytes": 566,
+    "squads_proposal_with_priority_fee_bytes": 618
+  },
+  {
+    "instruction": "cancel_config",
+    "signer": "admin",
+    "data_bytes": 8,
+    "accounts": 4,
+    "legacy_bytes": 317,
+    "squads_proposal_bytes": 468,
+    "squads_proposal_with_priority_fee_bytes": 520
+  },
+  {
+    "instruction": "apply_config (anyone)",
+    "signer": "anyone",
+    "data_bytes": 8,
+    "accounts": 6,
+    "legacy_bytes": 415,
+    "squads_proposal_bytes": null,
+    "squads_proposal_with_priority_fee_bytes": null
+  },
+  {
+    "instruction": "propose_repin (all 6 pins)",
+    "signer": "admin",
+    "data_bytes": 57,
+    "accounts": 11,
+    "legacy_bytes": 597,
+    "squads_proposal_bytes": 748,
+    "squads_proposal_with_priority_fee_bytes": 800
+  },
+  {
+    "instruction": "apply_repin (anyone)",
+    "signer": "anyone",
+    "data_bytes": 8,
+    "accounts": 6,
+    "legacy_bytes": 415,
+    "squads_proposal_bytes": null,
+    "squads_proposal_with_priority_fee_bytes": null
+  },
+  {
+    "instruction": "cancel_repin",
+    "signer": "admin",
+    "data_bytes": 8,
+    "accounts": 4,
+    "legacy_bytes": 317,
+    "squads_proposal_bytes": 468,
+    "squads_proposal_with_priority_fee_bytes": 520
+  },
+  {
+    "instruction": "set_pause (admin)",
+    "signer": "admin",
+    "data_bytes": 10,
+    "accounts": 3,
+    "legacy_bytes": 286,
+    "squads_proposal_bytes": 437,
+    "squads_proposal_with_priority_fee_bytes": 489
+  },
+  {
+    "instruction": "set_pause (guardian)",
+    "signer": "guardian",
+    "data_bytes": 10,
+    "accounts": 3,
+    "legacy_bytes": 286,
+    "squads_proposal_bytes": 437,
+    "squads_proposal_with_priority_fee_bytes": 489
+  },
+  {
+    "instruction": "init_vol",
+    "signer": "admin",
+    "data_bytes": 17,
+    "accounts": 5,
+    "legacy_bytes": 359,
+    "squads_proposal_bytes": 510,
+    "squads_proposal_with_priority_fee_bytes": 562
+  },
+  {
+    "instruction": "update_tables (from the stage)",
+    "signer": "admin",
+    "data_bytes": 42,
+    "accounts": 6,
+    "legacy_bytes": 417,
+    "squads_proposal_bytes": 568,
+    "squads_proposal_with_priority_fee_bytes": 620
+  },
+  {
+    "instruction": "cancel_tables",
+    "signer": "admin",
+    "data_bytes": 8,
+    "accounts": 4,
+    "legacy_bytes": 317,
+    "squads_proposal_bytes": 468,
+    "squads_proposal_with_priority_fee_bytes": 520
+  },
+  {
+    "instruction": "activate_tables (anyone)",
+    "signer": "anyone",
+    "data_bytes": 8,
+    "accounts": 2,
+    "legacy_bytes": 283,
+    "squads_proposal_bytes": null,
+    "squads_proposal_with_priority_fee_bytes": null
+  },
+  {
+    "instruction": "flag_dependency_change (anyone)",
+    "signer": "anyone",
+    "data_bytes": 9,
+    "accounts": 2,
+    "legacy_bytes": 284,
+    "squads_proposal_bytes": null,
+    "squads_proposal_with_priority_fee_bytes": null
+  },
+  {
+    "instruction": "initialize_vault (Recoverable-first params)",
+    "signer": "upgrade authority",
+    "data_bytes": 233,
+    "accounts": 13,
+    "legacy_bytes": 840,
+    "squads_proposal_bytes": 990,
+    "squads_proposal_with_priority_fee_bytes": 1042
+  },
+  {
+    "instruction": "queue_params",
+    "signer": "admin",
+    "data_bytes": 233,
+    "accounts": 3,
+    "legacy_bytes": 510,
+    "squads_proposal_bytes": 660,
+    "squads_proposal_with_priority_fee_bytes": 712
+  },
+  {
+    "instruction": "cancel_params",
+    "signer": "admin",
+    "data_bytes": 8,
+    "accounts": 3,
+    "legacy_bytes": 284,
+    "squads_proposal_bytes": 435,
+    "squads_proposal_with_priority_fee_bytes": 487
+  },
+  {
+    "instruction": "apply_params (anyone)",
+    "signer": "anyone",
+    "data_bytes": 8,
+    "accounts": 3,
+    "legacy_bytes": 316,
+    "squads_proposal_bytes": null,
+    "squads_proposal_with_priority_fee_bytes": null
+  },
+  {
+    "instruction": "clear_pm_amm_halt (anyone)",
+    "signer": "anyone",
+    "data_bytes": 8,
+    "accounts": 3,
+    "legacy_bytes": 316,
+    "squads_proposal_bytes": null,
+    "squads_proposal_with_priority_fee_bytes": null
+  },
+  {
+    "instruction": "team_deposit",
+    "signer": "admin",
+    "data_bytes": 16,
+    "accounts": 6,
+    "legacy_bytes": 391,
+    "squads_proposal_bytes": 542,
+    "squads_proposal_with_priority_fee_bytes": 594
+  },
+  {
+    "instruction": "request_withdrawal",
+    "signer": "admin",
+    "data_bytes": 48,
+    "accounts": 3,
+    "legacy_bytes": 324,
+    "squads_proposal_bytes": 475,
+    "squads_proposal_with_priority_fee_bytes": 527
+  },
+  {
+    "instruction": "cancel_withdrawal (guardian)",
+    "signer": "guardian",
+    "data_bytes": 8,
+    "accounts": 2,
+    "legacy_bytes": 251,
+    "squads_proposal_bytes": 402,
+    "squads_proposal_with_priority_fee_bytes": 454
+  },
+  {
+    "instruction": "execute_withdrawal (anyone)",
+    "signer": "anyone",
+    "data_bytes": 8,
+    "accounts": 5,
+    "legacy_bytes": 382,
+    "squads_proposal_bytes": null,
+    "squads_proposal_with_priority_fee_bytes": null
+  }
+]

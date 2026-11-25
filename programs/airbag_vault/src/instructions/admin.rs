@@ -77,6 +77,7 @@ pub fn handle_initialize_vault(ctx: Context<InitializeVault>, params: VaultParam
     v.asset_halted_until = [0; MAX_ASSETS];
     v.global_halted_until = 0;
     v.pm_amm_halted = false;
+    v.locked_by_class = [0; NUM_CLASSES];
     v.authority_bump = ctx.bumps.vault_authority;
     v.bump = ctx.bumps.vault;
     emit!(VaultInitialized { admin, reserve, vault_authority: authority });
@@ -149,6 +150,31 @@ pub fn handle_apply_params(ctx: Context<ApplyParams>) -> Result<()> {
         v.pm_amm_halted = false;
     }
     emit!(VaultParamsApplied { pm_amm_halt_cleared, admin: v.admin });
+    Ok(())
+}
+
+#[derive(Accounts)]
+pub struct ClearPmAmmHalt<'info> {
+    #[account(mut, seeds = [VAULT], bump = vault.bump)]
+    pub vault: Box<Account<'info, Vault>>,
+    #[account(seeds = [CONFIG], bump = config.bump, seeds::program = airbag_rungs::ID)]
+    pub config: Box<Account<'info, RungsConfig>>,
+    /// CHECK: the pm-AMM ProgramData, by address; its deploy slot must equal
+    /// the rungs config's pin.
+    #[account(address = Pubkey::new_from_array(ProgramPin::PM_AMM.program_data))]
+    pub pm_amm_program_data: UncheckedAccount<'info>,
+}
+
+/// Anyone: clear the pm-AMM halt once the live pm-AMM build matches the pin
+/// again (review P1-L2). The pin itself only moves through the rungs config's
+/// 72 h timelock, so clearing needs no queue of its own. Before this, only
+/// `apply_params` cleared it, and anyone could consume a queued params change
+/// while the pin was still stale, forcing a second 72 h wait.
+pub fn handle_clear_pm_amm_halt(ctx: Context<ClearPmAmmHalt>) -> Result<()> {
+    require!(ctx.accounts.vault.pm_amm_halted, VaultError::NotHalted);
+    check_pm_amm_pin(&ctx.accounts.pm_amm_program_data, ctx.accounts.config.params.pm_amm_slot)?;
+    ctx.accounts.vault.pm_amm_halted = false;
+    emit!(PmAmmHaltCleared { slot: ctx.accounts.config.params.pm_amm_slot });
     Ok(())
 }
 

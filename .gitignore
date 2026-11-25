@@ -30,3 +30,6 @@ research/**/.venv/
 
 # anchor deploy keypairs
 *-keypair.json
+
+# local Claude Code settings
+.claude/settings.local.json

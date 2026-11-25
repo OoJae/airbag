@@ -1,0 +1,10 @@
+# CLI state: throwaway keys, replay worlds, logs (never committed)
+.state/
+keys/
+*.keypair.json
+*.sqlite
+*.sqlite-*
+.env
+.env.*
+!.env.example
+dist/

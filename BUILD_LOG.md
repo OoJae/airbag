@@ -39,3 +39,148 @@ P0 gates and spikes. Full status: [docs/P0_STATUS.md](docs/P0_STATUS.md). No com
   - outreach drafts (private correspondence, not published) and compliance drafts (`docs/compliance/`);
   - `docs/ARCHITECTURE.md`;
   - skeletons of `JUDGES.md`, `THREAT_MODEL.md` and `README.md`.
+
+## 2026-11-25 [pre-launch]
+Real program ids. No program logic changed. Nothing was deployed, no transaction was sent to any public cluster, nothing was committed.
+- **Ids:** `airbag_rungs` `AirRsqwKxr5Ggo48HH5YukQAQLE6EvvSQk7SbqH6toN2`, `airbag_vault` `AirVE1A5tkzCBy4RqznqPXvVQW47um1w79mMRFXhqsB6`, `airbag_claims` `AirC5y2kifutGfwgeuz9i1G7unUDG1EvNZ4NLT3dbBxe`, replacing the placeholders. Keypairs are in `keys/programs/` (git-ignored).
+- **Updated together:** every `declare_id!`, `Anchor.toml` (new `[programs.devnet]`), `airbag_guard::ids`, `CLAIMS_PROGRAM_ID`; the IDLs (`anchor idl build`); the Codama client (`pnpm --filter @airbag/sdk generate`; only ids and PDA seed bytes changed); the SDK, app and CLI constants; the localnet manifests (now `deployed`). The recorded VM fixtures were re-recorded by their own scripts.
+- **SBF rebuilt** (rustup-free, platform-tools v1.54, SBPF v0), reproduced byte for byte in a clean target directory; the stack scan is unchanged. New hashes: docs/SBF_BUILD.md §3.
+- **`scripts/qa.sh`: all pass**, same counts as before: host 195 / 257 / 26, clippy clean, VM 30/30 in both modes, spikes 38/38, JS 240.
+- **CU re-measured** (docs/CU_TABLE.md): new PDA and ATA bumps moved instruction CU by up to ±18K (mostly ATA creation, `stage_write`, `init_vol`, create + seed). Transaction sizes and outcomes are unchanged.
+- **Fresh localnet demo** (`scripts/demo/run.sh --fresh`, real ids): pass. Localnet up 84.5 s; carol (a stranger) proved bob's touch and bob got +$25.00 2.3 s after the print's publish time (block latency 1 s); `airbag verify` passed; the rung settled by the 5-checkpoint fixing at T + 123 s; the indexer reconciled the reserve with 0 unexplained; 846 s in all. Localnet stopped afterwards.
+
+## 2026-11-25 [pre-launch] (devnet, prepared)
+A devnet deployment is now a few commands from a funded deployer (docs/DEVNET.md). **Nothing was sent to devnet or any other public cluster.** The deployer holds 0 SOL; the deploy and the bootstrap are left to the lead. The only network access was read-only RPC against the public devnet endpoint. No program logic changed, and nothing was committed.
+- **Collateral in the deployment context.** `AirbagContext.usdcMint` (`@airbag/sdk`) comes from the deployment manifest; the default is mainnet USDC, and `USDC_MINT` stays the mainnet constant. The keepers, the indexer, the CLI and the app take the mint from the context or the manifest. The only remaining `USDC_MINT` uses are:
+  - defaults;
+  - the localnet and VM deployments, whose collateral is USDC at its mainnet address;
+  - two guards: the Phoenix/Ember deposit (mainnet USDC only) and the faucet (never mints USDC).
+- **One manifest per cluster for every reader.** `@airbag/sdk` `parseDeploymentManifest` reads `app/public/deployments/devnet.json`, which carries:
+  - program ids;
+  - `usdcMint` = the team's test token dUSDC (`462PL8K7…`);
+  - the devnet pins;
+  - print accounts;
+  - roles' public keys.
+
+  The keepers and the indexer read it through `AIRBAG_DEPLOYMENT`, the CLI through `airbag devnet`, and the app through `NEXT_PUBLIC_CLUSTER=devnet`. A contradicting `AIRBAG_USDC_MINT` / `AIRBAG_PROGRAM_IDS` / cluster is refused.
+- **`airbag devnet keys|pins|fund|mint|bootstrap|faucet|status|budget|pusher|env|rehearse`** (cli/src/devnet):
+  - `--dry-run` everywhere; mainnet and testnet genesis always refused;
+  - keys never printed. Role keys were created in `keys/devnet/` (git-ignored); the deployer existed already.
+- **Devnet pins** (read-only, `devnet pins --write`): pm-AMM 511,269,300, rec5EKMG 491,006,444, rec2HHDD 460,336,311, HDwcJ 487,852,630, HDw2E 460,336,290, Chainlink 521,546,378, Hawkeye absent (mainnet pin kept).
+  - The pm-AMM ELF on devnet is the mainnet ELF (`cd12a8a7…a457`) plus zero padding, and so are both Pyth receivers and both Wormhole receivers.
+  - Guardian set 1 and the bridge configs are byte-identical; the receiver configs differ only in the governance key.
+  - The Chainlink verifier's devnet ELF differs. That is accepted: rule (c) is compiled out.
+- **Budget**, from the .so sizes: program rent 15.640 SOL (rungs 5.279, vault 5.936, claims 4.426), operations 1.94 SOL (fund targets sized from the rehearsal's measurements), set-up ~0.07 SOL. Fund the deployer with ~18 SOL. Steady cost: ≈ 0.29 SOL/day for the pusher and ≈ 0.07 SOL per new rung.
+- **Keepers** refuse to start on devnet or mainnet without `HERMES_API_KEY` (exit 4).
+- **Pusher.** `airbag devnet pusher` keeps the app's print accounts fresh from Hermes.
+- **Faucet.** The indexer serves `POST /v1/devnet/faucet` on devnet only (rate-limited per wallet and IP; admin key = dUSDC mint authority). The app's wallet menu shows "Get test dUSDC" on devnet.
+- **Tables:** `suiteTables()`. The repository has no generator from research/calibration/out to on-chain `TablesParams`.
+- **scripts/devnet/:** `build.sh`, `deploy.md` (the exact `solana --url devnet program deploy …` commands, by hand), `run.sh`, `.env.devnet.example`.
+- **Rehearsal** (`airbag devnet rehearse`, a local validator whose dependency ProgramData headers carry the devnet slots, no USDC): passed in every run, 84–107 s. It covers:
+  - pins; mint and bootstrap (each dry run, run, idempotent re-run); faucet;
+  - the rung-factory creating the 8 year-end Hit Board rungs under `PolicyParams::DEFAULT`;
+  - a tester's $10 buy paid in dUSDC (503 B, 926K CU);
+  - the archivist; the indexer's faucet (200, then 429); the keepers' Hermes refusal (exit 4).
+- **Read-only against devnet:** `devnet pins` ok, `devnet status`, `devnet mint --dry-run` (3 txs) and `devnet bootstrap --dry-run` (1 fund + 15 bootstrap txs, warnings: not deployed yet).
+- **QA after the change:**
+  - `scripts/qa.sh`: all pass. Host 195 / 257 / 26, clippy clean, VM 30/30 in both modes, spikes 38/38. No Rust changed.
+  - JS 272: SDK 39, archivist-prover 45, rung-factory 27, indexer 48, CLI 28, app 85.
+  - app lint and `prove --replay` pass.
+- **Fresh localnet demo** (`scripts/demo/run.sh --fresh`): pass in 801 s.
+  - The localnet bootstrap is unchanged: the same 12 transactions with the same sizes and CU, collateral USDC at its mainnet address.
+  - carol proved bob's touch: +$25.00, 2 s after the print's publish time.
+  - `airbag verify` passed; the rung settled by the fixing at T + 124 s; the indexer showed 0 unexplained reserve.
+  - Localnet stopped afterwards.
+
+## 2026-11-25 [pre-launch] (calibrated pricing tables)
+The on-chain pricing tables now come from the calibration (docs/TABLES.md). `airbag devnet bootstrap` stages them by default; the localnet keeps the suite's tables unless `--tables calibrated`. **Nothing was sent to any public cluster**; no program logic changed; nothing was committed.
+- **What the table is:** `TablesParams.path_mult_e4` / `smile_e4` = `fill(4, 2, 4, 4)` = asset (SOL 0, BTC 1, ETH 2, 3 unused) × direction × horizon bucket × **distance** bucket, one EWMA half-life, m ≥ 1, the dearer neighbour within 10 % of a boundary. There is no class axis and no k axis, and the event σ multiplier becomes a flat add-on.
+- **Refit** (`research/calibration/onchain_fit.py` → `out/onchain_fit.json`): the calibration's own s / m estimators, on the same Binance caches, at the on-chain keys and one σ̂ (168 h half-life). It covers three window families (to-Monday, weekday, all) and stores sufficient statistics on an s grid. It reproduces `k_tables.json`'s "all" 24 h / 52 h rows to 5e-6, and `--check` re-runs it byte for byte.
+- **Generator** (`research/calibration/to_tables.py`, constants in `tablespec.py`). Per cell, m covers every reliable sub-bin and bin point, plus the thin-cell loading (1.40/1.30, the calibration's rule) and the GBM floor for up barriers (REVIEW P3); s minimises the over-charge. Empty cells take the dearer neighbour × 1.25 (2 cells). FOMC/CPI add-ons are 33 / 34 bps (dates unverified). Provenance includes source hashes, cache hashes and the `update_tables` params hash.
+- **Outputs:**
+  - `tables/launch-v1.json`, the canonical launch table: params hash `7741f92b…`, half-life 168 h, horizons 24 h / 60 h / 8 d / 400 d, distances 3 / 7 / 14 / 100 %, λ 0.30;
+  - `tables/launch-v1-universal.json`, valid for any rung: for the ladder endgame from 2026-12-29 06:00 UTC, or a guardian pause then;
+  - `tables/launch-v1.md`.
+- **Layout sweep:** 9 candidates (half-life 48–336 h, horizon and distance bounds). Price ÷ empirical touch on the weekend-cover creation states was 1.90 at 48 h and 1.52 at 168 h; on the ladders, 1.59 and 1.40.
+- **Validation** (`airbag tables validate`, WASM quote engine, `tables/launch-v1.validation.md`): PASS.
+  - Both tables pass `validate_tables` (686 B Borsh). Engine vs generator model: max |ΔD*| 3.6e-8.
+  - Every Recoverable-first rung, at creation at σ̂ p10/p50/p90 and over its sellable life (486 points), is at or above every reliable empirical touch rate. The worst is +33 % after λ, on the ladder endgame under the universal table.
+  - Every cell's historical pairs are priced ≥ 1.077× their touch rate (+40 % after λ). Sweep: 1,883 sellable points, 0 flagged.
+  - 23 deep (k ≥ 1.75) launch bins are below **thin** point estimates. These are reported, not failed.
+  - Typical over-pricing is 1.5–1.7× before λ, the cost of one (m, s) per distance cell.
+- **CLI** (`cli/src/tables/`): `airbag tables validate|show`, `airbag devnet tables` (stage, `update_tables(active + 1)`, `activate_tables`), `--tables calibrated|universal|suite|FILE` on both bootstraps, and a `validate_tables` port.
+- **Tests:** generator 20 (determinism, shape, bounds, thresholds, provenance, presets match; also a `tables-gen` suite in `scripts/qa.sh`); CLI +5 (33).
+- **Rehearsal** (`airbag devnet rehearse`): passed in 112 s.
+  - v1 = launch-v1, accepted by `update_tables`.
+  - `devnet tables` rolled v2 (2 `stage_write`, `update_tables`, `activate_tables`).
+  - The 8 year-end rungs were created against it, and a tester's $10 BTC Hit Board buy landed at $9.54.
+  - Everything was stopped afterwards.
+- **QA after the change** (`scripts/qa.sh`): all pass.
+  - Host 195 / 257 / 26, clippy clean, VM 30/30 in both modes, spikes 38/38. No Rust changed.
+  - The new `tables-gen` suite (`to_tables.py --check` and 20 tests) passes.
+  - JS 277: SDK 39, archivist-prover 45, rung-factory 27, indexer 48, CLI 33, app 85.
+  - App lint and `prove --replay` pass.
+
+## 2026-11-25 [pre-launch] (P1 off-chain close-out: table close-out, re-anchor budget, warming up, Kora, active tables)
+The remaining off-chain items of docs/QA-p1.md §8 (3 and 4) and the indexer's tables roll. **Nothing was sent to devnet or mainnet**; no program, crate, `tables/` or `cli/src/tables/` file and no generated client changed; nothing was committed.
+- **Keepers: lookup-table close-out** (`keepers/archivist-prover/src/kit/closeout.ts`, kit migration `kit-002`).
+  - Each keeper deactivates its own tables once their rung is finished: settled, past its proof deadline (never during an outage), no open claim left, and for the factory final-locked and collected.
+  - It waits 10 min idle, and never while one of its own transactions in flight uses the table (the sender now records each transaction's tables and fee).
+  - The table leaves both keepers' lookups first (`AltManager.retire`, `refreshKnown` each tick). It is closed only once its deactivation slot has left SlotHashes (D + 513 without skipped slots), and the rent goes back to the owning wallet.
+  - State is re-derived from the chain on each pass (getProgramAccounts by authority plus the store's tables), so it is idempotent and restart-safe.
+- **Keepers: re-anchor budget** (`keepers/rung-factory/src/budget.ts`, migration `factory-002`).
+  - Per rung and rolling hour: 30 transactions, 30M CU, 0.001 SOL; 0.005 SOL for all rungs; 2 × the per-rung caps for crashed rungs.
+  - Opportunistic steps at most every 20 s; exponential back-off after lost re-pricing races.
+  - Metrics `airbag_factory_reanchor_*` and the alarm `airbag_alarm{kind="reanchor_budget"}`. The defaults are in every shipped schedule and `scripts/localnet/grid.json`.
+- **Keepers: two fixes found on the localnet.**
+  - The prover paid for a copy of the factory's rung table when a buy came less than 5 min after its last table scan. It now re-scans every 10 s while a rung with claims has no known table, and makes its own only 15 s before the claims arm.
+  - After a tables roll, no rung table holds the new Tables account, so the app and `airbag buy` refuse every rung. The factory now extends its live rung tables once per version.
+- **App.**
+  - "Warming up": a level whose table's `last_extended_slot + 1` is above the finalized slot is not offered and the buy refuses to sign. The hub re-reads the finalized slot until the state clears by itself, and now re-discovers rungs on each reload (before, a new rung stayed invisible until a page reload).
+  - Kora: sponsored sends already shared the direct path's rebroadcast loop. But both lost the blockhash lifetime when they decoded the signed bytes, so neither detected expiry. Fixed (last valid block height, or `isBlockhashValid` for a blockhash Kora put in).
+  - The hub follows `Config.active_tables_version`, and the dashboard shows the active / staged version.
+- **Indexer:** follows `Config.active_tables_version` (plus `active + 1` and every staged version) instead of a fixed Tables v1; adds `/v1/tables`, a `tables` summary in `/v1/status` and `/v1/dashboard`, and `airbag_tables_*` gauges.
+- **Tests:** archivist-prover 53 (+8: close-out 6, fresh-rung tables 2), rung-factory 35 (+8: budget 7, tables roll 1), indexer 54 (+6), app 95 (+10, plus 1 opt-in localnet test).
+- **SDK:** `CU.collect` 90K → 150K. The collect after an expiry must re-create the vault's NO ATA (`init_if_needed`, O11); it used 94,422 CU on the localnet and had failed at the 90K limit every 20 s. Found by the close-out, which kept the rung's table while that collect was pending.
+- **Local validator** (one fresh `airbag localnet up`, keepers with close-out idle 60 s; docs/QA-p1.md §8.1):
+  - **Close-out.** 4 tables deactivated after their rungs finished (the prover's claims table and its rung-table copy 60 s after the expiry; the factory's two rung tables after the post-expiry collect). All 4 were closed at the first pass after the slot-hashes cool-down (D + 514 for the factory's BTC table), returning 0.0285 SOL (`3uobbjhV…`, `3uvCCKS3…`, `53uxAkdw…`, `4roKQthk…`).
+  - **Warming up** seen through the app's hub: 17.3 s / 33 slots for a new rung, and 17.3 s / 32 slots after a tables roll. The confirmed slot passed the extension after 0.4–0.8 s, so preflight would already have passed.
+  - **Roll** (`update_tables(2)` + `activate_tables`): the factory extended 11 live rung tables, and the indexer showed v2 active and v1 superseded.
+  - **Budget.** A 9-minute rung capped at 30 transactions; the budget alarm fired; 157 `tx` / 65 `interval` / 1 `backoff` holds in 6 min.
+  - **Open finding:** a crashed-rung post + re-anchor used the whole 0.9M `CU.reanchor` (not changed: owner's call).
+  - The localnet was stopped afterwards.
+- **Rehearsal** (`airbag devnet rehearse`, local devnet-shaped validator) with the new keepers and SDK: passed in 147 s; everything stopped afterwards.
+- **QA after the change** (`scripts/qa.sh`, `scripts/.qa/20261125T103815Z/`, and again after the `CU.collect` change in `scripts/.qa/20261125T114832Z/`): all pass. Host 195 / 257 / 26, clippy clean, VM 30/30 in both modes, spikes 38/38, `tables-gen`, build, typecheck, app lint, `prove --replay`. JS 309 (+1 skipped, the opt-in localnet test): SDK 39, archivist-prover 53, rung-factory 35, indexer 54, CLI 33, app 95.
+
+## 2026-11-25 [pre-launch] (format-v2 pricing tables, implemented)
+The pricing tables are re-keyed by k (σ̂-sigmas to the barrier) with a class axis (to-Monday or other, from the rung's `end_ts`), end to end: programs, WASM engine, SDK, keepers, indexer, app and CLI (docs/TABLES.md "Format v2", V2.1–V2.11). Format v1 is retired with no legacy decode path. **Nothing was sent to devnet or mainnet** (local validators only); nothing was committed.
+- **Math and guard.** `airbag_math::pricing::DigitalParts` computes `ln(S/B)` and `√(τ/yr)` once; the k keys (`TableKeys`: k, and the ends with the print moved ±10 bps of log-price) and D\* come from the same parts, and D\* stays bit-identical to `digital_below_lut` / `digital_above_lut` (property test). `airbag_guard::pricing::table_keys` / `dstar_parts`.
+- **Programs.** `TablesParams` 2,208 B (`[asset 4][class 2][dir 2][horizon 4][k 8]`, `k_bounds_e4`, `k_margin_lp_bps`), the grids boxed on the heap (the plain arrays overflowed the 4 KB SBF frame by 448 B and 2.8 KB); `Tables` 2,236 B, `Stage` 2,254 B (tables staged in 4 chunks). `validate_tables` has the ten V2.6 bounds, including the k (≤ 1.25×) and horizon (≤ 2×) smile smoothness. `rung_class`, `k_bucket`, `table_entry(…, class, …, k_lo, k_hi)`. The buy gate and the vault's `oracle_anchor_z` (`seed_rung`, `reanchor`) share the lookup.
+- **Clients.** WASM op `table_keys`; IDLs and the Codama client regenerated; SDK `rungClass`, `kBucket`, `tableEntry`, `gateEntry`, `engine.tableKeys` (the SDK computes no k in floating point), `Ticket` carries `cls` and the k keys. Rung-factory `seedPlan` / `placeSellable` / re-anchoring, the archivist's test support, the indexer's fixture recorder and the app's VM tooling use `gateEntry`. `CU.reanchor` 0.9M → **1.1M** (docs/CU_TABLE.md §1).
+- **CLI.** `tables/launch-v2.json` is the default for `airbag devnet bootstrap` and `--tables calibrated`; `suiteTables()` has the v2 shape; `airbag tables validate` checks `validate_tables`, the params hash, the golden vectors and prices the validation's points through the engine against the generator's float model; a v1 file is refused.
+- **Retired.** `tables/launch-v1*` removed from `tables/`. They were never committed, so they are kept byte-identical (gzipped) in `research/calibration/archive/launch-v1/` for the format study's baseline A only.
+- **Tests.** Rust: the `DigitalParts` bit-identity and k-key property tests, the golden vectors in `airbag_guard` (keys, σ_eff, D\*, anchor z) and `airbag_rungs` (class, ranges, entry, params hash), every V2.6 bound, the class flip; VM: `tests/litesvm/tests/tables_v2.rs` (every bound through `update_tables`, the 4-chunk stage, the class flip at Monday 00:00 ± 1 s, the k-boundary dearer entry) and `cu.rs::reanchor_on_a_crashed_rung`; WASM vectors (the 12 golden cases + 5 edges); SDK golden test; CLI tables tests rewritten for v2; indexer fixtures and the SDK VM buy fixture re-recorded. **Golden vectors 12/12 bit-exact in Rust, the WASM module, the SDK and the CLI validation.**
+- **Builds** (docs/SBF_BUILD.md §3, §6): rungs 764,472 B `0a18eaca…7530`, vault 856,208 B `b5bd7750…7048`, claims 640,752 B `bd7fad01…3a27`; devnet-feature rungs `58746657…0e75`; no stack diagnostic (the deepest new frame 2,824 B); a clean rebuild in a fresh target directory reproduced the three hashes. Program rent 15.75 SOL (+0.11).
+- **CU** (docs/CU_TABLE.md): `buy_claim`, `seed_rung`, `reanchor` +19.6–21.4K (k keys ≈ 13K, the larger `Tables` decode 7.2K); `vol_sample` and `prove_touch` +7.2K; `update_tables` 36.6K → 102K; `activate_tables` / `cancel_tables` +42.4K. No transaction grew. A crashed-rung re-anchor measured 0.783M in the VM; 116 localnet post + re-anchors 0.41–1.009M.
+- **WASM validation on the real build** (`tables/launch-v2.validation.md`): PASS. Engine = generator to 1.4·10⁻⁵ on every summary figure (launch median 1.122, p90 1.521; sweep 1.125 / 1.575; 0 below a reliable rate), max |ΔD\*| 2.4·10⁻⁸ over 1,866 points, 0 entry differences.
+- **QA** (`scripts/qa.sh`, `scripts/.qa/20261125T124502Z`): all pass. Host 201 / 263 / 29, clippy clean, VM 35/35 in both modes, spikes, `tables-gen`, build, typecheck, JS (SDK 41, archivist 53, indexer 54, app 95 + 1 skipped, CLI 33, rung-factory 35), app lint, `prove --replay`.
+- **Local validator** (docs/QA-p1.md §9): a fresh `scripts/demo/run.sh` passed in 808 s (bob paid $25 by carol 1.8 s after the print, verified, settled NO by the fixing, collected, indexed). Two earlier runs failed, not on format v2: the re-anchor budget throttled the 9-minute demo rung (the demo's schedule now lifts it for its run), then BTC moved the demo rung's D\* under 1 %. A tables roll (the suite's v2 table → the calibrated `launch-v2` as version 2): the factory extended 10 rung tables within 10 s, the app saw a table warm up for 15.3 s, the indexer showed v2 active and v1 superseded, and a $10 Hit Board buy landed at the v2 price.
+- **Rehearsal** (`airbag devnet rehearse`): passed in 83 s; bootstrap on `launch-v2` (4 table chunks), `devnet tables` rolled it as version 2, 8 rungs, a tester's $10 buy at 5.65 dUSDC.
+- **Open:** `k_e4` is not emitted in `ClaimBought` (docs/TABLES.md V2.11); a roll that changes the smile moves every rung's anchor at once (two ladder levels stayed outside the band without vault inventory or dry powder); the 336 h half-life question stays open.
+- Everything was stopped afterwards.
+
+## 2026-11-25 [pre-launch] (tables hardening V2.12–V2.18, implemented)
+A cold review raised three spec-level concerns about format v2; docs/TABLES.md V2.12–V2.18 decided them, and this pass implements them in the programs, the guard and math crates, the WASM engine, the SDK, the keepers, the app, the CLI and the generator. Nothing was sent to devnet or mainnet.
+- **Pool anchor (concern 1):** a separate anchor grid (`anchor_smile_e4`, k and horizon nodes) interpolated bilinearly in (τ, k) at the print's own k for `seed_rung`, `reanchor` and the buy's pool band; the premium keeps the bracket's dearer entry. Anchor jumps above `max_dz` at k boundaries 68/294 → 0 and at horizon boundaries 126/240 → 0; leakage proxy per rung life 0.42/0.61/1.34/0.85 → 0.062/0.067/0.100/0.060 × pool value; cell bias median 2.3 % → 0.01 %.
+- **Print window and margin (concern 2):** `buy_max_staleness_s ≤ 8` (`validate_config`; default 8, was 5, which would have refused ~96 % of mainnet buys), buys/seeds/re-anchors accept ≤ 2 s of future skew; `k_margin_lp_bps` 25 (floor 25, a compile-time constant); m steps ≤ 1.5× along k (12 cells raised, max × 1.41). Launch median 1.122 → 1.147 (p90 1.521 → 1.561), sweep 1.125 → 1.159; 0 below a reliable rate.
+- **Up rungs (concern 3):** `buy_claim` and `seed_rung` refuse an up rung at v̂·s_max² ≥ k_lo (F = 2), `SmileNotMonotone` (claims 6025, vault 6027); `reanchor` still runs; the factory steps such a barrier away. 0 validation rows trip it.
+- **Nits:** class = to-Monday only for a window ≤ 8 d (`Rung.created_at`); the k sentinel 65,535; the σ̂ grid note; the 100,000-point differential test in `scripts/qa.sh` (`tables-diff`, 0 mismatches).
+- **First tables activation at once** (`activates_at = now` while no version is active), with an activation-time guard so a version staged before that cannot later skip the timelock. The mainnet rehearsal activates v1 at once and refuses v2 before `staged_at + 72 h`; docs/MAINNET.md's timeline is variant B.
+- **Layout:** `TablesParams` 3,264 B, `Tables` 3,292 B, `Stage` 3,310 B, 6 staging chunks; `tables/launch-v2.json` params hash `18498b7a…36f1`; 15 golden vectors, bit-exact in Rust, the WASM module, the SDK and the CLI validation (PASS).
+- **Builds** (docs/SBF_BUILD.md §3): rungs 772,944 B `4db4a2bb…978d`, vault 868,024 B `e1191826…987f`, claims 652,816 B `14367fbc…8124`; devnet-feature rungs `0827e446…822e`; no stack diagnostic; a clean rebuild reproduced the hashes. Program rent 15.97 SOL.
+- **CU** (docs/CU_TABLE.md): `buy_claim` +22K (0.393–0.480M; 0.84–0.95M with accrual), `seed_rung` / `reanchor` +5–6K, `update_tables` +52K, `activate_tables` / `cancel_tables` +28.5K; no transaction grew.
+- **QA** (`scripts/qa.sh`, `scripts/.qa/20261125T161838Z`): all pass. Host 204 / 266 / 31, clippy clean, VM 38/38 in both modes, spikes, `tables-gen`, `tables-diff`, build, typecheck, JS (SDK 41, archivist 53, indexer 54, app 95 + 1 skipped, CLI 58, rung-factory 37), app lint, `prove --replay`.
+- **Local validator** (docs/QA-p1.md §10): `scripts/demo/run.sh --fresh` passed twice (821 s, 769 s): buys at the hardened price, bob paid 2.1 s after the print, verified, settled by the fixing, collected, indexed.
+- **Rehearsals:** `airbag mainnet rehearse` 21/21; `airbag devnet rehearse` 16/16.
+- Everything was stopped afterwards.
+- **Canary:** the 2 h rungs stay sellable; the 25 bps margin prices them at a median 1.19× their own bucket at creation (docs/MAINNET.md §7).

@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "cluster": "localnet",
+  "status": "deployed",
+  "note": "Local validator or LiteSVM deployment at the real Airbag program ids (docs/ARCHITECTURE.md §1; @airbag/sdk PLACEHOLDER_IDS), with the mainnet USDC mint address as in tests/litesvm (env.rs USDC). The localnet keeper that creates rungs and posts prints should write printAccounts and rungs (with their lookup tables) here.",
+  "programs": {
+    "rungs": "AirRsqwKxr5Ggo48HH5YukQAQLE6EvvSQk7SbqH6toN2",
+    "vault": "AirVE1A5tkzCBy4RqznqPXvVQW47um1w79mMRFXhqsB6",
+    "claims": "AirC5y2kifutGfwgeuz9i1G7unUDG1EvNZ4NLT3dbBxe"
+  },
+  "usdcMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "printAccounts": {},
+  "rungs": [],
+  "features": { "attachedCover": false, "nativeCatch": false, "openAndAirbag": false },
+  "flightBuilder": null
+}

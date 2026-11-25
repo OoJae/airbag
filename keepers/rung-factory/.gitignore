@@ -1,0 +1,10 @@
+# keeper state: SQLite, throwaway/price-account keypairs, logs (never committed)
+.state/
+keys/
+*.keypair.json
+*.sqlite
+*.sqlite-*
+.env
+.env.*
+!.env.example
+dist/

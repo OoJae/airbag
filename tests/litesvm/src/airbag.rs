@@ -53,6 +53,9 @@ impl Default for Actors {
 pub struct Keys {
     pub config: Address,
     pub pending_config: Address,
+    /// The staging buffers of `stage_write` (review P1-H1): config, tables.
+    pub stage_config: Address,
+    pub stage_tables: Address,
     pub pending_repin: Address,
     pub market_authority: Address,
     pub creator_usdc: Address,
@@ -74,6 +77,8 @@ impl Keys {
         Keys {
             config: pda(&[CONFIG], &RUNGS_ID),
             pending_config: pda(&[PENDING_CONFIG], &RUNGS_ID),
+            stage_config: pda(&[STAGE, &[airbag_rungs::STAGE_KIND_CONFIG]], &RUNGS_ID),
+            stage_tables: pda(&[STAGE, &[airbag_rungs::STAGE_KIND_TABLES]], &RUNGS_ID),
             pending_repin: pda(&[PENDING_REPIN], &RUNGS_ID),
             market_authority,
             creator_usdc: ata(&market_authority, &USDC),
@@ -111,6 +116,8 @@ pub fn print_pin_accounts(receiver: &Address) -> (Address, Address) {
 /// Every address of one rung.
 #[derive(Clone, Debug)]
 pub struct RungKeys {
+    /// Product class the rung is created with (0 cover, 1 ladder).
+    pub class: u8,
     pub asset: u8,
     pub direction: u8,
     pub barrier_e8: i64,
@@ -144,6 +151,7 @@ impl RungKeys {
         let vault_authority = pda(&[VAULT_AUTHORITY], &VAULT_ID);
         let escrow = pda(&[ESCROW, rung.as_ref()], &CLAIMS_ID);
         RungKeys {
+            class: 0,
             asset,
             direction,
             barrier_e8,
@@ -168,6 +176,12 @@ impl RungKeys {
         }
     }
 
+    /// The same rung keys with another product class.
+    pub fn with_class(mut self, class: u8) -> RungKeys {
+        self.class = class;
+        self
+    }
+
     pub fn claim(&self, owner: &Address, nonce: u64) -> Address {
         pda(&[CLAIM, self.rung.as_ref(), owner.as_ref(), &nonce.to_le_bytes()], &CLAIMS_ID)
     }
@@ -184,7 +198,34 @@ impl<'a> Ix<'a> {
     }
 
     // ----------------------------------------------------------------- rungs admin
-    pub fn initialize_config(&self, params: airbag_rungs::ConfigParams) -> Instruction {
+    /// `stage_write(kind, offset, data)` signed by `writer` (review P1-H1).
+    pub fn stage_write(&self, writer: &Address, kind: u8, offset: u16, data: &[u8]) -> Instruction {
+        use airbag_rungs::accounts::StageWrite as A;
+        let stage = if kind == airbag_rungs::STAGE_KIND_CONFIG { self.k.stage_config } else { self.k.stage_tables };
+        ix(
+            RUNGS_ID,
+            A {
+                writer: *writer,
+                stage,
+                config: self.k.config,
+                program_data: program_data_of(&RUNGS_ID),
+                instructions: SYSVAR_INSTRUCTIONS,
+                system_program: SYSTEM,
+            },
+            airbag_rungs::instruction::StageWrite { kind, offset, data: data.to_vec() },
+        )
+    }
+
+    /// The `stage_write` chunks (<= `STAGE_CHUNK_MAX` bytes) of `bytes`, in order.
+    pub fn stage_chunks(&self, writer: &Address, kind: u8, bytes: &[u8]) -> Vec<Instruction> {
+        bytes
+            .chunks(airbag_rungs::STAGE_CHUNK_MAX)
+            .enumerate()
+            .map(|(i, c)| self.stage_write(writer, kind, (i * airbag_rungs::STAGE_CHUNK_MAX) as u16, c))
+            .collect()
+    }
+
+    pub fn initialize_config(&self, params_hash: [u8; 32]) -> Instruction {
         use airbag_rungs::accounts::InitializeConfig as A;
         ix(
             RUNGS_ID,
@@ -192,6 +233,7 @@ impl<'a> Ix<'a> {
                 deployer: self.actors.deployer.pubkey(),
                 program_data: program_data_of(&RUNGS_ID),
                 config: self.k.config,
+                stage: self.k.stage_config,
                 market_authority: self.k.market_authority,
                 usdc_mint: USDC,
                 fee_account: self.k.creator_usdc,
@@ -200,16 +242,23 @@ impl<'a> Ix<'a> {
                 associated_token_program: ATA_PROGRAM,
                 system_program: SYSTEM,
             },
-            airbag_rungs::instruction::InitializeConfig { params },
+            airbag_rungs::instruction::InitializeConfig { params_hash },
         )
     }
 
-    pub fn propose_config(&self, admin: &Address, params: airbag_rungs::ConfigParams) -> Instruction {
+    pub fn propose_config(&self, admin: &Address, params_hash: [u8; 32]) -> Instruction {
         use airbag_rungs::accounts::ProposeConfig as A;
         ix(
             RUNGS_ID,
-            A { admin: *admin, config: self.k.config, pending: self.k.pending_config, instructions: SYSVAR_INSTRUCTIONS, system_program: SYSTEM },
-            airbag_rungs::instruction::ProposeConfig { params },
+            A {
+                admin: *admin,
+                config: self.k.config,
+                pending: self.k.pending_config,
+                stage: self.k.stage_config,
+                instructions: SYSVAR_INSTRUCTIONS,
+                system_program: SYSTEM,
+            },
+            airbag_rungs::instruction::ProposeConfig { params_hash },
         )
     }
 
@@ -285,7 +334,7 @@ impl<'a> Ix<'a> {
         )
     }
 
-    pub fn update_tables(&self, version: u16, params: airbag_rungs::TablesParams) -> Instruction {
+    pub fn update_tables(&self, version: u16, params_hash: [u8; 32]) -> Instruction {
         use airbag_rungs::accounts::UpdateTables as A;
         ix(
             RUNGS_ID,
@@ -293,10 +342,11 @@ impl<'a> Ix<'a> {
                 admin: self.actors.admin.pubkey(),
                 config: self.k.config,
                 tables: Keys::tables(version),
+                stage: self.k.stage_tables,
                 instructions: SYSVAR_INSTRUCTIONS,
                 system_program: SYSTEM,
             },
-            airbag_rungs::instruction::UpdateTables { version, params },
+            airbag_rungs::instruction::UpdateTables { version, params_hash },
         )
     }
 
@@ -340,6 +390,7 @@ impl<'a> Ix<'a> {
                     market_id: r.market_id,
                     seed_price_bps,
                     name: name.to_string(),
+                    class: r.class,
                 },
             },
         )
@@ -474,8 +525,19 @@ impl<'a> Ix<'a> {
         )
     }
 
-    pub fn seed_rung(&self, r: &RungKeys, amount: u64) -> Instruction {
+    /// `seed_rung` with the fresh print its anchor check reads (P1-M2).
+    pub fn clear_pm_amm_halt(&self) -> Instruction {
+        use airbag_vault::accounts::ClearPmAmmHalt as A;
+        ix(
+            VAULT_ID,
+            A { vault: self.k.vault, config: self.k.config, pm_amm_program_data: program_data_of(&PM_AMM) },
+            airbag_vault::instruction::ClearPmAmmHalt {},
+        )
+    }
+
+    pub fn seed_rung(&self, r: &RungKeys, amount: u64, price_update: &Address, receiver: &Address) -> Instruction {
         use airbag_vault::accounts::SeedRung as A;
+        let (rpd, wpd) = print_pin_accounts(receiver);
         ix(
             VAULT_ID,
             A {
@@ -484,8 +546,13 @@ impl<'a> Ix<'a> {
                 vault_authority: self.k.vault_authority,
                 reserve: self.k.reserve,
                 config: self.k.config,
+                tables: Keys::tables(crate::world::TABLES_V),
+                vol: Keys::vol(r.asset),
                 rung: r.rung,
                 inventory: r.inventory,
+                price_update: *price_update,
+                receiver_program_data: rpd,
+                wormhole_program_data: wpd,
                 market: r.market,
                 collateral_mint: USDC,
                 pm_vault: r.pm_vault,
@@ -1016,6 +1083,28 @@ pub fn pm_initialize_market(authority: &Address, r: &RungKeys, name: &str, initi
             AccountMeta::new_readonly(SYSTEM, false),
             AccountMeta::new_readonly(TOKEN, false),
             AccountMeta::new_readonly(SYSVAR_RENT, false),
+        ],
+        data,
+    }
+}
+
+/// pm-AMM `deposit_liquidity(amount)` signed directly by an outside LP (account
+/// order per idls/pm_amm.json: signer, market, collateral_mint, vault,
+/// user_collateral, lp_position, system_program, token_program).
+pub fn pm_deposit_liquidity(signer: &Address, r: &RungKeys, amount: u64) -> Instruction {
+    let mut data = disc("deposit_liquidity").to_vec();
+    data.extend_from_slice(&amount.to_le_bytes());
+    Instruction {
+        program_id: PM_AMM,
+        accounts: vec![
+            AccountMeta::new(*signer, true),
+            AccountMeta::new(r.market, false),
+            AccountMeta::new_readonly(USDC, false),
+            AccountMeta::new(r.pm_vault, false),
+            AccountMeta::new(ata(signer, &USDC), false),
+            AccountMeta::new(pda(&[b"lp", r.market.as_ref(), signer.as_ref()], &PM_AMM), false),
+            AccountMeta::new_readonly(SYSTEM, false),
+            AccountMeta::new_readonly(TOKEN, false),
         ],
         data,
     }

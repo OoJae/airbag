@@ -3,6 +3,10 @@
 //! - `seed_rung` (keeper): the pm-AMM `deposit_liquidity` bootstrap, in the same
 //!   transaction and clock second as `airbag_rungs::create_rung`; never again
 //!   for that rung (a re-seed restarts at the seed price, INTERFACE.md §13.4.3).
+//!   The seeded pool must sit inside the z-band of the oracle anchor D* (fresh
+//!   Full print, fresh EWMA, active tables), exactly like a re-anchor (review
+//!   P1-M2): a mis-seeded pool would hand its first outside trader up to the
+//!   pool's whole curve value.
 //! - `reanchor` (keeper): a fee-free YES↔NO swap toward the anchor D*; the
 //!   result must land inside the z-band no farther from the anchor than it
 //!   started, or be a partial same-side step strictly closer to it
@@ -24,7 +28,7 @@ use crate::state::*;
 use airbag_guard::caps::{check_reserve_move, ReserveMove};
 use airbag_guard::onchain::{check_pm_amm_pin, read_lp_position, read_market, with_view};
 use airbag_guard::pricing;
-use airbag_guard::pyth::{self, check_fresh_print};
+use airbag_guard::pyth::check_fresh_print;
 use airbag_guard::BarrierDirection;
 use airbag_rungs::state::{Config as RungsConfig, Rung, Tables, VolState, RUNG_LIVE, TABLES_ACTIVE};
 use anchor_lang::prelude::*;
@@ -54,6 +58,14 @@ pub struct SeedRung<'info> {
     pub reserve: Box<Account<'info, TokenAccount>>,
     #[account(seeds = [CONFIG], bump = config.bump, seeds::program = airbag_rungs::ID)]
     pub config: Box<Account<'info, RungsConfig>>,
+    /// The active tables (smile, max Δz) for the anchor check (P1-M2).
+    #[account(
+        constraint = tables.version == config.active_tables_version && tables.status == TABLES_ACTIVE @ VaultError::TablesNotActive
+    )]
+    pub tables: Box<Account<'info, Tables>>,
+    /// The asset's EWMA sampler (must be fresh).
+    #[account(constraint = vol.asset == rung.asset @ VaultError::AssetNotEnabled)]
+    pub vol: Box<Account<'info, VolState>>,
     pub rung: Box<Account<'info, Rung>>,
     #[account(
         init,
@@ -63,6 +75,13 @@ pub struct SeedRung<'info> {
         bump
     )]
     pub inventory: Box<Account<'info, RungInventory>>,
+    /// CHECK: a fresh Full Pyth print of the rung's asset (re-validated, as in
+    /// `buy_claim` and `reanchor`).
+    pub price_update: UncheckedAccount<'info>,
+    /// CHECK: ProgramData of the receiver that owns `price_update` (pin check).
+    pub receiver_program_data: UncheckedAccount<'info>,
+    /// CHECK: ProgramData of that receiver's Wormhole receiver (pin check, R1).
+    pub wormhole_program_data: UncheckedAccount<'info>,
     /// CHECK: the rung's pm-AMM market.
     #[account(mut, address = rung.market)]
     pub market: UncheckedAccount<'info>,
@@ -86,6 +105,19 @@ pub fn handle_seed_rung(ctx: Context<SeedRung>, amount: u64) -> Result<()> {
     let a = &ctx.accounts;
     check_pm_amm_pin(&a.pm_amm_program_data, a.config.params.pm_amm_slot)?;
     require!(a.rung.status == RUNG_LIVE, VaultError::RungNotLive);
+    // P1-M2: the anchor comes from a print, so never on a suspect oracle (L7)
+    require!(!a.config.outage_active(), VaultError::OracleOutage);
+    let z_anchor = oracle_anchor_z(
+        &a.config,
+        &a.tables,
+        &a.vol,
+        &a.rung,
+        &a.price_update.to_account_info(),
+        &a.receiver_program_data.to_account_info(),
+        &a.wormhole_program_data.to_account_info(),
+        now,
+        true,
+    )?;
     require!(
         amount >= pm_amm_cpi::limits::MIN_DEPOSIT && amount <= a.vault.params.max_seed_per_rung,
         VaultError::SeedTooLarge
@@ -129,6 +161,10 @@ pub fn handle_seed_rung(ctx: Context<SeedRung>, amount: u64) -> Result<()> {
     ctx.accounts.reserve.reload()?;
     check_reserve_move(reserve_before, ctx.accounts.reserve.amount, ReserveMove::Out(amount))?;
     airbag_guard::caps::check_reserve_covers(ctx.accounts.reserve.amount, ctx.accounts.vault.locked_total)?;
+    // P1-M2: the seeded pool's own score must lie in the z-band of the anchor
+    let z_pool = pricing::pool_z(&read_market(&ctx.accounts.market)?)?;
+    let max_dz = pricing::e4_to_fixed(ctx.accounts.tables.params.max_dz_e4 as u64)?;
+    pricing::check_pool_band(z_pool, z_anchor, max_dz).map_err(|_| error!(VaultError::SeedOutOfBand))?;
     let shares = read_lp_position(&ctx.accounts.lp_position)?.shares;
     let rung_key = ctx.accounts.rung.key();
     let market_key = ctx.accounts.market.key();
@@ -144,9 +180,18 @@ pub fn handle_seed_rung(ctx: Context<SeedRung>, amount: u64) -> Result<()> {
     inv.usdc_collected = 0;
     inv.reanchors = 0;
     inv.bump = ctx.bumps.inventory;
+    // P1-L3: the per-rung cap counts only this share of the pool
+    inv.lp_shares = shares;
     let v = &mut ctx.accounts.vault;
     v.total_seeded = v.total_seeded.saturating_add(amount);
-    emit!(RungSeeded { rung: rung_key, market: market_key, amount, lp_shares_bits: shares });
+    emit!(RungSeeded {
+        rung: rung_key,
+        market: market_key,
+        amount,
+        lp_shares_bits: shares,
+        z_pool_bits: z_pool.to_bits(),
+        z_anchor_bits: z_anchor.to_bits(),
+    });
     Ok(())
 }
 
@@ -273,22 +318,68 @@ pub fn handle_reanchor(ctx: Context<Reanchor>, direction: u8, amount_in: u64, mi
 /// Gaussian score of the anchor D* = Φ(ln(B/S)/v + v/2) (down rung; mirrored
 /// for up rungs) from a fresh Full print, the EWMA σ and the table smile.
 fn anchor_z(a: &Reanchor, now: i64) -> Result<airbag_math::I80F48> {
-    let cfg = &a.config;
+    oracle_anchor_z(
+        &a.config,
+        &a.tables,
+        &a.vol,
+        &a.rung,
+        &a.price_update.to_account_info(),
+        &a.receiver_program_data.to_account_info(),
+        &a.wormhole_program_data.to_account_info(),
+        now,
+        false,
+    )
+}
+
+/// The oracle anchor's Gaussian score `Φ⁻¹(D*)` for a rung, with the buy
+/// gate's inputs: a fresh Full print (<= `buy_max_staleness_s` back, <= 2 s ahead, conf
+/// <= `buy_max_conf_bps`, pinned receiver + Wormhole receiver), a fresh EWMA and the
+/// active tables' anchor smile at the print's own k (docs/TABLES.md V2.12). Used by
+/// `reanchor` and `seed_rung` (P1-M2). With `refuse_up_regime` (the seed) an up rung in
+/// the buy gate's refused regime (V2.15) is not seeded; a re-anchor still runs there, so
+/// a live pool keeps tracking the oracle.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn oracle_anchor_z(
+    cfg: &RungsConfig,
+    tables: &Tables,
+    vol: &VolState,
+    rung: &Rung,
+    price_update: &AccountInfo,
+    receiver_program_data: &AccountInfo,
+    wormhole_program_data: &AccountInfo,
+    now: i64,
+    refuse_up_regime: bool,
+) -> Result<airbag_math::I80F48> {
     let p = cfg.params.policy;
-    let asset = *cfg.asset(a.rung.asset).ok_or(VaultError::AssetNotEnabled)?;
-    airbag_rungs::logic::check_print_pins(&cfg.params, &a.price_update, &a.receiver_program_data, &a.wormhole_program_data)?;
+    // new business needs the asset enabled; the anchor uses the rung's own
+    // frozen feed (P1-L1), set by `create_rung` before `seed_rung` runs
+    cfg.asset(rung.asset).ok_or(VaultError::AssetNotEnabled)?;
+    let feed = rung.terms.pyth_feed_id;
+    airbag_rungs::logic::check_print_pins(&cfg.params, price_update, receiver_program_data, wormhole_program_data)?;
     let receivers = cfg.receivers();
-    let u = with_view(&a.price_update, |v| {
-        check_fresh_print(v, &receivers, &asset.pyth_feed_id, now, p.buy_max_staleness_s, p.max_future_skew_s, p.buy_max_conf_bps)
+    let u = with_view(price_update, |v| {
+        let skew = airbag_rungs::logic::buy_future_skew_s(&p);
+        check_fresh_print(v, &receivers, &feed, now, p.buy_max_staleness_s, skew, p.buy_max_conf_bps)
     })?;
     let m = u.price_message;
-    let tau = a.rung.end_ts - now;
-    let dist = pricing::distance_bps(pyth::price_e8(m.price, m.exponent)?, a.rung.barrier_e8)?;
-    let (_, smile) = airbag_rungs::logic::table_entry(&a.tables.params, a.rung.asset, a.rung.direction, tau, dist).ok_or(VaultError::AssetNotEnabled)?;
-    require!(a.vol.fresh(now, p.vol_max_staleness_s), VaultError::VolStale);
-    let sigma = pricing::sigma_eff(a.vol.var_bits, smile)?;
-    let dir = BarrierDirection::from_u8(a.rung.direction).ok_or(VaultError::InvalidDirection)?;
-    let d = pricing::dstar(dir, pricing::price_to_fixed(m.price, m.exponent)?, pricing::barrier_to_fixed(a.rung.barrier_e8)?, sigma, tau)?;
+    let tau = rung.end_ts - now;
+    // the buy gate's format-v2 keys and anchor (docs/TABLES.md V2.4, V2.12), so the
+    // anchor here and the gate's pool band price from the same smile
+    require!(vol.fresh(now, p.vol_max_staleness_s), VaultError::VolStale);
+    let spot = pricing::price_to_fixed(m.price, m.exponent)?;
+    let barrier = pricing::barrier_to_fixed(rung.barrier_e8)?;
+    let t = &tables.params;
+    let (parts, keys, sigma_hat) = pricing::table_keys(spot, barrier, vol.var_bits, tau, t.k_margin_lp_bps)?;
+    let class = airbag_rungs::logic::rung_class(rung.end_ts, rung.created_at);
+    let dir = BarrierDirection::from_u8(rung.direction).ok_or(VaultError::InvalidDirection)?;
+    if refuse_up_regime {
+        let (_, s_max) = airbag_rungs::logic::table_entry(t, rung.asset, class, rung.direction, tau, keys.k_lo_e4, keys.k_hi_e4)
+            .ok_or(VaultError::AssetNotEnabled)?;
+        require!(!pricing::up_smile_refused(dir, &parts, sigma_hat, s_max, keys.k_lo_e4)?, VaultError::SmileNotMonotone);
+    }
+    let s_anchor = airbag_rungs::logic::anchor_smile(t, rung.asset, class, rung.direction, tau, keys.k_e4)
+        .ok_or(VaultError::AssetNotEnabled)?;
+    let d = pricing::dstar_parts(dir, &parts, pricing::sigma_eff(vol.var_bits, s_anchor)?)?;
     Ok(pricing::anchor_z(d)?)
 }
 

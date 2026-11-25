@@ -1,14 +1,77 @@
 [
   {
-    "label": "initialize_config",
+    "label": "stage_write (config chunk 0, deployer)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 63598,
-    "size": 1753,
+    "tx_cu": 17662,
+    "size": 1011,
     "version": "legacy",
-    "static_keys": 12,
+    "static_keys": 8,
     "alt_keys": 0,
-    "total_keys": 12,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 17512,
+        "self_cu": 17512
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "stage_write (config chunk 1, deployer)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 15190,
+    "size": 1008,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 15040,
+        "self_cu": 15040
+      }
+    ]
+  },
+  {
+    "label": "initialize_config (from the stage)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 64566,
+    "size": 580,
+    "version": "legacy",
+    "static_keys": 13,
+    "alt_keys": 0,
+    "total_keys": 13,
     "signatures": 1,
     "frames": [
       {
@@ -22,8 +85,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "InitializeConfig",
-        "cu": 63448,
-        "self_cu": 49938
+        "cu": 64416,
+        "self_cu": 50906
       },
       {
         "depth": 2,
@@ -73,8 +136,8 @@
     "label": "initialize_vault",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 68446,
-    "size": 824,
+    "tx_cu": 71854,
+    "size": 840,
     "version": "legacy",
     "static_keys": 15,
     "alt_keys": 0,
@@ -92,8 +155,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "InitializeVault",
-        "cu": 68296,
-        "self_cu": 54087
+        "cu": 71704,
+        "self_cu": 55995
       },
       {
         "depth": 2,
@@ -106,8 +169,8 @@
         "depth": 2,
         "program": "ATA",
         "ix": "",
-        "cu": 13510,
-        "self_cu": 13061
+        "cu": 15010,
+        "self_cu": 14561
       },
       {
         "depth": 3,
@@ -182,15 +245,190 @@
     ]
   },
   {
-    "label": "update_tables",
+    "label": "stage_write (tables chunk 0)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 32713,
-    "size": 1037,
+    "tx_cu": 18716,
+    "size": 1011,
     "version": "legacy",
-    "static_keys": 7,
+    "static_keys": 8,
     "alt_keys": 0,
-    "total_keys": 7,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 18566,
+        "self_cu": 18566
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "stage_write (tables chunk 1)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 16247,
+    "size": 1011,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 16097,
+        "self_cu": 16097
+      }
+    ]
+  },
+  {
+    "label": "stage_write (tables chunk 2)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 16247,
+    "size": 1011,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 16097,
+        "self_cu": 16097
+      }
+    ]
+  },
+  {
+    "label": "stage_write (tables chunk 3)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 16247,
+    "size": 1011,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 16097,
+        "self_cu": 16097
+      }
+    ]
+  },
+  {
+    "label": "stage_write (tables chunk 4)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 16247,
+    "size": 1011,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 16097,
+        "self_cu": 16097
+      }
+    ]
+  },
+  {
+    "label": "stage_write (tables chunk 5)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 16247,
+    "size": 555,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 16097,
+        "self_cu": 16097
+      }
+    ]
+  },
+  {
+    "label": "update_tables (from the stage)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 154349,
+    "size": 417,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
     "signatures": 1,
     "frames": [
       {
@@ -204,8 +442,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 32563,
-        "self_cu": 32563
+        "cu": 154199,
+        "self_cu": 154199
       },
       {
         "depth": 2,
@@ -220,7 +458,7 @@
     "label": "init_vol (BTC)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 14586,
+    "tx_cu": 14763,
     "size": 359,
     "version": "legacy",
     "static_keys": 7,
@@ -239,8 +477,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "InitVol",
-        "cu": 14436,
-        "self_cu": 14436
+        "cu": 14613,
+        "self_cu": 14613
       },
       {
         "depth": 2,
@@ -255,7 +493,7 @@
     "label": "init_vol (SOL)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 17585,
+    "tx_cu": 25262,
     "size": 359,
     "version": "legacy",
     "static_keys": 7,
@@ -274,8 +512,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "InitVol",
-        "cu": 17435,
-        "self_cu": 17435
+        "cu": 25112,
+        "self_cu": 25112
       },
       {
         "depth": 2,
@@ -290,7 +528,7 @@
     "label": "team_deposit",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 13563,
+    "tx_cu": 13916,
     "size": 391,
     "version": "legacy",
     "static_keys": 8,
@@ -309,8 +547,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "TeamDeposit",
-        "cu": 13413,
-        "self_cu": 13337
+        "cu": 13766,
+        "self_cu": 13690
       },
       {
         "depth": 2,
@@ -325,7 +563,7 @@
     "label": "activate_tables",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 28703,
+    "tx_cu": 99866,
     "size": 283,
     "version": "legacy",
     "static_keys": 5,
@@ -344,8 +582,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "ActivateTables",
-        "cu": 28553,
-        "self_cu": 28553
+        "cu": 99716,
+        "self_cu": 99716
       }
     ]
   },
@@ -353,7 +591,7 @@
     "label": "set_pause (open sales)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 11330,
+    "tx_cu": 11507,
     "size": 286,
     "version": "legacy",
     "static_keys": 5,
@@ -372,8 +610,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "SetPause",
-        "cu": 11180,
-        "self_cu": 11180
+        "cu": 11357,
+        "self_cu": 11357
       }
     ]
   },
@@ -381,7 +619,7 @@
     "label": "vol_sample (start)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 15870,
+    "tx_cu": 28186,
     "size": 415,
     "version": "legacy",
     "static_keys": 9,
@@ -400,8 +638,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "VolSample",
-        "cu": 15720,
-        "self_cu": 15720
+        "cu": 28036,
+        "self_cu": 28036
       }
     ]
   },
@@ -409,7 +647,7 @@
     "label": "vol_sample (sample)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 66789,
+    "tx_cu": 79112,
     "size": 415,
     "version": "legacy",
     "static_keys": 9,
@@ -428,8 +666,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "VolSample",
-        "cu": 66639,
-        "self_cu": 66639
+        "cu": 78962,
+        "self_cu": 78962
       }
     ]
   },
@@ -437,12 +675,12 @@
     "label": "create_rung + seed_rung",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 946824,
-    "size": 1182,
-    "version": "legacy",
-    "static_keys": 28,
-    "alt_keys": 0,
-    "total_keys": 28,
+    "tx_cu": 1048398,
+    "size": 857,
+    "version": "v0",
+    "static_keys": 16,
+    "alt_keys": 17,
+    "total_keys": 33,
     "signatures": 2,
     "frames": [
       {
@@ -456,8 +694,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "CreateRung",
-        "cu": 169424,
-        "self_cu": 53573
+        "cu": 171283,
+        "self_cu": 55432
       },
       {
         "depth": 2,
@@ -589,8 +827,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "SeedRung",
-        "cu": 777250,
-        "self_cu": 38189
+        "cu": 876965,
+        "self_cu": 140904
       },
       {
         "depth": 2,
@@ -603,8 +841,8 @@
         "depth": 2,
         "program": "pm-AMM",
         "ix": "DepositLiquidity",
-        "cu": 739061,
-        "self_cu": 738985
+        "cu": 736061,
+        "self_cu": 735985
       },
       {
         "depth": 3,
@@ -626,7 +864,7 @@
     "label": "init_rung_escrow",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 81690,
+    "tx_cu": 127113,
     "size": 614,
     "version": "legacy",
     "static_keys": 15,
@@ -645,8 +883,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "InitRungEscrow",
-        "cu": 81540,
-        "self_cu": 39510
+        "cu": 126963,
+        "self_cu": 69933
       },
       {
         "depth": 2,
@@ -659,8 +897,8 @@
         "depth": 2,
         "program": "ATA",
         "ix": "",
-        "cu": 13510,
-        "self_cu": 13061
+        "cu": 19510,
+        "self_cu": 19061
       },
       {
         "depth": 3,
@@ -694,8 +932,8 @@
         "depth": 2,
         "program": "ATA",
         "ix": "",
-        "cu": 15010,
-        "self_cu": 14561
+        "cu": 18010,
+        "self_cu": 17561
       },
       {
         "depth": 3,
@@ -729,8 +967,8 @@
         "depth": 2,
         "program": "ATA",
         "ix": "",
-        "cu": 13510,
-        "self_cu": 13061
+        "cu": 19510,
+        "self_cu": 19061
       },
       {
         "depth": 3,
@@ -766,7 +1004,7 @@
     "label": "buy_claim",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 417194,
+    "tx_cu": 457393,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -785,8 +1023,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 417044,
-        "self_cu": 163083
+        "cu": 457243,
+        "self_cu": 202010
       },
       {
         "depth": 2,
@@ -918,8 +1156,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "LockReserve",
-        "cu": 38199,
-        "self_cu": 38199
+        "cu": 39471,
+        "self_cu": 39471
       }
     ]
   },
@@ -927,7 +1165,7 @@
     "label": "flag_dependency_change with the pinned build (refused)",
     "ok": false,
     "custom_code": 6026,
-    "tx_cu": 7695,
+    "tx_cu": 7872,
     "size": 284,
     "version": "legacy",
     "static_keys": 5,
@@ -946,8 +1184,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "FlagDependencyChange",
-        "cu": 7545,
-        "self_cu": 7545
+        "cu": 7722,
+        "self_cu": 7722
       }
     ]
   },
@@ -955,7 +1193,7 @@
     "label": "flag_dependency_change (receiver redeployed): outage starts",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 12514,
+    "tx_cu": 12691,
     "size": 284,
     "version": "legacy",
     "static_keys": 5,
@@ -974,8 +1212,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "FlagDependencyChange",
-        "cu": 12364,
-        "self_cu": 12364
+        "cu": 12541,
+        "self_cu": 12541
       }
     ]
   },
@@ -983,7 +1221,7 @@
     "label": "buy_claim during an oracle outage",
     "ok": false,
     "custom_code": 6010,
-    "tx_cu": 48404,
+    "tx_cu": 63984,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1002,8 +1240,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 48254,
-        "self_cu": 48254
+        "cu": 63834,
+        "self_cu": 63834
       },
       {
         "depth": 2,
@@ -1018,7 +1256,7 @@
     "label": "propose_repin to a slot the ProgramData does not show (future)",
     "ok": false,
     "custom_code": 6031,
-    "tx_cu": 14735,
+    "tx_cu": 14913,
     "size": 432,
     "version": "legacy",
     "static_keys": 8,
@@ -1037,8 +1275,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "ProposeRepin",
-        "cu": 14585,
-        "self_cu": 14585
+        "cu": 14763,
+        "self_cu": 14763
       },
       {
         "depth": 2,
@@ -1053,7 +1291,7 @@
     "label": "propose_repin to an older slot",
     "ok": false,
     "custom_code": 6031,
-    "tx_cu": 14727,
+    "tx_cu": 14905,
     "size": 432,
     "version": "legacy",
     "static_keys": 8,
@@ -1072,8 +1310,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "ProposeRepin",
-        "cu": 14577,
-        "self_cu": 14577
+        "cu": 14755,
+        "self_cu": 14755
       },
       {
         "depth": 2,
@@ -1088,7 +1326,7 @@
     "label": "propose_repin showing another program's ProgramData",
     "ok": false,
     "custom_code": 6030,
-    "tx_cu": 14669,
+    "tx_cu": 14846,
     "size": 432,
     "version": "legacy",
     "static_keys": 8,
@@ -1107,8 +1345,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "ProposeRepin",
-        "cu": 14519,
-        "self_cu": 14519
+        "cu": 14696,
+        "self_cu": 14696
       },
       {
         "depth": 2,
@@ -1123,7 +1361,7 @@
     "label": "propose_repin to the live newer build",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 14998,
+    "tx_cu": 15175,
     "size": 432,
     "version": "legacy",
     "static_keys": 8,
@@ -1142,8 +1380,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "ProposeRepin",
-        "cu": 14848,
-        "self_cu": 14848
+        "cu": 15025,
+        "self_cu": 15025
       },
       {
         "depth": 2,
@@ -1158,7 +1396,7 @@
     "label": "apply_repin before 24 h",
     "ok": false,
     "custom_code": 7038,
-    "tx_cu": 12086,
+    "tx_cu": 12263,
     "size": 415,
     "version": "legacy",
     "static_keys": 9,
@@ -1177,8 +1415,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "ApplyRepin",
-        "cu": 11936,
-        "self_cu": 11936
+        "cu": 12113,
+        "self_cu": 12113
       }
     ]
   },
@@ -1186,7 +1424,7 @@
     "label": "apply_repin after 24 h (ends the outage)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 16400,
+    "tx_cu": 16577,
     "size": 415,
     "version": "legacy",
     "static_keys": 9,
@@ -1205,8 +1443,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "ApplyRepin",
-        "cu": 16250,
-        "self_cu": 16250
+        "cu": 16427,
+        "self_cu": 16427
       }
     ]
   },
@@ -1214,7 +1452,7 @@
     "label": "expire_batch with both Pyth stacks redeployed and unflagged (O13)",
     "ok": false,
     "custom_code": 6023,
-    "tx_cu": 45716,
+    "tx_cu": 52157,
     "size": 845,
     "version": "legacy",
     "static_keys": 22,
@@ -1233,15 +1471,15 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "ExpireBatch",
-        "cu": 45566,
-        "self_cu": 32056
+        "cu": 52007,
+        "self_cu": 36997
       },
       {
         "depth": 2,
         "program": "ATA",
         "ix": "",
-        "cu": 13510,
-        "self_cu": 13061
+        "cu": 15010,
+        "self_cu": 14561
       },
       {
         "depth": 3,
@@ -1277,7 +1515,7 @@
     "label": "expire_batch with one stack (Pro: receiver + Wormhole) still pinned",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 65627,
+    "tx_cu": 72784,
     "size": 845,
     "version": "legacy",
     "static_keys": 22,
@@ -1296,15 +1534,15 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "ExpireBatch",
-        "cu": 65477,
-        "self_cu": 36466
+        "cu": 72634,
+        "self_cu": 41408
       },
       {
         "depth": 2,
         "program": "ATA",
         "ix": "",
-        "cu": 13510,
-        "self_cu": 13061
+        "cu": 15010,
+        "self_cu": 14561
       },
       {
         "depth": 3,
@@ -1345,8 +1583,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "ReleaseReserve",
-        "cu": 15425,
-        "self_cu": 15425
+        "cu": 16140,
+        "self_cu": 16140
       }
     ]
   }

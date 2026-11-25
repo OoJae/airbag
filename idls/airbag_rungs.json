@@ -1,0 +1,4661 @@
+{
+  "address": "AirRsqwKxr5Ggo48HH5YukQAQLE6EvvSQk7SbqH6toN2",
+  "metadata": {
+    "name": "airbag_rungs",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Airbag rung factory and resolver: pm-AMM markets owned by a PDA, settled from a 5-checkpoint Pyth fixing with no outcome argument anywhere."
+  },
+  "instructions": [
+    {
+      "name": "activate_tables",
+      "discriminator": [
+        20,
+        175,
+        21,
+        19,
+        233,
+        13,
+        55,
+        200
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "tables",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  97,
+                  98,
+                  108,
+                  101,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "tables.version",
+                "account": "Tables"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "apply_config",
+      "discriminator": [
+        121,
+        42,
+        53,
+        8,
+        51,
+        150,
+        105,
+        249
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "pending",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  101,
+                  110,
+                  100,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "pyth_core_program_data",
+          "docs": [
+            "QUEUED config pins (checked in the handler, R2)."
+          ]
+        },
+        {
+          "name": "pyth_pro_program_data"
+        },
+        {
+          "name": "wormhole_core_program_data"
+        },
+        {
+          "name": "wormhole_pro_program_data"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "apply_repin",
+      "discriminator": [
+        121,
+        132,
+        182,
+        165,
+        80,
+        52,
+        181,
+        103
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "pending",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  101,
+                  110,
+                  100,
+                  105,
+                  110,
+                  103,
+                  95,
+                  114,
+                  101,
+                  112,
+                  105,
+                  110
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "pyth_core_program_data"
+        },
+        {
+          "name": "pyth_pro_program_data"
+        },
+        {
+          "name": "wormhole_core_program_data"
+        },
+        {
+          "name": "wormhole_pro_program_data"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "cancel_config",
+      "discriminator": [
+        91,
+        124,
+        207,
+        75,
+        179,
+        108,
+        227,
+        13
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "pending",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  101,
+                  110,
+                  100,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "cancel_repin",
+      "discriminator": [
+        45,
+        167,
+        85,
+        106,
+        68,
+        220,
+        14,
+        16
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "pending",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  101,
+                  110,
+                  100,
+                  105,
+                  110,
+                  103,
+                  95,
+                  114,
+                  101,
+                  112,
+                  105,
+                  110
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "cancel_tables",
+      "discriminator": [
+        106,
+        66,
+        4,
+        37,
+        81,
+        60,
+        37,
+        243
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "tables",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  97,
+                  98,
+                  108,
+                  101,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "tables.version",
+                "account": "Tables"
+              }
+            ]
+          }
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "challenge_checkpoint",
+      "discriminator": [
+        230,
+        14,
+        178,
+        8,
+        48,
+        200,
+        129,
+        208
+      ],
+      "accounts": [
+        {
+          "name": "recorder",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "fixing",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  105,
+                  120,
+                  105,
+                  110,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "fixing.asset",
+                "account": "Fixing"
+              },
+              {
+                "kind": "account",
+                "path": "fixing.end_ts",
+                "account": "Fixing"
+              }
+            ]
+          }
+        },
+        {
+          "name": "price_update"
+        },
+        {
+          "name": "receiver_program_data"
+        },
+        {
+          "name": "wormhole_program_data"
+        }
+      ],
+      "args": [
+        {
+          "name": "slot",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "create_rung",
+      "discriminator": [
+        1,
+        204,
+        59,
+        239,
+        230,
+        136,
+        13,
+        197
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "market_authority",
+          "docs": [
+            "System-owned PDA holding the SOL that pays the pm-AMM accounts (~0.039 SOL",
+            "per market, never returned: there is no close instruction)."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "rung",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  117,
+                  110,
+                  103
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "args.asset"
+              },
+              {
+                "kind": "arg",
+                "path": "args.direction"
+              },
+              {
+                "kind": "arg",
+                "path": "args.barrier_e8"
+              },
+              {
+                "kind": "arg",
+                "path": "args.end_ts"
+              }
+            ]
+          }
+        },
+        {
+          "name": "fixing",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  105,
+                  120,
+                  105,
+                  110,
+                  103
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "args.asset"
+              },
+              {
+                "kind": "arg",
+                "path": "args.end_ts"
+              }
+            ]
+          }
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "collateral_mint"
+        },
+        {
+          "name": "yes_mint",
+          "writable": true
+        },
+        {
+          "name": "no_mint",
+          "writable": true
+        },
+        {
+          "name": "pm_vault",
+          "writable": true
+        },
+        {
+          "name": "yes_metadata",
+          "writable": true
+        },
+        {
+          "name": "no_metadata",
+          "writable": true
+        },
+        {
+          "name": "token_metadata_program",
+          "address": "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s"
+        },
+        {
+          "name": "pm_amm_program",
+          "address": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y"
+        },
+        {
+          "name": "pm_amm_program_data"
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "rent",
+          "address": "SysvarRent111111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "CreateRungArgs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "fallback_settle",
+      "discriminator": [
+        113,
+        184,
+        227,
+        181,
+        144,
+        103,
+        26,
+        49
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "fixing",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  105,
+                  120,
+                  105,
+                  110,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "fixing.asset",
+                "account": "Fixing"
+              },
+              {
+                "kind": "account",
+                "path": "fixing.end_ts",
+                "account": "Fixing"
+              }
+            ]
+          }
+        },
+        {
+          "name": "market_authority",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "pm_amm_program",
+          "address": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y"
+        },
+        {
+          "name": "pm_amm_program_data"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "flag_dependency_change",
+      "discriminator": [
+        128,
+        57,
+        110,
+        240,
+        31,
+        157,
+        1,
+        141
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "program_data"
+        }
+      ],
+      "args": [
+        {
+          "name": "pin_index",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "forward_creator_fees",
+      "discriminator": [
+        129,
+        229,
+        236,
+        83,
+        183,
+        123,
+        251,
+        192
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "market_authority",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "fee_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "market_authority"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "config.usdc_mint",
+                "account": "Config"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "vault_fee_pool",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "init_vol",
+      "discriminator": [
+        178,
+        142,
+        12,
+        46,
+        215,
+        239,
+        138,
+        124
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "vol",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "asset"
+              }
+            ]
+          }
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "asset",
+          "type": "u8"
+        },
+        {
+          "name": "initial_sigma_bps",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "initialize_config",
+      "docs": [
+        "Initialise from the staged `ConfigParams` whose sha256 is `params_hash`."
+      ],
+      "discriminator": [
+        208,
+        127,
+        21,
+        1,
+        194,
+        190,
+        196,
+        70
+      ],
+      "accounts": [
+        {
+          "name": "deployer",
+          "docs": [
+            "Must be this program's upgrade authority (stops a front-run init)."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "program_data",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  144,
+                  113,
+                  226,
+                  140,
+                  67,
+                  193,
+                  55,
+                  30,
+                  234,
+                  16,
+                  29,
+                  183,
+                  222,
+                  121,
+                  244,
+                  30,
+                  225,
+                  169,
+                  64,
+                  227,
+                  107,
+                  155,
+                  0,
+                  253,
+                  205,
+                  252,
+                  219,
+                  29,
+                  202,
+                  85,
+                  236,
+                  131
+                ]
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                2,
+                168,
+                246,
+                145,
+                78,
+                136,
+                161,
+                176,
+                226,
+                16,
+                21,
+                62,
+                247,
+                99,
+                174,
+                43,
+                0,
+                194,
+                185,
+                61,
+                22,
+                193,
+                36,
+                210,
+                192,
+                83,
+                122,
+                16,
+                4,
+                128,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "stage",
+          "docs": [
+            "The staged `ConfigParams`, written by the deployer (review P1-H1)."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  103,
+                  101
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "market_authority",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "usdc_mint"
+        },
+        {
+          "name": "fee_account",
+          "docs": [
+            "Creator-fee account ATA(market_authority, USDC): must exist before any",
+            "user swap, since `creator_usdc` must be owned by `market.authority`.",
+            "`init_if_needed`: the PDA is public, so a pre-created ATA must not be able",
+            "to block the one-time initialisation (review finding H2)."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "market_authority"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "usdc_mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "params_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "propose_config",
+      "docs": [
+        "Queue the staged `ConfigParams` whose sha256 is `params_hash`."
+      ],
+      "discriminator": [
+        163,
+        247,
+        238,
+        160,
+        236,
+        129,
+        153,
+        160
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "pending",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  101,
+                  110,
+                  100,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "stage",
+          "docs": [
+            "The staged `ConfigParams`, written by the admin (review P1-H1)."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  103,
+                  101
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "params_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "propose_repin",
+      "discriminator": [
+        23,
+        246,
+        39,
+        103,
+        103,
+        42,
+        224,
+        56
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "pending",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  101,
+                  110,
+                  100,
+                  105,
+                  110,
+                  103,
+                  95,
+                  114,
+                  101,
+                  112,
+                  105,
+                  110
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "mask",
+          "type": "u8"
+        },
+        {
+          "name": "slots",
+          "type": {
+            "array": [
+              "u64",
+              6
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "record_chainlink_checkpoint",
+      "discriminator": [
+        252,
+        232,
+        100,
+        165,
+        119,
+        121,
+        52,
+        162
+      ],
+      "accounts": [
+        {
+          "name": "recorder",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "fixing",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  105,
+                  120,
+                  105,
+                  110,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "fixing.asset",
+                "account": "Fixing"
+              },
+              {
+                "kind": "account",
+                "path": "fixing.end_ts",
+                "account": "Fixing"
+              }
+            ]
+          }
+        },
+        {
+          "name": "verifier_program"
+        },
+        {
+          "name": "verifier_program_data"
+        },
+        {
+          "name": "verifier_account"
+        },
+        {
+          "name": "access_controller"
+        },
+        {
+          "name": "config_account"
+        },
+        {
+          "name": "cl_user",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  108,
+                  95,
+                  117,
+                  115,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "slot",
+          "type": "u8"
+        },
+        {
+          "name": "compressed_report",
+          "type": "bytes"
+        }
+      ]
+    },
+    {
+      "name": "record_checkpoint",
+      "discriminator": [
+        247,
+        156,
+        153,
+        92,
+        52,
+        154,
+        167,
+        219
+      ],
+      "accounts": [
+        {
+          "name": "recorder",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "fixing",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  105,
+                  120,
+                  105,
+                  110,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "fixing.asset",
+                "account": "Fixing"
+              },
+              {
+                "kind": "account",
+                "path": "fixing.end_ts",
+                "account": "Fixing"
+              }
+            ]
+          }
+        },
+        {
+          "name": "price_update"
+        },
+        {
+          "name": "receiver_program_data"
+        },
+        {
+          "name": "wormhole_program_data"
+        }
+      ],
+      "args": [
+        {
+          "name": "slot",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "set_pause",
+      "discriminator": [
+        63,
+        32,
+        154,
+        2,
+        56,
+        103,
+        79,
+        45
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "sales_paused",
+          "type": "bool"
+        },
+        {
+          "name": "reanchor_paused",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "settle_rungs",
+      "discriminator": [
+        208,
+        10,
+        179,
+        229,
+        207,
+        74,
+        61,
+        104
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "fixing",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  105,
+                  120,
+                  105,
+                  110,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "fixing.asset",
+                "account": "Fixing"
+              },
+              {
+                "kind": "account",
+                "path": "fixing.end_ts",
+                "account": "Fixing"
+              }
+            ]
+          }
+        },
+        {
+          "name": "market_authority",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "pm_amm_program",
+          "address": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y"
+        },
+        {
+          "name": "pm_amm_program_data"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "stage_write",
+      "docs": [
+        "Write one chunk (<= 620 B) of a staged config (kind 0) or tables",
+        "(kind 1) object; offset 0 starts a new session (review P1-H1)."
+      ],
+      "discriminator": [
+        223,
+        105,
+        21,
+        216,
+        20,
+        119,
+        242,
+        211
+      ],
+      "accounts": [
+        {
+          "name": "writer",
+          "docs": [
+            "Before `initialize_config`: this program's upgrade authority (config",
+            "stage only). Afterwards: the admin. Pays the stage's rent once."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "stage",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  103,
+                  101
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "kind"
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "docs": [
+            "`initialize_config`; afterwards its admin (bytes 8..40, after the",
+            "discriminator) is the only writer."
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "program_data",
+          "docs": [
+            "This program's ProgramData: its upgrade authority writes the config",
+            "stage before initialisation (as it signs `initialize_config`)."
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  144,
+                  113,
+                  226,
+                  140,
+                  67,
+                  193,
+                  55,
+                  30,
+                  234,
+                  16,
+                  29,
+                  183,
+                  222,
+                  121,
+                  244,
+                  30,
+                  225,
+                  169,
+                  64,
+                  227,
+                  107,
+                  155,
+                  0,
+                  253,
+                  205,
+                  252,
+                  219,
+                  29,
+                  202,
+                  85,
+                  236,
+                  131
+                ]
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                2,
+                168,
+                246,
+                145,
+                78,
+                136,
+                161,
+                176,
+                226,
+                16,
+                21,
+                62,
+                247,
+                99,
+                174,
+                43,
+                0,
+                194,
+                185,
+                61,
+                22,
+                193,
+                36,
+                210,
+                192,
+                83,
+                122,
+                16,
+                4,
+                128,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "kind",
+          "type": "u8"
+        },
+        {
+          "name": "offset",
+          "type": "u16"
+        },
+        {
+          "name": "data",
+          "type": "bytes"
+        }
+      ]
+    },
+    {
+      "name": "update_tables",
+      "docs": [
+        "Queue the staged `TablesParams` whose sha256 is `params_hash` as `version`."
+      ],
+      "discriminator": [
+        147,
+        178,
+        193,
+        76,
+        61,
+        190,
+        6,
+        53
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "tables",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  97,
+                  98,
+                  108,
+                  101,
+                  115
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "version"
+              }
+            ]
+          }
+        },
+        {
+          "name": "stage",
+          "docs": [
+            "The staged `TablesParams`, written by the admin (review P1-H1)."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  103,
+                  101
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "version",
+          "type": "u16"
+        },
+        {
+          "name": "params_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "vol_sample",
+      "discriminator": [
+        227,
+        138,
+        97,
+        220,
+        184,
+        82,
+        153,
+        223
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "tables",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  97,
+                  98,
+                  108,
+                  101,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "config.active_tables_version",
+                "account": "Config"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vol",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vol.asset",
+                "account": "VolState"
+              }
+            ]
+          }
+        },
+        {
+          "name": "price_update"
+        },
+        {
+          "name": "receiver_program_data"
+        },
+        {
+          "name": "wormhole_program_data"
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Config",
+      "discriminator": [
+        155,
+        12,
+        170,
+        224,
+        30,
+        250,
+        204,
+        130
+      ]
+    },
+    {
+      "name": "Fixing",
+      "discriminator": [
+        213,
+        157,
+        216,
+        3,
+        39,
+        42,
+        240,
+        217
+      ]
+    },
+    {
+      "name": "PendingConfig",
+      "discriminator": [
+        109,
+        48,
+        178,
+        191,
+        125,
+        67,
+        26,
+        70
+      ]
+    },
+    {
+      "name": "PendingRepin",
+      "discriminator": [
+        157,
+        86,
+        128,
+        140,
+        134,
+        25,
+        75,
+        13
+      ]
+    },
+    {
+      "name": "Rung",
+      "discriminator": [
+        179,
+        121,
+        83,
+        173,
+        23,
+        168,
+        238,
+        7
+      ]
+    },
+    {
+      "name": "Stage",
+      "discriminator": [
+        128,
+        95,
+        240,
+        157,
+        209,
+        159,
+        69,
+        179
+      ]
+    },
+    {
+      "name": "Tables",
+      "discriminator": [
+        43,
+        205,
+        95,
+        153,
+        36,
+        7,
+        87,
+        53
+      ]
+    },
+    {
+      "name": "VolState",
+      "discriminator": [
+        202,
+        135,
+        243,
+        19,
+        119,
+        91,
+        194,
+        77
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "CheckpointChallenged",
+      "discriminator": [
+        210,
+        42,
+        47,
+        50,
+        37,
+        209,
+        49,
+        154
+      ]
+    },
+    {
+      "name": "CheckpointRecorded",
+      "discriminator": [
+        157,
+        192,
+        91,
+        196,
+        149,
+        33,
+        47,
+        247
+      ]
+    },
+    {
+      "name": "ConfigApplied",
+      "discriminator": [
+        193,
+        101,
+        90,
+        205,
+        113,
+        125,
+        184,
+        13
+      ]
+    },
+    {
+      "name": "ConfigCancelled",
+      "discriminator": [
+        230,
+        230,
+        7,
+        76,
+        157,
+        223,
+        168,
+        244
+      ]
+    },
+    {
+      "name": "ConfigInitialized",
+      "discriminator": [
+        181,
+        49,
+        200,
+        156,
+        19,
+        167,
+        178,
+        91
+      ]
+    },
+    {
+      "name": "ConfigProposed",
+      "discriminator": [
+        148,
+        34,
+        23,
+        129,
+        45,
+        161,
+        66,
+        192
+      ]
+    },
+    {
+      "name": "CreatorFeesForwarded",
+      "discriminator": [
+        172,
+        18,
+        90,
+        155,
+        118,
+        187,
+        103,
+        141
+      ]
+    },
+    {
+      "name": "DependencyChangeFlagged",
+      "discriminator": [
+        7,
+        43,
+        168,
+        46,
+        2,
+        229,
+        127,
+        75
+      ]
+    },
+    {
+      "name": "FixingSettled",
+      "discriminator": [
+        213,
+        245,
+        102,
+        126,
+        45,
+        148,
+        85,
+        132
+      ]
+    },
+    {
+      "name": "PauseSet",
+      "discriminator": [
+        175,
+        57,
+        198,
+        136,
+        192,
+        66,
+        204,
+        73
+      ]
+    },
+    {
+      "name": "RepinApplied",
+      "discriminator": [
+        166,
+        162,
+        204,
+        138,
+        238,
+        246,
+        60,
+        68
+      ]
+    },
+    {
+      "name": "RepinCancelled",
+      "discriminator": [
+        181,
+        73,
+        161,
+        127,
+        104,
+        64,
+        77,
+        181
+      ]
+    },
+    {
+      "name": "RepinProposed",
+      "discriminator": [
+        90,
+        201,
+        58,
+        222,
+        189,
+        248,
+        62,
+        194
+      ]
+    },
+    {
+      "name": "RungCreated",
+      "discriminator": [
+        63,
+        204,
+        36,
+        4,
+        66,
+        144,
+        25,
+        18
+      ]
+    },
+    {
+      "name": "RungSettled",
+      "discriminator": [
+        37,
+        22,
+        14,
+        178,
+        140,
+        23,
+        14,
+        241
+      ]
+    },
+    {
+      "name": "StageWritten",
+      "discriminator": [
+        136,
+        45,
+        255,
+        156,
+        222,
+        20,
+        32,
+        210
+      ]
+    },
+    {
+      "name": "TablesActivated",
+      "discriminator": [
+        169,
+        109,
+        142,
+        226,
+        181,
+        32,
+        11,
+        165
+      ]
+    },
+    {
+      "name": "TablesCancelled",
+      "discriminator": [
+        232,
+        228,
+        91,
+        120,
+        156,
+        225,
+        35,
+        57
+      ]
+    },
+    {
+      "name": "TablesStaged",
+      "discriminator": [
+        7,
+        49,
+        42,
+        65,
+        174,
+        101,
+        138,
+        39
+      ]
+    },
+    {
+      "name": "VolInitialized",
+      "discriminator": [
+        155,
+        15,
+        59,
+        3,
+        12,
+        173,
+        137,
+        109
+      ]
+    },
+    {
+      "name": "VolSampled",
+      "discriminator": [
+        143,
+        38,
+        30,
+        48,
+        12,
+        0,
+        175,
+        213
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "NotRungFactory",
+      "msg": "signer is not the rung factory"
+    },
+    {
+      "code": 6001,
+      "name": "NotGuardian",
+      "msg": "signer is not the guardian or admin"
+    },
+    {
+      "code": 6002,
+      "name": "AssetNotEnabled",
+      "msg": "asset is not configured or disabled"
+    },
+    {
+      "code": 6003,
+      "name": "InvalidDirection",
+      "msg": "direction must be 0 (down) or 1 (up)"
+    },
+    {
+      "code": 6004,
+      "name": "InvalidBarrier",
+      "msg": "barrier must be positive"
+    },
+    {
+      "code": 6005,
+      "name": "InvalidSeedPrice",
+      "msg": "seed price must be 100..=9900 bps"
+    },
+    {
+      "code": 6006,
+      "name": "InvalidDuration",
+      "msg": "rung duration too short"
+    },
+    {
+      "code": 6007,
+      "name": "InvalidName",
+      "msg": "name must be 1..=64 bytes"
+    },
+    {
+      "code": 6008,
+      "name": "MarketAddressMismatch",
+      "msg": "account is not the derived pm-AMM address"
+    },
+    {
+      "code": 6009,
+      "name": "MarketIdInUse",
+      "msg": "market id already in use; retry with a fresh random id"
+    },
+    {
+      "code": 6010,
+      "name": "RungNotLive",
+      "msg": "rung is not live"
+    },
+    {
+      "code": 6011,
+      "name": "FixingMismatch",
+      "msg": "rung does not belong to this fixing"
+    },
+    {
+      "code": 6012,
+      "name": "FixingSettled",
+      "msg": "fixing already settled"
+    },
+    {
+      "code": 6013,
+      "name": "CheckpointSlotInvalid",
+      "msg": "checkpoint slot out of range"
+    },
+    {
+      "code": 6014,
+      "name": "CheckpointAlreadyRecorded",
+      "msg": "checkpoint already recorded; challenge it instead"
+    },
+    {
+      "code": 6015,
+      "name": "CheckpointNotRecorded",
+      "msg": "checkpoint is not recorded"
+    },
+    {
+      "code": 6016,
+      "name": "ChallengeWindowClosed",
+      "msg": "challenge window closed"
+    },
+    {
+      "code": 6017,
+      "name": "OracleOutage",
+      "msg": "oracle dependency changed; proofs paused until re-pinned"
+    },
+    {
+      "code": 6018,
+      "name": "ReceiverNotPinned",
+      "msg": "price account owner is not a pinned receiver"
+    },
+    {
+      "code": 6019,
+      "name": "ExponentChanged",
+      "msg": "print exponent changed"
+    },
+    {
+      "code": 6020,
+      "name": "SampleTooSoon",
+      "msg": "sample too soon after the previous one"
+    },
+    {
+      "code": 6021,
+      "name": "InvalidParams",
+      "msg": "invalid parameters"
+    },
+    {
+      "code": 6022,
+      "name": "TablesNotStaged",
+      "msg": "tables not staged"
+    },
+    {
+      "code": 6023,
+      "name": "NothingQueued",
+      "msg": "no queued change"
+    },
+    {
+      "code": 6024,
+      "name": "VaultFeePoolMismatch",
+      "msg": "destination is not the vault fee pool"
+    },
+    {
+      "code": 6025,
+      "name": "PinIndexInvalid",
+      "msg": "pin index out of range"
+    },
+    {
+      "code": 6026,
+      "name": "DependencyUnchanged",
+      "msg": "dependency ProgramData unchanged"
+    },
+    {
+      "code": 6027,
+      "name": "FeatureDisabled",
+      "msg": "feature not compiled into this build"
+    },
+    {
+      "code": 6028,
+      "name": "RemainingAccountsMalformed",
+      "msg": "remaining accounts must be (rung, market) pairs"
+    },
+    {
+      "code": 6029,
+      "name": "InvalidMarketId",
+      "msg": "market id must be a random nonzero 48-bit number"
+    },
+    {
+      "code": 6030,
+      "name": "PinAccountMismatch",
+      "msg": "ProgramData account is not the one the applied config pins"
+    },
+    {
+      "code": 6031,
+      "name": "RepinInvalid",
+      "msg": "re-pin must move a pinned program to its live, newer deploy slot"
+    },
+    {
+      "code": 6032,
+      "name": "RepinStale",
+      "msg": "queued re-pin is stale: the pin changed since it was proposed"
+    },
+    {
+      "code": 6033,
+      "name": "SampleOutOfOrder",
+      "msg": "volatility samples must take every grid point in order"
+    },
+    {
+      "code": 6034,
+      "name": "StageInvalid",
+      "msg": "stage write out of range, unknown kind, or session incomplete"
+    },
+    {
+      "code": 6035,
+      "name": "StageNotAuthorized",
+      "msg": "signer may not write or consume this stage"
+    },
+    {
+      "code": 6036,
+      "name": "StageHashMismatch",
+      "msg": "staged bytes do not match the expected sha256"
+    },
+    {
+      "code": 6037,
+      "name": "InvalidClass",
+      "msg": "product class must be 0 (cover) or 1 (ladder)"
+    },
+    {
+      "code": 6038,
+      "name": "FixingFeedMismatch",
+      "msg": "the fixing settles on other feeds than the asset's current config; use another end time"
+    }
+  ],
+  "types": [
+    {
+      "name": "AssetConfig",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "enabled",
+            "type": "bool"
+          },
+          {
+            "name": "pyth_feed_id",
+            "docs": [
+              "Pyth feed id (hermes id)."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "chainlink_stream_id",
+            "docs": [
+              "Chainlink Data Streams v3 stream id (rule c, feature `chainlink`)."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "size_threshold",
+            "docs": [
+              "Claims above this cover need rule (b) or (c) (base units; PLAN: $1,000)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "phoenix_asset_id",
+            "docs": [
+              "Phoenix asset id (SOL 0, BTC 1, ETH 2) and tick value in 1e-8 USD (feature `phoenix`)."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "phoenix_tick_e8",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CheckpointChallenged",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "fixing",
+            "type": "pubkey"
+          },
+          {
+            "name": "slot",
+            "type": "u8"
+          },
+          {
+            "name": "outcome",
+            "docs": [
+              "0 = replaced by an earlier print, 1 = voided (equivocation)."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "publish_time",
+            "type": "i64"
+          },
+          {
+            "name": "source",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CheckpointRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "status",
+            "docs": [
+              "`fixing::CheckpointStatus` as u8."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "publish_time",
+            "type": "i64"
+          },
+          {
+            "name": "prev_publish_time",
+            "type": "i64"
+          },
+          {
+            "name": "price",
+            "type": "i64"
+          },
+          {
+            "name": "conf",
+            "type": "u64"
+          },
+          {
+            "name": "exponent",
+            "type": "i32"
+          },
+          {
+            "name": "posted_slot",
+            "type": "u64"
+          },
+          {
+            "name": "value_e18",
+            "docs": [
+              "Price in 1e-18 USD (common unit for Pyth and Chainlink)."
+            ],
+            "type": "i128"
+          },
+          {
+            "name": "source",
+            "docs": [
+              "The price account (or Chainlink config account) the value came from."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "recorded_at",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CheckpointRecorded",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "fixing",
+            "type": "pubkey"
+          },
+          {
+            "name": "slot",
+            "type": "u8"
+          },
+          {
+            "name": "publish_time",
+            "type": "i64"
+          },
+          {
+            "name": "price",
+            "type": "i64"
+          },
+          {
+            "name": "exponent",
+            "type": "i32"
+          },
+          {
+            "name": "value_e18",
+            "type": "i128"
+          },
+          {
+            "name": "source",
+            "type": "pubkey"
+          },
+          {
+            "name": "chainlink",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Config",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "docs": [
+              "Squads v4 vault; every admin instruction also rejects durable nonces.",
+              "Always equal to `params.admin` (set on init and on every `apply_config`)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "usdc_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "params",
+            "type": {
+              "defined": {
+                "name": "ConfigParams"
+              }
+            }
+          },
+          {
+            "name": "active_tables_version",
+            "type": "u16"
+          },
+          {
+            "name": "sales_paused",
+            "docs": [
+              "Guardian pauses: new sales and re-anchoring only, never payouts,",
+              "expiries, settlement or reserves."
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "reanchor_paused",
+            "type": "bool"
+          },
+          {
+            "name": "oracle_outage_since",
+            "docs": [
+              "Set when a pinned oracle dependency was redeployed; proofs stop and the",
+              "proof window extends until the multisig re-pins it (PLAN.md \"Safety\")."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "proof_extension_s",
+            "docs": [
+              "Accumulated outage time added to every proof deadline."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "last_outage_end",
+            "docs": [
+              "When the last oracle outage ended (0 = never). Checkpoint challenge",
+              "windows cannot run during an outage (challenges are refused then), so a",
+              "record made before this time gets a full window from it (review M2)."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "rungs_created",
+            "type": "u64"
+          },
+          {
+            "name": "authority_bump",
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ConfigApplied",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "proof_extension_s",
+            "type": "i64"
+          },
+          {
+            "name": "outage_cleared",
+            "type": "bool"
+          },
+          {
+            "name": "admin",
+            "docs": [
+              "The admin after the change (O5: rotation goes through the timelock)."
+            ],
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ConfigCancelled",
+      "type": {
+        "kind": "struct",
+        "fields": []
+      }
+    },
+    {
+      "name": "ConfigInitialized",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "usdc_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "market_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "params_hash",
+            "docs": [
+              "sha256 of the staged `ConfigParams` (review P1-H1)."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "ConfigParams",
+      "docs": [
+        "The timelocked part of the config."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "docs": [
+              "The admin (Squads v4 vault). Part of the timelocked params so it can be",
+              "rotated, e.g. on a Squads migration, without a program upgrade; the",
+              "rotation is public for the whole timelock (review O5)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "guardian",
+            "type": "pubkey"
+          },
+          {
+            "name": "rung_factory",
+            "type": "pubkey"
+          },
+          {
+            "name": "timelock_s",
+            "docs": [
+              "Delay of the general config queue (and tables); at least",
+              "[`MIN_TIMELOCK_S`] (72 h) on mainnet builds."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "repin_delay_s",
+            "docs": [
+              "Delay of the pin-only re-allowlist queue (`propose_repin` /",
+              "`apply_repin`): at least [`MIN_REPIN_DELAY_S`] (24 h) on mainnet builds",
+              "and at most `timelock_s`. It can only move an existing pin to a newer",
+              "deploy slot of the same program (review O2)."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "pm_amm_slot",
+            "docs": [
+              "pm-AMM ProgramData deploy slot (457,158,853): every CPI is refused otherwise."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "receivers",
+            "docs": [
+              "Pyth receivers whose `PriceUpdateV2` accounts are accepted."
+            ],
+            "type": {
+              "array": [
+                "pubkey",
+                2
+              ]
+            }
+          },
+          {
+            "name": "pins",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "PinParams"
+                  }
+                },
+                6
+              ]
+            }
+          },
+          {
+            "name": "assets",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "AssetConfig"
+                  }
+                },
+                4
+              ]
+            }
+          },
+          {
+            "name": "policy",
+            "type": {
+              "defined": {
+                "name": "PolicyParams"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "ConfigProposed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "eta",
+            "type": "i64"
+          },
+          {
+            "name": "params_hash",
+            "docs": [
+              "sha256 of the staged `ConfigParams`; the decoded params are readable in",
+              "`PendingConfig` for the whole timelock."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "CreateRungArgs",
+      "docs": [
+        "Arguments of `create_rung`. The market id is chosen at random off-chain",
+        "(48 bits; ids are a global namespace and can be squatted, INTERFACE.md §13.2.5)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "asset",
+            "type": "u8"
+          },
+          {
+            "name": "direction",
+            "type": "u8"
+          },
+          {
+            "name": "barrier_e8",
+            "type": "i64"
+          },
+          {
+            "name": "end_ts",
+            "type": "i64"
+          },
+          {
+            "name": "market_id",
+            "type": "u64"
+          },
+          {
+            "name": "seed_price_bps",
+            "type": "u16"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "class",
+            "docs": [
+              "Product class: 0 cover, 1 ladder (the vault's per-class reserve share)."
+            ],
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CreatorFeesForwarded",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "destination",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DependencyChangeFlagged",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pin_index",
+            "type": "u8"
+          },
+          {
+            "name": "program",
+            "type": "pubkey"
+          },
+          {
+            "name": "found_slot",
+            "type": "u64"
+          },
+          {
+            "name": "pinned_slot",
+            "type": "u64"
+          },
+          {
+            "name": "outage_since",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "EventWindow",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ts",
+            "docs": [
+              "Scheduled print time (0 = unused slot)."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "asset_mask",
+            "docs": [
+              "Bit i set = applies to asset i."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "addon_bps",
+            "docs": [
+              "Event add-on e for claims whose window contains the event, bps of cover."
+            ],
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Fixing",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "asset",
+            "type": "u8"
+          },
+          {
+            "name": "end_ts",
+            "type": "i64"
+          },
+          {
+            "name": "checkpoints",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "CheckpointRecord"
+                  }
+                },
+                6
+              ]
+            }
+          },
+          {
+            "name": "settled",
+            "type": "bool"
+          },
+          {
+            "name": "settle_mode",
+            "type": "u8"
+          },
+          {
+            "name": "settle_value_e18",
+            "type": "i128"
+          },
+          {
+            "name": "settled_at",
+            "type": "i64"
+          },
+          {
+            "name": "rungs_resolved",
+            "type": "u32"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "pyth_feed_id",
+            "docs": [
+              "The feeds this fixing settles on, frozen when its first rung is created",
+              "(review P1-L1: a later config cannot move existing rungs to another feed)."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "chainlink_stream_id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "FixingSettled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "fixing",
+            "type": "pubkey"
+          },
+          {
+            "name": "mode",
+            "type": "u8"
+          },
+          {
+            "name": "value_e18",
+            "type": "i128"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PauseSet",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "by",
+            "type": "pubkey"
+          },
+          {
+            "name": "sales_paused",
+            "type": "bool"
+          },
+          {
+            "name": "reanchor_paused",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PendingConfig",
+      "docs": [
+        "The queued config (`[\"pending_config\"]`). Kept out of `Config` so the",
+        "account every instruction deserializes stays ~1.2 KB on the SBF stack."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "params",
+            "type": {
+              "defined": {
+                "name": "ConfigParams"
+              }
+            }
+          },
+          {
+            "name": "eta",
+            "docs": [
+              "ETA (0 = nothing queued)."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PendingRepin",
+      "docs": [
+        "The queued re-allowlisting of redeployed dependencies (`[\"pending_repin\"]`,",
+        "review O2). Separate from the 72 h config queue: it waits only",
+        "`repin_delay_s` (24 h) and can do only one thing, move pin `i` to a NEWER",
+        "deploy slot of the same program and ProgramData. Any other pin change (a new",
+        "program, a new ProgramData address) still needs the 72 h config path."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mask",
+            "docs": [
+              "Bit `i` set: `pins[i].slot` becomes `slots[i]` on apply."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "slots",
+            "type": {
+              "array": [
+                "u64",
+                6
+              ]
+            }
+          },
+          {
+            "name": "program_data",
+            "docs": [
+              "The ProgramData each re-pin was proposed for (checked again on apply,",
+              "so a config applied in between cannot make a stale re-pin land)."
+            ],
+            "type": {
+              "array": [
+                "pubkey",
+                6
+              ]
+            }
+          },
+          {
+            "name": "eta",
+            "docs": [
+              "ETA (0 = nothing queued)."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PinParams",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "program",
+            "type": "pubkey"
+          },
+          {
+            "name": "program_data",
+            "type": "pubkey"
+          },
+          {
+            "name": "slot",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PolicyParams",
+      "docs": [
+        "Every time and threshold the programs enforce, timelocked with the config."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "arm_delay_s",
+            "type": "i64"
+          },
+          {
+            "name": "proof_grace_s",
+            "type": "i64"
+          },
+          {
+            "name": "max_conf_bps_single",
+            "type": "u64"
+          },
+          {
+            "name": "max_conf_bps_pair",
+            "type": "u64"
+          },
+          {
+            "name": "pair_min_sep_s",
+            "type": "i64"
+          },
+          {
+            "name": "pair_max_sep_s",
+            "type": "i64"
+          },
+          {
+            "name": "max_future_skew_s",
+            "type": "i64"
+          },
+          {
+            "name": "conf_k_num",
+            "type": "i64"
+          },
+          {
+            "name": "conf_k_den",
+            "type": "i64"
+          },
+          {
+            "name": "checkpoint_offsets_s",
+            "type": {
+              "array": [
+                "i64",
+                5
+              ]
+            }
+          },
+          {
+            "name": "checkpoint_max_lag_s",
+            "type": "i64"
+          },
+          {
+            "name": "checkpoint_max_conf_bps",
+            "type": "u64"
+          },
+          {
+            "name": "challenge_window_s",
+            "type": "i64"
+          },
+          {
+            "name": "fallback_after_s",
+            "type": "i64"
+          },
+          {
+            "name": "min_fallback_checkpoints",
+            "type": "u8"
+          },
+          {
+            "name": "buy_max_staleness_s",
+            "type": "i64"
+          },
+          {
+            "name": "buy_max_conf_bps",
+            "type": "u64"
+          },
+          {
+            "name": "min_dstar_bps",
+            "type": "u64"
+          },
+          {
+            "name": "max_dstar_bps",
+            "type": "u64"
+          },
+          {
+            "name": "min_time_to_expiry_s",
+            "type": "i64"
+          },
+          {
+            "name": "final_lock_s",
+            "type": "i64"
+          },
+          {
+            "name": "event_lock_s",
+            "type": "i64"
+          },
+          {
+            "name": "min_rung_duration_s",
+            "type": "i64"
+          },
+          {
+            "name": "vol_min_interval_s",
+            "type": "i64"
+          },
+          {
+            "name": "vol_max_age_s",
+            "type": "i64"
+          },
+          {
+            "name": "vol_max_staleness_s",
+            "docs": [
+              "Sales and re-anchoring refuse an EWMA last sampled longer ago than this",
+              "(review finding M6: a stalled sampler must not price sales on an old σ̂)."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "sigma_breaker_e2",
+            "type": "u64"
+          },
+          {
+            "name": "breaker_window_min_s",
+            "type": "i64"
+          },
+          {
+            "name": "breaker_window_max_s",
+            "type": "i64"
+          },
+          {
+            "name": "conf_breaker_bps",
+            "type": "u64"
+          },
+          {
+            "name": "conf_breaker_span_s",
+            "type": "i64"
+          },
+          {
+            "name": "breaker_cooldown_s",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RepinApplied",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mask",
+            "type": "u8"
+          },
+          {
+            "name": "slots",
+            "type": {
+              "array": [
+                "u64",
+                6
+              ]
+            }
+          },
+          {
+            "name": "proof_extension_s",
+            "type": "i64"
+          },
+          {
+            "name": "outage_cleared",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RepinCancelled",
+      "type": {
+        "kind": "struct",
+        "fields": []
+      }
+    },
+    {
+      "name": "RepinProposed",
+      "docs": [
+        "A pin-only re-allowlisting was queued (review O2)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mask",
+            "type": "u8"
+          },
+          {
+            "name": "slots",
+            "type": {
+              "array": [
+                "u64",
+                6
+              ]
+            }
+          },
+          {
+            "name": "eta",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Rung",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "asset",
+            "type": "u8"
+          },
+          {
+            "name": "direction",
+            "docs": [
+              "0 Down (\"S_T <= B\"), 1 Up (\"S_T >= H\")."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "barrier_e8",
+            "type": "i64"
+          },
+          {
+            "name": "end_ts",
+            "type": "i64"
+          },
+          {
+            "name": "market",
+            "docs": [
+              "The pm-AMM market (stored by address: ids can be squatted, INTERFACE.md §13.2.5)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "market_id",
+            "type": "u64"
+          },
+          {
+            "name": "yes_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "no_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "pm_vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "fixing",
+            "type": "pubkey"
+          },
+          {
+            "name": "seed_price_bps",
+            "type": "u16"
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "status",
+            "type": "u8"
+          },
+          {
+            "name": "outcome",
+            "type": "u8"
+          },
+          {
+            "name": "settled_at",
+            "type": "i64"
+          },
+          {
+            "name": "settle_value_e18",
+            "type": "i128"
+          },
+          {
+            "name": "settle_mode",
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "extension_at_create",
+            "docs": [
+              "`Config.proof_extension_s` when the rung was created: the rung's proof",
+              "deadline extends only by outage time accrued after that (review O4)."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "class",
+            "docs": [
+              "Product class: 0 cover (Phoenix / weekend windows), 1 ladder (Hit",
+              "Board). The vault caps each class at its share of the reserve."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "terms",
+            "docs": [
+              "Claim terms frozen at creation (review P1-L1)."
+            ],
+            "type": {
+              "defined": {
+                "name": "RungTerms"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "RungCreated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "rung",
+            "type": "pubkey"
+          },
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "market_id",
+            "type": "u64"
+          },
+          {
+            "name": "fixing",
+            "type": "pubkey"
+          },
+          {
+            "name": "asset",
+            "type": "u8"
+          },
+          {
+            "name": "direction",
+            "type": "u8"
+          },
+          {
+            "name": "barrier_e8",
+            "type": "i64"
+          },
+          {
+            "name": "end_ts",
+            "type": "i64"
+          },
+          {
+            "name": "seed_price_bps",
+            "type": "u16"
+          },
+          {
+            "name": "class",
+            "docs": [
+              "Product class (0 cover, 1 ladder)."
+            ],
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RungSettled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "rung",
+            "type": "pubkey"
+          },
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "yes_won",
+            "type": "bool"
+          },
+          {
+            "name": "value_e18",
+            "type": "i128"
+          },
+          {
+            "name": "barrier_e8",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RungTerms",
+      "docs": [
+        "The claim terms of a rung, frozen when the rung is created (review P1-L1).",
+        "",
+        "Proofs and expiries of the rung's claims read these, never the live config,",
+        "so a timelocked config change applies to NEW rungs only: it cannot make an",
+        "open claim unpayable (a longer arm delay, a shorter grace, a tighter conf",
+        "cap, a lower rule-(a) budget or another feed). A buyer sees, at buy time,",
+        "the terms that will pay the claim."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "arm_delay_s",
+            "type": "i64"
+          },
+          {
+            "name": "proof_grace_s",
+            "type": "i64"
+          },
+          {
+            "name": "max_conf_bps_single",
+            "type": "u64"
+          },
+          {
+            "name": "max_conf_bps_pair",
+            "type": "u64"
+          },
+          {
+            "name": "pair_min_sep_s",
+            "type": "i64"
+          },
+          {
+            "name": "pair_max_sep_s",
+            "type": "i64"
+          },
+          {
+            "name": "max_future_skew_s",
+            "type": "i64"
+          },
+          {
+            "name": "conf_k_num",
+            "type": "i64"
+          },
+          {
+            "name": "conf_k_den",
+            "type": "i64"
+          },
+          {
+            "name": "size_threshold",
+            "docs": [
+              "Rule-(a) payout budget of the rung (the asset's size threshold)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "pyth_feed_id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "chainlink_stream_id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Stage",
+      "docs": [
+        "A staged config or tables write (`[\"stage\", kind]`, review P1-H1).",
+        "",
+        "`ConfigParams` is 1,237 B of Borsh, more than a whole 1,232 B packet, so it",
+        "can never be an instruction argument. It is written here in chunks",
+        "(`stage_write`), then consumed whole by `initialize_config`,",
+        "`propose_config` or `update_tables`, each of which names the sha256 of the",
+        "bytes it expects. The writer is fixed per session: the program's upgrade",
+        "authority for the config before `initialize_config`, the admin afterwards.",
+        "A write at offset 0 starts a new session (zero-filled)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "u8"
+          },
+          {
+            "name": "writer",
+            "docs": [
+              "Who opened the current session (default = no session)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "bytes",
+            "docs": [
+              "Exactly `stage_len(kind)` bytes during a session, empty otherwise."
+            ],
+            "type": "bytes"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "StageWritten",
+      "docs": [
+        "A chunk of a config or tables write was staged (review P1-H1)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "u8"
+          },
+          {
+            "name": "writer",
+            "type": "pubkey"
+          },
+          {
+            "name": "offset",
+            "type": "u16"
+          },
+          {
+            "name": "len",
+            "type": "u16"
+          },
+          {
+            "name": "stage_hash",
+            "docs": [
+              "sha256 of the whole stage after this chunk: equal to the expected hash",
+              "once the last chunk is in."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Tables",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u16"
+          },
+          {
+            "name": "status",
+            "type": "u8"
+          },
+          {
+            "name": "staged_at",
+            "type": "i64"
+          },
+          {
+            "name": "activates_at",
+            "type": "i64"
+          },
+          {
+            "name": "params",
+            "type": {
+              "defined": {
+                "name": "TablesParams"
+              }
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TablesActivated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TablesCancelled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TablesParams",
+      "docs": [
+        "Format v2 (docs/TABLES.md \"Format v2\", V2.1, V2.12): 3,264 B of Borsh.",
+        "",
+        "The three 1,024-byte grids are boxed (heap), so deserialising `Tables` never",
+        "holds two copies of them in one 4 KB SBF stack frame (the unboxed layout",
+        "overflowed `Tables::try_deserialize_unchecked` by 448 B and `update_tables`",
+        "by 2.8 KB). Borsh and the IDL treat `Box<T>` as `T`: the bytes, the account",
+        "layout and the generated clients are those of the plain arrays."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ewma_half_life_s",
+            "type": "i64"
+          },
+          {
+            "name": "horizon_bounds_s",
+            "docs": [
+              "Upper bounds of the horizon buckets (seconds to expiry)."
+            ],
+            "type": {
+              "array": [
+                "u64",
+                4
+              ]
+            }
+          },
+          {
+            "name": "k_bounds_e4",
+            "docs": [
+              "Upper bounds of the k buckets (k × 1e4; the last, 65,535, is a sentinel:",
+              "keys above the last bound fall in the last bucket anyway)."
+            ],
+            "type": {
+              "array": [
+                "u16",
+                8
+              ]
+            }
+          },
+          {
+            "name": "path_mult_e4",
+            "docs": [
+              "Empirical path multiplier m >= 1, × 1e4, by [asset][class][direction][horizon][k]."
+            ],
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    {
+                      "array": [
+                        {
+                          "array": [
+                            {
+                              "array": [
+                                "u16",
+                                8
+                              ]
+                            },
+                            4
+                          ]
+                        },
+                        2
+                      ]
+                    },
+                    2
+                  ]
+                },
+                4
+              ]
+            }
+          },
+          {
+            "name": "smile_e4",
+            "docs": [
+              "Tail smile s > 0 for σ_eff = σ̂·s, × 1e4, by [asset][class][direction][horizon][k]."
+            ],
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    {
+                      "array": [
+                        {
+                          "array": [
+                            {
+                              "array": [
+                                "u16",
+                                8
+                              ]
+                            },
+                            4
+                          ]
+                        },
+                        2
+                      ]
+                    },
+                    2
+                  ]
+                },
+                4
+              ]
+            }
+          },
+          {
+            "name": "margin_bps",
+            "docs": [
+              "Underwriting margin λ, bps."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "gas_usdc",
+            "docs": [
+              "Prover gas g, USDC base units."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "max_dz_e4",
+            "docs": [
+              "Stale-pool band in z units × 1e4 (|z_pool − z_anchor| <= max_dz)."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "events",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "EventWindow"
+                  }
+                },
+                8
+              ]
+            }
+          },
+          {
+            "name": "bucket_margin_bps",
+            "docs": [
+              "Horizon-boundary margin, bps of the boundary value: within it of a horizon",
+              "boundary, the larger entry of the two neighbouring buckets applies, so a",
+              "buyer cannot pick the second that lands in the cheaper bucket (review",
+              "P1-L4; `logic::table_entry`)."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "k_margin_lp_bps",
+            "docs": [
+              "k-axis margin, bps of log-price: the k keys are taken with the print moved",
+              "this far toward and away from the barrier, and every k bucket in between",
+              "applies (the larger entry), so a buyer cannot pick the print that lands in",
+              "the cheaper bucket (V2.5, V2.13)."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "k_nodes_e4",
+            "docs": [
+              "The anchor grid's node points on the k axis (k × 1e4), one inside each k bucket (V2.12)."
+            ],
+            "type": {
+              "array": [
+                "u16",
+                8
+              ]
+            }
+          },
+          {
+            "name": "h_nodes_s",
+            "docs": [
+              "The anchor grid's node points on the horizon axis (seconds), one inside each horizon bucket."
+            ],
+            "type": {
+              "array": [
+                "u32",
+                4
+              ]
+            }
+          },
+          {
+            "name": "anchor_smile_e4",
+            "docs": [
+              "The pool anchor's smile at the node points, by [asset][class][direction][horizon][k]:",
+              "interpolated bilinearly in (τ, k) at the print's own key (`logic::anchor_smile`, V2.12)."
+            ],
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    {
+                      "array": [
+                        {
+                          "array": [
+                            {
+                              "array": [
+                                "u16",
+                                8
+                              ]
+                            },
+                            4
+                          ]
+                        },
+                        2
+                      ]
+                    },
+                    2
+                  ]
+                },
+                4
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "TablesStaged",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u16"
+          },
+          {
+            "name": "activates_at",
+            "type": "i64"
+          },
+          {
+            "name": "params_hash",
+            "docs": [
+              "sha256 of the staged `TablesParams` (review P1-H1)."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "VolInitialized",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "asset",
+            "type": "u8"
+          },
+          {
+            "name": "var_bits",
+            "type": "u128"
+          }
+        ]
+      }
+    },
+    {
+      "name": "VolSampled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "asset",
+            "type": "u8"
+          },
+          {
+            "name": "grid_ts",
+            "docs": [
+              "The grid point this sample fixes (P6/O1)."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "publish_time",
+            "type": "i64"
+          },
+          {
+            "name": "price",
+            "type": "i64"
+          },
+          {
+            "name": "var_bits",
+            "type": "u128"
+          },
+          {
+            "name": "return_sigmas_e4",
+            "type": "u64"
+          },
+          {
+            "name": "rebased",
+            "docs": [
+              "True for the first sample and for a re-base after a stall (no variance update)."
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "step",
+            "docs": [
+              "`logic::VolStep` as u8: 0 start, 1 sample, 2 re-base, 3 skip (the grid",
+              "point's crossing print was unusable, P1-M1), 4 catch-up (raise-only)."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "span_s",
+            "docs": [
+              "Seconds the closed return spans (0 for start, re-base and skip)."
+            ],
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "VolState",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "asset",
+            "type": "u8"
+          },
+          {
+            "name": "var_bits",
+            "docs": [
+              "Annualised EWMA variance, I80F48 bits."
+            ],
+            "type": "u128"
+          },
+          {
+            "name": "last_price",
+            "type": "i64"
+          },
+          {
+            "name": "last_exponent",
+            "type": "i32"
+          },
+          {
+            "name": "last_publish_time",
+            "type": "i64"
+          },
+          {
+            "name": "samples",
+            "type": "u64"
+          },
+          {
+            "name": "last_return_sigmas_e4",
+            "docs": [
+              "Last |return| in sigmas × 1e4 (breaker telemetry)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "last_grid_ts",
+            "docs": [
+              "The grid point of the last sample (P6/O1): the next sample must be the",
+              "crossing print of the next grid point, in order."
+            ],
+            "type": "i64"
+          }
+        ]
+      }
+    }
+  ]
+}

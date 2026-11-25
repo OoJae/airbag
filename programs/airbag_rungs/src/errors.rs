@@ -72,4 +72,16 @@ pub enum RungsError {
     RepinStale,
     #[msg("volatility samples must take every grid point in order")]
     SampleOutOfOrder,
+    // Appended by the deployment-hardening pass (review P1-H1, P1-L1).
+    #[msg("stage write out of range, unknown kind, or session incomplete")]
+    StageInvalid,
+    #[msg("signer may not write or consume this stage")]
+    StageNotAuthorized,
+    #[msg("staged bytes do not match the expected sha256")]
+    StageHashMismatch,
+    #[msg("product class must be 0 (cover) or 1 (ladder)")]
+    InvalidClass,
+    // Appended by the hardening verification pass (P1-L7, a P1-L1 follow-up).
+    #[msg("the fixing settles on other feeds than the asset's current config; use another end time")]
+    FixingFeedMismatch,
 }

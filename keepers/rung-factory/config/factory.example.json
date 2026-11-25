@@ -1,0 +1,36 @@
+{
+  "$comment": "rung-factory keeper config: the kit settings plus the schedule (or pass --schedule config/recoverable-first.json).",
+  "cluster": "localnet",
+  "rpcUrl": "http://127.0.0.1:8899",
+  "programIds": "../../scripts/localnet/.state/program-ids.json",
+  "assets": [
+    "BTC",
+    "SOL"
+  ],
+  "stateDir": ".state",
+  "metricsPort": 9465,
+  "keys": {
+    "factory": ".state/keys/factory.json",
+    "keeper": ".state/keys/keeper.json"
+  },
+  "prices": {
+    "printRpcUrl": "https://api.mainnet-beta.solana.com",
+    "scrape": {
+      "enabled": true,
+      "everyS": 20
+    },
+    "push": {
+      "enabled": true,
+      "everyS": 3
+    }
+  },
+  "closeout": {
+    "enabled": true,
+    "idleS": 600,
+    "everyS": 60,
+    "maxPerPass": 4
+  },
+  "factory": {
+    "preset": "recoverable-first"
+  }
+}

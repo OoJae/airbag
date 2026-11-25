@@ -1,0 +1,47 @@
+{
+  "name": "@airbag/sdk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Airbag TypeScript SDK: Codama/Kit clients for airbag_{rungs,vault,claims} and the PREDICT pm-AMM, the bit-exact WASM quote engine, transaction builders, account/event decoders, and Pyth/Phoenix data clients.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.6"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./wasm/airbag_wasm.wasm": "./wasm/airbag_wasm.wasm"
+  },
+  "files": [
+    "dist",
+    "wasm",
+    "README.md"
+  ],
+  "scripts": {
+    "generate": "node scripts/generate-clients.mjs",
+    "build:wasm": "node scripts/build-wasm.mjs",
+    "build": "node scripts/build-wasm.mjs --if-missing && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:vm": "node scripts/build-vm-bridge.mjs && vitest run test/vm"
+  },
+  "dependencies": {
+    "@solana-program/address-lookup-table": "0.16.0",
+    "@solana-program/compute-budget": "0.20.0",
+    "@solana-program/token": "0.18.0",
+    "@solana/kit": "8.6.0"
+  },
+  "devDependencies": {
+    "@codama/nodes-from-anchor": "1.5.6",
+    "@codama/renderers-js": "2.9.0",
+    "@types/node": "24.19.2",
+    "codama": "1.11.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.0"
+  }
+}

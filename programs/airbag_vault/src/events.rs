@@ -17,6 +17,13 @@ pub struct ReserveLocked {
     pub locked_total: u64,
     pub locked_rung: u64,
     pub reserve_balance: u64,
+    /// The rung's product class and the cover now locked in that class.
+    pub class: u8,
+    pub locked_class: u64,
+    /// The vault's own share of the pool value (P1-L3; 0 when the pool-value
+    /// cap is off) and the per-rung cap it produced.
+    pub own_pool_value: u64,
+    pub rung_cap: u64,
 }
 
 #[event]
@@ -47,6 +54,10 @@ pub struct RungSeeded {
     pub market: Pubkey,
     pub amount: u64,
     pub lp_shares_bits: u128,
+    /// Pool score after the seed and the oracle anchor's score it was checked
+    /// against (P1-M2), I80F48 bits.
+    pub z_pool_bits: i128,
+    pub z_anchor_bits: i128,
 }
 
 #[event]
@@ -128,3 +139,10 @@ pub struct VaultParamsApplied {
 
 #[event]
 pub struct VaultParamsCancelled {}
+
+/// The pm-AMM halt was cleared because the live build matches the pin again
+/// (permissionless `clear_pm_amm_halt`, review P1-L2).
+#[event]
+pub struct PmAmmHaltCleared {
+    pub slot: u64,
+}

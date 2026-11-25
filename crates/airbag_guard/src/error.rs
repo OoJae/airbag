@@ -138,6 +138,9 @@ pub enum GuardError {
     /// grid point (`prev_publish_time < g <= publish_time`, `g` on the grid),
     /// or its grid point is not the one the rule requires (P6/O1, O10).
     NotGridCrossing { prev_publish_time: i64, grid_ts: i64, publish_time: i64 },
+
+    // ----- appended by the deployment-hardening pass (codes keep their numbers) -----
+    ClassCapExceeded { would_be: u64, cap: u64 },
 }
 
 impl From<airbag_math::MathError> for GuardError {
