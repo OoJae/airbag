@@ -1,0 +1,108 @@
+{
+  "about": "Phoenix localnet fixture on the dumped mainnet Phoenix ELF (slot 471,017,960). taker0 owns a 0.01 BTC long on its cross account and grants a fresh delegate a permission; the delegate then sends place_market_order_delegated / withdraw_funds. Evidence for docs/PHOENIX_P4.md.",
+  "bit12_deposit_only": {
+    "allowed_signer_actions": null,
+    "owner_collateral_delta_after_withdraw_try": 0,
+    "permission_bits": 4096,
+    "steps": [
+      {
+        "base_lots_after": 100,
+        "base_lots_before": 100,
+        "cu_or_error": "InstructionError(0, IncorrectAuthority) | Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: Incorrect authority provided",
+        "ok": false,
+        "step": "reduce_only_sell_50_of_100"
+      },
+      {
+        "base_lots_after": 100,
+        "base_lots_before": 100,
+        "cu_or_error": "InstructionError(0, IncorrectAuthority) | Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: Incorrect authority provided",
+        "ok": false,
+        "step": "risk_increasing_buy_50"
+      },
+      {
+        "base_lots_after": 100,
+        "base_lots_before": 100,
+        "cu_or_error": "InstructionError(0, IncorrectAuthority) | Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: Incorrect authority provided",
+        "ok": false,
+        "step": "flip_to_short_sell_300"
+      },
+      {
+        "base_lots_after": 100,
+        "base_lots_before": 100,
+        "cu_or_error": "InstructionError(0, IncorrectAuthority) | Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: Incorrect authority provided",
+        "ok": false,
+        "step": "withdraw_1_usdc_of_owner_collateral"
+      }
+    ]
+  },
+  "bit13_one_action": {
+    "allowed_signer_actions": 1,
+    "owner_collateral_delta_after_withdraw_try": 0,
+    "permission_bits": 8192,
+    "steps": [
+      {
+        "base_lots_after": 50,
+        "base_lots_before": 100,
+        "cu_or_error": 46040,
+        "ok": true,
+        "step": "reduce_only_sell_50_of_100"
+      },
+      {
+        "base_lots_after": 50,
+        "base_lots_before": 50,
+        "cu_or_error": "InstructionError(0, IncorrectAuthority) | Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: Incorrect authority provided",
+        "ok": false,
+        "step": "risk_increasing_buy_50"
+      },
+      {
+        "base_lots_after": 50,
+        "base_lots_before": 50,
+        "cu_or_error": "InstructionError(0, IncorrectAuthority) | Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: Incorrect authority provided",
+        "ok": false,
+        "step": "flip_to_short_sell_300"
+      },
+      {
+        "base_lots_after": 50,
+        "base_lots_before": 50,
+        "cu_or_error": "InstructionError(0, IncorrectAuthority) | Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: Incorrect authority provided",
+        "ok": false,
+        "step": "withdraw_1_usdc_of_owner_collateral"
+      }
+    ]
+  },
+  "bit13_position_authority": {
+    "allowed_signer_actions": null,
+    "owner_collateral_delta_after_withdraw_try": 0,
+    "permission_bits": 8192,
+    "steps": [
+      {
+        "base_lots_after": 50,
+        "base_lots_before": 100,
+        "cu_or_error": 46035,
+        "ok": true,
+        "step": "reduce_only_sell_50_of_100"
+      },
+      {
+        "base_lots_after": 100,
+        "base_lots_before": 50,
+        "cu_or_error": 42884,
+        "ok": true,
+        "step": "risk_increasing_buy_50"
+      },
+      {
+        "base_lots_after": -200,
+        "base_lots_before": 100,
+        "cu_or_error": 46394,
+        "ok": true,
+        "step": "flip_to_short_sell_300"
+      },
+      {
+        "base_lots_after": -200,
+        "base_lots_before": -200,
+        "cu_or_error": "InstructionError(0, IncorrectAuthority) | Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: Incorrect authority provided",
+        "ok": false,
+        "step": "withdraw_1_usdc_of_owner_collateral"
+      }
+    ]
+  }
+}

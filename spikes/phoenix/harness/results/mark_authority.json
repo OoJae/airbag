@@ -1,0 +1,21 @@
+{
+  "about": "Phoenix localnet fixture on the dumped mainnet Phoenix and Hawkeye ELFs. Who moves the mark a Phoenix-mark trigger would read. Evidence for docs/PHOENIX_P4.md.",
+  "steps": [
+    {
+      "mark_ticks": 100000,
+      "position_value_quote_lots": 1000000000,
+      "step": "after setup (oracle 100,000; book 99,500 / 100,500)"
+    },
+    {
+      "mark_ticks": 50000,
+      "position_value_quote_lots": 500000000,
+      "step": "one oracle update to 50,000 by the price-oracle key, book unchanged"
+    },
+    {
+      "result": {
+        "mark_ticks": 50000
+      },
+      "step": "100,000 slots later, no oracle update"
+    }
+  ]
+}
