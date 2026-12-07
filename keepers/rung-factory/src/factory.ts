@@ -152,7 +152,12 @@ export interface FactoryOptions {
   reanchor: ReanchorPolicy;
   /** Per-rung caps on re-anchoring transactions, CU and fees per window (budget.ts). */
   reanchorBudget: ReanchorBudgetPolicy;
-  dryPowder: { enabled: boolean; usd: number; perRungUsd: number };
+  /**
+   * Keeper USDC that re-prices a rung the vault inventory cannot (FINDINGS_v2 §1.4). `minUrgency`
+   * (default 3: crashed rungs only) at 2 also re-prices an out-of-band rung whose sales are blocked,
+   * when no inventory step was possible (devnet, where the USDC is a test token).
+   */
+  dryPowder: { enabled: boolean; usd: number; perRungUsd: number; minUrgency?: 2 | 3 };
   accrue: { enabled: boolean; everyS: number; activeWithinS: number };
   /** Scheduled events not (yet) in the on-chain tables (FOMC/CPI): no creation or re-anchoring within ±event_lock_s. */
   events: { ts: bigint; assets: AssetSymbol[]; label: string }[];
@@ -586,6 +591,7 @@ export class RungFactory {
     for (const { r, plan: planned, print, anchorZ } of plans) {
       const asset = ASSET_SYMBOL[r.rung.asset];
       let plan = planned;
+      let market = r.marketData!;
       try {
         // residuals accrue with the pool's liquidity decay: pull them for a short rung at most every `residualsEveryS`
         const claimDue = plan.shortfall && nowS - (this.residualsAt.get(r.address) ?? -Infinity) >= residualsEveryS;
@@ -610,7 +616,10 @@ export class RungFactory {
           // the tokens just pulled may fund the step: plan again on the new balances and the market as it is now
           if (claimed?.status === 'confirmed') {
             const [[yes, no], [m]] = await Promise.all([this.balances([r.rk.vaultYes, r.rk.vaultNo]), this.rt.chain.getAccounts([r.rk.market])]);
-            if (m.exists) plan = planReanchor({ engine: this.engine, market: m.data, guards: r.guards, now: s.now, anchorZ, maxDzE4: s.tables.params.maxDzE4, inventory: { yes, no }, policy: this.o.reanchor });
+            if (m.exists) {
+              market = m.data;
+              plan = planReanchor({ engine: this.engine, market, guards: r.guards, now: s.now, anchorZ, maxDzE4: s.tables.params.maxDzE4, inventory: { yes, no }, policy: this.o.reanchor });
+            }
           }
         }
         if (plan.amountIn > 0n && plan.direction !== undefined) {
@@ -619,7 +628,9 @@ export class RungFactory {
           this.m.reanchors.inc({ urgency: String(plan.urgency), result: res.ok ? 'ok' : 'error' });
           out.push({ rung: r.address, urgency: plan.urgency, dz: plan.dz, amountIn: plan.amountIn, status: res.outcomes.at(-1)?.status ?? 'none' });
         } else out.push({ rung: r.address, urgency: plan.urgency, dz: plan.dz, amountIn: 0n, status: plan.reason ?? 'no step' });
-        if (plan.urgency === 3 && plan.shortfall) this.spend(r.address, 'drypowder', nowS, await this.dryPowder(s, r, plan));
+        // dry powder: a crashed rung tops up its step; at `dryPowder.minUrgency` 2 an out-of-band rung with no step at all
+        const minDry = this.o.dryPowder.minUrgency ?? 3;
+        if (plan.shortfall && (plan.urgency === 3 || (plan.urgency >= minDry && plan.amountIn === 0n))) this.spend(r.address, 'drypowder', nowS, await this.dryPowder(s, r, plan, market));
       } catch (e) {
         this.rt.log.error('re-anchor failed', { rung: r.address, error: errorMessage(e) });
       }
@@ -659,8 +670,8 @@ export class RungFactory {
    * pm-AMM swap, fee paid) before outsiders take the seed. Bounded per rung and in
    * total; the tokens are redeemed after resolution (`redeemDryPowder`).
    */
-  private async dryPowder(s: Snapshot, r: RungInfo, plan: ReanchorPlan): Promise<SendOutcome | undefined> {
-    if (!this.o.dryPowder.enabled || !r.marketData) return undefined;
+  private async dryPowder(s: Snapshot, r: RungInfo, plan: ReanchorPlan, market: Uint8Array | undefined = r.marketData): Promise<SendOutcome | undefined> {
+    if (!this.o.dryPowder.enabled || !market) return undefined;
     const spentRow = this.rt.store.all<{ spent: string }>('SELECT spent FROM dry_powder');
     const total = spentRow.reduce((a, x) => a + BigInt(x.spent), 0n);
     const mine = BigInt(this.rt.store.get<{ spent: string }>('SELECT spent FROM dry_powder WHERE market = ?', r.rk.market)?.spent ?? '0');
@@ -677,7 +688,7 @@ export class RungFactory {
     let lo = 0n;
     let hi = cap;
     const towardAnchor = (amount: bigint) => {
-      const z = this.engine.poolState(this.engine.swap(r.marketData!, s.now, dir, amount, 0n, r.guards).market).poolZ;
+      const z = this.engine.poolState(this.engine.swap(market, s.now, dir, amount, 0n, r.guards).market).poolZ;
       return dir === SwapDirection.UsdcToYes ? z <= zAim : z >= zAim;
     };
     for (let i = 0; i < 48 && hi - lo > 1n; i++) {
@@ -690,7 +701,7 @@ export class RungFactory {
       }
     }
     if (lo < USD) return undefined;
-    const q = this.engine.swap(r.marketData, s.now, dir, lo, 0n, r.guards);
+    const q = this.engine.swap(market, s.now, dir, lo, 0n, r.guards);
     const [yesAta, noAta] = await Promise.all([ata(this.rt.payer.address, r.rk.yesMint), ata(this.rt.payer.address, r.rk.noMint)]);
     const ixs: Instruction[] = [
       getCreateAssociatedTokenIdempotentInstruction({ payer: this.rt.payer, ata: yesAta, owner: this.rt.payer.address, mint: r.rk.yesMint }),
@@ -712,7 +723,7 @@ export class RungFactory {
         minOutput: (q.swap.userReceives * BigInt(10_000 - this.o.reanchor.slippageBps)) / 10_000n,
       }),
     ];
-    this.rt.log.warn('dry powder: re-pricing a crashed rung with keeper USDC', { rung: r.address, amountIn: lo, direction: dir, dz: plan.dz });
+    this.rt.log.warn(plan.urgency >= 3 ? 'dry powder: re-pricing a crashed rung with keeper USDC' : 'dry powder: re-pricing an out-of-band rung with keeper USDC', { rung: r.address, urgency: plan.urgency, amountIn: lo, direction: dir, dz: plan.dz });
     const o = await this.rt.sender.send({ ref: `drypowder:${r.address}:${s.now / 10n}`, kind: 'drypowder', label: `dry powder ${dir === SwapDirection.UsdcToYes ? 'UsdcToYes' : 'UsdcToNo'} ${lo} on ${r.address}`, msg: simpleTx(this.rt.payer, ixs, 900_000, await this.common(), this.rt.alts.covering([r.rk.market, r.rk.rung])) });
     if (o.status === 'confirmed') {
       this.rt.store.run('INSERT INTO dry_powder (market, rung, spent, updated_at) VALUES (?,?,?,?) ON CONFLICT(market) DO UPDATE SET spent = CAST(CAST(spent AS INTEGER) + ? AS TEXT), updated_at = excluded.updated_at', r.rk.market, r.address, lo.toString(), Date.now(), lo.toString());

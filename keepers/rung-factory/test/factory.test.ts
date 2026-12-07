@@ -193,6 +193,40 @@ describe('lifecycle, re-anchoring and breakers', () => {
     expect(rt.sender.history.filter((p) => p.kind === 'alt')).toHaveLength(1); // once per version
   });
 
+  it('dryPowder.minUrgency 2 also re-prices an out-of-band rung with no inventory step (devnet); the default waits for a crash', async () => {
+    const run = async (minUrgency?: 2 | 3) => {
+      const { dep, rt, f, factory } = await setup({ schedule: { preset: 'recoverable-first', products: [], dryPowder: { enabled: true, usd: 2_400, perRungUsd: 600, minUrgency } } });
+      const endTs = SAT + 30n * 86_400n;
+      const { rk } = await dep.addRung({ asset: 1, direction: 0, barrierE8: 5_000_000_000_000n, endTs });
+      // seeded at 8 % a while ago; the anchor is ≈ 10 % now: out of band (urgency 2), not crashed
+      const seeded = engine.deposit(encodeMarketState(marketAfterInitialize(rk.marketId, SAT - 600n, endTs, 800)), null, SAT - 600n, 1_000n * USD);
+      dep.chain.set(rk.market, PM_AMM_PROGRAM, seeded.market);
+      dep.setTokenBalance(rk.vaultYes, dep.ctx.keys.vaultAuthority, rk.yesMint, 0n);
+      dep.setTokenBalance(rk.vaultNo, dep.ctx.keys.vaultAuthority, rk.noMint, 0n); // no inventory: no step at all
+      const { ata } = await import('@airbag/sdk');
+      dep.setTokenBalance(await ata(factory.address, dep.ctx.keys.usdcMint), factory.address, dep.ctx.keys.usdcMint, 5_000n * USD);
+      const r = await f.tick();
+      return { r, dp: distinct(rt.sender.history, 'drypowder'), seeded };
+    };
+    const off = await run();
+    expect(off.r.reanchors[0].urgency).toBe(2);
+    expect(off.dp).toHaveLength(0);
+    const on = await run(2);
+    expect(on.r.reanchors[0].urgency).toBe(2);
+    expect(on.dp).toHaveLength(1);
+    const swap = ixsOf(on.dp[0]).find((ix) => ix.programAddress === PM_AMM_PROGRAM)!;
+    const args = pmAmm.getSwapInstructionDataDecoder().decode(swap.data!);
+    expect(Number(args.direction)).toBe(0); // UsdcToYes: the pool is below the anchor
+    expect(args.amountIn).toBeGreaterThan(USD);
+    expect(args.amountIn).toBeLessThanOrEqual(600n * USD);
+    // the buy moves the pool toward the anchor and stops short of it (aimFrac)
+    const zBefore = engine.poolState(on.seeded.market).poolZ;
+    const zAfter = engine.poolState(engine.swap(on.seeded.market, SAT, 0 as never, args.amountIn, 0n).market).poolZ;
+    const dz = on.r.reanchors[0].dz;
+    expect(zAfter > zBefore).toBe(true);
+    expect(Number(zAfter - zBefore) / 2 ** 48).toBeLessThan(-dz);
+  });
+
   it('re-prices a crashed rung with dry powder (keeper USDC, budgeted) when the vault inventory falls short', async () => {
     const { dep, rt, f, factory } = await setup({ schedule: { preset: 'recoverable-first', products: [], dryPowder: { enabled: true, usd: 2_400, perRungUsd: 1_200 } } });
     const endTs = SAT + 30n * 86_400n;

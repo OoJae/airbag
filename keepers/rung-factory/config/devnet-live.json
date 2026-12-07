@@ -1,5 +1,5 @@
 {
-  "$comment": "Devnet (hosted, judging period): the Recoverable-first launch grid unchanged (weekend cover BTC+SOL down k 1.6; 8 year-end Hit Board rungs) plus three daily rolling demo rungs (00:00-24:00 UTC, k 0.8, $250 seeds, $25 claim cap) so touches and payouts happen during judging. Rolling windows are a demo product, not part of the launch setup (FINDINGS_v2). Cost ~0.07 SOL per new rung (docs/DEVNET.md section 1).",
+  "$comment": "Devnet (hosted, judging period): the Recoverable-first launch grid unchanged (weekend cover BTC+SOL down k 1.6; 8 year-end Hit Board rungs) plus three daily rolling demo rungs (00:00-24:00 UTC, k 0.8, $250 seeds, $25 claim cap) so touches and payouts happen during judging. Rolling windows are a demo product, not part of the launch setup (FINDINGS_v2). Cost ~0.07 SOL per new rung (docs/DEVNET.md section 1). Dry powder (test dUSDC, $600 a rung, $2,400 in all) also re-prices an out-of-band rung the vault inventory cannot (minUrgency 2), so a far rung whose pool the price has left behind reopens for sale; the launch setup keeps it for crashed rungs only.",
   "preset": "recoverable-first",
   "products": [
     {
@@ -165,8 +165,9 @@
   "create": true,
   "tickMs": 2000,
   "dryPowder": {
-    "enabled": false,
+    "enabled": true,
+    "minUrgency": 2,
     "usd": 2400,
-    "perRungUsd": 1200
+    "perRungUsd": 600
   }
 }
