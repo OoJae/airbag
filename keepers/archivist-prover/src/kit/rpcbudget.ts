@@ -145,6 +145,19 @@ function note429(method: string): void {
   seen429.clear();
 }
 
+/** Requests sent per method; one stderr line a minute when `AIRBAG_RPC_STATS=1` (what a budget actually spends). */
+const sentPerMin = new Map<string, number>();
+let statsAt = Date.now();
+function noteSent(method: string): void {
+  if (process.env.AIRBAG_RPC_STATS !== '1') return;
+  sentPerMin.set(method, (sentPerMin.get(method) ?? 0) + 1);
+  if (Date.now() - statsAt < 60_000) return;
+  const total = [...sentPerMin.values()].reduce((a, b) => a + b, 0);
+  process.stderr.write(`[rpc-budget] sent in ${Math.round((Date.now() - statsAt) / 1000)} s: ${total} (${[...sentPerMin].sort((a, b) => b[1] - a[1]).map(([m, n]) => `${m}×${n}`).join(', ')})\n`);
+  sentPerMin.clear();
+  statsAt = Date.now();
+}
+
 /** Kit's default HTTP transport behind the URL's budget, with pause-and-retry on 429. */
 export function budgetedTransport(url: string, budget: RpcBudget): ReturnType<typeof createDefaultRpcTransport> {
   const base = createDefaultRpcTransport({ url });
@@ -153,6 +166,7 @@ export function budgetedTransport(url: string, budget: RpcBudget): ReturnType<ty
     const method = methodOf(config.payload);
     for (let attempt = 0; ; attempt++) {
       await b.take(method);
+      noteSent(method);
       try {
         return await base(config);
       } catch (e) {
