@@ -246,7 +246,7 @@ interface RungRow {
   created_at: number | null;
   escrow: string | null;
   settled_sig: string | null;
-  touched_at: number | null;
+  last_touch: number | null;
   pool_price: number | null;
   pool_z: number | null;
   market_slot: number | null;
@@ -256,7 +256,7 @@ interface RungRow {
 export function oddsBoard(engine: AirbagEngine, store: Store, s: OddsState, meta: { cluster: string }) {
   const rows = store.all<RungRow>(
     `SELECT r.rung, r.market, r.asset, r.direction, r.barrier_e8, r.end_ts, r.class, r.created_at, r.escrow, r.settled_sig,
-            (SELECT MIN(p.publish_time) FROM proofs p WHERE p.rung = r.rung) AS touched_at,
+            (SELECT MAX(p.publish_time) FROM proofs p WHERE p.rung = r.rung) AS last_touch,
             m.pool_price, m.pool_z, m.slot AS market_slot
        FROM rungs r
        LEFT JOIN market_snapshots m ON m.market = r.market AND m.slot = (SELECT MAX(slot) FROM market_snapshots WHERE market = r.market)
@@ -291,8 +291,12 @@ export function oddsBoard(engine: AirbagEngine, store: Store, s: OddsState, meta
     }
     const reasons: Reason[] = [];
     const add = (code: string, message: string) => reasons.push({ code, message });
-    const touched = r.touched_at !== null;
-    if (touched) add('touched', 'A print has reached this level; open claims are paid once the proof lands.');
+    // "touched" as the board shows it: the newest stored print is through the level. A proven touch in the
+    // past does not stop sales (a claim bought now needs a print after its own arming), so it is only reported.
+    const spot = s.spot.get(r.asset);
+    const spotE8 = spot ? (spot.exponent <= -8 ? spot.price / 10n ** BigInt(-8 - spot.exponent) : spot.price * 10n ** BigInt(spot.exponent + 8)) : null;
+    const touched = spotE8 !== null && (r.direction === 1 ? spotE8 >= BigInt(r.barrier_e8) : spotE8 <= BigInt(r.barrier_e8));
+    if (touched) add('touched', 'The newest stored print is through this level; open claims are paid once the proof lands.');
     if (acct && acct.status !== 1) add('settled', 'The rung has settled.');
     if (invStatus !== 1) add('not-seeded', 'The level is not seeded, or its liquidity was withdrawn at the final lock.');
     if (!r.escrow) add('no-escrow', 'The claim escrow is not initialised yet.');
@@ -333,6 +337,8 @@ export function oddsBoard(engine: AirbagEngine, store: Store, s: OddsState, meta
       historical: odds && !touched ? odds.historical : null,
       eventAddonBps: odds?.eventAddonBps ?? null,
       touched,
+      /** The newest proven touch (the proof's print publish time); claims bought after it need a new touch. */
+      lastProvenTouchAt: r.last_touch,
       sellable: reasons.length === 0,
       reasons,
     };

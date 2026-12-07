@@ -190,3 +190,30 @@ function callHandler(handle: ReturnType<typeof createApi>['handle'], url: string
     handle({ method: 'GET', url, headers: {}, socket: {} } as never, res as never);
   });
 }
+
+describe('GET /v1/odds after a proven touch', () => {
+  it('reports the touch without closing sales; "touched" means the newest stored print is through the level', async () => {
+    const i = f.transactions.findIndex((t) => t.label.startsWith('buy_claim A (outside, post-touch)'));
+    const tx = f.transactions[i]!.tx;
+    const c = FixtureChain.fromFixture(f, tx.slot);
+    const later = await createApp(
+      loadConfig({ AIRBAG_CLUSTER: 'devnet' }, { dbPath: ':memory:', ids: f.ids as never, usdcMint: f.usdcMint, teamWallets: f.team, accountsIntervalMs: 0 }),
+      { rpc: c, engine, now: () => tx.blockTime! + 1 },
+    );
+    try {
+      await later.indexer.cycle({ forceAccounts: true });
+      const res = await callHandler(later.api.handle, '/v1/odds');
+      const proof = later.store.get<{ t: number }>('SELECT MAX(publish_time) AS t FROM proofs WHERE rung = ?', f.rungs[0]!.rung)!.t;
+      expect(proof).toBeGreaterThan(0);
+      expect(res.body.rungs.length).toBe(2);
+      for (const o of res.body.rungs as { rung: string; level: number; touched: boolean; lastProvenTouchAt: number | null; reasons: { code: string }[] }[]) {
+        const through = res.body.spot.BTC.price <= o.level;
+        expect(o.touched).toBe(through);
+        expect(o.reasons.some((x) => x.code === 'touched')).toBe(through);
+        if (o.rung === f.rungs[0]!.rung) expect(o.lastProvenTouchAt).toBe(proof);
+      }
+    } finally {
+      later.close();
+    }
+  });
+});
