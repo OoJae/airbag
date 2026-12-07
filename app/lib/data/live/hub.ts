@@ -114,6 +114,9 @@ export class LiveHub {
       }
     }
     this.rungs = await loadRungs(this.rpc, this.state, this.hints, { scanAlts: true });
+    // keep the tables found by the scan as hints: the next reload reads them instead of scanning again
+    const found = new Map(this.rungs.map((r) => [r.address as string, r.alt?.address ?? null]));
+    this.hints = this.hints.map((h) => ({ ...h, alt: h.alt ?? found.get(h.address) ?? null }));
     this.emit();
     this.scheduleWarmup();
   }

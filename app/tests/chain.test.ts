@@ -66,11 +66,15 @@ describe("deployment manifests", () => {
   it("ships one valid manifest per cluster", () => {
     const local = shipped("localnet");
     expect(local).toMatchObject({ status: "deployed", programs: PLACEHOLDER_IDS, usdcMint: USDC_MINT });
-    // devnet: not deployed until `airbag devnet bootstrap`, but its collateral is already the team's test mint (never USDC)
+    // devnet: deployed and bootstrapped on 2026-12-07 at the real program ids; collateral is the team's test mint (never USDC)
     const dev = shipped("devnet");
-    expect(dev).toMatchObject({ status: "not-deployed", programs: null, collateral: { symbol: "dUSDC", decimals: 6, test: true } });
+    expect(dev).toMatchObject({
+      status: "deployed",
+      programs: { rungs: "AirRsqwKxr5Ggo48HH5YukQAQLE6EvvSQk7SbqH6toN2", vault: "AirVE1A5tkzCBy4RqznqPXvVQW47um1w79mMRFXhqsB6", claims: "AirC5y2kifutGfwgeuz9i1G7unUDG1EvNZ4NLT3dbBxe" },
+      collateral: { symbol: "dUSDC", decimals: 6, test: true },
+    });
     expect(dev.usdcMint).not.toBe(USDC_MINT);
-    expect(isDeployed(dev)).toBe(false);
+    expect(isDeployed(dev)).toBe(true);
     expect(isDeployed(local)).toBe(true);
     const main = shipped("mainnet");
     expect(main.status).toBe("not-deployed");

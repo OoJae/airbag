@@ -209,6 +209,26 @@ export async function scanRungAlt(rpc: ChainRpc, ctx: AirbagContext, rung: Addre
   return (r as unknown as { pubkey: Address }[]).map((x) => x.pubkey);
 }
 
+/**
+ * Every lookup table whose first address is this deployment's Config (the @airbag/sdk
+ * `rungAltAddresses` order), with its data: ONE getProgramAccounts for all rungs. The public devnet
+ * RPC allows each IP 10 getProgramAccounts per 10 s (2026-12-07), so a page with a dozen rungs
+ * must not scan once per rung (`scanRungAlt`).
+ */
+export async function scanConfigAlts(rpc: ChainRpc, ctx: AirbagContext): Promise<{ address: Address; data: Uint8Array }[]> {
+  const r = await rpc
+    .getProgramAccounts(ALT_PROGRAM, {
+      encoding: "base64",
+      commitment: "confirmed",
+      filters: [{ memcmp: { offset: BigInt(ALT_META), bytes: ctx.keys.config as unknown as Base58EncodedBytes, encoding: "base58" } }],
+    })
+    .send();
+  return (r as unknown as { pubkey: Address; account: { data: [string, string] } }[]).map((x) => ({
+    address: x.pubkey,
+    data: Uint8Array.from(atob(x.account.data[0]), (c) => c.charCodeAt(0)),
+  }));
+}
+
 export interface RungHint {
   address: Address;
   alt?: Address | null;
@@ -263,6 +283,23 @@ export async function loadRungs(rpc: ChainRpc, d: DeploymentState, hints: RungHi
   const refs = await getAccounts(rpc, [...decoded.flatMap((x) => per(x.keys)), ...altHints.filter((a): a is Address => Boolean(a))]);
   const altAccounts = new Map<Address, Acc>();
   altHints.filter((a): a is Address => Boolean(a)).forEach((a, i) => altAccounts.set(a, refs[decoded.length * 6 + i] ?? null));
+  // rungs without a usable hinted table: one scan for all of them (addresses[3] = the rung, matched here)
+  let scanned: Map<string, { address: Address; data: Uint8Array }[]> | null = null;
+  const candidates = async (rung: Address): Promise<{ address: Address; data: Uint8Array }[]> => {
+    if (!scanned) {
+      scanned = new Map();
+      try {
+        for (const t of await scanConfigAlts(rpc, ctx)) {
+          if (t.data.length < ALT_META + 4 * 32) continue;
+          const r = getAddressDecoder().decode(t.data.subarray(ALT_META + 3 * 32, ALT_META + 4 * 32));
+          scanned.set(r, [...(scanned.get(r) ?? []), t]);
+        }
+      } catch {
+        /* public RPCs may refuse or rate-limit getProgramAccounts: the rungs stay without a table until the next reload */
+      }
+    }
+    return scanned.get(rung) ?? [];
+  };
   const out: LiveRung[] = [];
   for (const [i, x] of decoded.entries()) {
     const [inv, esc, mkt, yes, no, pmv] = refs.slice(i * 6, i * 6 + 6);
@@ -284,15 +321,9 @@ export async function loadRungs(rpc: ChainRpc, d: DeploymentState, hints: RungHi
     };
     if (x.hint.alt) altNote = tryAlt(x.hint.alt, altAccounts.get(x.hint.alt) ?? null);
     if (!alt && opts.scanAlts) {
-      try {
-        const found = await scanRungAlt(rpc, ctx, x.keys.rung);
-        const accs = await getAccounts(rpc, found);
-        for (const [j, a] of found.entries()) {
-          altNote = tryAlt(a, accs[j] ?? null);
-          if (alt) break;
-        }
-      } catch {
-        /* public RPCs often refuse getProgramAccounts */
+      for (const c of await candidates(x.keys.rung)) {
+        altNote = tryAlt(c.address, { owner: ALT_PROGRAM, data: c.data });
+        if (alt) break;
       }
     }
     out.push({
