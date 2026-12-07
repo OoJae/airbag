@@ -1,0 +1,60 @@
+# Build context for the root Dockerfile (docs/DEPLOY_RAILWAY.md). Keys and secrets never
+# enter the image: keepers get their throwaway devnet keys from Railway variables at run
+# time (scripts/railway/keys.mjs).
+
+# secrets and private material
+keys/
+**/keys/devnet
+**/keys/mainnet
+**/keys/programs
+wallets/
+.private/
+.env
+.env.*
+**/.env
+**/.env.*
+*.keypair.json
+**/*.keypair.json
+*-keypair.json
+**/*-keypair.json
+.claude/
+.playwright-mcp/
+
+# VCS, editor, OS
+.git/
+**/.DS_Store
+.idea/
+.vscode/
+
+# dependencies and build outputs (rebuilt in the image)
+node_modules/
+**/node_modules/
+target/
+**/target/
+**/dist/
+**/.next/
+app/out/
+**/*.tsbuildinfo
+test-ledger/
+.anchor/
+
+# local state, QA runs, demo runs, rehearsals
+scripts/.qa/
+scripts/localnet/.state/
+scripts/localnet/.build/
+scripts/devnet/.state/
+scripts/devnet/.rehearsal/
+scripts/mainnet/.state/
+scripts/mainnet/.rehearsal/
+scripts/demo/.runs/
+**/.state/
+
+# research data and anything else the TypeScript builds do not read
+research/
+spikes/
+tests/
+crates/
+programs/
+idls/
+*.parquet
+*.zip
