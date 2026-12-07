@@ -1,0 +1,172 @@
+{
+  "$comment": "Devnet (hosted, judging period): the Recoverable-first launch grid unchanged (weekend cover BTC+SOL down k 1.6; 8 year-end Hit Board rungs) plus three daily rolling demo rungs (00:00-24:00 UTC, k 0.8, $250 seeds, $25 claim cap) so touches and payouts happen during judging. Rolling windows are a demo product, not part of the launch setup (FINDINGS_v2). Cost ~0.07 SOL per new rung (docs/DEVNET.md section 1).",
+  "preset": "recoverable-first",
+  "products": [
+    {
+      "id": "weekend-btc-down",
+      "class": "cover",
+      "window": "weekend",
+      "asset": "BTC",
+      "direction": "down",
+      "k": [
+        1.6
+      ],
+      "seedUsd": 1000,
+      "claimCapUsd": 25
+    },
+    {
+      "id": "weekend-sol-down",
+      "class": "cover",
+      "window": "weekend",
+      "asset": "SOL",
+      "direction": "down",
+      "k": [
+        1.6
+      ],
+      "seedUsd": 1000,
+      "claimCapUsd": 25
+    },
+    {
+      "id": "hitboard-btc-down",
+      "class": "ladder",
+      "window": "year-end",
+      "asset": "BTC",
+      "direction": "down",
+      "k": [
+        0.45,
+        0.9
+      ],
+      "seedUsd": 250,
+      "claimCapUsd": 100
+    },
+    {
+      "id": "hitboard-btc-up",
+      "class": "ladder",
+      "window": "year-end",
+      "asset": "BTC",
+      "direction": "up",
+      "k": [
+        0.45,
+        0.9
+      ],
+      "seedUsd": 250,
+      "claimCapUsd": 100
+    },
+    {
+      "id": "hitboard-sol-down",
+      "class": "ladder",
+      "window": "year-end",
+      "asset": "SOL",
+      "direction": "down",
+      "k": [
+        0.45,
+        0.9
+      ],
+      "seedUsd": 250,
+      "claimCapUsd": 100
+    },
+    {
+      "id": "hitboard-sol-up",
+      "class": "ladder",
+      "window": "year-end",
+      "asset": "SOL",
+      "direction": "up",
+      "k": [
+        0.45,
+        0.9
+      ],
+      "seedUsd": 250,
+      "claimCapUsd": 100
+    },
+    {
+      "id": "daily-btc-down",
+      "class": "cover",
+      "window": "rolling",
+      "durationS": 86400,
+      "asset": "BTC",
+      "direction": "down",
+      "k": [
+        0.8
+      ],
+      "seedUsd": 250,
+      "claimCapUsd": 25
+    },
+    {
+      "id": "daily-btc-up",
+      "class": "ladder",
+      "window": "rolling",
+      "durationS": 86400,
+      "asset": "BTC",
+      "direction": "up",
+      "k": [
+        0.8
+      ],
+      "seedUsd": 250,
+      "claimCapUsd": 25
+    },
+    {
+      "id": "daily-sol-down",
+      "class": "cover",
+      "window": "rolling",
+      "durationS": 86400,
+      "asset": "SOL",
+      "direction": "down",
+      "k": [
+        0.8
+      ],
+      "seedUsd": 250,
+      "claimCapUsd": 25
+    }
+  ],
+  "roundUsd": {
+    "BTC": 250,
+    "SOL": 0.25,
+    "ETH": 5
+  },
+  "minRemainingS": 3600,
+  "seedBandFrac": 0.5,
+  "freshPrintS": 3,
+  "reanchor": {
+    "innerBand": 0.5,
+    "outerBand": 1,
+    "aimFrac": 0.9,
+    "holdBack": 0.25,
+    "crashBands": 3,
+    "slippageBps": 30
+  },
+  "reanchorBudget": {
+    "enabled": true,
+    "windowS": 3600,
+    "maxTxPerRung": 30,
+    "maxCuPerRung": 30000000,
+    "maxFeeLamportsPerRung": 5000000,
+    "maxFeeLamportsTotal": 20000000,
+    "crashMult": 2,
+    "minIntervalS": 20,
+    "backoffBaseS": 10,
+    "backoffMaxS": 600,
+    "alarmFrac": 0.8
+  },
+  "accrue": {
+    "enabled": false,
+    "everyS": 2,
+    "activeWithinS": 600
+  },
+  "events": [],
+  "sweep": {
+    "everyS": 86400,
+    "minUsd": 1
+  },
+  "breakers": true,
+  "vol": {
+    "enabled": true,
+    "maxPerTick": 10
+  },
+  "create": true,
+  "tickMs": 2000,
+  "dryPowder": {
+    "enabled": false,
+    "usd": 2400,
+    "perRungUsd": 1200
+  }
+}
