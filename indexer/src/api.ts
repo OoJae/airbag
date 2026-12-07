@@ -27,6 +27,9 @@
  *   GET /v1/tx/:signature          one indexed transaction, decoded
  *   GET /v1/odds                   public touch-odds API: every open rung's pool, anchor and historical odds,
  *                                  and whether it sells now (and why not); from stored state only (odds.ts)
+ *   GET /v1/metrics/weekly?end=&days=
+ *                                  one period's traction (default the 7 days to now): claims, cover, premiums, DAO fee
+ *                                  receipts, payouts and latency, settlements, wallets (team vs outside), re-anchors
  *   GET /v1/odds/quote?asset=&level=&direction=&end=
  *                                  touch odds for any level and window, from the stored σ̂, print and tables
  *
@@ -44,6 +47,7 @@ import { stringify } from './json.js';
 import { renderMetrics } from './metrics.js';
 import { OddsError, type OddsState, TtlCache, loadOddsState, oddsBoard, oddsQuote, parseQuote } from './odds.js';
 import * as Q from './queries.js';
+import { WEEKLY_MAX_DAYS, weeklyMetrics } from './weekly.js';
 import type { RpcStats } from './rpc.js';
 
 export interface ApiOptions {
@@ -192,6 +196,21 @@ export function createApi(o: ApiOptions): { server: Server; handle: (req: Incomi
     [/^\/v1\/vault$/, () => Q.vault(q)],
     [/^\/v1\/tables$/, () => Q.tablesReport(q)],
     [/^\/v1\/flight$/, (u) => Q.flight(q, { ours: u.searchParams.get('ours') === '1', limit: intParam(u, 'limit', 100, 1000) })],
+    [
+      /^\/v1\/metrics\/weekly$/,
+      (u) => {
+        const days = intParam(u, 'days', 7, WEEKLY_MAX_DAYS)!;
+        if (days < 1) throw new HttpError(400, 'days must be 1 to 31');
+        const e = u.searchParams.get('end');
+        let end = q.now();
+        if (e) {
+          if (/^\d{9,11}$/.test(e)) end = Number(e);
+          else if (/^\d{4}-\d\d-\d\d(T\d\d:\d\d(:\d\d)?(\.\d+)?(Z|[+-]\d\d:\d\d))?$/.test(e) && Number.isFinite(Date.parse(e))) end = Math.floor(Date.parse(e) / 1000);
+          else throw new HttpError(400, 'end must be unix seconds, an ISO 8601 date (00:00 UTC) or an ISO 8601 time with a zone');
+        }
+        return weeklyMetrics(q, { end, days, cluster: meta.cluster });
+      },
+    ],
     [
       /^\/v1\/odds$/,
       () => {

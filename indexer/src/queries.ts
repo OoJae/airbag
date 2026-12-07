@@ -26,7 +26,7 @@ function quantile(sorted: number[], q: number): number | null {
 }
 
 /** SQL for the wallet class of `col`: team (configured), protocol (our PDAs, escrows), or outside. */
-function walletClassSql(q: QueryContext, col: string): string {
+export function walletClassSql(q: QueryContext, col: string): string {
   const k = q.keys;
   const pdas = [k.vaultAuthority, k.marketAuthority, k.claimsAuthority].map((a) => `'${a}'`).join(', ');
   return `CASE WHEN ${col} IN (SELECT address FROM team_wallets) THEN 'team'

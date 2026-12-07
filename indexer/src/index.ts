@@ -33,6 +33,7 @@ export * from './process.js';
 export * as queries from './queries.js';
 export * from './rpc.js';
 export * from './types.js';
+export * from './weekly.js';
 
 export interface App {
   cfg: IndexerConfig;

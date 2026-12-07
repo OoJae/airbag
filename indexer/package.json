@@ -24,7 +24,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "start": "node dist/main.js run",
-    "record-fixtures": "node scripts/record-fixtures.ts"
+    "record-fixtures": "node scripts/record-fixtures.ts",
+    "weekly-post": "node scripts/weekly-post.ts"
   },
   "dependencies": {
     "@airbag/sdk": "workspace:*",
