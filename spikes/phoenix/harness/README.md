@@ -11,6 +11,8 @@ A host-side LiteSVM harness that runs the **mainnet** Phoenix bytecode (Hawkeye,
   - the user-granted `DEPOSIT_PERMISSION` Catch primitive;
   - escrow create and accept;
   - a Flight proxy order composed with another instruction.
+- `tests/export_localnet.rs` builds the same localnet exchange at the LiteSVM suite's clock, opens isolated BTC accounts for `taker0` and `taker1`, records their Flight orders, checks them at a mainnet-like slot, and writes every account to `fixtures/localnet/state.json` (git-ignored). `tests/litesvm` loads it for Open + Airbag and native Catch (it cannot link the fixture crate: `fixed` 1.28 vs 1.29).
+- `tests/eject_permission.rs` records what a delegate holding a user's 1 << 13 or 1 << 12 permission can do with a position, and who moves the mark Hawkeye reports: the evidence for `docs/PHOENIX_P4.md`.
 - `src/onchain.rs` holds the code Airbag's on-chain program would use:
   - trader-account binding;
   - Hawkeye CPI;
