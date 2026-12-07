@@ -10,6 +10,7 @@
 pub mod airbag;
 pub mod env;
 pub mod flows;
+pub mod phoenix;
 pub mod pyth;
 pub mod report;
 pub mod squads;

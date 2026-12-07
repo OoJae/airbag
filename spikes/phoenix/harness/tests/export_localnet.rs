@@ -58,6 +58,14 @@ const ISOLATED_COLLATERAL: [(&str, u64, u64); 2] = [
 ];
 /// A mainnet-like slot for the check run (tests/litesvm runs above 471.6M).
 const CHECK_SLOT: u64 = 472_000_000;
+/// The exchange's clock (unix time) for its setup; the fixture leaves it at 0.
+/// Phoenix's oracle update costs about 0.7 CU per second since the previous
+/// update (measured: +61K CU after one day), so the exchange is built at the
+/// time tests/litesvm trades on it: its suites boot at 1,795,050,000 and open
+/// sales at 1,795,309,260 (`World::boot`, 72 h + 60 s later).
+const FIXTURE_UNIX_TS: i64 = 1_795_309_000;
+/// The check run's clock: this long after the setup.
+const CHECK_AFTER_S: i64 = 600;
 
 fn pk(s: &str) -> Pubkey {
     parse_pubkey(s).unwrap()
@@ -76,8 +84,15 @@ fn context() -> SdkLocalnetContext {
         assert!(p.exists(), "{} missing: run python3 scripts/dump_programs.py", p.display());
     }
     let mut c = SdkLocalnetContext::new(default_sdk_localnet_fixture().unwrap(), paths);
+    set_unix_time(&mut c, FIXTURE_UNIX_TS);
     c.execute_setup();
     c
+}
+
+fn set_unix_time(c: &mut SdkLocalnetContext, ts: i64) {
+    let mut clock: solana_clock::Clock = c.svm.get_sysvar();
+    clock.unix_timestamp = ts;
+    c.svm.set_sysvar(&clock);
 }
 
 fn gti(c: &SdkLocalnetContext) -> Vec<Pubkey> {
@@ -247,6 +262,7 @@ fn export_localnet_exchange_for_tests_litesvm() {
     });
     check.svm = c.svm.clone();
     check.svm.warp_to_slot(CHECK_SLOT);
+    set_unix_time(&mut check, FIXTURE_UNIX_TS + CHECK_AFTER_S);
     // Without this the order fails: "OracleMarkPriceUnavailable: Mark price of market 0 is
     // unavailable or stale ... (last updated at slot 351)". Replaying the fixture's own
     // templates (BTC 100,000) is enough, and is what tests/litesvm does.
@@ -304,6 +320,7 @@ fn export_localnet_exchange_for_tests_litesvm() {
         "about": "Phoenix's LiteSVM localnet exchange (phoenix-rise-litesvm-test 0.10.2) on the dumped mainnet Phoenix/Ember/Hawkeye/Flight ELFs, prepared and exported by spikes/phoenix/harness/tests/export_localnet.rs for tests/litesvm. Test keys only (fixture seeds).",
         "keypair_base_seed": c.fixture.keypair_base_seed,
         "exported_at_slot": 351,
+        "fixture_unix_ts": FIXTURE_UNIX_TS,
         "btc_asset_id": btc_asset_id,
         "btc_tick_usd": 1,
         "addresses": {
@@ -329,7 +346,7 @@ fn export_localnet_exchange_for_tests_litesvm() {
         "actors": actors,
         "orders": orders,
         "templates": templates,
-        "check_run": {"slot": CHECK_SLOT, "results": check_out},
+        "check_run": {"slot": CHECK_SLOT, "unix_ts": FIXTURE_UNIX_TS + CHECK_AFTER_S, "results": check_out},
         "accounts": accounts,
     });
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/localnet");

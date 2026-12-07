@@ -195,6 +195,9 @@ pub fn program_label(p: &str) -> String {
         (&WH_PRO, "Wormhole receiver (Pro-compat)"),
         (&CHAINLINK, "Chainlink verifier"),
         (&HAWKEYE, "Hawkeye"),
+        (&crate::phoenix::PHOENIX, "Phoenix"),
+        (&crate::phoenix::FLIGHT, "Flight"),
+        (&crate::phoenix::EMBER, "Ember"),
     ];
     for (k, n) in known {
         if k.to_string() == p {

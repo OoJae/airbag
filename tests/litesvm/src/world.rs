@@ -95,7 +95,31 @@ impl World {
         deposit: u64,
         tables: airbag_rungs::TablesParams,
     ) -> World {
-        let mut w = World::boot_unactivated(env, start, vault_params, deposit, tables);
+        World::boot_tables_config(env, start, vault_params, deposit, tables, |_| {})
+    }
+
+    /// As [`World::boot`] with the default config edited by `config` before
+    /// `initialize_config` (e.g. the Phoenix asset id of the localnet exchange).
+    pub fn boot_with_config(env: Env, start: i64, config: impl Fn(&mut airbag_rungs::ConfigParams)) -> World {
+        World::boot_tables_config(
+            env,
+            start,
+            |a, k| airbag_vault::VaultParams::starter(a.admin.pubkey(), a.keeper.pubkey(), a.guardian.pubkey(), k.treasury_usdc),
+            100_000 * USD,
+            suite_tables(),
+            config,
+        )
+    }
+
+    fn boot_tables_config(
+        env: Env,
+        start: i64,
+        vault_params: impl Fn(&Actors, &Keys) -> airbag_vault::VaultParams,
+        deposit: u64,
+        tables: airbag_rungs::TablesParams,
+        config: impl Fn(&mut airbag_rungs::ConfigParams),
+    ) -> World {
+        let mut w = World::boot_unactivated_config(env, start, vault_params, deposit, tables, config);
         w.env.set_time(start + 72 * 3_600 + 60);
         let ix = Ix::new(&w.k, &w.actors);
         let i7 = ix.activate_tables(TABLES_V);
@@ -111,11 +135,22 @@ impl World {
     /// Everything up to the tables activation at `start` (config, vault, tables v1 staged,
     /// samplers, team deposit); sales stay paused and no tables version is active.
     pub fn boot_unactivated(
+        env: Env,
+        start: i64,
+        vault_params: impl Fn(&Actors, &Keys) -> airbag_vault::VaultParams,
+        deposit: u64,
+        tables: airbag_rungs::TablesParams,
+    ) -> World {
+        World::boot_unactivated_config(env, start, vault_params, deposit, tables, |_| {})
+    }
+
+    fn boot_unactivated_config(
         mut env: Env,
         start: i64,
         vault_params: impl Fn(&Actors, &Keys) -> airbag_vault::VaultParams,
         deposit: u64,
         tables: airbag_rungs::TablesParams,
+        config: impl Fn(&mut airbag_rungs::ConfigParams),
     ) -> World {
         env.set_time(start);
         let actors = Actors::new();
@@ -147,7 +182,8 @@ impl World {
             w.track(n, a);
         }
 
-        let params = airbag_rungs::logic::default_config_params(w.actors.admin.pubkey(), w.actors.guardian.pubkey(), w.actors.factory.pubkey());
+        let mut params = airbag_rungs::logic::default_config_params(w.actors.admin.pubkey(), w.actors.guardian.pubkey(), w.actors.factory.pubkey());
+        config(&mut params);
         let vp = vault_params(&w.actors, &w.k);
         w.boot_config(params, vp, tables);
         let ix = Ix::new(&w.k, &w.actors);
