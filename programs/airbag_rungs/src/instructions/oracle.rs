@@ -82,7 +82,7 @@ pub fn handle_vol_sample(ctx: Context<VolSample>) -> Result<()> {
         m.publish_time,
         p.vol_min_interval_s,
         now,
-        half_life,
+        logic::vol_rebase_stall_s(half_life), // the half-life; on a devnet build at most 10 min (D2)
         fresh_crossing,
     )?;
     let span = m.publish_time.saturating_sub(vol.last_publish_time);

@@ -48,7 +48,7 @@ echo "  (never deploy a deploy-feature rungs build to devnet: its 72 h timelock 
 echo "   the v0 ELFs in target/deploy are the mainnet record and devnet refuses them)"
 # hashes recorded in docs/SBF_BUILD.md §3 / docs/DEVNET.md §3 (a mismatch means the source or toolchain changed: review before deploying)
 expect() { [ "$(shasum -a 256 "$1" | cut -c1-8)" = "$2" ] || echo "  NOTE: $1 is not the recorded build ($2…)"; }
-expect scripts/devnet/.build/sbf-v3/airbag_rungs.so 039335cf
+expect scripts/devnet/.build/sbf-v3/airbag_rungs.so c21e05c1
 expect scripts/devnet/.build/sbf-v3/airbag_vault.so 192a592a
 expect scripts/devnet/.build/sbf-v3/airbag_claims.so 4c4f52f6
 expect scripts/localnet/.build/sbf/airbag_rungs.so 96f627ad

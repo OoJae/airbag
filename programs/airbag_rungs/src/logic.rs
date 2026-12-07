@@ -2052,6 +2052,28 @@ mod d1_tests {
     use super::*;
     use airbag_guard::pyth::PriceFeedMessage;
 
+    /// D2: on a devnet build a fresh crossing re-bases the sampler 10 min past the missed grid point;
+    /// every other build waits for the EWMA half-life (168 h in the launch tables).
+    #[test]
+    fn d2_devnet_rebase_stall_is_ten_minutes() {
+        let half_life = 168 * 3_600;
+        let stall = vol_rebase_stall_s(half_life);
+        let (last, next) = (1_020, 1_080);
+        let latest = next + 3_600; // an hour of missed grid points, then a fresh crossing
+        let step = |now: i64| vol_step(5, last, latest - 1, latest, 60, now, stall, true).map_err(|e| e as u32);
+        let ooo = Err(RungsError::SampleOutOfOrder as u32);
+        if cfg!(feature = "devnet") {
+            assert_eq!(stall, 600);
+            assert_eq!(vol_rebase_stall_s(300), 300, "a shorter half-life stays the stall");
+            assert_eq!(step(next + 601), Ok((VolStep::Rebase, latest)));
+            assert_eq!(step(next + 600), ooo, "not yet stalled");
+        } else {
+            assert_eq!(stall, half_life);
+            assert_eq!(step(next + 3_600 + 5), ooo, "an hour is not a stall");
+            assert_eq!(step(next + half_life + 1), Ok((VolStep::Rebase, latest)));
+        }
+    }
+
     fn msg(prev: i64, publish: i64) -> PriceFeedMessage {
         PriceFeedMessage { feed_id: [1; 32], price: 1, conf: 0, exponent: -8, publish_time: publish, prev_publish_time: prev, ema_price: 1, ema_conf: 0 }
     }
@@ -2080,5 +2102,26 @@ mod d1_tests {
             assert!(first.is_err());
             assert!(!vol_grid_hit(t + 3, t, t + 4));
         }
+    }
+}
+
+// ------------------------------------------------------------------------------------------
+// D2 (docs/DEVNET.md §8.2): kept at the end of the file for the same reason as D1.
+
+/// D2 (devnet build only, 2026-12-07): the sampler's re-base stall. A missed grid point can only be
+/// sampled by a print of that very minute; the mirror cannot fetch old prints, so after a keeper
+/// restart or a mirror gap of a minute the sampler waited for the EWMA half-life (168 h in the launch
+/// tables) before a fresh crossing could re-base it, while sales stop once σ̂ is 30 min old. On a devnet
+/// build the re-base comes after at most this stall; 0 in every other build (the half-life).
+pub const DEVNET_VOL_REBASE_STALL_S: i64 = if cfg!(feature = "devnet") { 600 } else { 0 };
+
+/// The stall past the next due grid point after which a fresh grid crossing re-bases the sampler
+/// (`vol_step`): the EWMA half-life, at most [`DEVNET_VOL_REBASE_STALL_S`] on a devnet build (D2).
+#[inline(always)]
+pub fn vol_rebase_stall_s(half_life_s: i64) -> i64 {
+    if DEVNET_VOL_REBASE_STALL_S > 0 {
+        half_life_s.min(DEVNET_VOL_REBASE_STALL_S)
+    } else {
+        half_life_s
     }
 }

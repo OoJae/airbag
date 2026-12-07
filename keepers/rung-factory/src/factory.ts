@@ -157,7 +157,7 @@ export interface FactoryOptions {
   events: { ts: bigint; assets: AssetSymbol[]; label: string }[];
   sweep: { everyS: number; minUsd: number };
   breakers: boolean;
-  vol: { enabled: boolean; maxPerTick: number; /** D1 (docs/DEVNET.md §8.2): a devnet-feature build takes a print ≤ this many s after its grid point as the sample; 0 = exact crossings (mainnet) */ gridToleranceS?: bigint };
+  vol: { enabled: boolean; maxPerTick: number; /** D1 (docs/DEVNET.md §8.2): a devnet-feature build takes a print ≤ this many s after its grid point as the sample; 0 = exact crossings (mainnet) */ gridToleranceS?: bigint; /** D2: a devnet-feature build re-bases after a stall of at most this many s (the half-life otherwise) */ rebaseStallS?: bigint };
   create: boolean;
   tickMs: number;
 }
@@ -460,7 +460,8 @@ export class RungFactory {
           await this.rt.intake.atOrAfter(asset, next, tol);
           pick = this.rt.intake.book.crossing(asset, next, tol);
           why = 'sample';
-          if (!pick && s.now - next > halfLife) {
+          const stall = this.o.vol.rebaseStallS !== undefined && this.o.vol.rebaseStallS < halfLife ? this.o.vol.rebaseStallS : halfLife;
+          if (!pick && s.now - next > stall) {
             // Rebase after a stall longer than the half-life: a fresh crossing of the latest grid point
             await this.rt.intake.atOrAfter(asset, latestGrid, p.checkpointMaxLagS);
             const c = this.rt.intake.book.crossing(asset, latestGrid, tol);

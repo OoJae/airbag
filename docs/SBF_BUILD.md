@@ -197,7 +197,7 @@ Earlier builds (format v1):
 
 | ELF (`scripts/devnet/.build/…`) | features | bytes | ELF flags | sha256 |
 |---|---|---:|---|---|
-| `sbf-v3/airbag_rungs.so` (deployed) | `devnet` (zero timelock / re-pin floors, D1) | 728,832 | `0x3` | `039335cf7e41f3aa4b4a36bd1cc8cf602e7e6bcc2d8ef80297143406040daa75` |
+| `sbf-v3/airbag_rungs.so` (deployed) | `devnet` (zero timelock / re-pin floors, D1, D2) | 728,888 | `0x3` | `c21e05c1a6d2ac4a1f68696d9ec046d7facb0236a2d18981f8fb90a6bbcae57f` (D2, upgraded on devnet at slot 530,439,641; first deploy `039335cf…`, 728,832 B) |
 | `sbf-v3/airbag_vault.so` (deployed) | deploy | 820,728 | `0x3` | `192a592aa7ffecacbde7f0aa9b407e664150a7be783407dfce989908821d1e95` |
 | `sbf-v3/airbag_claims.so` (deployed) | deploy | 622,352 | `0x3` | `4c4f52f614fe8b0bc7ed9331e84d16737c363620fc3eb56d421f209bec025b2b` |
 | `sbf-v3-test/airbag_rungs.so` (VM suite only) | deploy | 728,432 | `0x3` | `2c82df0c372a23af922995bd27b23d862c823d16995960743c41c08f4c00e3ca` |

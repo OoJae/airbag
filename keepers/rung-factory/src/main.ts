@@ -51,6 +51,8 @@ async function main(): Promise<number> {
   // D1 (docs/DEVNET.md §8.2): devnet runs the devnet-feature rungs build, whose sampler takes a print
   // up to 10 s after its grid point (mirrored prints never cross one); mainnet keeps exact crossings
   if (cfg.cluster === 'devnet' && o.vol.gridToleranceS === undefined) o.vol = { ...o.vol, gridToleranceS: 10n };
+  // D2 (docs/DEVNET.md §8.2): the devnet-feature rungs re-base the sampler 10 min past a missed grid point
+  if (cfg.cluster === 'devnet' && o.vol.rebaseStallS === undefined) o.vol = { ...o.vol, rebaseStallS: 600n };
   const readOnly = cfg.dryRun || cmd === 'plan' || cmd === 'status';
   const factory = await operatorKey(cfg.keys.factory ?? cfg.keys.payer, 'rung factory (AIRBAG_FACTORY_KEYPAIR)', readOnly);
   const keeper = cfg.keys.keeper ? await operatorKey(cfg.keys.keeper, 'vault keeper (AIRBAG_KEEPER_KEYPAIR)', readOnly) : factory;

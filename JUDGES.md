@@ -29,14 +29,14 @@ Airbag sells **touch claims** on BTC and SOL. A claim pays a fixed amount (for e
 
 | Program | Program ID | ELF deployed on devnet | Size | sha256 |
 |---|---|---|---|---|
-| `airbag_rungs` | `AirRsqwKxr5Ggo48HH5YukQAQLE6EvvSQk7SbqH6toN2` | SBPF v3, `devnet` feature | 728,832 B | `039335cf7e41f3aa4b4a36bd1cc8cf602e7e6bcc2d8ef80297143406040daa75` |
+| `airbag_rungs` | `AirRsqwKxr5Ggo48HH5YukQAQLE6EvvSQk7SbqH6toN2` | SBPF v3, `devnet` feature (D1, D2) | 728,888 B | `c21e05c1a6d2ac4a1f68696d9ec046d7facb0236a2d18981f8fb90a6bbcae57f` |
 | `airbag_vault` | `AirVE1A5tkzCBy4RqznqPXvVQW47um1w79mMRFXhqsB6` | SBPF v3, deploy features | 820,728 B | `192a592aa7ffecacbde7f0aa9b407e664150a7be783407dfce989908821d1e95` |
 | `airbag_claims` | `AirC5y2kifutGfwgeuz9i1G7unUDG1EvNZ4NLT3dbBxe` | SBPF v3, deploy features | 622,352 B | `4c4f52f614fe8b0bc7ed9331e84d16737c363620fc3eb56d421f209bec025b2b` |
 
-Source: [docs/SBF_BUILD.md §8](docs/SBF_BUILD.md) (V2.20 sources, built as SBPF v3 on 2026-12-07), declared in `Anchor.toml` and each `programs/*/src/lib.rs` `declare_id!`. Deployed on 2026-12-07 at slots 530,391,744 (rungs), 530,391,977 (vault) and 530,406,784 (claims); upgrade authority = the `deployer` role in [`app/public/deployments/devnet.json`](app/public/deployments/devnet.json).
+Source: [docs/SBF_BUILD.md §8](docs/SBF_BUILD.md) (V2.20 sources, built as SBPF v3 on 2026-12-07), declared in `Anchor.toml` and each `programs/*/src/lib.rs` `declare_id!`. Deployed on 2026-12-07 at slots 530,391,744 (rungs; upgraded at 530,439,641 for D2), 530,391,977 (vault) and 530,406,784 (claims); upgrade authority = the `deployer` role in [`app/public/deployments/devnet.json`](app/public/deployments/devnet.json).
 
 - **Why SBPF v3.** Devnet activated SIMD-0500 ("Disable deployment of SBPF v0, v1 and v2 programs") before our deploy, and refused the v0 ELFs. The same sources build as v3 with `--arch v3` and no code change; the LiteSVM suite passes 39/39 on the v3 ELFs, with CU slightly lower ([docs/SBF_BUILD.md §8](docs/SBF_BUILD.md)). Mainnet still accepts v0, so the v0 deploy builds ([docs/SBF_BUILD.md §3](docs/SBF_BUILD.md): rungs `7cf52849…`, vault `c4c5ad41…`, claims `0a3a4ea8…`) remain the mainnet record; none of them is deployed anywhere.
-- **Why rungs differs on devnet.** The `devnet` feature sets the config timelock and re-pin floors to 0 and adds D1, the sampler tolerance for mirrored prints ([docs/DEVNET.md §8.2](docs/DEVNET.md)). The deploy-feature rungs is byte-identical with or without the D1 code (v0 `7cf52849…`).
+- **Why rungs differs on devnet.** The `devnet` feature sets the config timelock and re-pin floors to 0 and adds D1, the sampler tolerance for mirrored prints, and D2, a 10-minute re-base stall for the sampler ([docs/DEVNET.md §8.2](docs/DEVNET.md)). The deploy-feature rungs is byte-identical with or without the D1 code (v0 `7cf52849…`).
 - **Reproduce.** Toolchain: Agave CLI 4.1.2, `cargo-build-sbf` 4.1.0, platform-tools v1.54 ([docs/SBF_BUILD.md §1–2](docs/SBF_BUILD.md)). `scripts/devnet/build-v3.sh` builds the three devnet ELFs and prints their sha256 (`scripts/devnet/build.sh --skip-js` also builds the v0 set and flags any hash that differs from the record). `node cli/dist/main.js devnet status` (read-only) checks that the deployed programs equal the local v3 builds.
 - **Caveat.** The hashes were reproduced byte for byte **on one machine**. A Docker verified build, so a third party can match them, is not done ([docs/SBF_BUILD.md §3](docs/SBF_BUILD.md), [docs/MAINNET.md §12](docs/MAINNET.md)).
 
