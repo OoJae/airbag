@@ -31,6 +31,7 @@ import {
   finalLockIx,
   forwardCreatorFeesIx,
   buyFutureSkewS,
+  buyMaxStalenessS,
   gateEntry,
   initRungEscrowIx,
   pmAmm as pmGen,
@@ -281,8 +282,11 @@ export class RungFactory {
     // print reaches us before its on-chain copy is readable, so prefer the newest citable print when it is
     // fresh enough; posting the newer one and waiting for its confirmation is what misses the 8 s window.
     if (this.rt.cfg.prices.citePrintAccounts) {
+      // a cited print needs no post: the transaction lands ~1–2 s after this choice, so it may be up to the
+      // program's limit less 2 s old (8 − 2 = 6 s), where a posted copy needs `freshPrintS`
+      const citedMax = buyMaxStalenessS(policy) - 2n > this.o.freshPrintS ? buyMaxStalenessS(policy) - 2n : this.o.freshPrintS;
       const citable = this.rt.intake.book
-        .range(asset, now - this.o.freshPrintS, now + buyFutureSkewS(policy))
+        .range(asset, now - citedMax, now + buyFutureSkewS(policy))
         .filter((x) => x.onchain?.citable && x.price > 0n && x.conf * 10_000n <= policy.buyMaxConfBps * x.price);
       if (citable.length) return citable[citable.length - 1];
     }
