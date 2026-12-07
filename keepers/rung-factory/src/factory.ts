@@ -17,6 +17,7 @@ import {
   type AirbagEngine,
   type AssetSymbol,
   CU,
+  type Fx,
   PYTH_RECEIVER_PRO,
   type PrintRef,
   type RungKeys,
@@ -213,6 +214,8 @@ export class RungFactory {
   readonly budget: ReanchorBudget;
   /** Rungs whose budget alarm already logged in the current window. */
   private budgetAlarmed = new Map<string, number>();
+  /** When each rung last pulled residuals for a short re-anchor (`reanchor.residualsEveryS`). */
+  private residualsAt = new Map<string, number>();
   /** The tables version whose Tables account every live rung table already holds. */
   private tablesVersionSeen?: number;
 
@@ -552,7 +555,7 @@ export class RungFactory {
     const out: FactoryReport['reanchors'] = [];
     if (s.config.reanchorPaused || outageActive(s.config)) return out;
     const p = s.config.params.policy;
-    const plans: { r: RungInfo; plan: ReanchorPlan; print: Print }[] = [];
+    const plans: { r: RungInfo; plan: ReanchorPlan; print: Print; anchorZ: Fx }[] = [];
     for (const r of s.rungs.values()) {
       if (r.rung.status !== RUNG_LIVE || r.inventory?.status !== INV_SEEDED || !r.marketData || r.rung.endTs - s.now <= p.finalLockS) continue;
       const asset = ASSET_SYMBOL[r.rung.asset];
@@ -570,7 +573,7 @@ export class RungFactory {
       const [yes, no] = await this.balances([r.rk.vaultYes, r.rk.vaultNo]);
       const plan = planReanchor({ engine: this.engine, market: r.marketData, guards: r.guards, now: s.now, anchorZ, maxDzE4: s.tables.params.maxDzE4, inventory: { yes, no }, policy: this.o.reanchor });
       this.m.dz.set({ rung: r.address }, Math.abs(plan.dz) / (s.tables.params.maxDzE4 / 10_000));
-      if (plan.urgency > 0) plans.push({ r, plan, print });
+      if (plan.urgency > 0) plans.push({ r, plan, print, anchorZ });
     }
     // crashed rungs first, then out-of-band, then the rest; the largest drift first within each
     plans.sort((a, b) => b.plan.urgency - a.plan.urgency || Math.abs(b.plan.dz) - Math.abs(a.plan.dz));
@@ -579,11 +582,15 @@ export class RungFactory {
     const estReanchor = this.spendEstimate(CU.reanchor + CU.pythPost, keeperSigners);
     const estResiduals = this.spendEstimate(700_000, 1);
     const alarmed = new Set<string>();
-    for (const { r, plan, print } of plans) {
+    const residualsEveryS = this.o.reanchor.residualsEveryS ?? DEFAULT_REANCHOR.residualsEveryS!;
+    for (const { r, plan: planned, print, anchorZ } of plans) {
       const asset = ASSET_SYMBOL[r.rung.asset];
+      let plan = planned;
       try {
+        // residuals accrue with the pool's liquidity decay: pull them for a short rung at most every `residualsEveryS`
+        const claimDue = plan.shortfall && nowS - (this.residualsAt.get(r.address) ?? -Infinity) >= residualsEveryS;
         // the per-rung budget: a volatile rung must not drain the wallet or keep losing re-pricing races
-        const gate = this.budget.check(r.address, nowS, plan.urgency, plan.shortfall ? { cu: estReanchor.cu + estResiduals.cu, fee: estReanchor.fee + estResiduals.fee } : estReanchor);
+        const gate = this.budget.check(r.address, nowS, plan.urgency, claimDue ? { cu: estReanchor.cu + estResiduals.cu, fee: estReanchor.fee + estResiduals.fee } : estReanchor);
         if (!gate.ok) {
           this.m.skipped.inc({ reason: gate.reason, urgency: String(plan.urgency) });
           out.push({ rung: r.address, urgency: plan.urgency, dz: plan.dz, amountIn: 0n, status: `budget: ${gate.reason}` });
@@ -596,7 +603,16 @@ export class RungFactory {
           } else this.rt.log.debug('re-anchor held back by the budget', { rung: r.address, urgency: plan.urgency, reason: gate.reason, detail: gate.detail });
           continue;
         }
-        if (plan.shortfall) this.spend(r.address, 'residuals', nowS, await this.claimResiduals(s, r));
+        if (claimDue) {
+          this.residualsAt.set(r.address, nowS);
+          const claimed = await this.claimResiduals(s, r);
+          this.spend(r.address, 'residuals', nowS, claimed);
+          // the tokens just pulled may fund the step: plan again on the new balances and the market as it is now
+          if (claimed?.status === 'confirmed') {
+            const [[yes, no], [m]] = await Promise.all([this.balances([r.rk.vaultYes, r.rk.vaultNo]), this.rt.chain.getAccounts([r.rk.market])]);
+            if (m.exists) plan = planReanchor({ engine: this.engine, market: m.data, guards: r.guards, now: s.now, anchorZ, maxDzE4: s.tables.params.maxDzE4, inventory: { yes, no }, policy: this.o.reanchor });
+          }
+        }
         if (plan.amountIn > 0n && plan.direction !== undefined) {
           const res = await this.withPrint(`reanchor-${asset}`, print, `reanchor:${r.address}:${print.publishTime}:${plan.amountIn}`, `reanchor ${r.address} (${plan.direction === SwapDirection.YesToNo ? 'YesToNo' : 'NoToYes'} ${plan.amountIn})`, 'reanchor', CU.reanchor, (ref) => [reanchorIx(s.ctx, this.keeper, r.rk, ref, plan.direction!, plan.amountIn, plan.minOutput)], [r.rk.rung, r.rk.market, s.ctx.keys.config]);
           for (const o of res.outcomes) this.spend(r.address, 'reanchor', nowS, o);

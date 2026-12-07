@@ -33,9 +33,17 @@ export interface ReanchorPolicy {
    * swaps at ~0.9M CU each, every minute (docs/QA-p1.md §6.4).
    */
   minStepFrac?: number;
+  /**
+   * Shortest gap, in seconds, between two `claim_residuals` on one rung that is short of
+   * inventory. Residuals accrue with the pool's liquidity decay, so on a long-dated rung a
+   * minute's worth rarely funds a step: claiming every tick spent a rung's whole transaction
+   * budget on claims (devnet, 7 Dec 2026: 58 claims in 2 h on one year-end rung, one
+   * re-anchor, sales blocked). After a claim the step is planned again on the new balances.
+   */
+  residualsEveryS?: number;
 }
 
-export const DEFAULT_REANCHOR: ReanchorPolicy = { innerBand: 0.5, outerBand: 1.0, aimFrac: 0.9, holdBack: 0.25, crashBands: 3, slippageBps: 30, minStepFrac: 0.02 };
+export const DEFAULT_REANCHOR: ReanchorPolicy = { innerBand: 0.5, outerBand: 1.0, aimFrac: 0.9, holdBack: 0.25, crashBands: 3, slippageBps: 30, minStepFrac: 0.02, residualsEveryS: 600 };
 
 /** airbag_guard::pricing::check_reanchor on I80F48 bits. */
 export function reanchorAccepted(zBefore: Fx, zAfter: Fx, anchorZ: Fx, maxDz: Fx): boolean {

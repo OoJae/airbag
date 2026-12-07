@@ -215,6 +215,29 @@ describe('lifecycle, re-anchoring and breakers', () => {
     expect((swap.accounts ?? []).map((a) => a.address)).toContain(dep.ctx.keys.creatorUsdc); // the creator fee comes back to us
   });
 
+  it('pulls residuals for a short rung at most every residualsEveryS (devnet, 7 Dec: one claim a minute spent the budget)', async () => {
+    const { chain, dep, rt, f } = await setup({ schedule: { preset: 'recoverable-first', products: [] } });
+    const endTs = SAT + 30n * 86_400n;
+    const { rk } = await dep.addRung({ asset: 1, direction: 0, barrierE8: 5_000_000_000_000n, endTs });
+    const seeded = engine.deposit(encodeMarketState(marketAfterInitialize(rk.marketId, SAT - 3_600n, endTs, 200)), null, SAT - 3_600n, 1_000n * USD);
+    dep.chain.set(rk.market, PM_AMM_PROGRAM, seeded.market);
+    dep.chain.set(rk.lpPosition, PM_AMM_PROGRAM, seeded.lp); // an hour of liquidity decay: residuals to claim
+    dep.setTokenBalance(rk.vaultNo, dep.ctx.keys.vaultAuthority, rk.noMint, 0n); // no NO: the move is short
+    const claims = () => distinct(rt.sender.history, 'residuals').length;
+    const tickAt = async (t: bigint) => {
+      chain.nowTs = t;
+      rt.intake.addSigned('BTC', signed(FEED_IDS.BTC, t - 1n, BTC), 'hermes');
+      return f.tick();
+    };
+    const r = await tickAt(SAT);
+    expect(r.reanchors[0]?.urgency).toBeGreaterThanOrEqual(2);
+    expect(claims()).toBe(1);
+    for (const dt of [60n, 120n, 540n]) await tickAt(SAT + dt); // still short, inside the 600 s gap: no claim
+    expect(claims()).toBe(1);
+    await tickAt(SAT + 600n);
+    expect(claims()).toBe(2);
+  });
+
   it('trips the pm-AMM breaker on a redeploy and clears the halt when the pin matches again', async () => {
     const { dep, rt, f } = await setup({ schedule: { preset: 'recoverable-first', products: [] } });
     const pd = new Uint8Array(45);
