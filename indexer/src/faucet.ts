@@ -9,6 +9,13 @@
  * Limits (persisted in the indexer's SQLite `meta`, so a restart keeps them): one grant
  * per wallet per 24 h, `perIpMax` per IP per 24 h, `globalPerHour` in all (each grant to
  * a new wallet costs the admin 0.00204 SOL of ATA rent).
+ *
+ * The public devnet RPC limits each IP (10 getSignatureStatuses per 10 s, shared with the
+ * keepers on the same host), so a 429 or a 5xx is waited out, never a failed grant: calls
+ * retry with back-off, the confirmation is polled every 2 s, and a transaction that was
+ * sent but not yet seen confirmed after ~20 s (the proxy in front answers within 30 s)
+ * returns its signature with `confirmed: false` and keeps the wallet's slot. Devnet,
+ * 7 Dec 2026: polling every 0.5 s through a 429 turned every browser grant into a 502.
  */
 import { readFileSync } from 'node:fs';
 import { AccountRole, type Address, type Instruction, createKeyPairSignerFromBytes, createSolanaRpc, getAddressEncoder, isAddress, type KeyPairSigner } from '@solana/kit';
@@ -32,6 +39,24 @@ export interface FaucetConfig {
 }
 
 export const DEFAULT_FAUCET: FaucetConfig = { amountUsd: 250, perWalletS: 86_400, perIpMax: 5, perIpWindowS: 86_400, globalPerHour: 60, trustProxy: false };
+
+/** A transient RPC answer worth waiting out: HTTP 429 (the per-IP limit) or a 5xx. */
+export function transientRpcError(e: unknown): boolean {
+  const status = (e as { context?: { statusCode?: unknown } } | null)?.context?.statusCode;
+  return typeof status === 'number' && (status === 429 || (status >= 500 && status <= 504));
+}
+
+/** `f()`, retried with exponential back-off while it fails transiently. */
+export async function patiently<T>(f: () => Promise<T>, sleep: (ms: number) => Promise<void>, tries = 4, baseMs = 1_500): Promise<T> {
+  for (let i = 0; ; i++) {
+    try {
+      return await f();
+    } catch (e) {
+      if (i + 1 >= tries || !transientRpcError(e)) throw e;
+      await sleep(baseMs * 2 ** i);
+    }
+  }
+}
 
 export class FaucetError extends Error {
   constructor(
@@ -94,13 +119,25 @@ export class DevnetFaucet {
   private ready?: Promise<void>;
   private readonly rpc;
 
+  private readonly sleep: (ms: number) => Promise<void>;
+
   constructor(
-    private readonly o: { rpcUrl: string; mint: Address; store: Store; cfg: FaucetConfig; now?: () => number },
+    private readonly o: {
+      rpcUrl: string;
+      mint: Address;
+      store: Store;
+      cfg: FaucetConfig;
+      now?: () => number;
+      /** Tests: a stand-in RPC and clock. */
+      rpc?: ReturnType<typeof createSolanaRpc>;
+      sleep?: (ms: number) => Promise<void>;
+    },
   ) {
     if (!o.cfg.keypair) throw new Error('faucet: no keypair');
     if (o.mint === USDC_MINT) throw new Error('faucet: the collateral is mainnet USDC; the faucet mints the devnet test token only');
     if (!(o.cfg.amountUsd > 0 && o.cfg.amountUsd <= 1_000)) throw new Error('faucet: amount must be in (0, 1000]');
-    this.rpc = createSolanaRpc(o.rpcUrl);
+    this.rpc = o.rpc ?? createSolanaRpc(o.rpcUrl);
+    this.sleep = o.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
   }
 
   private now(): number {
@@ -112,9 +149,9 @@ export class DevnetFaucet {
     this.ready ??= (async () => {
       const raw = JSON.parse(readFileSync(this.o.cfg.keypair!, 'utf8')) as number[];
       this.signer = await createKeyPairSignerFromBytes(Uint8Array.from(raw));
-      const g = String(await this.rpc.getGenesisHash().send());
+      const g = String(await patiently(() => this.rpc.getGenesisHash().send(), this.sleep));
       if (g === GENESIS.mainnet || g === GENESIS.testnet) throw new FaucetError(503, 'faucet disabled: the RPC is not devnet');
-      const acc = await this.rpc.getAccountInfo(this.o.mint, { encoding: 'base64' }).send();
+      const acc = await patiently(() => this.rpc.getAccountInfo(this.o.mint, { encoding: 'base64' }).send(), this.sleep);
       if (!acc.value) throw new FaucetError(503, 'faucet disabled: the test mint does not exist');
       const d = Buffer.from(acc.value.data[0], 'base64');
       const authority = d.readUInt32LE(0) === 1 ? (d.subarray(4, 36) as unknown as Uint8Array) : null;
@@ -144,7 +181,7 @@ export class DevnetFaucet {
     this.o.store.setMeta('faucet_ledger', JSON.stringify(l));
   }
 
-  async grant(wallet: string, ip: string): Promise<{ wallet: string; account: string; amount: string; signature: string; mint: string }> {
+  async grant(wallet: string, ip: string): Promise<{ wallet: string; account: string; amount: string; signature: string; mint: string; confirmed: boolean }> {
     if (!isAddress(wallet)) throw new FaucetError(400, 'wallet must be a base58 public key');
     const now = this.now();
     const l = this.ledger();
@@ -160,18 +197,28 @@ export class DevnetFaucet {
     try {
       const s = this.signer!;
       const ixs = [await createAtaIx(s, wallet as Address, this.o.mint), await mintToIx(this.o.mint, wallet as Address, s, amount)];
-      const { value: bh } = await this.rpc.getLatestBlockhash({ commitment: 'confirmed' }).send();
+      const { value: bh } = await patiently(() => this.rpc.getLatestBlockhash({ commitment: 'confirmed' }).send(), this.sleep);
       const wire = await signAndEncode(simpleTx(s, ixs, 60_000, { lifetime: bh }));
-      await this.rpc.sendTransaction(wire.base64 as never, { encoding: 'base64', preflightCommitment: 'confirmed' }).send();
-      for (let i = 0; i < 60; i++) {
-        const st = (await this.rpc.getSignatureStatuses([wire.signature as never]).send()).value[0];
+      // a resend after a 429 is the same transaction (same signature): it cannot mint twice
+      await patiently(() => this.rpc.sendTransaction(wire.base64 as never, { encoding: 'base64', preflightCommitment: 'confirmed' }).send(), this.sleep);
+      const account = await ata(wallet as Address, this.o.mint);
+      for (let i = 0; i < 10; i++) {
+        await this.sleep(2_000);
+        let st;
+        try {
+          st = (await this.rpc.getSignatureStatuses([wire.signature as never]).send()).value[0];
+        } catch (e) {
+          if (transientRpcError(e)) continue; // rate-limited: not yet known, not failed
+          throw e;
+        }
         if (st?.err) throw new Error(`transaction failed: ${JSON.stringify(st.err)}`);
         if (st && (st.confirmationStatus === 'confirmed' || st.confirmationStatus === 'finalized')) {
-          return { wallet, account: await ata(wallet as Address, this.o.mint), amount: String(amount), signature: wire.signature, mint: this.o.mint };
+          return { wallet, account, amount: String(amount), signature: wire.signature, mint: this.o.mint, confirmed: true };
         }
-        await new Promise((r) => setTimeout(r, 500));
       }
-      throw new Error('not confirmed within 30 s');
+      // sent and not refused, but not seen confirmed yet (the RPC may be rate-limiting us): the
+      // tokens almost surely land; keep the slot and give the wallet the signature to follow
+      return { wallet, account, amount: String(amount), signature: wire.signature, mint: this.o.mint, confirmed: false };
     } catch (e) {
       // release the reservation: the wallet did not get its tokens
       const back = this.ledger();

@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { createApi } from '../src/api.js';
 import { Store } from '../src/db.js';
-import { DEFAULT_FAUCET, FaucetError, checkLimits } from '../src/faucet.js';
+import { DEFAULT_FAUCET, DevnetFaucet, FaucetError, GENESIS, checkLimits, transientRpcError } from '../src/faucet.js';
 import type { QueryContext } from '../src/queries.js';
 
 async function serve(faucet: Parameters<typeof createApi>[0]['faucet']) {
@@ -39,7 +39,7 @@ describe('POST /v1/devnet/faucet', () => {
       async grant(wallet: string, ip: string) {
         calls.push([wallet, ip]);
         if (calls.length > 1) throw new FaucetError(429, 'one grant per 24 h');
-        return { wallet, account: 'acc', amount: '250000000', signature: 'sig', mint: 'mint' };
+        return { wallet, account: 'acc', amount: '250000000', signature: 'sig', mint: 'mint', confirmed: true };
       },
     });
     try {
@@ -111,5 +111,97 @@ describe('the faucet client IP (spoof-resistant behind the proxy)', () => {
     } finally {
       await new Promise<void>((r) => api.server.close(() => (store.close(), r())));
     }
+  });
+});
+
+describe('the faucet under the public RPC limits (devnet, 7 Dec 2026: every browser grant was a 502)', () => {
+  const rateLimited = () => Object.assign(new Error('Solana error #8100002'), { context: { statusCode: 429 } });
+  async function faucet(statuses: (() => unknown)[]) {
+    const { generateKeyPairSync } = await import('node:crypto');
+    const { writeFileSync, mkdtempSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os');
+    const { join } = await import('node:path');
+    const { getAddressDecoder } = await import('@solana/kit');
+    const k = generateKeyPairSync('ed25519').privateKey.export({ format: 'jwk' }) as { d: string; x: string };
+    const pub = Buffer.from(k.x, 'base64url');
+    const file = join(mkdtempSync(join(tmpdir(), 'faucet-')), 'key.json');
+    writeFileSync(file, JSON.stringify([...Buffer.from(k.d, 'base64url'), ...pub]));
+    const mint = Buffer.alloc(82);
+    mint.writeUInt32LE(1, 0);
+    pub.copy(mint, 4);
+    const calls: Record<string, number> = {};
+    const call = (name: string, f: () => unknown) => ({
+      send: async () => {
+        calls[name] = (calls[name] ?? 0) + 1;
+        return f();
+      },
+    });
+    let bh = 0;
+    let st = 0;
+    const rpc = {
+      getGenesisHash: () => call('genesis', () => GENESIS.devnet),
+      getAccountInfo: () => call('account', () => ({ value: { data: [mint.toString('base64'), 'base64'] } })),
+      getLatestBlockhash: () =>
+        call('blockhash', () => {
+          if (bh++ === 0) throw rateLimited();
+          return { value: { blockhash: '11111111111111111111111111111111', lastValidBlockHeight: 100n } };
+        }),
+      sendTransaction: () => call('send', () => 'sig'),
+      getSignatureStatuses: () => call('statuses', () => statuses[Math.min(st++, statuses.length - 1)]()),
+    };
+    const slept: number[] = [];
+    const store = new Store(':memory:');
+    const f = new DevnetFaucet({
+      rpcUrl: 'http://unused',
+      mint: getAddressDecoder().decode(Buffer.alloc(32, 7)),
+      store,
+      cfg: { ...DEFAULT_FAUCET, keypair: file },
+      now: () => 1_000,
+      rpc: rpc as never,
+      sleep: async (ms) => void slept.push(ms),
+    });
+    return { f, calls, slept };
+  }
+  const wallet = '7EmxcMsuCSg5NHBVu2Cwz2Zo8uJeyYbGuLyv62SHiXY7';
+
+  it('waits out 429s on the blockhash and on the confirmation polls, then reports the grant confirmed', async () => {
+    const { f, calls, slept } = await faucet([
+      () => {
+        throw rateLimited();
+      },
+      () => {
+        throw rateLimited();
+      },
+      () => ({ value: [{ confirmationStatus: 'confirmed', err: null }] }),
+    ]);
+    const r = await f.grant(wallet, '203.0.113.7');
+    expect(r).toMatchObject({ wallet, amount: '250000000', confirmed: true });
+    expect(calls).toMatchObject({ blockhash: 2, send: 1, statuses: 3 });
+    expect(slept).toEqual([1_500, 2_000, 2_000, 2_000]);
+  });
+
+  it('a sent grant the RPC never shows confirmed returns its signature unconfirmed and keeps the slot', async () => {
+    const { f } = await faucet([
+      () => {
+        throw rateLimited();
+      },
+    ]);
+    const r = await f.grant(wallet, '203.0.113.7');
+    expect(r).toMatchObject({ signature: expect.any(String), confirmed: false });
+    await expect(f.grant(wallet, '203.0.113.8')).rejects.toMatchObject({ status: 429 });
+  });
+
+  it('a refused transaction still fails, and frees the slot', async () => {
+    const { f } = await faucet([() => ({ value: [{ confirmationStatus: 'processed', err: { InstructionError: [1, 'Custom'] } }] })]);
+    await expect(f.grant(wallet, '203.0.113.7')).rejects.toMatchObject({ status: 502 });
+    await expect(f.grant(wallet, '203.0.113.7')).rejects.toMatchObject({ status: 502 }); // not a 429: the slot was freed
+  });
+
+  it('treats only 429 and 5xx transport errors as transient', () => {
+    expect(transientRpcError(rateLimited())).toBe(true);
+    expect(transientRpcError({ context: { statusCode: 503 } })).toBe(true);
+    expect(transientRpcError({ context: { statusCode: 400 } })).toBe(false);
+    expect(transientRpcError(new Error('x'))).toBe(false);
+    expect(transientRpcError(null)).toBe(false);
   });
 });
