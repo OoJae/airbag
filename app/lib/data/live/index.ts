@@ -65,9 +65,21 @@ export function toRung(r: LiveRung): Rung {
   };
 }
 
-class LiveMarketData implements MarketData {
+/** Longest pause between rung reloads after repeated failures (e.g. a public RPC answering HTTP 429). */
+export const REFRESH_MAX_BACKOFF_MS = 120_000;
+
+export class LiveMarketData implements MarketData {
   readonly pollMs = 15_000;
-  constructor(private hub: LiveHub) {}
+  private inflight: Promise<void> | null = null;
+  private failures = 0;
+  private backoffUntil = 0;
+  /** The last reload's error, while the rungs read before it are still shown. */
+  lastError: string | null = null;
+
+  constructor(
+    private hub: Pick<LiveHub, "whenReady" | "reload" | "rungs" | "rung">,
+    private readonly clock: () => number = Date.now,
+  ) {}
 
   async listRungs(filter: RungFilter = {}): Promise<Rung[]> {
     await this.hub.whenReady();
@@ -80,10 +92,31 @@ class LiveMarketData implements MarketData {
     return r ? toRung(r) : null;
   }
 
-  /** Re-reads every rung (after a buy, and on the board's poll). */
-  async refresh(): Promise<void> {
-    await this.hub.whenReady();
-    await this.hub.reload();
+  /**
+   * Re-reads every rung (after a buy or a sell-back, and on the board's poll). Never rejects: callers fire
+   * and forget it. Concurrent callers share one reload. A failed reload (the public devnet RPC answers
+   * HTTP 429 under load) keeps the rungs already shown and waits before the next attempt: one poll
+   * interval, then twice as long after each further failure, at most 2 min; the first success resets it.
+   */
+  refresh(): Promise<void> {
+    if (this.inflight) return this.inflight;
+    if (this.clock() < this.backoffUntil) return Promise.resolve();
+    this.inflight = (async () => {
+      try {
+        await this.hub.whenReady();
+        await this.hub.reload();
+        this.failures = 0;
+        this.backoffUntil = 0;
+        this.lastError = null;
+      } catch (e) {
+        this.failures++;
+        this.lastError = e instanceof Error ? e.message : String(e);
+        this.backoffUntil = this.clock() + Math.min(REFRESH_MAX_BACKOFF_MS, this.pollMs * 2 ** (this.failures - 1));
+      } finally {
+        this.inflight = null;
+      }
+    })();
+    return this.inflight;
   }
 }
 

@@ -24,14 +24,20 @@ export function MyClaims({ refreshKey }: { refreshKey: number }) {
   const prices = usePrices(["BTC", "SOL"]);
   const quoter = useQuoter();
   const now = useNow(5000);
-  const [list, setList] = useState<ClaimRecord[]>([]);
+  const [owned, setOwned] = useState<{ owner: string; list: ClaimRecord[] } | null>(null);
+  const list = owned && owned.owner === w.account?.address ? owned.list : [];
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ tone: "bad" | "accent"; text: string; sig?: string } | null>(null);
   const live = data.kind === "live";
 
   const load = useCallback(() => {
     if (!w.account) return;
-    data.claims.listClaims(w.account.address).then(setList, () => setList([]));
+    const owner = w.account.address;
+    // a failed read (an RPC 429) keeps the claims already shown for this wallet
+    data.claims.listClaims(owner).then(
+      (l) => setOwned({ owner, list: l }),
+      () => undefined,
+    );
   }, [data.claims, w.account]);
   useEffect(load, [load, refreshKey]);
 
