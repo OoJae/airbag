@@ -32,3 +32,5 @@ solana-transaction = "4.1"
 [dev-dependencies]
 # Phoenix's own LiteSVM localnet fixture (crates.io, 2026-11-13); run on dumped mainnet bytecode.
 phoenix-rise-litesvm-test = "=0.10.2"
+# tests/export_localnet.rs writes account data as base64 (already in the lock via the fixture crate).
+base64 = "0.22"

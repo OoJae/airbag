@@ -9,3 +9,6 @@ fixtures/accounts/
 
 # Per-test fragments merged into results/fixture_flows.json
 results/fixture_flows.*.json
+
+# Phoenix localnet exchange exported for tests/litesvm (tests/export_localnet.rs).
+fixtures/localnet/
