@@ -26,6 +26,13 @@ export interface IndexerConfig {
   /** Path of the deployment manifest (`AIRBAG_DEPLOYMENT`), when one is configured. */
   deploymentPath?: string;
   pmAmmProgram: string;
+  /**
+   * Poll the pm-AMM program itself (default true): catches direct pm-AMM trades on our markets that
+   * do not touch our programs (outside arbitrage, leakage). `AIRBAG_INDEXER_FOLLOW_PM_AMM=0` drops it:
+   * on devnet the pm-AMM carries other teams' traffic, which a public RPC at 1 request/s cannot keep up
+   * with (2026-12-07); our buys, re-anchors and settlements are still indexed through our programs.
+   */
+  followPmAmm: boolean;
   /** Wallets counted as team (keepers, factory, admin, team test buyers): their pm-AMM volume is not "outside". */
   teamWallets: string[];
   /** Flight builder authorities that are ours: their proxied orders are indexed as Airbag fills, and the address is polled. */
@@ -65,6 +72,7 @@ export const DEFAULT_CONFIG: IndexerConfig = {
   ids: PLACEHOLDER_IDS,
   usdcMint: USDC_MINT,
   pmAmmProgram: PM_AMM_PROGRAM,
+  followPmAmm: true,
   teamWallets: [],
   builderAuthorities: [],
   extraAddresses: [],
@@ -158,6 +166,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env, overrides: Part
     dbPath: env.AIRBAG_INDEXER_DB || undefined,
     ids: envIds ?? dep?.programs ?? undefined,
     usdcMint: env.AIRBAG_USDC_MINT || dep?.usdcMint || undefined,
+    followPmAmm: env.AIRBAG_INDEXER_FOLLOW_PM_AMM !== undefined ? !['0', 'false', 'no', 'off'].includes(env.AIRBAG_INDEXER_FOLLOW_PM_AMM.trim().toLowerCase()) : undefined,
     teamWallets: env.AIRBAG_TEAM_WALLETS !== undefined ? list(env.AIRBAG_TEAM_WALLETS) : undefined,
     builderAuthorities: env.AIRBAG_FLIGHT_BUILDERS !== undefined ? list(env.AIRBAG_FLIGHT_BUILDERS) : undefined,
     extraAddresses: env.AIRBAG_INDEXER_EXTRA_ADDRESSES !== undefined ? list(env.AIRBAG_INDEXER_EXTRA_ADDRESSES) : undefined,
@@ -201,9 +210,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env, overrides: Part
   return c;
 }
 
-/** The addresses whose transactions are listed: the three programs, the pm-AMM, our Flight builders, extras. */
+/** The addresses whose transactions are listed: the three programs, the pm-AMM (unless `followPmAmm` is off), our Flight builders, extras. */
 export function pollAddresses(c: IndexerConfig): string[] {
-  return [...new Set([c.ids.rungs, c.ids.vault, c.ids.claims, c.pmAmmProgram, ...c.builderAuthorities, ...c.extraAddresses] as string[])];
+  return [...new Set([c.ids.rungs, c.ids.vault, c.ids.claims, ...(c.followPmAmm === false ? [] : [c.pmAmmProgram]), ...c.builderAuthorities, ...c.extraAddresses] as string[])];
 }
 
 export type { Address };

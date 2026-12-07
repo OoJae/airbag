@@ -144,3 +144,18 @@ describe('engine-free operation', () => {
     app2.close();
   });
 });
+
+describe('the polled addresses (AIRBAG_INDEXER_FOLLOW_PM_AMM, 2026-12-07)', () => {
+  it('polls the pm-AMM by default and drops it when told to', async () => {
+    const { pollAddresses } = await import('../src/config.js');
+    const pm = 'GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y';
+    const on = loadConfig({}, { dbPath: ':memory:' });
+    expect(on.followPmAmm).toBe(true);
+    expect(pollAddresses(on)).toContain(pm);
+    const off = loadConfig({ AIRBAG_INDEXER_FOLLOW_PM_AMM: '0' }, { dbPath: ':memory:' });
+    expect(off.followPmAmm).toBe(false);
+    expect(pollAddresses(off)).not.toContain(pm);
+    expect(pollAddresses(off)).toHaveLength(3);
+    expect(loadConfig({ AIRBAG_INDEXER_FOLLOW_PM_AMM: 'true' }, { dbPath: ':memory:' }).followPmAmm).toBe(true);
+  });
+});
