@@ -946,6 +946,25 @@ export class RungFactory {
   }
 
   /**
+   * A live, seeded rung whose lookup table no keeper offers gets one here (at most `max` per tick).
+   * `afterCreate` tries once, right after the rung; if that try fails (devnet, 2026-12-07: "N is not a
+   * recent slot" from a load-balanced RPC), buyers and provers would otherwise wait for a table forever.
+   */
+  async ensureRungTables(s: Snapshot, max = 2): Promise<number> {
+    let made = 0;
+    for (const r of s.rungs.values()) {
+      if (made >= max) break;
+      if (r.rung.status !== RUNG_LIVE || r.inventory?.status !== INV_SEEDED) continue;
+      const want = rungAltAddresses(s.ctx, r.rk);
+      if (this.rt.alts.byKey(`rung:${r.address}`, null) || this.rt.alts.containing(want, null)) continue;
+      this.rt.log.info('rung lookup table missing; creating it', { rung: r.address });
+      await this.rt.alts.ensure(`rung:${r.address}`, want, () => this.rt.lifetime());
+      made++;
+    }
+    return made;
+  }
+
+  /**
    * After a tables roll (`update_tables` v(n+1) + `activate_tables`) every buy cites the new
    * Tables account, which no existing rung table holds: the app's table check and `airbag buy`
    * then refuse the rung until its table has it. Extend this keeper's live rung tables once per
@@ -1038,6 +1057,7 @@ export class RungFactory {
     const reanchors = await this.reanchorAll(s2);
     const { created, deferred } = await this.createRungs(s2);
     await this.extendRungTables(s2).catch((e) => this.rt.log.warn('rung table refresh failed', { error: errorMessage(e) }));
+    await this.ensureRungTables(s2).catch((e) => this.rt.log.warn('rung table repair failed', { error: errorMessage(e) }));
     await this.accrue(s2);
     // rung lookup tables of finished rungs: deactivate, then close after the cool-down (rent back to the factory wallet)
     const closeout = await this.rt.closeout.run(s2, (r) => this.tablesStillNeeded(r)).catch((e) => {
