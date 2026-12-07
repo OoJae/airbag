@@ -21,7 +21,7 @@ Airbag sells **touch claims** on BTC and SOL. A claim pays a fixed amount (for e
 | 0–1 | Read the section above. Optional: pitch video {{PITCH_VIDEO_URL}} | One instrument; why "anyone can prove" matters |
 | 1–3 | Open {{DEVNET_APP_URL}}: the Hit Board, `/dashboard/`, `/verify/` | Live devnet rungs priced from mirrored Pyth prints; a "Devnet" banner (the geofence is advisory on devnet) |
 | 3–5 | Open the [transaction index](#transaction-index) on Solana Explorer (devnet) | A user-signed pm-AMM swap by CPI, a payout, a permissionless settlement, a PREDICT DAO fee receipt |
-| 5–8 | Run the [replay](#run-it-yourself) (no validator, no network once built), or read its recorded output | A real archived BTC print, posted by your key through the real Pyth receiver bytecode, pays a claim |
+| 5–8 | Run the [replay](#run-it-yourself) (no validator, no network after a one-time setup), or read its recorded output | A real archived BTC print, posted by your key through the real Pyth receiver bytecode, pays a claim |
 | 8–9 | Skim the [code hot spots](#code-hot-spots) | Proof validation, settlement, reserve invariant, the V2.19 pricing gate |
 | 9–10 | Read [known gaps](#known-gaps) and [built before vs during](#built-before-vs-during-the-hackathon) | What is not done, and what was written in the window |
 
@@ -30,10 +30,10 @@ Airbag sells **touch claims** on BTC and SOL. A claim pays a fixed amount (for e
 | Program | Program ID | ELF deployed on devnet | Size | sha256 |
 |---|---|---|---|---|
 | `airbag_rungs` | `AirRsqwKxr5Ggo48HH5YukQAQLE6EvvSQk7SbqH6toN2` | `devnet`-feature build (`scripts/localnet/build-sbf.sh`) | 773,416 B | `96f627ad55dbf4def10ebf40fbf62384ff67c871bb43068a8b4cc8213301f076` |
-| `airbag_vault` | `AirVE1A5tkzCBy4RqznqPXvVQW47um1w79mMRFXhqsB6` | deploy build | 868,904 B | `b01cbbbb43f28d367c76e0c7bbafa8ed4f43f1ec6e76afcb1a2d718ca79b0355` |
-| `airbag_claims` | `AirC5y2kifutGfwgeuz9i1G7unUDG1EvNZ4NLT3dbBxe` | deploy build | 657,544 B | `cf04d58a322871376a1dc0a18ee8cbf7b954fb84497d4c9417e913b071361f85` |
+| `airbag_vault` | `AirVE1A5tkzCBy4RqznqPXvVQW47um1w79mMRFXhqsB6` | deploy build | 868,904 B | `c4c5ad412e6818bee9b5cfb40eaf8b0c2c800f37caf5b076b5571430f4dabd64` |
+| `airbag_claims` | `AirC5y2kifutGfwgeuz9i1G7unUDG1EvNZ4NLT3dbBxe` | deploy build | 658,672 B | `0a3a4ea8325d22584309dd404508c8a54ec87ff8f8d50de38ae813ce38476895` |
 
-Source: [docs/SBF_BUILD.md §3](docs/SBF_BUILD.md) (phase 3b, 2026-12-06), declared in `Anchor.toml` and each `programs/*/src/lib.rs` `declare_id!`. Deployed at slot {{DEPLOY_SLOT}}; upgrade authority = the `deployer` role in [`app/public/deployments/devnet.json`](app/public/deployments/devnet.json).
+Source: [docs/SBF_BUILD.md §3](docs/SBF_BUILD.md) (V2.20 builds, 2026-12-07), declared in `Anchor.toml` and each `programs/*/src/lib.rs` `declare_id!`. Deployed at slot {{DEPLOY_SLOT}}; upgrade authority = the `deployer` role in [`app/public/deployments/devnet.json`](app/public/deployments/devnet.json).
 
 - **Why rungs differs on devnet.** The `devnet` feature sets the config timelock and re-pin floors to 0 and adds D1, the sampler tolerance for mirrored prints ([docs/DEVNET.md §8.2](docs/DEVNET.md)). The mainnet deploy build of rungs is `7cf528494f40fd1d43f4bdf491c72986020b3aef0efd5ec53c8672169cba1c45` (772,968 B) and is byte-identical with or without the D1 code. It is not deployed anywhere.
 - **Reproduce.** Toolchain: Agave CLI 4.1.2, `cargo-build-sbf` 4.1.0, platform-tools v1.54, SBPF v0 ([docs/SBF_BUILD.md §1–2](docs/SBF_BUILD.md)). `scripts/devnet/build.sh --skip-js` builds all four ELFs, prints their sha256 and flags any that differ from the recorded hashes. `node cli/dist/main.js devnet status` (read-only) checks that the deployed programs equal the local builds.
@@ -70,9 +70,9 @@ Nothing here sends a transaction to devnet or mainnet. Tested on macOS arm64 wit
 |---|---|---|---|---|
 | **A. Replay a real wick** (VM, no validator, no network) | `scripts/demo/replay.sh` (wraps `node cli/dist/main.js prove --replay`); `--keypair <file>` proves as your key (public key only) | Rust; the initial run builds `clients/ts/vm-bridge` (~3 min, ~1.3 GB) | then < 1 s | `"ok": true`; claim status `Paid`; trader +$25.00; router signatures 3/3 of guardian set 1; WASM verifier ok; Merkle path ok |
 | **B. Full local demo** (local validator) | `scripts/demo/run.sh --fresh`, then `scripts/localnet/down.sh` | Agave, Node, pnpm | ~13–14 min (latest: 795 s) | localnet up ~90 s; buys; a third key with no role proves the touch in one transaction; payout 1.9 s after the print; `airbag verify` passes; settled by the fixing 121 s after T; indexer shows 0 unexplained reserve |
-| **C. Every suite** | `scripts/qa.sh` (`--quick` skips clippy and the app build) | as above | — | 19/19 steps PASS ([Tests](#tests)) |
+| **C. Every suite** | `scripts/qa.sh` (`--quick` skips clippy and the app build) | as above | — | 20/20 steps PASS ([Tests](#tests)) |
 
-Replay transactions, from the latest QA run (`scripts/.qa/20261207T003351Z/cli-replay.log`, git-ignored):
+Replay transactions, from the QA run of 2026-12-07 00:33 UTC (`scripts/.qa/20261207T003351Z/cli-replay.log`, git-ignored):
 
 | Transaction | Size | CU |
 |---|---|---|
@@ -91,7 +91,7 @@ The replay runs in a VM because a validator's clock is wall time: no archived pr
 | `crates/airbag_guard/src/pyth.rs` | `PriceUpdateV2` checks (owner is one of the two Pyth receivers, discriminator, Full verification only, feed, conf, window); `is_through` |
 | `crates/airbag_guard/src/fixing.rs`, `programs/airbag_rungs/src/instructions/settle.rs` | 5-checkpoint median, challenge, 72 h fallback; `resolve_market` signed by the MarketAuthority PDA |
 | `programs/airbag_vault/src/instructions/reserve.rs`, `crates/airbag_guard/src/caps.rs` | `lock_reserve` / `pay_claim`, only callable by the claims PDA; I1 reserve ≥ Σ open cover |
-| `programs/airbag_claims/src/instructions/buy.rs`, `crates/airbag_guard/src/pricing.rs` | The buy gate: print freshness, k keys, dearer table entry, sales and pool bands; `premium_entry` and `check_sales_band_entry` (V2.19 S1) |
+| `programs/airbag_claims/src/instructions/buy.rs`, `crates/airbag_guard/src/pricing.rs` | The buy gate: print freshness, k keys, dearer table entry, sales and pool bands; `dearer_entry`, `premium_entry` and `check_sales_band_entry` (S1, made strict in V2.20: the dearer of two full premiums) |
 | `programs/airbag_rungs/src/logic.rs` | V2.19: `premium_alt_class`, `buy_max_staleness_s`, `tables_eta`, `MIN_K_MARGIN_LP_BPS` = 27; D1: `vol_grid_hit` and `DEVNET_VOL_GRID_TOLERANCE_S` (10 on devnet, 0 in the deploy build) |
 | `programs/airbag_vault/src/instructions/breakers.rs` | `trip_breaker`: anyone, with on-chain proof; stops new sales only |
 | `crates/airbag_guard/src/program_data.rs`, `crates/airbag_guard/src/nonce.rs` | ProgramData pins on every dependency; durable-nonce rejection on admin instructions |
@@ -102,24 +102,24 @@ Code-reading assistants: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) maps every
 
 ## Tests
 
-Latest run: `scripts/qa.sh`, 2026-12-07 00:33 UTC, `scripts/.qa/20261207T003351Z/summary.txt`: **19/19 steps PASS**. Nothing in it sends a transaction.
+Latest run: `scripts/qa.sh`, 2026-12-07 01:56 UTC, `scripts/.qa/20261207T015657Z/summary.txt`: **20/20 steps PASS** (the VM suites must run: `AIRBAG_REQUIRE_VM=1`). Nothing in it sends a transaction.
 
 | Suite | Command | Result |
 |---|---|---|
-| Host, default features | `cargo test --workspace --offline` | 208 passed |
-| Host, all features | `cargo test --workspace --all-features --offline` | 270 passed |
+| Host, default features | `cargo test --workspace --offline` | 211 passed |
+| Host, all features | `cargo test --workspace --all-features --offline` | 273 passed |
 | Host, rungs `devnet` feature | `cargo test -p airbag_rungs --features devnet --offline` | 34 passed |
 | Clippy, both feature modes | `cargo clippy --workspace --all-targets [--all-features] --offline -- -D warnings` | clean |
-| VM: our SBF programs in LiteSVM 0.16.0 next to mainnet-dumped dependency ELFs | `cd tests/litesvm && cargo test --offline` (and `--features 'chainlink phoenix'`) | 38/38, both modes |
+| VM: our SBF programs in LiteSVM 0.16.0 next to mainnet-dumped dependency ELFs | `cd tests/litesvm && cargo test --offline` (and `--features 'chainlink phoenix'`) | 39/39, both modes |
 | P0 spikes (pm-AMM, oracle decoder, oracle replay, Phoenix) | `cargo test --offline` in each harness | 9 + 10 + 8 + 11 |
 | Pricing-table generator | `python3 -I research/calibration/to_tables.py --check` + its unit tests | byte-identical; 24 tests OK |
 | Differential test | `python3 -I research/calibration/diff_v2.py --n 100000` | 110,000 points, 0 mismatches |
 | Cross-implementation check | `python3 -I tests/xcheck/xcheck.py --n 100000` | 128,444 cases; 0 Rust-vs-SDK and 0 Rust-vs-model mismatches (250 degenerate inputs refused by both sides) |
-| JS | `pnpm -r test` | SDK 46, archivist-prover 76, indexer 61, app 109 (+1 skipped), CLI 64, rung-factory 43 |
+| JS | `pnpm -r test` | SDK 46, archivist-prover 77, indexer 61, app 109 (+1 skipped, the opt-in localnet warm-up), CLI 64, rung-factory 43 |
 | Build, typecheck, lint | `pnpm -r build`, `pnpm -r typecheck`, `pnpm --filter ./app lint` | pass |
 | Replay | `node cli/dist/main.js prove --replay --json` | `ok: true` |
 
-What the VM suite covers (lifecycle reconciled to the base unit, 11 adversarial cases, CU limits, admin, tables): [tests/README.md §4](tests/README.md). Invariants I1–I9 and where each is tested: [tests/README.md §2](tests/README.md). Also run on 2026-12-07 (all local): `airbag devnet rehearse` 16/16 in 117 s; `airbag mainnet rehearse` 19/19 in 27 s ([BUILD_LOG.md](BUILD_LOG.md), last entry).
+What the VM suite covers (lifecycle reconciled to the base unit, 11 adversarial cases, CU limits, admin, tables): [tests/README.md §4](tests/README.md). Invariants I1–I9 and where each is tested: [tests/README.md §2](tests/README.md). Also run on 2026-12-07 (all local): `airbag devnet rehearse` 16/16 (98 s after the V2.20 fix); `airbag mainnet rehearse` 19/19 in 27 s ([BUILD_LOG.md](BUILD_LOG.md), last entry).
 
 ## Measured compute units
 
@@ -146,7 +146,7 @@ On the local validator, a stranger's post + `prove_touch` measured 1,079 B / 197
 | Evidence | Where | What it says |
 |---|---|---|
 | Touch-rate calibration | [research/calibration/REPORT.md](research/calibration/REPORT.md) | Binance 1-minute BTC, SOL, ETH, 2024-11-01 → 2026-11-18: how often a level is touched versus closed beyond; smile and path-multiplier tables |
-| On-chain pricing tables | [docs/TABLES.md](docs/TABLES.md), [tables/launch-v2.md](tables/launch-v2.md), [tables/launch-v2.validation.md](tables/launch-v2.validation.md) | Launch rungs priced at a median 1.152× the empirical touch rate before the margin λ = 0.30 (p90 1.588); 0 points below a reliable rate; 17 golden vectors, WASM validation PASS 17/17 |
+| On-chain pricing tables | [docs/TABLES.md](docs/TABLES.md), [tables/launch-v2.md](tables/launch-v2.md), [tables/launch-v2.validation.md](tables/launch-v2.validation.md) | Launch rungs priced at a median 1.152× the empirical touch rate before the margin λ = 0.30 (p90 1.588); 0 points below a reliable rate; 19 golden vectors, WASM validation PASS |
 | Format study | [research/calibration/FORMAT_STUDY.md](research/calibration/FORMAT_STUDY.md) | Why the k-keyed format v2 replaced v1 (over-pricing 1.59× → 1.12× median before λ) |
 | Vault Monte Carlo (findings only) | [research/montecarlo/FINDINGS_v2.md](research/montecarlo/FINDINGS_v2.md), [VERIFY_v2.md](research/montecarlo/VERIFY_v2.md), [REPORT.md](research/montecarlo/REPORT.md) (v1, superseded) | For the Recoverable-first setup (the schedule devnet runs; figures are for the planned mainnet capital and period): expected vault result +$487 / +$609 (realistic / caps), ruin 0.00 %. The independent check confirms the core claims and corrects the "outsiders win every race" tail rows (1-in-100 month about −$2.5K / −$3.0K, not −$1.5K / −$1.9K). Sunk costs make the expected all-in result negative at this size |
 
@@ -203,13 +203,14 @@ The build window is 1–8 Dec 2026. Work stalled from 25 Nov to 6 Dec. **Most of
 
 | Before the window (19–25 Nov) | During the window (6–8 Dec) |
 |---|---|
-| Research: two-year calibration, Monte Carlo v1/v2 and its verification, P0 spikes on dumped mainnet bytecode (pm-AMM, oracles, Phoenix) | **Pricing hardening V2.19** after two independent reviews: Monday-ending rungs priced off the dearer class (S1), k margin 25 → 27 bps (S2), 1 h cancel window for the initial tables version (S3), staleness cap at the gate (S5), `max_dstar_bps ≤ 5,000` (S6); all three programs rebuilt; tables and golden vectors regenerated ([docs/TABLES.md V2.19](docs/TABLES.md)) |
+| Research: two-year calibration, Monte Carlo v1/v2 and its verification, P0 spikes on dumped mainnet bytecode (pm-AMM, oracles, Phoenix) | **Pricing hardening V2.19** after two independent reviews: Monday-ending rungs priced off the dearer class (S1), k margin 25 → 27 bps (S2), 1 h cancel window for the initial tables version (S3), staleness cap at the gate (S5), `max_dstar_bps ≤ 5,000` (S6); all three programs rebuilt; tables and golden vectors regenerated ([docs/TABLES.md V2.19](docs/TABLES.md)). Then a third, independent review found S1 could still undercharge when the pool fill sat above both floors (−13 % in its repro); **V2.20** charges the dearer of the two entries' full premiums, proven on SBF and by a 200,000-case property test ([docs/TABLES.md V2.20](docs/TABLES.md)) |
 | The three programs (48 instructions), the guard, math and WASM crates, pm-AMM CPI bindings | **D1**, the devnet-only sampler tolerance, so mirrored prints can feed σ̂ |
 | TypeScript SDK, both keepers, indexer, web app, CLI (`prove --replay`, `verify`, localnet, devnet and mainnet runbooks) | **Hermes-free mirror**: `mirror.ts`, `mirror-relay.ts`, `airbag devnet pusher --source mirror`, `devnet mirror-measure` and four measured runs |
 | Pricing tables format v2 and hardening V2.12–V2.18 | **Cross-implementation checks**: 60-digit reference (C3), `tests/xcheck` Rust vs SDK vs Python, 128,444 cases (C4), exact near-bound checks (C5); `diff_v2.py` 110,000 points |
-| LiteSVM suite (38 tests), local-validator demo, devnet and mainnet rehearsals | **Off-chain gate parity**: SDK, app and factory mirror the on-chain gate (C1, C2, C6, S4); app retries a buy once on a stale print; indexer SIGTERM and faucet-IP fixes; devnet geofence made advisory |
+| LiteSVM suite, local-validator demo, devnet and mainnet rehearsals | **Off-chain gate parity**: SDK, app and factory mirror the on-chain gate (C1, C2, C6, S4); app retries a buy once on a stale print; indexer SIGTERM and faucet-IP fixes; devnet geofence made advisory |
 | Real program IDs and reproducible SBF builds | **Hosting and packaging**: one `Dockerfile` for app, indexer, keepers and pusher; `scripts/railway/`; [docs/DEPLOY_RAILWAY.md](docs/DEPLOY_RAILWAY.md) |
-| | **QA re-run** (19/19), fresh local demo, both rehearsals, all on 7 Dec |
+| | **QA re-run** (20/20 after V2.20; the VM suites can no longer be skipped silently), fresh local demo, both rehearsals, all on 7 Dec |
+| | **Devnet schedule for judging**: the launch grid plus three daily rolling demo rungs, so touches and payouts happen during judging (`keepers/rung-factory/config/devnet-live.json`) |
 | | **The live devnet deployment** (slot {{DEPLOY_SLOT}}) |
 
 Size: the tag holds 1,056 tracked files; the in-window commits change 175 of them (33 added, 142 modified; +11,575 / −1,841 lines, including regenerated tables and fixtures). Dated detail: [BUILD_LOG.md](BUILD_LOG.md), entries of 2026-12-06 and 2026-12-07.
