@@ -1004,7 +1004,7 @@
     "label": "buy_claim",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 459411,
+    "tx_cu": 459413,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1023,8 +1023,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 459261,
-        "self_cu": 205528
+        "cu": 459263,
+        "self_cu": 205530
       },
       {
         "depth": 2,

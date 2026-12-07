@@ -187,7 +187,7 @@ Every historical pair the cell would have sold at its own entry: Σ 2·D*·m ÷ 
 | Source | sha256 |
 |---|---|
 | `research/calibration/anchor_v2.py` | `653bb63a7d61f45af0ba7cb6fb79cd549425e73a30f04a7247b8ae6688b651cc` |
-| `research/calibration/c8.py` | `e32b89106e869f4872ac894c0b72e82058515f0e62f37bf9a01acd4757a4370b` |
+| `research/calibration/c8.py` | `628b2c8fdfe6481554061fb67d256b63643ba66466c047a3382b98118798a306` |
 | `research/calibration/out/k_tables.json` | `a75722a98d368f4d614156e1b11343b91985da0e725fb6773657efdfd88dacba` |
 | `research/calibration/out/onchain_fit.json` | `e23f832e8e671b8a979e94265e7966871336b6fea659c6cf3968e32dfe7fd67d` |
 | `research/calibration/out/tables.json` | `3a296c614c4535b12ae02041d51ed5b7042c9ce2a796d04c1c2e2aa687bd4c11` |

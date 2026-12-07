@@ -22,6 +22,12 @@
 //!   seeded outside the regime sells at its own print and still re-anchors in it.
 //! - `anchor_and_premium_smiles_differ`: with an anchor grid below the premium smile,
 //!   the program seeds and band-checks at the anchor D* and charges the premium D* (V2.12).
+//! - `s1_premium_is_the_dearer_of_both_entries`: a Monday-00:00 rung of class OTHER
+//!   bought 8.5 d before its end (inside W' = 8.8 d, V2.19 S1) with a to-Monday entry of the
+//!   smaller m and the larger floor (the phase-3b review's F1 state): the premium is
+//!   V2.20's M = the larger m with the floor ⌈max m·D* / M⌉, never below the pre-S1
+//!   (frozen-only) or the V2.19 S1 premium; and the CU of that buy against a control rung
+//!   ending at Monday 01:00 (no S1).
 //!
 //! Every buy goes through `World::buy_with_print`, which asserts that the
 //! program's claim (amount, fill, loading, premium, D*) equals the host
@@ -510,4 +516,117 @@ fn anchor_and_premium_smiles_differ() {
     assert_eq!(c.premium, mine, "charged at the premium smile");
     assert!(c.premium > at_anchor_smile, "not at the anchor smile");
     report::write(&w.env, "tables_v2_anchor");
+}
+
+/// The premium V2.19 S1 charged: the one entry with the larger floor loading by D* bits ×
+/// m_e4 (a tie keeps the frozen class), its m and D* alone.
+fn premium_v219(w: &World, r: &RungKeys, spot: i64, cover: u64, g: &Gate, alt: (u16, u16)) -> u64 {
+    let (f, a) = (g.entry.dstar_frozen.to_bits() * g.frozen.0 as i128, g.entry.dstar_alt.unwrap().to_bits() * alt.0 as i128);
+    let (m, s) = if a > f { alt } else { g.frozen };
+    premium_with(w, r, spot, cover, m, s)
+}
+
+#[test]
+fn s1_premium_is_the_dearer_of_both_entries() {
+    // the review's F1 state: to-Monday cells m 1.0, s 1.1 (the larger floor, the smaller m);
+    // other cells: the suite's m 1.25, s 1.0
+    let (tm_m, tm_s) = (10_000u16, 11_000u16);
+    let mut t = suite_tables();
+    for a in t.path_mult_e4.iter_mut() {
+        for d in a[CLASS_TO_MONDAY as usize].iter_mut() {
+            for h in d.iter_mut() {
+                *h = [tm_m; NK];
+            }
+        }
+    }
+    for a in t.smile_e4.iter_mut() {
+        for d in a[CLASS_TO_MONDAY as usize].iter_mut() {
+            for h in d.iter_mut() {
+                *h = [tm_s; NK];
+            }
+        }
+    }
+    // boot 1.5 d + 2 h later than boot_sampled: the rung ending Monday 2026-11-30 00:00 is
+    // created (and bought) 8.5 d before its end
+    let delta = 129_600 + 7_200;
+    let mut w = World::boot_with_tables(P_BTC - 4 * 86_400 - 3_600 + delta, t);
+    let g1 = P_BTC - 7_200 + delta;
+    w.vol_sample(BTC, FEED_BTC, 6_290_000_000_000, g1, "vol_sample (start)").expect_ok();
+    w.vol_sample(BTC, FEED_BTC, 6_291_000_000_000, g1 + 60, "vol_sample (sample)").expect_ok();
+    w.env.set_time(g1 + 62);
+    let end = MONDAY + 7 * 86_400;
+    let now = w.env.now();
+    let bm = w.read::<airbag_rungs::Tables>(&Keys::tables(TABLES_V)).params.bucket_margin_bps;
+    assert!(end - now > airbag_rungs::CLASS_WINDOW_MAX_S, "tau {} s: over 8 d", end - now);
+    assert_eq!(airbag_rungs::logic::rung_class(end, now), CLASS_OTHER);
+    assert_eq!(airbag_rungs::logic::premium_alt_class(CLASS_OTHER, end, end - now, bm), Some(CLASS_TO_MONDAY), "inside W'");
+    let r = RungKeys::new(BTC, DOWN, B, end, market_id("s1/monday"));
+    // the control: Monday 01:00, the same window, no S1 (one entry)
+    let ctl = RungKeys::new(BTC, DOWN, B, end + 3_600, market_id("s1/control"));
+    assert_eq!(airbag_rungs::logic::premium_alt_class(CLASS_OTHER, end + 3_600, end - now, bm), None);
+    for (x, label) in [(&r, "S1 rung (Monday 00:00, other, 8.5 d)"), (&ctl, "control rung (Monday 01:00)")] {
+        w.create_and_seed(x, 800, 20_000 * USD, &format!("create_rung + seed_rung ({label})")).expect_ok();
+        w.init_escrow(x).expect_ok();
+    }
+    let alt_r = w.env.create_alt("s1", &rung_alt_addresses(&w, &r));
+    let alt_c = w.env.create_alt("s1-control", &rung_alt_addresses(&w, &ctl));
+    let mut l = w.ledger_from_chain();
+    let own_cu = |rep: &TxReport| rep.frames.iter().find(|f| f.depth == 1 && f.ix.contains("BuyClaim")).map_or(0, |f| f.self_cu);
+    // the print at the pool's own anchor, then 0.09 z below the pool (inside max_dz 0.10): p̄ above both D*s
+    for (cover, dz) in [(100 * USD, 0.0f64), (100 * USD, 0.09), (60 * USD, 0.09)] {
+        let label = format!("S1 buy cover {} dz {dz}", cover / USD);
+        let buyer = w.buyer(&label, 50_000 * USD);
+        w.ledger_adopt(&mut l);
+        let now = w.env.now();
+        let zp = pricing::pool_z(&w.market(&r)).unwrap();
+        let spot = if dz == 0.0 { w.spot_matching_pool(&r, now) } else { w.spot_for_z(&r, now, zp - airbag_math::I80F48::from_num(dz)) };
+        let g = w.gate(&r, spot, now);
+        assert!(g.entry.dstar_alt.is_some(), "{label}: S1 considers the to-Monday entry");
+        assert_eq!(g.frozen, (12_500, 10_000));
+        let pre = premium_with(&w, &r, spot, cover, 12_500, 10_000);
+        let tm = premium_with(&w, &r, spot, cover, tm_m, tm_s);
+        let v219 = premium_v219(&w, &r, spot, cover, &g, (tm_m, tm_s));
+        let pu = w.buy_print(&r, spot, &format!("s1/{label}/print"));
+        // buy_with_print asserts the claim (premium, loading, D*, m) == the replica's quote
+        let rep = w.buy_with_print(&mut l, &r, &buyer, cover, false, Some(&alt_r), &format!("buy_claim ({label})"), &pu, spot, &[], &[]);
+        rep.expect_ok();
+        let c: Claim = w.read(&r.claim(&buyer.pubkey(), l.claims.last().unwrap().nonce));
+        println!(
+            "{label}: m {} (alt_m {}, alt_floor {}) D*_f {:.5} D*_a {:.5} floor {:.5} | premium {} | pre-S1 {} (premium {:+.2} %) | V2.19 S1 {} (premium {:+.2} %) | to-Monday {} | buy_claim own CU {} tx {}",
+            g.m_e4,
+            g.entry.alt_m,
+            g.entry.alt_floor,
+            g.entry.dstar_frozen.to_num::<f64>(),
+            g.entry.dstar_alt.unwrap().to_num::<f64>(),
+            g.dstar.to_num::<f64>(),
+            c.premium,
+            pre,
+            (c.premium as f64 / pre as f64 - 1.0) * 100.0,
+            v219,
+            (c.premium as f64 / v219 as f64 - 1.0) * 100.0,
+            tm,
+            own_cu(&rep),
+            rep.tx_cu
+        );
+        assert!(g.entry.alt_floor && !g.entry.alt_m && g.m_e4 == 12_500, "{label}: the to-Monday floor with the frozen m");
+        assert!(c.premium >= pre && c.premium >= v219 && c.premium >= tm, "{label}: never below the pre-S1, V2.19 S1 or to-Monday premium");
+        assert!(c.premium <= pre.max(tm) + 1, "{label}: the dearer of the two entries' premiums");
+        if dz > 0.0 {
+            assert!(v219 < pre, "{label}: the F1 state (V2.19 S1 charged {v219} < pre-S1 {pre})");
+        }
+        // the control rung at the same cover and its own pool's anchor
+        if dz == 0.0 {
+            let b = w.buyer(&format!("control cover {}", cover / USD), 50_000 * USD);
+            w.ledger_adopt(&mut l);
+            let spot_c = w.spot_matching_pool(&ctl, now);
+            let gc = w.gate(&ctl, spot_c, now);
+            assert!(gc.entry.dstar_alt.is_none() && gc.m_e4 == 12_500);
+            let pu = w.buy_print(&ctl, spot_c, "s1/control/print");
+            let rc = w.buy_with_print(&mut l, &ctl, &b, cover, false, Some(&alt_c), "buy_claim (control rung, no S1)", &pu, spot_c, &[], &[]);
+            rc.expect_ok();
+            println!("control: buy_claim own CU {} tx {} | S1 delta own {:+} tx {:+}", own_cu(&rc), rc.tx_cu, own_cu(&rep) as i64 - own_cu(&rc) as i64, rep.tx_cu as i64 - rc.tx_cu as i64);
+        }
+    }
+    w.check_books(&l, &[&r, &ctl], "s1");
+    report::write(&w.env, "tables_v2_s1");
 }

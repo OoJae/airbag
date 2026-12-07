@@ -17,7 +17,15 @@ import { createSolanaRpcFromTransport, getBase58Decoder, getBase58Encoder } from
 import type { ChainRpc } from "@/lib/chain/rpc";
 
 export const BRIDGE_BIN = fileURLToPath(new URL("../../../clients/ts/vm-bridge/target/debug/airbag-vm-bridge", import.meta.url));
-export const bridgeAvailable = () => existsSync(BRIDGE_BIN);
+/**
+ * Whether the bridge binary is built (the VM suites skip without it). scripts/qa.sh sets
+ * AIRBAG_REQUIRE_VM=1: a missing bridge is then an error, never a silent skip.
+ */
+export const bridgeAvailable = (): boolean => {
+  if (existsSync(BRIDGE_BIN)) return true;
+  if (process.env.AIRBAG_REQUIRE_VM === "1") throw new Error(`AIRBAG_REQUIRE_VM=1 but the VM bridge is not built: ${BRIDGE_BIN} (node clients/ts/scripts/build-vm-bridge.mjs --offline)`);
+  return false;
+};
 
 type Reply = Record<string, any> & { ok: boolean; error?: string };
 

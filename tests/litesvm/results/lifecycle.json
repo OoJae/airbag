@@ -1354,7 +1354,7 @@
     "label": "buy_claim (A, same second as seed: no pending accrual, first buy creates YES/NO ATAs)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 477417,
+    "tx_cu": 477419,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1373,8 +1373,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 477267,
-        "self_cu": 217534
+        "cu": 477269,
+        "self_cu": 217536
       },
       {
         "depth": 2,
@@ -1515,7 +1515,7 @@
     "label": "buy_claim (A, fresh, ATAs exist)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 417433,
+    "tx_cu": 417435,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1534,8 +1534,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 417283,
-        "self_cu": 194432
+        "cu": 417285,
+        "self_cu": 194434
       },
       {
         "depth": 2,
@@ -1606,7 +1606,7 @@
     "label": "buy_claim (A #1, 7 s of pending accrual)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 921119,
+    "tx_cu": 921121,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1625,8 +1625,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 920969,
-        "self_cu": 195051
+        "cu": 920971,
+        "self_cu": 195053
       },
       {
         "depth": 2,
@@ -1767,7 +1767,7 @@
     "label": "accrue + buy_claim (A #2, bundled: accrual paid by accrue)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 924205,
+    "tx_cu": 924207,
     "size": 546,
     "version": "v0",
     "static_keys": 9,
@@ -1793,8 +1793,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 445205,
-        "self_cu": 194369
+        "cu": 445207,
+        "self_cu": 194371
       },
       {
         "depth": 2,
@@ -1935,7 +1935,7 @@
     "label": "buy_claim (A #3, 7 s of pending accrual)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 934920,
+    "tx_cu": 934922,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1954,8 +1954,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 934770,
-        "self_cu": 204786
+        "cu": 934772,
+        "self_cu": 204788
       },
       {
         "depth": 2,
@@ -2096,7 +2096,7 @@
     "label": "accrue + buy_claim (A #4, bundled: accrual paid by accrue)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 923360,
+    "tx_cu": 923362,
     "size": 546,
     "version": "v0",
     "static_keys": 9,
@@ -2122,8 +2122,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 444607,
-        "self_cu": 193330
+        "cu": 444609,
+        "self_cu": 193332
       },
       {
         "depth": 2,
@@ -2264,7 +2264,7 @@
     "label": "buy_claim (A #5, 7 s of pending accrual)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 935429,
+    "tx_cu": 935431,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -2283,8 +2283,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 935279,
-        "self_cu": 205695
+        "cu": 935281,
+        "self_cu": 205697
       },
       {
         "depth": 2,
@@ -2425,7 +2425,7 @@
     "label": "accrue + buy_claim (A #6, bundled: accrual paid by accrue)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 928520,
+    "tx_cu": 928522,
     "size": 546,
     "version": "v0",
     "static_keys": 9,
@@ -2451,8 +2451,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 450858,
-        "self_cu": 198210
+        "cu": 450860,
+        "self_cu": 198212
       },
       {
         "depth": 2,
@@ -2593,7 +2593,7 @@
     "label": "buy_claim (A #7, 7 s of pending accrual)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 922305,
+    "tx_cu": 922307,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -2612,8 +2612,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 922155,
-        "self_cu": 195962
+        "cu": 922157,
+        "self_cu": 195964
       },
       {
         "depth": 2,
@@ -2754,7 +2754,7 @@
     "label": "accrue + buy_claim (A #8, bundled: accrual paid by accrue)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 939404,
+    "tx_cu": 939406,
     "size": 546,
     "version": "v0",
     "static_keys": 9,
@@ -2780,8 +2780,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 461514,
-        "self_cu": 206166
+        "cu": 461516,
+        "self_cu": 206168
       },
       {
         "depth": 2,
@@ -2922,7 +2922,7 @@
     "label": "buy_claim (A #9, 7 s of pending accrual)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 918842,
+    "tx_cu": 918844,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -2941,8 +2941,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 918692,
-        "self_cu": 193929
+        "cu": 918694,
+        "self_cu": 193931
       },
       {
         "depth": 2,
@@ -3083,7 +3083,7 @@
     "label": "accrue + buy_claim (A #10, bundled: accrual paid by accrue)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 930622,
+    "tx_cu": 930624,
     "size": 546,
     "version": "v0",
     "static_keys": 9,
@@ -3109,8 +3109,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 452727,
-        "self_cu": 198953
+        "cu": 452729,
+        "self_cu": 198955
       },
       {
         "depth": 2,
@@ -3251,7 +3251,7 @@
     "label": "buy_claim (A #11, 7 s of pending accrual)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 949214,
+    "tx_cu": 949216,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -3270,8 +3270,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 949064,
-        "self_cu": 215706
+        "cu": 949066,
+        "self_cu": 215708
       },
       {
         "depth": 2,
@@ -3412,7 +3412,7 @@
     "label": "buy_claim (B, legacy transaction, pending accrual)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 891366,
+    "tx_cu": 891368,
     "size": 1242,
     "version": "legacy",
     "static_keys": 33,
@@ -3431,8 +3431,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 891216,
-        "self_cu": 192103
+        "cu": 891218,
+        "self_cu": 192105
       },
       {
         "depth": 2,
@@ -3573,7 +3573,7 @@
     "label": "buy_claim (B #1, pending accrual)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 881588,
+    "tx_cu": 881590,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -3592,8 +3592,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 881438,
-        "self_cu": 184293
+        "cu": 881440,
+        "self_cu": 184295
       },
       {
         "depth": 2,
@@ -3734,7 +3734,7 @@
     "label": "buy_claim (B #2, pending accrual)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 879727,
+    "tx_cu": 879729,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -3753,8 +3753,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 879577,
-        "self_cu": 182975
+        "cu": 879579,
+        "self_cu": 182977
       },
       {
         "depth": 2,
@@ -4476,7 +4476,7 @@
     "label": "accrue + buy_claim (A #12, after the touch)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 914475,
+    "tx_cu": 914477,
     "size": 546,
     "version": "v0",
     "static_keys": 9,
@@ -4502,8 +4502,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 440612,
-        "self_cu": 195309
+        "cu": 440614,
+        "self_cu": 195311
       },
       {
         "depth": 2,
@@ -4644,7 +4644,7 @@
     "label": "accrue + buy_claim (A #13, after the touch)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 920440,
+    "tx_cu": 920442,
     "size": 546,
     "version": "v0",
     "static_keys": 9,
@@ -4670,8 +4670,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 451312,
-        "self_cu": 201070
+        "cu": 451314,
+        "self_cu": 201072
       },
       {
         "depth": 2,

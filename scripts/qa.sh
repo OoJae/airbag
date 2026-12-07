@@ -48,6 +48,11 @@ run pnpm-build           "pnpm -r build"
 run tables-diff          "python3 -I research/calibration/diff_v2.py --n 100000"
 # docs/TABLES.md V2.19 C4: the on-chain Rust lookups (tests/xcheck, cargo --offline) vs the dist SDK bit for bit, and vs the Python model
 run xcheck               "python3 -I tests/xcheck/xcheck.py --n 100000"
+# The VM bridge (clients/ts/vm-bridge: the tests/litesvm World behind the SDK, app, keeper and CLI
+# VM suites) is rebuilt from the current sources every run, so its host-side replica never lags the
+# programs; with AIRBAG_REQUIRE_VM=1 a missing bridge fails those suites instead of skipping them.
+run vm-bridge            "node clients/ts/scripts/build-vm-bridge.mjs --offline && test -x clients/ts/vm-bridge/target/debug/airbag-vm-bridge"
+export AIRBAG_REQUIRE_VM=1
 run pnpm-test            "pnpm -r test"
 run pnpm-typecheck       "pnpm -r typecheck"
 [ $QUICK = 0 ] && run app-lint "pnpm --filter ./app lint"

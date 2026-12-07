@@ -1,7 +1,7 @@
 {
   "file": "airbag_wasm.wasm",
-  "sha256": "81efc112d1a72a08e8ebd2735b0a7436a101b2c8cd63f889ec99c422ca39343d",
-  "bytes": 290516,
+  "sha256": "555a4470ebee647dbee4cf1c3d6082b86a59cb76a36a9e01f6f3033370d221a2",
+  "bytes": 291150,
   "abi_version": 1,
   "target": "wasm32-unknown-unknown",
   "profile": "release (workspace profile: lto = \"fat\", codegen-units = 1)",

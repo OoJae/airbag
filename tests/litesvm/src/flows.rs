@@ -240,6 +240,7 @@ impl World {
         let c: Claim = self.read(&claim);
         assert_eq!((c.amount_in, c.tokens_out, c.loading, c.premium), (q.amount_in, s.output, cost.loading, cost.total), "{label}: claim == quote");
         assert_eq!(c.dstar_bps, pricing::to_bps(g.dstar), "{label}: D*");
+        assert_eq!(c.path_mult_e4, g.m_e4, "{label}: m");
         assert_eq!(c.escrowed, 2 * cover);
         assert!(c.premium >= c.amount_in, "{label}: π >= amount_in");
         let ev = events::<airbag_claims::events::ClaimBought>(&rep);

@@ -976,7 +976,7 @@
     "label": "buy_claim",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 453144,
+    "tx_cu": 453146,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -995,8 +995,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 452994,
-        "self_cu": 198844
+        "cu": 452996,
+        "self_cu": 198846
       },
       {
         "depth": 2,
@@ -1137,7 +1137,7 @@
     "label": "buy_claim",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 448746,
+    "tx_cu": 448748,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1156,8 +1156,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 448596,
-        "self_cu": 195751
+        "cu": 448598,
+        "self_cu": 195753
       },
       {
         "depth": 2,
@@ -1298,7 +1298,7 @@
     "label": "buy_claim",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 439858,
+    "tx_cu": 439860,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1317,8 +1317,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 439708,
-        "self_cu": 190455
+        "cu": 439710,
+        "self_cu": 190457
       },
       {
         "depth": 2,
@@ -1459,7 +1459,7 @@
     "label": "buy_claim",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 438694,
+    "tx_cu": 438696,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1478,8 +1478,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 438544,
-        "self_cu": 189423
+        "cu": 438546,
+        "self_cu": 189425
       },
       {
         "depth": 2,
@@ -1620,7 +1620,7 @@
     "label": "buy_claim",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 458474,
+    "tx_cu": 458476,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1639,8 +1639,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 458324,
-        "self_cu": 205102
+        "cu": 458326,
+        "self_cu": 205104
       },
       {
         "depth": 2,

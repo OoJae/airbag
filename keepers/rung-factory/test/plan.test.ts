@@ -209,13 +209,14 @@ describe('barrier placement and the seed price', () => {
     const toMonday = engine.gateDstar(0, S, -8, b, varBits, 20_000, tau);
     expect(toMonday.dstarBps).toBeGreaterThan(3_500n);
     const sp = seedPlan(engine, tables, POLICY_DEFAULT, { asset: 1, direction: 0, barrierE8: b, endTs, createdAt }, { price: S, exponent: -8 }, varBits, now);
-    expect(sp).toMatchObject({ ok: false, inSalesBand: false, cls: 0, premiumCls: 1, smileE4: 20_000 });
+    // the same m in both classes: M is the frozen m, the floor the to-Monday entry's (V2.20)
+    expect(sp).toMatchObject({ ok: false, inSalesBand: false, cls: 0, premiumMCls: 0, premiumFloorCls: 1, smileE4: 20_000 });
     expect([sp.dstar, sp.dstarLo, sp.dstarHi]).toEqual([toMonday.dstar, other.dstar, toMonday.dstar]);
     // the anchor keeps the frozen class (OTHER's anchor smile, 1.0)
     expect(sp.dstarAnchor).toBe(other.dstar);
     // created inside 8 d the rung is to-Monday itself: one entry, the same premium D*
     const own = seedPlan(engine, tables, POLICY_DEFAULT, { asset: 1, direction: 0, barrierE8: b, endTs, createdAt: now }, { price: S, exponent: -8 }, varBits, now);
-    expect(own).toMatchObject({ cls: 1, premiumCls: 1 });
+    expect(own).toMatchObject({ cls: 1, premiumMCls: 1, premiumFloorCls: 1 });
     expect([own.dstarLo, own.dstarHi]).toEqual([toMonday.dstar, toMonday.dstar]);
   });
 
@@ -346,7 +347,7 @@ describe('shipped schedule files', () => {
     const { readSchedule } = await import('../src/config.js');
     const dir = new URL('../config/', import.meta.url).pathname;
     const files = readdirSync(dir).filter((f) => f.endsWith('.json') && !f.startsWith('factory.'));
-    expect(files.sort()).toEqual(['balanced.json', 'localnet-demo.json', 'mainnet-canary.json', 'recoverable-first.json', 'traction.json']);
+    expect(files.sort()).toEqual(['balanced.json', 'devnet-live.json', 'localnet-demo.json', 'mainnet-canary.json', 'recoverable-first.json', 'traction.json']);
     for (const f of files) expect(() => factoryOptions(readSchedule(dir + f)), f).not.toThrow();
     const rf = factoryOptions(readSchedule(dir + 'recoverable-first.json'));
     expect(rf.preset.products).toEqual(PRESETS['recoverable-first'].products);

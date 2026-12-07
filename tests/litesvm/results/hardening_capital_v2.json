@@ -1494,7 +1494,7 @@
     "label": "buy_claim (cover class)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 450865,
+    "tx_cu": 450867,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1513,8 +1513,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 450715,
-        "self_cu": 206204
+        "cu": 450717,
+        "self_cu": 206206
       },
       {
         "depth": 2,
@@ -1655,7 +1655,7 @@
     "label": "buy_claim (ladder class)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 422122,
+    "tx_cu": 422124,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1674,8 +1674,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 421972,
-        "self_cu": 179328
+        "cu": 421974,
+        "self_cu": 179330
       },
       {
         "depth": 2,
@@ -1900,7 +1900,7 @@
     "label": "buy_claim (cover: $200 of a ~$225 share)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 902282,
+    "tx_cu": 902284,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1919,8 +1919,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 902132,
-        "self_cu": 185724
+        "cu": 902134,
+        "self_cu": 185726
       },
       {
         "depth": 2,
@@ -1991,7 +1991,7 @@
     "label": "buy_claim over the cover share (refused)",
     "ok": false,
     "custom_code": 7056,
-    "tx_cu": 382763,
+    "tx_cu": 382765,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -2010,8 +2010,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 382613,
-        "self_cu": 169051
+        "cu": 382615,
+        "self_cu": 169053
       },
       {
         "depth": 2,
@@ -2082,7 +2082,7 @@
     "label": "buy_claim (ladder, unaffected)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 844253,
+    "tx_cu": 844255,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -2101,8 +2101,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 844103,
-        "self_cu": 171468
+        "cu": 844105,
+        "self_cu": 171470
       },
       {
         "depth": 2,

@@ -281,10 +281,12 @@ impl World {
     // ------------------------------------------------------------ gate replica
 
     /// The buy gate's D* for a spot print (same functions as `buy.rs::gates`): the premium
-    /// D* at the entry's s, the anchor D* at the anchor smile of the print's own k
-    /// (docs/TABLES.md V2.12; `seed_rung`, `reanchor` and the pool band) and the up refusal
-    /// (V2.15). The class takes the Rung's frozen `created_at`, or `now` for a rung not
-    /// created yet (create + seed in one transaction).
+    /// entry (`premium_entries` + `premium_entry`: the frozen class's entry and, for a
+    /// Monday-00:00 rung of class OTHER in its last 8.8 d, the to-Monday one, docs/TABLES.md
+    /// V2.19 S1; the premium's M and loading floor, V2.20), the anchor D* at the anchor smile
+    /// of the print's own k (V2.12; `seed_rung`, `reanchor` and the pool band) and the up
+    /// refusal at the larger s (V2.15). The class takes the Rung's frozen `created_at`, or
+    /// `now` for a rung not created yet (create + seed in one transaction).
     pub fn gate(&self, r: &RungKeys, spot_e8: i64, now: i64) -> Gate {
         let cfg: airbag_rungs::Config = self.read(&self.k.config);
         let t: airbag_rungs::Tables = self.read(&Keys::tables(cfg.active_tables_version));
@@ -295,15 +297,26 @@ impl World {
         let barrier = pricing::barrier_to_fixed(r.barrier_e8).unwrap();
         let (parts, keys, sigma_hat) = pricing::table_keys(spot, barrier, vol.var_bits, tau, t.params.k_margin_lp_bps).unwrap();
         let class = airbag_rungs::logic::rung_class(r.end_ts, created_at);
-        let (m_e4, smile) = airbag_rungs::logic::table_entry(&t.params, r.asset, class, r.direction, tau, keys.k_lo_e4, keys.k_hi_e4).unwrap();
+        let (frozen, alt) =
+            airbag_rungs::logic::premium_entries(&t.params, r.asset, class, r.direction, r.end_ts, tau, keys.k_lo_e4, keys.k_hi_e4).unwrap();
         let s_anchor = airbag_rungs::logic::anchor_smile(&t.params, r.asset, class, r.direction, tau, keys.k_e4).unwrap();
         let dir = BarrierDirection::from_u8(r.direction).unwrap();
-        let up_refused = pricing::up_smile_refused(dir, &parts, sigma_hat, smile, keys.k_lo_e4).unwrap();
-        let dstar = pricing::dstar_parts(dir, &parts, pricing::sigma_eff(vol.var_bits, smile).unwrap()).unwrap();
+        let entry = pricing::premium_entry(dir, &parts, vol.var_bits, sigma_hat, keys.k_lo_e4, frozen, alt).unwrap();
         let dstar_anchor = pricing::dstar_parts(dir, &parts, pricing::sigma_eff(vol.var_bits, s_anchor).unwrap()).unwrap();
         let event_bps = airbag_rungs::logic::event_addon_bps(&t.params, r.asset, now, r.end_ts);
-        let params = pricing::premium_params(m_e4, t.params.margin_bps, event_bps, t.params.gas_usdc).unwrap();
-        Gate { dstar, dstar_anchor, smile_e4: smile, s_anchor_e4: s_anchor, up_refused, m_e4, params, max_dz: pricing::e4_to_fixed(t.params.max_dz_e4 as u64).unwrap() }
+        let params = pricing::premium_params(entry.path_mult_e4, t.params.margin_bps, event_bps, t.params.gas_usdc).unwrap();
+        Gate {
+            dstar: entry.dstar,
+            dstar_anchor,
+            smile_e4: entry.smile_e4,
+            s_anchor_e4: s_anchor,
+            up_refused: entry.refused,
+            m_e4: entry.path_mult_e4,
+            params,
+            max_dz: pricing::e4_to_fixed(t.params.max_dz_e4 as u64).unwrap(),
+            entry,
+            frozen,
+        }
     }
 
     /// A spot price whose anchor z (the anchor D*, V2.12) equals the pool's z (bisection),
@@ -422,7 +435,7 @@ impl World {
 }
 
 pub struct Gate {
-    /// The premium D* (the entry's s): the sales band and the loading floor.
+    /// The premium's loading floor (the entry's D*; V2.20 with the S1 alternative ⌈max m·D* / M⌉).
     pub dstar: I80F48,
     /// The anchor D* (the anchor smile at the print's own k): seeds, re-anchors, the pool band.
     pub dstar_anchor: I80F48,
@@ -430,9 +443,14 @@ pub struct Gate {
     pub s_anchor_e4: u16,
     /// `buy_claim` / `seed_rung` refuse this up rung (`SmileNotMonotone`, V2.15).
     pub up_refused: bool,
+    /// The premium's path multiplier (V2.20 with the S1 alternative: the larger m).
     pub m_e4: u16,
     pub params: airbag_math::PremiumParams,
     pub max_dz: I80F48,
+    /// `pricing::premium_entry` as `buy_claim` computes it (both D*s for the sales band).
+    pub entry: pricing::PremiumEntry,
+    /// The frozen class's own `(m, s)`.
+    pub frozen: (u16, u16),
 }
 
 /// The deployment's static accounts, for one lookup table shared by every

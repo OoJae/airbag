@@ -226,7 +226,7 @@ describe('format-v2 golden vectors (tables/launch-v2.golden.json, docs/TABLES.md
     const engine = await loadAirbagEngine();
     const t = launchV2();
     const doc = JSON.parse(read('tables/launch-v2.golden.json'));
-    expect(doc.cases).toHaveLength(17);
+    expect(doc.cases).toHaveLength(19);
     for (const c of doc.cases) {
       const i = c.inputs;
       const e = c.expected;
@@ -244,8 +244,9 @@ describe('format-v2 golden vectors (tables/launch-v2.golden.json, docs/TABLES.md
         m: e.m_e4,
         s: e.s_e4,
       });
-      expect({ cls: g.premiumCls, m: g.pathMultE4, s: g.smileE4, dstar: g.dstar, bps: g.dstarBps }, c.name).toEqual({
-        cls: e.premium_class,
+      expect({ mCls: g.premiumMCls, floorCls: g.premiumFloorCls, m: g.pathMultE4, s: g.smileE4, dstar: g.dstar, bps: g.dstarBps }, c.name).toEqual({
+        mCls: e.premium_m_class,
+        floorCls: e.premium_floor_class,
         m: e.premium_m_e4,
         s: e.premium_s_e4,
         dstar: BigInt(e.premium_dstar_bits),

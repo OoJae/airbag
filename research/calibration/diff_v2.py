@@ -3,7 +3,7 @@
 on-chain path (the SDK's gateEntry + the WASM engine, bit-exact with buy_claim) against an independent
 float model (c8.py's generator-side lookup: k from |ln(B/S)| / (sigma_hat sqrt(tau/yr)), the class with
 its 8 d window, bucket_range on the horizon, the +-k_margin bracket on k, the largest m and s; the S1
-to-Monday alternative and the dearer entry by m D* (c8.premium_alt_class / c8.premium_entry); the
+to-Monday alternative and the premium's M and loading floor (V2.20; c8.premium_alt_class / c8.premium_entry); the
 driftless-GBM D*; anchor_v2.py's anchor smile at k_e4 and the anchor D*; the up-smile refusal
 v_hat s^2 >= k_lo at the larger s; the sales band on every entry considered).
 
@@ -15,7 +15,8 @@ The table's k_margin_lp_bps and bucket_margin_bps are read from --tables at run 
 horizon margin (and at W' - 1, W', W' + 1).
 
 For every point it requires the same class, horizon and k bucket ranges, keys, frozen entry, S1
-alternative entry, premium class and (m, s), |D*_engine - D*_model| <= 2e-7 for the premium D*, both
+alternative entry, the classes that set the premium's M and floor, (M, s), the floor bits exactly
+(c8.premium_floor_bits on the engine's own D* bits), |D*_engine - D*_model| <= 2e-7 for the premium D*, both
 entries' D* and the anchor D* (the LUT and the I80F48 inputs; the model uses the engine's own rounded
 inputs), the same anchor smile, the same up refusal and the same sales-band verdict. Nothing is skipped:
   - a key whose float value lies within 0.01 (x 1e4 units, + 1e-12 relative; the old exclusion guard) of
@@ -24,9 +25,9 @@ inputs), the same anchor smile, the same up refusal and the same sales-band verd
     one within 1e-9 of an integer even then is counted `keys_ambiguous` (expected 0);
   - an up refusal within 1e-9 relative of its boundary (or with k_lo near an integer) is decided by
     c8.exact_up_refused (the program's I32F96 comparison, emulated in integers);
-  - a dearer-entry comparison the float model cannot resolve (c8.premium_entry `near_tie`: relative gap
+  - a floor-loading comparison the float model cannot resolve (c8.premium_entry `near_tie`: relative gap
     of m D* below 1e-9, or within the LUT error) is decided exactly on the engine's D* bits
-    (m_a x bits_a > m_f x bits_f, each bits already checked against the model);
+    (m_bits(m_a) x bits_a > m_bits(m_f) x bits_f, each bits already checked against the model);
   - a sales-band verdict with a D* within 2e-7 of a band edge is decided exactly on the engine's bits.
 Each count is reported. Exit 1 on any mismatch. Needs node and clients/ts/dist (pnpm --filter @airbag/sdk build).
 """
@@ -221,13 +222,14 @@ def main():
     bad, worst = [], {"dstar": 0.0, "dstar_lo_hi": 0.0, "dstar_alt": 0.0, "dstar_anchor": 0.0}
     stats = {"_i": 0, "points_keys_verified_exactly": 0, "keys_ambiguous": 0, "max_float_key_error_e4": 0.0, "max_float_key_rel_error": 0.0}
     counts = {"to_monday": 0, "monday_end_window_over_8d": 0, "s1_points": len(pts) - n_random, "s1_alt_considered": 0,
-              "s1_alt_considered_tau_over_8d": 0, "s1_alt_not_considered_tau_over_w_prime": 0, "s1_alt_chosen": 0,
+              "s1_alt_considered_tau_over_8d": 0, "s1_alt_not_considered_tau_over_w_prime": 0, "s1_alt_m": 0, "s1_alt_floor": 0,
+              "s1_mixed_m_and_floor": 0,
               "s1_near_ties_verified_exactly": 0, "s1_band_fails_only_on_the_other_entry": 0, "s1_refusal_only_from_the_alt_s": 0,
               "up_refused": 0, "up_refusal_verified_exactly": 0, "band_verified_exactly": 0}
     for idx, (pt, e) in enumerate(zip(pts, res)):
         stats["_i"] = idx
         mo = model(p, pt, stats)
-        (cls, pcls, k_e4, k_lo, k_hi, h0, h1, b0, b1, m_f, s_f, m_a, s_a, m, s, dstar_bits, dlo_bits, dhi_bits, dalt_bits,
+        (cls, (pm_cls, pf_cls), k_e4, k_lo, k_hi, h0, h1, b0, b1, m_f, s_f, m_a, s_a, m, s, dstar_bits, dlo_bits, dhi_bits, dalt_bits,
          band_ok, s_anchor, dstar_anchor_bits, up) = e
         pe = mo["pe"]
         tau = pt[6] - pt[5]
@@ -247,13 +249,15 @@ def main():
         diffs["dstar_anchor"] = abs(int(dstar_anchor_bits) / TWO48 - da_model)
         for k_, v_ in diffs.items():
             worst[k_] = max(worst[k_], v_)
-        # S1: the premium class; a near tie is decided exactly on the engine's bits
-        alt_chosen = pe["alt_chosen"]
+        # V2.20: M (exact integers) and the class with the larger floor; a near tie is decided exactly on the engine's bits
+        alt_floor = pe["alt_floor"]
         if mo["alt"] is not None and pe["near_tie"] and dalt is not None:
-            alt_chosen = mo["alt"][0] * dalt > mo["frozen"][0] * dfz
+            alt_floor = C.m_bits(mo["alt"][0]) * dalt > C.m_bits(mo["frozen"][0]) * dfz
             counts["s1_near_ties_verified_exactly"] += 1
-        want_pcls = 1 if alt_chosen else mo["cls"]
-        want_ms = mo["alt"] if alt_chosen else mo["frozen"]
+        want_pcls = (1 if pe["alt_m"] else mo["cls"], 1 if alt_floor else mo["cls"])
+        want_ms = (pe["m"], mo["alt"][1] if alt_floor else mo["frozen"][1])
+        # the floor bits, exactly, from the engine's own D* bits of each entry (each checked against the model)
+        want_floor = C.premium_floor_bits(mo["frozen"][0], dfz, *((mo["alt"][0], dalt) if (mo["alt"] is not None and dalt is not None) else ()))
         # the band: exact on the engine's bits when a D* is within TOL_D of an edge
         band_model = pe["in_band"]
         ds_model = [pe["dstar_frozen"]] + ([pe["dstar_alt"]] if pe["dstar_alt"] is not None else [])
@@ -266,8 +270,9 @@ def main():
             "range": (h0, h1, b0, b1) == mo["range"],
             "frozen": (m_f, s_f) == mo["frozen"],
             "alt": (m_a, s_a) == (mo["alt"] if mo["alt"] is not None else (-1, -1)) and (dalt is None) == (mo["alt"] is None),
-            "premium_cls": pcls == want_pcls,
+            "premium_cls": (pm_cls, pf_cls) == want_pcls,
             "premium_ms": (m, s) == tuple(want_ms),
+            "premium_floor_exact": (m, int(dstar_bits)) == want_floor,
             "dstar": all(v_ <= TOL_D for v_ in diffs.values()),
             "s_anchor": s_anchor == mo["s_anchor"],
             "up_refused": bool(up) == bool(pe["refused"]),
@@ -278,7 +283,9 @@ def main():
         counts["s1_alt_considered"] += int(mo["alt"] is not None)
         counts["s1_alt_considered_tau_over_8d"] += int(mo["alt"] is not None and tau > T.CLASS_WINDOW_MAX_S)
         counts["s1_alt_not_considered_tau_over_w_prime"] += int(is_monday and mo["cls"] == 0 and tau > wp)
-        counts["s1_alt_chosen"] += int(pcls == 1 and cls == 0)
+        counts["s1_alt_m"] += int(pm_cls == 1 and cls == 0)
+        counts["s1_alt_floor"] += int(pf_cls == 1 and cls == 0)
+        counts["s1_mixed_m_and_floor"] += int(cls == 0 and pm_cls != pf_cls)
         if mo["alt"] is not None:
             chosen_d = int(dstar_bits)
             chosen_in = BAND_BPS[0] * TWO48 <= chosen_d * 10_000 <= BAND_BPS[1] * TWO48

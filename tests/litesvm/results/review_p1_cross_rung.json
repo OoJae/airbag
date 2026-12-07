@@ -1326,7 +1326,7 @@
     "label": "buy_claim (rung A)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 442933,
+    "tx_cu": 442935,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1345,8 +1345,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 442783,
-        "self_cu": 193550
+        "cu": 442785,
+        "self_cu": 193552
       },
       {
         "depth": 2,
@@ -1487,7 +1487,7 @@
     "label": "buy_claim (rung B)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 462918,
+    "tx_cu": 462920,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1506,8 +1506,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 462768,
-        "self_cu": 206243
+        "cu": 462770,
+        "self_cu": 206245
       },
       {
         "depth": 2,

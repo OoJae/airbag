@@ -1088,7 +1088,7 @@
     "label": "buy_claim right after a skipped grid point",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 936434,
+    "tx_cu": 936436,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1107,8 +1107,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 936284,
-        "self_cu": 181722
+        "cu": 936286,
+        "self_cu": 181724
       },
       {
         "depth": 2,

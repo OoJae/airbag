@@ -1004,7 +1004,7 @@
     "label": "buy_claim (before the redeploy)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 446226,
+    "tx_cu": 446228,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1023,8 +1023,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 446076,
-        "self_cu": 180777
+        "cu": 446078,
+        "self_cu": 180779
       },
       {
         "depth": 2,
@@ -1431,7 +1431,7 @@
     "label": "buy_claim while the vault is pm-AMM-halted",
     "ok": false,
     "custom_code": 6002,
-    "tx_cu": 868295,
+    "tx_cu": 868297,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1450,8 +1450,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 868145,
-        "self_cu": 168447
+        "cu": 868147,
+        "self_cu": 168449
       },
       {
         "depth": 2,
@@ -1690,7 +1690,7 @@
     "label": "accrue + buy_claim after the halt is cleared",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 903422,
+    "tx_cu": 903424,
     "size": 546,
     "version": "v0",
     "static_keys": 9,
@@ -1716,8 +1716,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 409827,
-        "self_cu": 172429
+        "cu": 409829,
+        "self_cu": 172431
       },
       {
         "depth": 2,

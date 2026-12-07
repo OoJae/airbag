@@ -5,7 +5,7 @@ Written by `airbag tables validate --write` (cli/src/tables/validate.ts) through
 - **Result:** PASS
 - **On-chain checks:** validate_tables accepts the table; Borsh length 3264 B; sha256 equals the provenance.
 - **Borsh sha256 (the update_tables params_hash):** `8495e2315c4f52386de3aa379ffc3da52da9a3aa06a575813f219dee73e64c05`.
-- **Golden vectors (V2.8) through the engine:** 17/17 bit-exact (class, k keys, ranges, m, s, σ_eff, D*, anchor smile, anchor D* and z, up refusal).
+- **Golden vectors (V2.8) through the engine:** 19/19 bit-exact (class, k keys, ranges, m, s, σ_eff, D*, anchor smile, anchor D* and z, up refusal).
 - **Engine vs float model:** max |ΔD*| 2.39e-8 at the same entry over 1866 priced points; 0 point(s) where the program's fixed-point k picks another entry than the float k; max |Δratio| 2.60e-6 where the entries agree; largest summary difference from the generator 0.000009.
 
 Model = 2·D*·m per unit of cover (pool cost + path loading, before λ), priced by the program's own k keys, table lookup (class from the window, dearer entry over the horizon margin and the ±27 bps log-price k margin), gate D* and premium. Empirical = the touch frequency of the k bin × τ group (2024-11 → 2026-11), the asset's own when reliable, else BTC+SOL+ETH pooled. Margin after λ = model × (1 + λ) ÷ empirical − 1. Percentiles are over points with a reliable reference.

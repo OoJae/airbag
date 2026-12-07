@@ -10,7 +10,7 @@
 //!
 //! `common` (compared bit for bit with the dist SDK by tests/xcheck/xcheck_sdk.mjs):
 //!   [cls, tau, k_e4, k_lo_e4, k_hi_e4, h0, h1, b0, b1, m_frozen, s_frozen, alt_cls, m_alt, s_alt,
-//!    alt_chosen, m, s, refused, dstar, dstar_bps, dstar_lo, dstar_hi, dstar_alt, band_ok,
+//!    alt_m, alt_floor, m, s, refused, dstar, dstar_bps, dstar_lo, dstar_hi, dstar_alt, band_ok,
 //!    s_anchor, dstar_anchor, anchor_z]
 //!   (u64 keys and I80F48 bits as decimal strings; -1 / "" where there is no alternative entry)
 //! `extra` (for the Python model): [sigma_hat_bits, dstar_frozen_bits, refused_at_frozen_s,
@@ -97,7 +97,8 @@ fn case(t: &TablesParams, band: (u64, u64), asset: u8, direction: u8, price: i64
         alt_cls.map_or(-1i64, |c| c as i64),
         m_a,
         s_a,
-        p.alt_chosen,
+        p.alt_m,
+        p.alt_floor,
         p.path_mult_e4,
         p.smile_e4,
         p.refused,

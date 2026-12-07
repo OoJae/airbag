@@ -121,8 +121,8 @@ pub struct BuyClaim<'info> {
 }
 
 struct Gate {
-    /// The gate's premium D* (I80F48, the bracket's largest smile): the floor of the
-    /// premium's loading (F7).
+    /// The gate's premium D* (I80F48, the bracket's largest smile; V2.20 with two entries
+    /// `⌈max m·D* / M⌉`): the floor of the premium's loading (F7).
     dstar: airbag_math::I80F48,
     dstar_bps: u64,
     path_mult_e4: u16,
@@ -244,7 +244,9 @@ fn gates(a: &BuyClaim, args: &BuyArgs, now: i64) -> Result<Gate> {
     // V2.16: the class from the frozen end and creation times
     let class = airbag_rungs::logic::rung_class(a.rung.end_ts, a.rung.created_at);
     // the premium entry: the bracket's largest m and s (V2.5) at the frozen class and, for a
-    // Monday-00:00 rung of class OTHER in its last 8 d, at the to-Monday class too (V2.19 S1)
+    // Monday-00:00 rung of class OTHER in its last 8 d, at the to-Monday class too (V2.19 S1);
+    // with both, the premium is the dearer of the two entries' own (V2.20: M = the larger m,
+    // floor ⌈max m·D* / M⌉)
     let (frozen, alt) =
         airbag_rungs::logic::premium_entries(t, a.rung.asset, class, a.rung.direction, a.rung.end_ts, tau, keys.k_lo_e4, keys.k_hi_e4)
             .ok_or(ClaimsError::AssetNotEnabled)?;
@@ -253,7 +255,7 @@ fn gates(a: &BuyClaim, args: &BuyArgs, now: i64) -> Result<Gate> {
     // V2.15: fail closed near where a larger smile lowers an up rung's D* (v̂·s² > 2k):
     // refuse at v̂·s_max² ≥ k_lo, a safety factor of 2 (the larger s of the entries, S1)
     require!(!e.refused, ClaimsError::SmileNotMonotone);
-    // the sales band on every entry considered; the premium prices the dearer (S1)
+    // the sales band on every entry considered (S1)
     pricing::check_sales_band_entry(&e, p.min_dstar_bps, p.max_dstar_bps)?;
     let (dstar, path_mult_e4) = (e.dstar, e.path_mult_e4);
 

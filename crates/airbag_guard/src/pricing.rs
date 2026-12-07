@@ -128,15 +128,24 @@ pub fn check_sales_band(dstar: I80F48, min_bps: u64, max_bps: u64) -> GuardResul
     Ok(())
 }
 
-/// The premium entry of a buy (docs/TABLES.md V2.5, V2.15, V2.19 S1).
+/// The premium entry of a buy (docs/TABLES.md V2.5, V2.15, V2.19 S1, V2.20): the path
+/// multiplier and the loading floor `buy_cost` prices with, `π = X·[2·max(p̄, D*)·m·(1+λ) + …]`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PremiumEntry {
-    /// The entry that prices the premium: its path multiplier, smile and D*.
+    /// The premium's path multiplier `M`: the frozen class's m; with an alternative entry the
+    /// larger m of the two (V2.20).
     pub path_mult_e4: u16,
+    /// The smile of the entry whose floor loading `m·D*` is the larger (a tie keeps the frozen
+    /// class). Display only: the loading's floor is `dstar`.
     pub smile_e4: u16,
+    /// The loading's floor `D*_eff`: the frozen class's D*; with an alternative entry
+    /// `⌈F / M⌉`, `F` the larger floor loading `m·D*` of the two (V2.20), so that
+    /// `M·max(p̄, D*_eff) = max(p̄·M, F)`, the dearer of the two entries' full loadings.
     pub dstar: I80F48,
-    /// The alternative (to-Monday) entry priced the premium.
-    pub alt_chosen: bool,
+    /// V2.20: the alternative (to-Monday) entry set `M` (its m is strictly larger) and set `F`
+    /// (its floor loading is strictly larger). Both false without an alternative.
+    pub alt_m: bool,
+    pub alt_floor: bool,
     /// V2.15 refusal, at the larger smile of the entries considered.
     pub refused: bool,
     /// D* of the frozen class's entry and of the alternative entry, if any: the sales band
@@ -146,10 +155,17 @@ pub struct PremiumEntry {
 }
 
 /// The premium entry from the frozen class's `(m, s)` and, for a Monday-00:00 rung of class
-/// OTHER in its last 8 d (`airbag_rungs::logic::premium_alt_class`), the to-Monday `(m, s)`:
-/// the dearer by floor loading `m·D*(s)`, compared exactly in integers (the D* bits times
-/// `m_e4`); a tie keeps the frozen class. The up refusal takes the larger s (it refuses if
-/// either entry would). With no alternative this is exactly the V2.5 path: refusal at s, D*(s).
+/// OTHER in its last 8 d (`airbag_rungs::logic::premium_alt_class`), the to-Monday `(m, s)`.
+///
+/// Without the alternative this is exactly the V2.5 path: refusal at s, D*(s), the frozen m.
+/// With it (V2.20, which replaces V2.19 S1's "dearer by floor loading" choice of one entry):
+/// `M = max(m_f, m_a)`, `F = max(D*_f·m_f, D*_a·m_a)` and the floor `D*_eff = ⌈F / M⌉`
+/// (at most 1), so the loading `M·max(p̄, D*_eff) = max(p̄·M, F)` is the larger of the two
+/// entries' own loadings `max(p̄, D*_c)·m_c` at any fill p̄. The products are exact integers
+/// in the premium's own fixed point (the D* bits times the I80F48 bits of `m = m_e4/10⁴` as
+/// `premium_params` builds it), and the division rounds up, so the charged premium is never
+/// below either entry's premium, bit for bit. The up refusal takes the larger s (it refuses
+/// if either entry would).
 pub fn premium_entry(
     direction: BarrierDirection,
     parts: &DigitalParts,
@@ -162,20 +178,53 @@ pub fn premium_entry(
     let s_ref = alt.map_or(frozen.1, |a| a.1.max(frozen.1));
     let refused = up_smile_refused(direction, parts, sigma_hat, s_ref, k_lo_e4)?;
     let d_f = dstar_parts(direction, parts, sigma_eff(var_bits, frozen.1)?)?;
-    let mut e = PremiumEntry { path_mult_e4: frozen.0, smile_e4: frozen.1, dstar: d_f, alt_chosen: false, refused, dstar_frozen: d_f, dstar_alt: None };
+    let mut e = PremiumEntry {
+        path_mult_e4: frozen.0,
+        smile_e4: frozen.1,
+        dstar: d_f,
+        alt_m: false,
+        alt_floor: false,
+        refused,
+        dstar_frozen: d_f,
+        dstar_alt: None,
+    };
     if let Some((m_a, s_a)) = alt {
         let d_a = dstar_parts(direction, parts, sigma_eff(var_bits, s_a)?)?;
         e.dstar_alt = Some(d_a);
-        if floor_loading_bits(m_a, d_a) > floor_loading_bits(frozen.0, d_f) {
-            (e.path_mult_e4, e.smile_e4, e.dstar, e.alt_chosen) = (m_a, s_a, d_a, true);
+        let (m, dstar, alt_m, alt_floor) = dearer_entry((frozen.0, d_f), (m_a, d_a))?;
+        (e.path_mult_e4, e.dstar, e.alt_m, e.alt_floor) = (m, dstar, alt_m, alt_floor);
+        if alt_floor {
+            e.smile_e4 = s_a;
         }
     }
     Ok(e)
 }
 
-/// `m_e4 · D*` in I80F48 bits × 1e4 (exact: D* ≤ 1 is at most 2^48 bits).
-fn floor_loading_bits(m_e4: u16, dstar: I80F48) -> i128 {
-    dstar.to_bits() * m_e4 as i128
+/// V2.20: `(M, D*_eff, alt set M, alt set F)` from the frozen and the alternative `(m_e4, D*)`.
+/// `D*_eff = ⌈F / M⌉` in I80F48 bits (`F` in 2⁻⁹⁶ units, `M` in 2⁻⁴⁸), clamped to 1.
+pub fn dearer_entry(frozen: (u16, I80F48), alt: (u16, I80F48)) -> GuardResult<(u16, I80F48, bool, bool)> {
+    let (f_f, f_a) = (floor_loading_bits(frozen.0, frozen.1)?, floor_loading_bits(alt.0, alt.1)?);
+    let m = frozen.0.max(alt.0);
+    let mb = path_mult_bits(m);
+    let f = f_f.max(f_a);
+    if mb <= 0 || f < 0 {
+        return Err(GuardError::Math);
+    }
+    // ⌈f / mb⌉ for f ≥ 0, mb > 0 (f < 2^100, so f + mb − 1 cannot overflow)
+    let d = (f + mb - 1) / mb;
+    Ok((m, I80F48::from_bits(d.min(I80F48::ONE.to_bits())), alt.0 > frozen.0, f_a > f_f))
+}
+
+/// The I80F48 bits of `m = m_e4 / 10⁴` exactly as [`premium_params`] builds it
+/// ([`e4_to_fixed`], truncated): `⌊m_e4 · 2⁴⁸ / 10⁴⌋`.
+pub fn path_mult_bits(m_e4: u16) -> i128 {
+    ((m_e4 as i128) << 48) / E4 as i128
+}
+
+/// The floor loading `m · D*` in 2⁻⁹⁶ units: the D* bits times [`path_mult_bits`] (exact:
+/// D* ≤ 1 is at most 2⁴⁸ bits, m < 6.6 at most 2⁵¹).
+fn floor_loading_bits(m_e4: u16, dstar: I80F48) -> GuardResult<i128> {
+    dstar.to_bits().checked_mul(path_mult_bits(m_e4)).ok_or(GuardError::MathOverflow)
 }
 
 /// The sales band (V2.19 S1) on every entry the premium considered: the frozen class's D* and
@@ -504,7 +553,7 @@ mod tests {
             }
         };
         let cases = doc["cases"].as_array().unwrap();
-        assert_eq!(cases.len(), 17);
+        assert_eq!(cases.len(), GOLDEN_CASES);
         for c in cases {
             let (i, e) = (&c["inputs"], &c["expected"]);
             let name = c["name"].as_str().unwrap();
@@ -544,16 +593,22 @@ mod tests {
             }
             assert_eq!(p.dstar_frozen, d, "{name}: frozen D*");
             assert_eq!(p.dstar_alt.map(|x| x.to_bits()), e["dstar_alt_bits"].as_str().map(|x| x.parse::<i128>().unwrap()), "{name}: alt D*");
+            // V2.20: M (the larger m), the floor D*_eff = ⌈max m·D* / M⌉, and which class set each
             assert_eq!((p.path_mult_e4 as i128, p.smile_e4 as i128), (num(&e["premium_m_e4"]), num(&e["premium_s_e4"])), "{name}: premium entry");
-            assert_eq!(p.alt_chosen, num(&e["premium_class"]) != num(&e["class"]), "{name}: premium class");
+            assert_eq!(p.alt_m, num(&e["premium_m_class"]) != num(&e["class"]), "{name}: premium m class");
+            assert_eq!(p.alt_floor, num(&e["premium_floor_class"]) != num(&e["class"]), "{name}: premium floor class");
             assert_eq!(p.dstar.to_bits(), num(&e["premium_dstar_bits"]), "{name}: premium D*");
+            assert_eq!(to_bps(p.dstar) as i128, num(&e["premium_dstar_bps"]), "{name}: premium D* bps");
             let sellable = !p.refused && check_sales_band_entry(&p, 100, 3_500).is_ok();
             assert_eq!(sellable, e["sellable"].as_bool().unwrap(), "{name}: sellable");
         }
     }
 
-    /// V2.19 S1: the dearer entry by m·D*, a tie keeps the frozen class, the refusal takes the
-    /// larger s, and the band holds on each entry.
+    /// The golden vectors in tables/launch-v2.golden.json (research/calibration/golden_v2.py).
+    const GOLDEN_CASES: usize = 19;
+
+    /// V2.20 (amends V2.19 S1): M = the larger m, the floor ⌈max m·D* / M⌉ (each entry's own
+    /// pair when one entry has both), the refusal at the larger s, and the band on each entry.
     #[test]
     fn premium_entry_takes_the_dearer_class() {
         let (spot, barrier) = (I80F48::from_num(100), I80F48::from_num(96));
@@ -561,23 +616,35 @@ mod tests {
         let (parts, keys, sigma_hat) = table_keys(spot, barrier, var_bits, 20 * 3_600, 27).unwrap();
         let dir = BarrierDirection::Down;
         let base = premium_entry(dir, &parts, var_bits, sigma_hat, keys.k_lo_e4, (11_000, 10_000), None).unwrap();
-        assert!(!base.alt_chosen && base.dstar_alt.is_none() && base.dstar == base.dstar_frozen);
-        // a larger m at a smaller s: dearer iff m·D* is larger
+        assert!(!base.alt_m && !base.alt_floor && base.dstar_alt.is_none() && base.dstar == base.dstar_frozen);
+        assert_eq!((base.path_mult_e4, base.smile_e4), (11_000, 10_000));
+        // a larger m at a smaller s: M is the alternative's m, the floor the larger m·D* over M
         let d_lo = premium_entry(dir, &parts, var_bits, sigma_hat, keys.k_lo_e4, (11_000, 10_000), Some((20_000, 8_000))).unwrap();
         let d8 = d_lo.dstar_alt.unwrap();
-        assert_eq!(d_lo.alt_chosen, d8.to_bits() * 20_000 > base.dstar.to_bits() * 11_000);
-        // the same entry twice: a tie keeps the frozen class
+        assert!(d_lo.alt_m && d_lo.path_mult_e4 == 20_000);
+        let f = (d8.to_bits() * path_mult_bits(20_000)).max(base.dstar.to_bits() * path_mult_bits(11_000));
+        assert_eq!(d_lo.dstar.to_bits(), (f + path_mult_bits(20_000) - 1) / path_mult_bits(20_000));
+        assert_eq!(d_lo.alt_floor, d8.to_bits() * path_mult_bits(20_000) > base.dstar.to_bits() * path_mult_bits(11_000));
+        // the same entry twice: the frozen entry, bit for bit
         let tie = premium_entry(dir, &parts, var_bits, sigma_hat, keys.k_lo_e4, (11_000, 10_000), Some((11_000, 10_000))).unwrap();
-        assert!(!tie.alt_chosen);
-        // a clearly dearer alternative is chosen, and the band covers both entries
+        assert!(!tie.alt_m && !tie.alt_floor);
+        assert_eq!((tie.path_mult_e4, tie.smile_e4, tie.dstar), (11_000, 10_000, base.dstar));
+        // an alternative with both the larger m and the larger floor is its own entry
         let dear = premium_entry(dir, &parts, var_bits, sigma_hat, keys.k_lo_e4, (11_000, 10_000), Some((20_000, 10_000))).unwrap();
-        assert!(dear.alt_chosen && dear.path_mult_e4 == 20_000 && dear.dstar == base.dstar);
+        assert!(dear.alt_m && dear.alt_floor && dear.path_mult_e4 == 20_000 && dear.dstar == base.dstar);
+        // a smaller s and the same m: the frozen entry, and the band covers both entries
         let wide = premium_entry(dir, &parts, var_bits, sigma_hat, keys.k_lo_e4, (11_000, 10_000), Some((11_000, 3_000))).unwrap();
-        assert!(!wide.alt_chosen);
+        assert!(!wide.alt_m && !wide.alt_floor && wide.dstar == base.dstar);
         let (lo, hi) = (to_bps(wide.dstar_alt.unwrap()), to_bps(wide.dstar_frozen));
         assert!(lo < hi);
         assert!(check_sales_band_entry(&wide, lo + 1, 5_000).is_err(), "the alternative's D* is below the band");
         assert!(check_sales_band_entry(&wide, lo, 5_000).is_ok());
+        // the reviewer's case (F1): the alternative has the larger floor but the smaller m
+        let mixed = premium_entry(dir, &parts, var_bits, sigma_hat, keys.k_lo_e4, (12_500, 10_000), Some((10_000, 11_500))).unwrap();
+        let (df, da) = (mixed.dstar_frozen, mixed.dstar_alt.unwrap());
+        assert!(da.to_bits() * path_mult_bits(10_000) > df.to_bits() * path_mult_bits(12_500), "the to-Monday floor is the larger");
+        assert!(!mixed.alt_m && mixed.alt_floor && mixed.path_mult_e4 == 12_500 && mixed.smile_e4 == 11_500);
+        assert!(mixed.dstar > df && mixed.dstar < da);
         // an up rung: the refusal at the larger s of the two
         let (pu, ku, su) = table_keys(spot, I80F48::from_num(120), var_bits, 300 * 86_400, 27).unwrap();
         let up = BarrierDirection::Up;
@@ -587,6 +654,117 @@ mod tests {
             premium_entry(up, &pu, var_bits, su, ku.k_lo_e4, (11_000, 20_000), None).unwrap().refused,
             up_smile_refused(up, &pu, su, 20_000, ku.k_lo_e4).unwrap()
         );
+    }
+
+    /// `path_mult_bits` is `premium_params`' own m, for every m_e4.
+    #[test]
+    fn path_mult_bits_is_premium_params_m() {
+        for m in 0..=u16::MAX {
+            assert_eq!(path_mult_bits(m), e4_to_fixed(m as u64).unwrap().to_bits(), "{m}");
+        }
+    }
+
+    /// A small deterministic generator for the property tests (splitmix64).
+    struct Rng(u64);
+    impl Rng {
+        fn next(&mut self) -> u64 {
+            self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+            let mut z = self.0;
+            z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+            z ^ (z >> 31)
+        }
+        fn range(&mut self, lo: u64, hi: u64) -> u64 {
+            lo + self.next() % (hi - lo + 1)
+        }
+    }
+
+    /// V2.20 invariants (F1 of the phase-3b review), across the input space and on the
+    /// charged amounts (`claim_premium_floored`, the function `buy_cost` calls), not only in
+    /// real arithmetic. With M and D*_eff from `dearer_entry`, at any fill p̄:
+    /// (a) the premium is ≥ the pre-S1 premium (frozen entry: max(p̄, D*_f)·m_f);
+    /// (b) ≥ the V2.19 S1 premium (the one entry with the larger m·D*);
+    /// (c) the loading ≥ both floors m_c·D*_c (and ≥ each entry's own full loading);
+    /// and it is at most one base unit above the dearer of the two entries' premiums (the
+    /// rounding of the floor up). Also exact in 2⁻⁹⁶ units: M·max(p̄, D*_eff) ≥ max_c
+    /// m_c·max(p̄, D*_c), with equality up to M·2⁻⁴⁸.
+    #[test]
+    fn dearer_entry_premium_is_never_cheaper() {
+        let mut rng = Rng(0x5EED_F1F1);
+        let one = I80F48::ONE.to_bits() as u64;
+        let mut n_mixed = 0;
+        for i in 0..200_000 {
+            // D*s anywhere in [0, 1] (half the cases near each other), m in [1, 6.5535]
+            let d_f = rng.range(0, one);
+            let d_a = if i % 2 == 0 { rng.range(0, one) } else { (d_f as i64 + rng.range(0, 2 * (one >> 6)) as i64 - (one >> 6) as i64).clamp(0, one as i64) as u64 };
+            let (m_f, m_a) = (rng.range(10_000, 65_535) as u16, rng.range(10_000, 65_535) as u16);
+            let (m_f, m_a) = if i % 3 == 0 { (m_f.min(20_000), m_a.min(20_000)) } else { (m_f, m_a) };
+            let (df, da) = (I80F48::from_bits(d_f as i128), I80F48::from_bits(d_a as i128));
+            let (m, d_eff, alt_m, alt_floor) = dearer_entry((m_f, df), (m_a, da)).unwrap();
+            assert!(d_eff <= I80F48::ONE && d_eff >= df.min(da) && d_eff <= df.max(da), "{i}: D*_eff between the two D*s");
+            assert_eq!(m, m_f.max(m_a));
+            n_mixed += (alt_m != alt_floor) as u32;
+            // the V2.19 S1 choice (by D* bits × m_e4) and the pre-S1 entry
+            let s1 = if d_a as i128 * m_a as i128 > d_f as i128 * m_f as i128 { (m_a, da) } else { (m_f, df) };
+            // a fill p̄ in (0, 1]: anywhere, or near the D*s
+            let p = match i % 4 {
+                0 => rng.range(1, one),
+                1 => (d_f.max(d_a) as i64 + rng.range(0, one >> 5) as i64 - (one >> 6) as i64).clamp(1, one as i64) as u64,
+                2 => (d_f.min(d_a) as i64 + rng.range(0, one >> 5) as i64 - (one >> 6) as i64).clamp(1, one as i64) as u64,
+                _ => rng.range(1, one >> 3),
+            };
+            let pb = I80F48::from_bits(p as i128);
+            // exact, 2^-96 units
+            let l = |mm: u16, d: I80F48| p.max(d.to_bits() as u64) as i128 * path_mult_bits(mm);
+            let (l_new, l_f, l_a, l_s1) = (l(m, d_eff), l(m_f, df), l(m_a, da), l(s1.0, s1.1));
+            assert!(l_new >= l_f && l_new >= l_a && l_new >= l_s1, "{i}: exact loading");
+            assert!(l_new - l_f.max(l_a) < path_mult_bits(m), "{i}: at most one floor bit dearer");
+            assert!(l_new >= d_f as i128 * path_mult_bits(m_f) && l_new >= d_a as i128 * path_mult_bits(m_a), "{i}: (c) both floors");
+            // the charged premium (cover up to $10M, λ, e and g as the tables allow)
+            let cover = match i % 3 {
+                0 => rng.range(1, 1_000_000_000),
+                1 => rng.range(1_000_000, 10_000_000_000_000),
+                _ => rng.range(1_000_000, 1_000_000_000_000),
+            };
+            let (lam, ev, gas) = (rng.range(0, 10_000) as u16, rng.range(0, 1_000) as u16, rng.range(0, 1_000_000));
+            let prem = |mm: u16, d: I80F48| premium::claim_premium_floored(cover, pb, d, &premium_params(mm, lam, ev, gas).unwrap()).unwrap();
+            let (new, pre, alt, v219) = (prem(m, d_eff), prem(m_f, df), prem(m_a, da), prem(s1.0, s1.1));
+            assert!(new.total >= pre.total, "{i}: (a) {} < pre-S1 {}", new.total, pre.total);
+            assert!(new.total >= v219.total, "{i}: (b) {} < V2.19 S1 {}", new.total, v219.total);
+            assert!(new.total >= alt.total, "{i}: (c) {} < the to-Monday entry's {}", new.total, alt.total);
+            assert!(new.total <= pre.total.max(alt.total) + 1, "{i}: {} more than a unit above the dearer {}", new.total, pre.total.max(alt.total));
+            // (c) on the loading itself: X·2·max(p̄, D*_eff)·M ≥ X·2·D*_c·m_c
+            let floor_only = |mm: u16, d: I80F48| premium::claim_premium_floored(cover, I80F48::from_bits(1), d, &premium_params(mm, lam, ev, gas).unwrap()).unwrap();
+            let pool_m = |b: PremiumBreakdown| b.pool_cost as i128 + b.path_loading as i128;
+            assert!(pool_m(new) + 1 >= pool_m(floor_only(m_f, df)).max(pool_m(floor_only(m_a, da))), "{i}: (c) floors");
+        }
+        println!("dearer_entry: 200,000 cases, {n_mixed} mixed (one entry has the larger m, the other the larger floor)");
+        assert!(n_mixed > 10_000, "the mixed cases (F1) are covered: {n_mixed}");
+    }
+
+    /// F1 of the phase-3b review on numbers: the to-Monday entry (m 1.0, larger s) has the
+    /// larger floor but the smaller m, and the fill is above both D*s. V2.19 S1 charged
+    /// p̄·1.0; V2.20 charges p̄·1.25 (the frozen entry's premium), and the floor still covers
+    /// the to-Monday floor.
+    #[test]
+    fn f1_dearer_floor_with_the_smaller_m() {
+        let (df, da) = (fx(0.0694), fx(0.0903));
+        let (m, d_eff, alt_m, alt_floor) = dearer_entry((12_500, df), (10_000, da)).unwrap();
+        assert_eq!((m, alt_m, alt_floor), (12_500, false, true));
+        assert!(d_eff * fx(1.25) >= da && d_eff < da);
+        let params = |mm| premium_params(mm, 3_000, 0, 0).unwrap();
+        let cover = 100_000_000;
+        let pb = fx(0.11);
+        let v219 = premium::claim_premium_floored(cover, pb, da, &params(10_000)).unwrap().total;
+        let pre = premium::claim_premium_floored(cover, pb, df, &params(12_500)).unwrap().total;
+        let new = premium::claim_premium_floored(cover, pb, d_eff, &params(m)).unwrap().total;
+        assert!(v219 < pre, "V2.19 S1 undercharged: {v219} < {pre}");
+        assert_eq!(new, pre, "V2.20 charges the frozen entry's premium here");
+        // at a fill below both floors the to-Monday floor prices it, as in V2.19
+        let low = fx(0.05);
+        let v219 = premium::claim_premium_floored(cover, low, da, &params(10_000)).unwrap().total;
+        let new = premium::claim_premium_floored(cover, low, d_eff, &params(m)).unwrap().total;
+        assert!(new >= v219 && new <= v219 + 1);
     }
 
     #[test]

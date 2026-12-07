@@ -976,7 +976,7 @@
     "label": "buy_claim attached (Hawkeye view_liquidation_price CPI)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 480511,
+    "tx_cu": 480513,
     "size": 767,
     "version": "v0",
     "static_keys": 16,
@@ -995,8 +995,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 480361,
-        "self_cu": 192538
+        "cu": 480363,
+        "self_cu": 192540
       },
       {
         "depth": 2,
@@ -1144,7 +1144,7 @@
     "label": "buy_claim attached by a wallet that is not the trader's authority",
     "ok": false,
     "custom_code": 7050,
-    "tx_cu": 184974,
+    "tx_cu": 184976,
     "size": 767,
     "version": "v0",
     "static_keys": 16,
@@ -1163,8 +1163,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 184824,
-        "self_cu": 158006
+        "cu": 184826,
+        "self_cu": 158008
       },
       {
         "depth": 2,
@@ -1249,7 +1249,7 @@
     "label": "buy_claim attached after an unpinned Hawkeye redeploy",
     "ok": false,
     "custom_code": 7029,
-    "tx_cu": 155062,
+    "tx_cu": 155064,
     "size": 767,
     "version": "v0",
     "static_keys": 16,
@@ -1268,8 +1268,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 154912,
-        "self_cu": 154912
+        "cu": 154914,
+        "self_cu": 154914
       },
       {
         "depth": 2,

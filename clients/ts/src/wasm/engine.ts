@@ -96,9 +96,13 @@ export interface BuyQuoteInput {
   exponent: number;
   /** VolState.var_bits. */
   varBits: bigint;
-  /** Table entry (rungs logic::table_entry, see gate.ts): the premium's m and s. */
+  /**
+   * The premium entry (`gateEntry` / `premiumEntry`): its m and its loading floor D* (I80F48 bits).
+   * One entry: the table entry's m and the D* at its s; with the V2.19 S1 alternative, docs/TABLES.md
+   * V2.20's M (the larger m) and floor ⌈max m·D* / M⌉.
+   */
   pathMultE4: number;
-  smileE4: number;
+  dstar: Fx;
   /** The pool anchor's smile at the print's own k (rungs logic::anchor_smile, docs/TABLES.md V2.12). */
   anchorSmileE4: number;
   marginBps: number;
@@ -111,7 +115,7 @@ export interface BuyQuoteInput {
 }
 
 export interface BuyQuote {
-  /** The premium D* (the entry's s): the sales band and the loading floor. */
+  /** The premium's loading floor (the input `dstar`, echoed); `inSalesBand` is on it alone. */
   dstar: Fx;
   dstarBps: bigint;
   /** Φ⁻¹ of the anchor D* (the anchor smile): the pool band's centre. */
@@ -414,7 +418,7 @@ export class AirbagEngine {
     const w = new AbiWriter().blob(i.market);
     writeGuards(w, i.guards);
     w.i64(i.now).i64(i.endTs).u64(i.cover).u8(i.direction).i64(i.barrierE8).i64(i.price).i32(i.exponent);
-    w.u128(i.varBits).u16(i.pathMultE4).u16(i.smileE4).u16(i.anchorSmileE4).u16(i.marginBps).u16(i.eventBps).u64(i.gasUsdc);
+    w.u128(i.varBits).u16(i.pathMultE4).i128(i.dstar).u16(i.anchorSmileE4).u16(i.marginBps).u16(i.eventBps).u64(i.gasUsdc);
     w.u16(i.maxDzE4).u64(i.minDstarBps).u64(i.maxDstarBps).u64(i.maxIn ?? U64_MAX);
     const r = this.run('buy_quote', w);
     return {
@@ -514,10 +518,13 @@ export class AirbagEngine {
     return this.run('up_smile_refused', w).bool();
   }
   /**
-   * The buy gate's premium entry (docs/TABLES.md V2.19 S1, `airbag_guard::pricing::premium_entry`):
-   * from the frozen class's `table_entry` and, when `premiumAltClass` applies, the to-Monday
-   * one, the dearer by floor loading m·D* (exact; a tie keeps the frozen class), the up refusal
-   * at the larger s, and the D* of each entry (the sales band must hold for both).
+   * The buy gate's premium entry (docs/TABLES.md V2.19 S1, V2.20, `airbag_guard::pricing::premium_entry`):
+   * from the frozen class's `table_entry` and, when `premiumAltClass` applies, the to-Monday one:
+   * the premium's M (the larger m) and loading floor `dstar` = ⌈max m·D* / M⌉ (exact, in the
+   * premium's fixed point), so the premium is the dearer of the two entries' own; whether the
+   * to-Monday entry set M (`altM`) and the floor (`altFloor`); `smileE4` the smile of the entry
+   * with the larger floor; the up refusal at the larger s; and the D* of each entry (the sales
+   * band must hold for both).
    */
   premiumEntry(
     direction: 0 | 1,
@@ -529,11 +536,12 @@ export class AirbagEngine {
     kMarginLpBps: number,
     frozen: { pathMultE4: number; smileE4: number },
     alt: { pathMultE4: number; smileE4: number } | null,
-  ): { altChosen: boolean; pathMultE4: number; smileE4: number; refused: boolean; dstar: Fx; dstarBps: bigint; dstarFrozen: Fx; dstarAlt: Fx | null } {
+  ): { altM: boolean; altFloor: boolean; pathMultE4: number; smileE4: number; refused: boolean; dstar: Fx; dstarBps: bigint; dstarFrozen: Fx; dstarAlt: Fx | null } {
     const w = new AbiWriter().u8(direction).i64(price).i32(exponent).i64(barrierE8).u128(varBits).i64(tauSecs).u16(kMarginLpBps);
     w.u16(frozen.pathMultE4).u16(frozen.smileE4).u8(alt ? 1 : 0).u16(alt?.pathMultE4 ?? 0).u16(alt?.smileE4 ?? 0);
     const r = this.run('premium_entry', w);
-    const altChosen = r.bool();
+    const altM = r.bool();
+    const altFloor = r.bool();
     const pathMultE4 = r.u16();
     const smileE4 = r.u16();
     const refused = r.bool();
@@ -541,7 +549,7 @@ export class AirbagEngine {
     const dstarBps = r.u64();
     const dstarFrozen = r.i128();
     const dstarAlt = r.i128();
-    return { altChosen, pathMultE4, smileE4, refused, dstar, dstarBps, dstarFrozen, dstarAlt: alt ? dstarAlt : null };
+    return { altM, altFloor, pathMultE4, smileE4, refused, dstar, dstarBps, dstarFrozen, dstarAlt: alt ? dstarAlt : null };
   }
   /** |B/S − 1| in bps, from a print (pyth::price_e8 + distance_bps); display only (format v2 keys the tables by k). */
   distance(price: bigint, exponent: number, barrierE8: bigint): { spotE8: bigint; distanceBps: bigint } {

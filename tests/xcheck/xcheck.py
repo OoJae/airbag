@@ -64,7 +64,7 @@ TOL_Z = 1e-6
 BASE = 1_796_256_000                                  # 2026-12-01 00:00 UTC
 MONDAY0 = BASE + (T.MONDAY_OFFSET_S - BASE) % T.WEEK_S
 FIELDS = ["cls", "tau", "k_e4", "k_lo_e4", "k_hi_e4", "h0", "h1", "b0", "b1", "m_frozen", "s_frozen", "alt_cls", "m_alt", "s_alt",
-          "alt_chosen", "m", "s", "refused", "dstar", "dstar_bps", "dstar_lo", "dstar_hi", "dstar_alt", "band_ok",
+          "alt_m", "alt_floor", "m", "s", "refused", "dstar", "dstar_bps", "dstar_lo", "dstar_hi", "dstar_alt", "band_ok",
           "s_anchor", "dstar_anchor", "anchor_z"]
 
 
@@ -364,19 +364,25 @@ def model_check(p, case, rust, extra, stats):
         stats["s1_alt_considered"] += 1
     if (r["m_alt"], r["s_alt"]) != ((-1, -1) if alt is None else alt):
         bad.append("alt_entry")
-    # S1 on the program's D* bits: alt replaces frozen iff m_a D_a > m_f D_f (exact integers)
+    # S1 / V2.20 on the program's D* bits, exact integers: M = the larger m, F = the larger floor loading
+    # D* bits x m_bits(m), the floor ceil(F / m_bits(M)) (at most 2^48), s the smile of the larger floor
     da_bits = int(r["dstar_alt"]) if r["dstar_alt"] != "" else None
     if (alt is None) != (da_bits is None):
         bad.append("dstar_alt_presence")
-    chosen = alt is not None and da_bits is not None and alt[0] * da_bits > m_f * dfz_bits
-    if alt is not None and da_bits is not None:
-        stats["s1_alt_chosen"] += int(chosen)
-        stats["s1_exact_ties"] += int(alt[0] * da_bits == m_f * dfz_bits)
-    if bool(r["alt_chosen"]) != chosen:
-        bad.append("alt_chosen")
-    m_c, s_c, d_c = (alt[0], alt[1], da_bits) if chosen else (m_f, s_f, dfz_bits)
+    has_alt = alt is not None and da_bits is not None
+    alt_m = has_alt and alt[0] > m_f
+    alt_floor = has_alt and C.m_bits(alt[0]) * da_bits > C.m_bits(m_f) * dfz_bits
+    if has_alt:
+        stats["s1_alt_m"] += int(alt_m)
+        stats["s1_alt_floor"] += int(alt_floor)
+        stats["s1_mixed_m_and_floor"] += int(alt_m != alt_floor)
+        stats["s1_exact_ties"] += int(C.m_bits(alt[0]) * da_bits == C.m_bits(m_f) * dfz_bits)
+    if (bool(r["alt_m"]), bool(r["alt_floor"])) != (alt_m, alt_floor):
+        bad.append("alt_m_floor")
+    m_c, d_c = C.premium_floor_bits(m_f, dfz_bits, *((alt[0], da_bits) if has_alt else ()))
+    s_c = alt[1] if alt_floor else s_f
     if (r["m"], r["s"], int(r["dstar"])) != (m_c, s_c, d_c):
-        bad.append("chosen_entry")
+        bad.append("premium_entry")
     if int(r["dstar_bps"]) != (int(r["dstar"]) * 10_000) >> 48:
         bad.append("dstar_bps")
     ds = [dfz_bits] + ([da_bits] if da_bits is not None else [])
@@ -458,7 +464,7 @@ def main():
             raise SystemExit("engine failed: rust %s, node %s" % (pr.returncode, pn.returncode))
     rust, sdk = json.loads(out_r), json.loads(out_n)["results"]
     t2 = time.time()
-    stats = {"keys_verified_exactly": 0, "keys_ambiguous": 0, "s1_alt_considered": 0, "s1_alt_chosen": 0, "s1_exact_ties": 0,
+    stats = {"keys_verified_exactly": 0, "keys_ambiguous": 0, "s1_alt_considered": 0, "s1_alt_m": 0, "s1_alt_floor": 0, "s1_mixed_m_and_floor": 0, "s1_exact_ties": 0,
              "s1_band_fails_only_on_the_other_entry": 0, "s1_refusal_only_from_the_alt_s": 0, "up_refused": 0,
              "max_abs_dstar_diff": 0.0, "max_abs_anchor_z_diff": 0.0}
     rs_mis, model_mis, errs = [], [], {}

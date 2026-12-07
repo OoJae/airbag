@@ -15,7 +15,7 @@ The ids are Airbag's real ids. Their keypairs are in `keys/programs/` (git-ignor
 
 ## 1. Verified build (before spending anything)
 
-The build must be reproducible by a third party from a public commit. Freeze the source first (gate 9, Sun 29 Nov 16:00 UTC): the program review's fixes merged; the tables hardening, with the immediate first tables activation, is already in the tree (docs/TABLES.md V2.12–V2.18). Any later edit changes the hashes. The local, non-Docker build of the current tree is `7cf52849…` / `b01cbbbb…` / `cf04d58a…` (rungs / vault / claims, phase 3b 2026-12-06, docs/TABLES.md V2.19; docs/SBF_BUILD.md §3; the first tables version now waits 1 h): the verified build's executable hashes need not equal these file hashes, but a mismatch in what `airbag mainnet status` compares (`--builds`) must be explained before deploying.
+The build must be reproducible by a third party from a public commit. Freeze the source first (gate 9, Sun 29 Nov 16:00 UTC): the program review's fixes merged; the tables hardening, with the immediate first tables activation, is already in the tree (docs/TABLES.md V2.12–V2.18). Any later edit changes the hashes. The local, non-Docker build of the current tree is `7cf52849…` / `c4c5ad41…` / `0a3a4ea8…` (rungs / vault / claims, 2026-12-07, docs/TABLES.md V2.20; docs/SBF_BUILD.md §3; the first tables version waits 1 h): the verified build's executable hashes need not equal these file hashes, but a mismatch in what `airbag mainnet status` compares (`--builds`) must be explained before deploying.
 
 ```bash
 cargo install solana-verify --locked                    # once; pin the version you used in docs/MAINNET.md §13

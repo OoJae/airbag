@@ -132,7 +132,7 @@ export const DEFAULT_ROUND_E8: Record<AssetSymbol, bigint> = { BTC: 25_000_000_0
 export interface SeedPlan {
   ok: boolean;
   reason?: string;
-  /** The premium D* (the premium entry's s, `buy_claim`'s floor; docs/TABLES.md V2.19 S1). */
+  /** The premium's loading floor (`buy_claim`'s: the D* at the entry's s; V2.20 with the to-Monday entry ⌈max m·D* / M⌉). */
   dstar: bigint;
   dstarBps: bigint;
   /** The lowest and highest D* (I80F48 bits) over the entries `buy_claim` considers: the sales band must hold on both (S1). */
@@ -149,8 +149,9 @@ export interface SeedPlan {
   /** The format-v2 key of the seed print (k × 1e4) and the rung's tables class (docs/TABLES.md V2.3–V2.4, V2.16). */
   kE4: bigint;
   cls: 0 | 1;
-  /** The class whose entry prices the premium (the frozen class, or to-Monday in a Monday end's last 8.8 d, S1). */
-  premiumCls: 0 | 1;
+  /** The classes whose m and whose floor loading price the premium (the frozen class, or to-Monday in a Monday end's last 8.8 d: V2.19 S1, V2.20). */
+  premiumMCls: 0 | 1;
+  premiumFloorCls: 0 | 1;
   smileE4: number;
   sAnchorE4: number;
   /** `seed_rung` and `buy_claim` refuse this up rung (`SmileNotMonotone`, V2.15). */
@@ -183,7 +184,7 @@ export function seedPlan(
   const tau = r.endTs - now;
   const e = gateEntry(engine, tables, { ...r, createdAt: r.createdAt ?? now }, print, varBits, now);
   if (!e)
-    return { ok: false, reason: 'no table entry', dstar: 0n, dstarBps: 0n, dstarLo: 0n, dstarHi: 0n, inSalesBand: false, dstarAnchor: 0n, dstarAnchorBps: 0n, seedPriceBps: 0, anchorZ: 0n, seedZ: 0n, kE4: 0n, cls: 0, premiumCls: 0, smileE4: 0, sAnchorE4: 0, upRefused: false };
+    return { ok: false, reason: 'no table entry', dstar: 0n, dstarBps: 0n, dstarLo: 0n, dstarHi: 0n, inSalesBand: false, dstarAnchor: 0n, dstarAnchorBps: 0n, seedPriceBps: 0, anchorZ: 0n, seedZ: 0n, kE4: 0n, cls: 0, premiumMCls: 0, premiumFloorCls: 0, smileE4: 0, sAnchorE4: 0, upRefused: false };
   const ga = engine.gateDstar(r.direction, print.price, print.exponent, r.barrierE8, varBits, e.sAnchorE4, tau);
   const seedPriceBps = Math.min(9_900, Math.max(100, Math.round(fxToNumber(ga.dstar) * 10_000)));
   const seedZ = engine.normal('invCdf', fxFromNumber(seedPriceBps / 10_000));
@@ -202,7 +203,8 @@ export function seedPlan(
     seedZ,
     kE4: e.kE4,
     cls: e.cls,
-    premiumCls: e.premiumCls,
+    premiumMCls: e.premiumMCls,
+    premiumFloorCls: e.premiumFloorCls,
     smileE4: e.smileE4,
     sAnchorE4: e.sAnchorE4,
     upRefused: e.upRefused,

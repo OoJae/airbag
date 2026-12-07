@@ -399,6 +399,31 @@ describe('the local relay', () => {
   });
 });
 
+describe('the relay client’s feed check', () => {
+  it('drops a print whose signed feed id is not its labelled asset’s (a SOL message labelled BTC), as the direct mirror does', () => {
+    const { BTC, SOL } = roundPrints();
+    const logs: string[] = [];
+    const client = new RelayMirror('http://unused', ['BTC', 'SOL'], (_lvl, msg) => logs.push(msg));
+    const got: MirroredPrint[] = [];
+    client.onPrint((p) => got.push(p));
+    // the Merkle path still verifies: only the label is wrong
+    const relabelled = { ...SOL, asset: 'BTC' as const };
+    expect(printConsistent(relabelled)).toBe(true);
+    expect(client.accept(toWire(relabelled))).toBeUndefined();
+    expect(client.accept(toWire({ ...BTC, asset: 'SOL' as const }))).toBeUndefined();
+    expect(client.stats().failed).toBe(2);
+    expect(client.latest('BTC')).toBeUndefined();
+    expect(logs.some((m) => m.includes('feed id'))).toBe(true);
+    // the same prints under their own labels are taken
+    expect(client.accept(toWire(SOL))?.asset).toBe('SOL');
+    expect(client.accept(toWire(BTC))?.asset).toBe('BTC');
+    expect(got.map((p) => [p.asset, p.parsed.feedId])).toEqual([
+      ['SOL', FEED_IDS.SOL],
+      ['BTC', FEED_IDS.BTC],
+    ]);
+  });
+});
+
 describe('the keepers’ intake', () => {
   it('books every mirrored print as a signed print with source "mirror", and polls it in a one-off round', async () => {
     const src = manualSource();

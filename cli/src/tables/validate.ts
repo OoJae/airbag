@@ -326,7 +326,7 @@ export function checkGolden(engine: AirbagEngine, params: rungsGen.TablesParams,
     const varBits = BigInt(i.var_bits);
     const g = gateEntry(engine, params, rung, { price: BigInt(i.price), exponent: Number(i.exponent) }, varBits, now);
     const tau = rung.endTs - now;
-    // the frozen class's entry (the premium may be the to-Monday one, docs/TABLES.md V2.19 S1)
+    // the frozen class's entry (the premium may take the to-Monday m or floor, docs/TABLES.md V2.19 S1, V2.20)
     const f = g ? tableEntry(params, rung.asset, g.cls, rung.direction, tau, g.kLoE4, g.kHiE4) : null;
     const d = g && f ? engine.gateDstar(rung.direction as 0 | 1, BigInt(i.price), Number(i.exponent), rung.barrierE8, varBits, f.smileE4, tau) : undefined;
     const da = g ? engine.gateDstar(rung.direction as 0 | 1, BigInt(i.price), Number(i.exponent), rung.barrierE8, varBits, g.sAnchorE4, tau) : undefined;
@@ -346,7 +346,7 @@ export function checkGolden(engine: AirbagEngine, params: rungsGen.TablesParams,
       anchor_z_bits: da.anchorZ.toString(),
       up_smile_refused: g.upRefused,
       alt: g.alt ? [g.alt.pathMultE4, g.alt.smileE4, g.alt.dstar.toString()] : null,
-      premium: [g.premiumCls, g.pathMultE4, g.smileE4, g.dstar.toString()],
+      premium: [g.premiumMCls, g.premiumFloorCls, g.pathMultE4, g.smileE4, g.dstar.toString()],
     };
     const want = {
       class: e.class,
@@ -364,7 +364,7 @@ export function checkGolden(engine: AirbagEngine, params: rungsGen.TablesParams,
       anchor_z_bits: e.anchor_z_bits,
       up_smile_refused: e.up_smile_refused,
       alt: e.alt_m_e4 === null || e.alt_m_e4 === undefined ? null : [e.alt_m_e4, e.alt_s_e4, e.dstar_alt_bits],
-      premium: [e.premium_class, e.premium_m_e4, e.premium_s_e4, e.premium_dstar_bits],
+      premium: [e.premium_m_class, e.premium_floor_class, e.premium_m_e4, e.premium_s_e4, e.premium_dstar_bits],
     };
     if (got && JSON.stringify(got) === JSON.stringify(want)) matched++;
     else mismatches.push(`${c.name}: got ${JSON.stringify(got)} want ${JSON.stringify(want)}`);

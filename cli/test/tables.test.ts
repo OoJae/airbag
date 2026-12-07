@@ -117,7 +117,7 @@ describe('WASM validation (format v2)', () => {
     expect(r.failures).toEqual([]);
     expect(r.ok).toBe(true);
     expect(r.onchain).toEqual({ errors: [], bytes: TABLES_PARAMS_LEN, hashMatchesProvenance: true });
-    expect(r.golden).toEqual({ cases: 17, matched: 17, mismatches: [] });
+    expect(r.golden).toEqual({ cases: 19, matched: 19, mismatches: [] });
     expect(r.engineAgreement.maxAbsDstarDiff).toBeLessThan(1e-6);
     const products = readTablesFile(LAUNCH_TABLES).launch.products;
     for (const p of products) {

@@ -1172,7 +1172,7 @@
     "label": "buy_claim (up, v̂·s² ≥ k: refused)",
     "ok": false,
     "custom_code": 6025,
-    "tx_cu": 152110,
+    "tx_cu": 152113,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1191,8 +1191,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 151960,
-        "self_cu": 125142
+        "cu": 151963,
+        "self_cu": 125145
       },
       {
         "depth": 2,
@@ -1277,7 +1277,7 @@
     "label": "buy_claim (up, k 0.8: sold)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 461507,
+    "tx_cu": 461510,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1296,8 +1296,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 461357,
-        "self_cu": 182250
+        "cu": 461360,
+        "self_cu": 182253
       },
       {
         "depth": 2,

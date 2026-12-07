@@ -194,9 +194,14 @@ fn generate() -> Vec<Value> {
             w.i64(6_006_000_000_000);
             w.i64(6_191_638_091_926);
             w.i32(-8);
-            w.u128(gp::var_bits_from_sigma_bps(5_000).unwrap());
+            // the premium entry's floor: D* at its smile (V2.20: premium_entry's D*_eff)
+            let var_bits = gp::var_bits_from_sigma_bps(5_000).unwrap();
+            let spot = gp::price_to_fixed(6_191_638_091_926, -8).unwrap();
+            let barrier = gp::barrier_to_fixed(6_006_000_000_000).unwrap();
+            let floor = gp::dstar(BarrierDirection::Down, spot, barrier, gp::sigma_eff(var_bits, smile).unwrap(), m.end_ts - *now).unwrap();
+            w.u128(var_bits);
             w.u16(12_500);
-            w.u16(smile);
+            w.i128(floor.to_bits());
             w.u16(anchor);
             w.u16(3_000);
             w.u16(0);
@@ -302,7 +307,7 @@ fn generate() -> Vec<Value> {
         w.u16(alt.map_or(s_f, |a| a.1.max(s_f)));
         let got = gen.add("up_smile_refused", w).expect("up_smile_refused");
         assert_eq!(got, vec![e["up_smile_refused"].as_bool().unwrap() as u8], "{}: up refusal", c["name"]);
-        // V2.19 S1: the premium entry (the dearer of the frozen and the to-Monday entries)
+        // V2.19 S1, V2.20: the premium entry (M, the floor ⌈max m·D* / M⌉, the classes that set them)
         let mut w = Writer::default();
         w.u8(dir);
         w.i64(n(&i["price"]) as i64);
@@ -318,7 +323,8 @@ fn generate() -> Vec<Value> {
         w.u16(alt.map_or(0, |a| a.1));
         let got = gen.add("premium_entry", w).expect("premium_entry");
         let mut rd = Reader::new(&got);
-        assert_eq!(rd.bool().unwrap(), n(&e["premium_class"]) != n(&e["class"]), "{}: premium class", c["name"]);
+        assert_eq!(rd.bool().unwrap(), n(&e["premium_m_class"]) != n(&e["class"]), "{}: premium m class", c["name"]);
+        assert_eq!(rd.bool().unwrap(), n(&e["premium_floor_class"]) != n(&e["class"]), "{}: premium floor class", c["name"]);
         assert_eq!((rd.u16().unwrap(), rd.u16().unwrap()), (n(&e["premium_m_e4"]) as u16, n(&e["premium_s_e4"]) as u16), "{}: premium entry", c["name"]);
         assert_eq!(rd.bool().unwrap(), e["up_smile_refused"].as_bool().unwrap(), "{}: premium refusal", c["name"]);
         assert_eq!(rd.i128().unwrap(), n(&e["premium_dstar_bits"]), "{}: premium D*", c["name"]);

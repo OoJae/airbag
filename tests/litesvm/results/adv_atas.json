@@ -1200,7 +1200,7 @@
     "label": "buy_claim with pre-created ATAs",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 406479,
+    "tx_cu": 406481,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1219,8 +1219,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 406329,
-        "self_cu": 184030
+        "cu": 406331,
+        "self_cu": 184032
       },
       {
         "depth": 2,

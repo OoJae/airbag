@@ -10,12 +10,13 @@
  *   GET /v1/mirror/stats    the mirror's request and latency counters (JSON)
  *
  * The payloads are the signed bytes (hex); a subscriber trusts nothing else: the receiver
- * verifies the VAA when the print is posted, and `printConsistent` re-checks the Merkle
- * path on arrival.
+ * verifies the VAA when the print is posted, `printConsistent` re-checks the Merkle path on
+ * arrival, and the signed message's feed id must be the labelled asset's (`FEED_IDS`), as the
+ * direct mirror requires of the push account it reads.
  */
 import { type Server, createServer } from 'node:http';
 import type { Address } from '@solana/kit';
-import { type AssetSymbol, bytesToHex, hexToBytes, parsePriceFeedMessage } from '@airbag/sdk';
+import { type AssetSymbol, FEED_IDS, bytesToHex, hexToBytes, parsePriceFeedMessage } from '@airbag/sdk';
 
 import { type Clock, type MirrorLog, type MirrorSource, type MirrorStats, type MirroredPrint, printConsistent, realClock, summarize } from './mirror.js';
 
@@ -131,7 +132,7 @@ export class RelayMirror implements MirrorSource {
     };
   }
 
-  /** Takes one wire print: checked, de-duplicated by (asset, publish_time), emitted. */
+  /** Takes one wire print: checked (Merkle path, feed id of its asset), de-duplicated by (asset, publish_time), emitted. */
   accept(w: WirePrint): MirroredPrint | undefined {
     if (!this.assets.includes(w.asset)) return undefined;
     let p: MirroredPrint;
@@ -144,6 +145,12 @@ export class RelayMirror implements MirrorSource {
     if (!printConsistent(p)) {
       this.counts.failed++;
       this.log('warn', 'mirror relay: a print does not hash to its VAA root; dropped', { asset: w.asset, signature: w.signature });
+      return undefined;
+    }
+    // the label is the relay's word; the signed message's feed id is not (mirror.ts takes only FEED_IDS[asset] too)
+    if (p.parsed.feedId !== FEED_IDS[p.asset]) {
+      this.counts.failed++;
+      this.log('warn', 'mirror relay: a print whose feed id is not its asset’s; dropped', { asset: w.asset, feedId: p.parsed.feedId, signature: w.signature });
       return undefined;
     }
     const key = `${p.asset}:${p.parsed.publishTime}`;

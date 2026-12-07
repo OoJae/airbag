@@ -78,19 +78,22 @@ def dstar_f(direction, lnr_abs, vhat, s_e4, at_or_beyond):
 
 
 def premium_entry(direction, lnr_abs, vhat, k_lo_e4, frozen, alt, at_or_beyond=False, band=BAND, tie_abs=2e-11, tie_rel=1e-9):
-    """airbag_guard::pricing::premium_entry in the float model (docs/TABLES.md V2.19 S1).
+    """airbag_guard::pricing::premium_entry in the float model (docs/TABLES.md V2.19 S1, V2.20).
 
     frozen = (m_e4, s_e4) of the frozen class, alt = the to-Monday (m_e4, s_e4) when premium_alt_class
-    applies, else None.  The premium takes the dearer by floor loading: alt replaces frozen iff
-    m_a D*(s_a) > m_f D*(s_f) (a tie keeps frozen); the up refusal (V2.15) is at the larger s
-    (vhat s^2 x 1e4 >= k_lo_e4); the sales band must hold for the D* of every entry considered.
+    applies, else None.  V2.20: the premium's multiplier is M = max(m_f, m_a) and its loading floor
+    D*_eff = F / M with F = max(m_f D*(s_f), m_a D*(s_a)), so the loading M max(p, D*_eff) = max(p M, F) is
+    the dearer of the two entries' loadings at any fill p (the program rounds the floor up, in its fixed
+    point).  `alt_m` / `alt_floor`: the to-Monday entry has the strictly larger m / floor loading (a tie keeps
+    frozen); `s` is the smile of the entry with the larger floor loading.  The up refusal (V2.15) is at the
+    larger s (vhat s^2 x 1e4 >= k_lo_e4); the sales band must hold for the D* of every entry considered.
 
-    `near_tie` flags a comparison the float model cannot resolve: |m_a D_a - m_f D_f| within tie_rel of
+    `near_tie` flags a floor comparison the float model cannot resolve: |m_a D_a - m_f D_f| within tie_rel of
     the larger loading plus tie_abs x (m_a + m_f) (the LUT D* agrees with the float D* to ~2e-11); the
-    caller decides those exactly (the program compares I80F48 bits x m_e4)."""
+    caller decides those exactly (the program compares D* bits x the I80F48 bits of m)."""
     m_f, s_f = frozen
     d_f = dstar_f(direction, lnr_abs, vhat, s_f, at_or_beyond)
-    out = {"m": m_f, "s": s_f, "dstar": d_f, "alt_chosen": False, "dstar_frozen": d_f, "dstar_alt": None, "near_tie": False}
+    out = {"m": m_f, "s": s_f, "dstar": d_f, "alt_m": False, "alt_floor": False, "dstar_frozen": d_f, "dstar_alt": None, "near_tie": False}
     s_ref = s_f
     ds = [d_f]
     if alt is not None:
@@ -101,13 +104,28 @@ def premium_entry(direction, lnr_abs, vhat, k_lo_e4, frozen, alt, at_or_beyond=F
         s_ref = max(s_f, s_a)
         la, lf = m_a * d_a, m_f * d_f
         out["near_tie"] = abs(la - lf) <= tie_rel * max(la, lf) + tie_abs * (m_a + m_f)
-        if la > lf:
-            out.update(m=m_a, s=s_a, dstar=d_a, alt_chosen=True)
+        m = max(m_f, m_a)
+        out.update(m=m, dstar=max(la, lf) / m, alt_m=m_a > m_f, alt_floor=la > lf, s=s_a if la > lf else s_f)
     out["s_ref"] = s_ref
     out["refused"] = direction == "up" and vhat > 0 and k_lo_e4 < 2 ** 31 and vhat * (s_ref / 1e4) ** 2 * 1e4 >= k_lo_e4
     out["in_band"] = all(band[0] <= d <= band[1] for d in ds)
     out["dstar_lo"], out["dstar_hi"] = min(ds), max(ds)
     return out
+
+
+def m_bits(m_e4):
+    """airbag_guard pricing::path_mult_bits: the I80F48 bits of m = m_e4 / 1e4 as premium_params builds it (truncated)."""
+    return (m_e4 << 48) // 10_000
+
+
+def premium_floor_bits(frozen_m_e4, dstar_frozen_bits, alt_m_e4=None, dstar_alt_bits=None):
+    """airbag_guard pricing::dearer_entry, exactly (docs/TABLES.md V2.20): (M, D*_eff bits) with
+    D*_eff = ceil(max(D*_f bits x m_bits(m_f), D*_a bits x m_bits(m_a)) / m_bits(M)), at most 2^48."""
+    if alt_m_e4 is None:
+        return frozen_m_e4, dstar_frozen_bits
+    m = max(frozen_m_e4, alt_m_e4)
+    f = max(dstar_frozen_bits * m_bits(frozen_m_e4), dstar_alt_bits * m_bits(alt_m_e4))
+    return m, min(-(-f // m_bits(m)), 1 << 48)
 
 
 # ----------------------------------------------------------------------------- exact keys (V2.4) on the program's inputs

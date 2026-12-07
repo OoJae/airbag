@@ -107,9 +107,22 @@ EXTRA += [
     ("SOL down ending Monday 2026-12-28 00:00, created 30 d before, 8.5 d left (inside the 8.8 d margin), k 0.9: class other, S1 considers both", "SOL", "down",
      14_000_000_000, 7_400, "2026-12-19T12:00:00Z", "2026-12-28T00:00:00Z", 0.9, 1_000_000, "2026-11-28T00:00:00Z"),
 ]
+# V2.20 (F1 of the phase-3b review): one entry has the larger m, the other the larger floor m x D*; the
+# premium takes M = the larger m and the floor ceil(max m x D* / M), the dearer of the two entries' premiums.
+EXTRA += [
+    ("SOL up ending Monday 2026-12-28 00:00, created 30 d before, 84 h left, k 1.95: the to-Monday floor with the OTHER m (V2.20)", "SOL", "up",
+     14_000_000_000, 7_400, "2026-12-24T12:00:00Z", "2026-12-28T00:00:00Z", 1.95, 1_000_000, "2026-11-28T00:00:00Z"),
+    ("BTC up ending Monday 2026-12-28 00:00, created 30 d before, 48 h left, k 1.45: the OTHER floor with the to-Monday m (V2.20)", "BTC", "up",
+     9_000_000_000_000, 4_200, "2026-12-26T00:00:00Z", "2026-12-28T00:00:00Z", 1.45, 1_000_000, "2026-11-28T00:00:00Z"),
+]
 # created_at of the CASES (default: now): the 2 h-left to-Monday rung was created at the weekend open
 CREATED = {CASES[7][0]: "2026-11-27T20:00:00Z"}
 UP_SAFETY = 2
+
+
+def m_bits(m_e4):
+    """airbag_guard pricing::path_mult_bits: the I80F48 bits of m_e4 / 1e4 as premium_params builds it (truncated)."""
+    return (m_e4 << 48) // 10_000
 
 
 def premium_alt_class(cls, end_ts, tau, bucket_margin_bps):
@@ -259,19 +272,28 @@ def build():
         g, ga, gx = dst[3 * i], dst[3 * i + 1], dst[3 * i + 2]
         e = r["expected"]
         has_alt = e["alt_s_e4"] is not None
-        # V2.19 S1: the dearer by floor loading m x D* (bits x m_e4, exact; a tie keeps the frozen class)
-        alt_chosen = has_alt and int(gx["dstarBits"]) * e["alt_m_e4"] > int(g["dstarBits"]) * e["m_e4"]
-        prem = gx if alt_chosen else g
+        # V2.20 (amends V2.19 S1): M = the larger m, F = the larger floor loading m x D*, both exact in the
+        # premium's fixed point (D* bits x the I80F48 bits of m_e4 / 1e4, truncated), floor = ceil(F / M) <= 1
+        f_f = int(g["dstarBits"]) * m_bits(e["m_e4"])
+        if has_alt:
+            f_a = int(gx["dstarBits"]) * m_bits(e["alt_m_e4"])
+            alt_m, alt_floor = e["alt_m_e4"] > e["m_e4"], f_a > f_f
+            m_prem = max(e["m_e4"], e["alt_m_e4"])
+            d_prem = min(-(-max(f_f, f_a) // m_bits(m_prem)), 1 << 48)
+        else:
+            alt_m = alt_floor = False
+            m_prem, d_prem = e["m_e4"], int(g["dstarBits"])
         e.update({"sigma_eff_bits": g["sigmaEffBits"], "dstar_bits": g["dstarBits"], "dstar_bps": int(g["dstarBps"]),
                   "sigma_anchor_bits": ga["sigmaEffBits"], "dstar_anchor_bits": ga["dstarBits"], "dstar_anchor_bps": int(ga["dstarBps"]),
                   "anchor_z_bits": ga["anchorZBits"],
                   "dstar_alt_bits": gx["dstarBits"] if has_alt else None,
-                  "premium_class": e["premium_alt_class"] if alt_chosen else e["class"],
-                  "premium_m_e4": e["alt_m_e4"] if alt_chosen else e["m_e4"], "premium_s_e4": e["alt_s_e4"] if alt_chosen else e["s_e4"],
-                  "premium_dstar_bits": prem["dstarBits"], "premium_dstar_bps": int(prem["dstarBps"]),
+                  "premium_m_class": e["premium_alt_class"] if alt_m else e["class"],
+                  "premium_floor_class": e["premium_alt_class"] if alt_floor else e["class"],
+                  "premium_m_e4": m_prem, "premium_s_e4": e["alt_s_e4"] if alt_floor else e["s_e4"],
+                  "premium_dstar_bits": str(d_prem), "premium_dstar_bps": (d_prem * 10_000) >> 48,
                   "sellable": in_band(g["dstarBits"]) and (not has_alt or in_band(gx["dstarBits"])) and not e["up_smile_refused"]})
     ref = reference_check(rows)
-    return {"$comment": "Format-v2 golden vectors (docs/TABLES.md \"Format v2\", revision V2.12-V2.16, V2.19). Inputs are what buy_claim / seed_rung / reanchor see: the rung (asset, direction, barrier_e8, end_ts, created_at), the clock, the cited print (price, exponent) and VolState.var_bits. Expected: the class (Monday 00:00 and a window <= 8 d), tau, k_e4 = floor(|ln(B/S)| x 1e4 / v_hat) and the +-k_margin_lp_bps ends, the horizon and k bucket ranges, the premium entry (largest m, largest s over both ranges), the anchor smile interpolated in (tau, k_e4), D* at the premium smile (dstar_*: floor and sales band) and at the anchor smile (dstar_anchor_*), the anchor z from the anchor D*, and the up-rung refusal; V2.19 S1: for a Monday-00:00 rung of class other in its last 8 d (+ margin), premium_alt_class (1), the to-Monday entry (alt_m_e4, alt_s_e4) and its D* (dstar_alt_bits), the premium's class, entry and D* (premium_*: the dearer by m x D*), the refusal at the larger s and the band on both D*; *_bits are I80F48 bits. Regenerate with research/calibration/golden_v2.py.",
+    return {"$comment": "Format-v2 golden vectors (docs/TABLES.md \"Format v2\", revision V2.12-V2.16, V2.19). Inputs are what buy_claim / seed_rung / reanchor see: the rung (asset, direction, barrier_e8, end_ts, created_at), the clock, the cited print (price, exponent) and VolState.var_bits. Expected: the class (Monday 00:00 and a window <= 8 d), tau, k_e4 = floor(|ln(B/S)| x 1e4 / v_hat) and the +-k_margin_lp_bps ends, the horizon and k bucket ranges, the premium entry (largest m, largest s over both ranges), the anchor smile interpolated in (tau, k_e4), D* at the premium smile (dstar_*: floor and sales band) and at the anchor smile (dstar_anchor_*), the anchor z from the anchor D*, and the up-rung refusal; V2.19 S1: for a Monday-00:00 rung of class other in its last 8 d (+ margin), premium_alt_class (1), the to-Monday entry (alt_m_e4, alt_s_e4) and its D* (dstar_alt_bits), the refusal at the larger s and the band on both D*; V2.20: the premium's M (premium_m_e4, the larger m; premium_m_class the class it came from), its loading floor premium_dstar_bits = ceil(max(m_f D*_f, m_a D*_a) / M) in the premium's fixed point (premium_floor_class: the class with the larger m x D*, premium_s_e4 its smile); *_bits are I80F48 bits. Regenerate with research/calibration/golden_v2.py.",
             "reference": {"method": "60-digit Decimal from the I80F48 inputs (golden_v2.reference_check)", "bounds": {"sigma_eff_ulp": 4, "dstar": "2e-11 (|d| < 6)", "dstar_clamped": "9.9e-10 + 2e-11", "anchor_z": "1e-12"}, "worst": ref},
             "tables": G.JSON_OUT, "tables_params_borsh_sha256": tables["provenance"]["params_borsh_sha256"],
             "generator": "research/calibration/golden_v2.py", "engine": "clients/ts/dist (the WASM quote engine: gateDstar with a given smile)",

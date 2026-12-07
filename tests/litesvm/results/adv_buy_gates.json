@@ -1319,7 +1319,7 @@
     "label": "buy_claim with D* above 35 %",
     "ok": false,
     "custom_code": 7041,
-    "tx_cu": 148767,
+    "tx_cu": 148769,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1338,8 +1338,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 148617,
-        "self_cu": 121799
+        "cu": 148619,
+        "self_cu": 121801
       },
       {
         "depth": 2,
@@ -1424,7 +1424,7 @@
     "label": "buy_claim with the pool off the anchor (stale pool)",
     "ok": false,
     "custom_code": 7042,
-    "tx_cu": 195875,
+    "tx_cu": 195877,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1443,8 +1443,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 195725,
-        "self_cu": 168907
+        "cu": 195727,
+        "self_cu": 168909
       },
       {
         "depth": 2,

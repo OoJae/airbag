@@ -163,18 +163,30 @@ export function tableEntry(
 export interface GateEntry {
   /** Tables class from `endTs` and `createdAt` (0 other, 1 to-Monday): the frozen class; the anchor's. */
   cls: 0 | 1;
-  /** The class whose entry priced the premium (V2.19 S1: the to-Monday class when its entry was dearer). */
-  premiumCls: 0 | 1;
+  /**
+   * docs/TABLES.md V2.20 (amends V2.19 S1): the class whose m is the premium's M and the class whose
+   * floor loading m·D* is the premium's F (both `cls` without the to-Monday alternative; a tie keeps
+   * `cls`). They differ when one entry has the larger m and the other the larger floor.
+   */
+  premiumMCls: 0 | 1;
+  premiumFloorCls: 0 | 1;
   /** k × 1e4 and the ±`kMarginLpBps` ends (u64; 2^64 − 1 when saturated). */
   kE4: bigint;
   kLoE4: bigint;
   kHiE4: bigint;
-  /** The premium entry (the bracket's largest m and s; V2.19 S1: the dearer class's): the loading and the floor D*. */
+  /** The premium's path multiplier: the bracket's largest m (V2.5); V2.20: M, the larger m of the two entries. */
   pathMultE4: number;
+  /** The smile of the entry with the larger floor loading (σ_eff for display); the loading floor is `dstar`. */
   smileE4: number;
-  /** The premium D* (I80F48 bits) and its floored bps. */
+  /**
+   * The premium's loading floor (I80F48 bits) and its floored bps: the D* at the entry's s; V2.20 with
+   * the to-Monday alternative ⌈max(m_f·D*_f, m_a·D*_a) / M⌉, so `M·max(p̄, dstar)` is the dearer of the
+   * two entries' loadings at any fill.
+   */
   dstar: bigint;
   dstarBps: bigint;
+  /** The frozen class's own entry and its D*. */
+  frozen: { pathMultE4: number; smileE4: number; dstar: bigint };
   /**
    * The smallest and largest D* (I80F48 bits) of the entries considered (one entry: both are
    * `dstar`): `buy_claim` requires the sales band on each (`entryInSalesBand`).
@@ -201,8 +213,9 @@ export interface GateRung {
 /**
  * The table entry `buy_claim`, `seed_rung` and `reanchor` use for a rung, a print, the
  * EWMA variance and the clock: the class, the k keys (WASM, the program's fixed point),
- * the dearer premium entry (V2.5; across classes for a Monday-ending OTHER rung in its last
- * 8 d, V2.19 S1, chosen by the program's own `premium_entry` in the WASM), its D*, the anchor
+ * the premium entry (V2.5; for a Monday-ending OTHER rung in its last 8 d the dearer of the
+ * frozen and the to-Monday entries, V2.19 S1 / V2.20, by the program's own `premium_entry` in
+ * the WASM: M and the loading floor), the D* of each entry, the anchor
  * smile (frozen class) and the up refusal. `null` when the table has no entry.
  */
 export function gateEntry(
@@ -226,12 +239,14 @@ export function gateEntry(
   const ds = p.dstarAlt === null ? [p.dstarFrozen] : [p.dstarFrozen, p.dstarAlt];
   return {
     cls,
-    premiumCls: p.altChosen ? 1 : cls,
+    premiumMCls: p.altM ? 1 : cls,
+    premiumFloorCls: p.altFloor ? 1 : cls,
     ...k,
     pathMultE4: p.pathMultE4,
     smileE4: p.smileE4,
     dstar: p.dstar,
     dstarBps: p.dstarBps,
+    frozen: { ...e, dstar: p.dstarFrozen },
     dstarLo: ds.reduce((x, y) => (y < x ? y : x)),
     dstarHi: ds.reduce((x, y) => (y > x ? y : x)),
     alt: a && p.dstarAlt !== null ? { ...a, dstar: p.dstarAlt } : null,
@@ -321,7 +336,7 @@ export interface TicketInput {
 }
 
 export interface Ticket extends BuyQuote, GateEntry {
-  /** The premium D* (the buy quote's, = the gate entry's `dstar`). */
+  /** The premium's loading floor (the buy quote's, = the gate entry's `dstar`). */
   dstar: bigint;
   dstarBps: bigint;
   eventBps: number;
@@ -359,7 +374,7 @@ export function ticketQuote(i: TicketInput): Ticket {
     exponent: i.print.exponent,
     varBits: i.vol.varBits,
     pathMultE4: entry.pathMultE4,
-    smileE4: entry.smileE4,
+    dstar: entry.dstar,
     anchorSmileE4: entry.sAnchorE4,
     marginBps: t.marginBps,
     eventBps,

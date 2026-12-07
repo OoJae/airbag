@@ -45,8 +45,8 @@ echo "  (never deploy target/deploy/airbag_rungs.so to devnet: its 72 h timelock
 # hashes recorded in docs/SBF_BUILD.md §3 / docs/DEVNET.md §3 (a mismatch means the source or toolchain changed: review before deploying)
 expect() { [ "$(shasum -a 256 "$1" | cut -c1-8)" = "$2" ] || echo "  NOTE: $1 is not the recorded build ($2…)"; }
 expect scripts/localnet/.build/sbf/airbag_rungs.so 96f627ad
-expect target/deploy/airbag_vault.so b01cbbbb
-expect target/deploy/airbag_claims.so cf04d58a
+expect target/deploy/airbag_vault.so c4c5ad41
+expect target/deploy/airbag_claims.so 0a3a4ea8
 expect target/deploy/airbag_rungs.so 7cf52849
 if [ -f cli/dist/main.js ]; then
   echo

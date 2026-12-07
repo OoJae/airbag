@@ -1146,7 +1146,7 @@ mod tests {
             }
         };
         let cases = doc["cases"].as_array().unwrap();
-        assert_eq!(cases.len(), 17);
+        assert_eq!(cases.len(), 19);
         for c in cases {
             let (i, e) = (&c["inputs"], &c["expected"]);
             let name = c["name"].as_str().unwrap();

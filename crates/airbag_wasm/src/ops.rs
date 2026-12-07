@@ -419,13 +419,15 @@ pub fn up_smile_refused(r: &mut Reader, w: &mut Writer) -> OpResult {
     w.bool(gp::up_smile_refused(d, &parts, sigma_hat, s_max, keys.k_lo_e4).map_err(err::guard)?);
     Ok(())
 }
-/// The buy gate's premium entry (docs/TABLES.md V2.19 S1, `airbag_guard::pricing::premium_entry`):
+/// The buy gate's premium entry (docs/TABLES.md V2.19 S1, V2.20, `airbag_guard::pricing::premium_entry`):
 /// `direction u8, price i64, exponent i32, barrier_e8 i64, var_bits u128, tau i64,
 /// k_margin_lp_bps u16, m_e4 u16, smile_e4 u16, has_alt u8, alt_m_e4 u16, alt_smile_e4 u16`
 /// (the frozen class's `table_entry` and, when `premium_alt_class` applies, the to-Monday one)
-/// → `alt_chosen u8, m_e4 u16, smile_e4 u16, refused u8, dstar fx, dstar_bps u64,
-/// dstar_frozen fx, dstar_alt fx` (`dstar_alt` 0 without an alternative). `buy_claim` refuses
-/// when `refused`, and requires the sales band on `dstar_frozen` and `dstar_alt`.
+/// → `alt_m u8, alt_floor u8, m_e4 u16, smile_e4 u16, refused u8, dstar fx, dstar_bps u64,
+/// dstar_frozen fx, dstar_alt fx` (`dstar_alt` 0 without an alternative): `m_e4` is the
+/// premium's M and `dstar` its loading floor (V2.20: `⌈max m·D* / M⌉` with two entries),
+/// `smile_e4` the smile of the entry with the larger floor loading. `buy_claim` refuses when
+/// `refused`, and requires the sales band on `dstar_frozen` and `dstar_alt`.
 pub fn premium_entry(r: &mut Reader, w: &mut Writer) -> OpResult {
     let (d, price, expo, barrier_e8, var_bits, tau, margin) = (barrier_dir(r.u8()?)?, r.i64()?, r.i32()?, r.i64()?, r.u128()?, r.i64()?, r.u16()?);
     let frozen = (r.u16()?, r.u16()?);
@@ -434,7 +436,8 @@ pub fn premium_entry(r: &mut Reader, w: &mut Writer) -> OpResult {
     let barrier = gp::barrier_to_fixed(barrier_e8).map_err(err::guard)?;
     let (parts, keys, sigma_hat) = gp::table_keys(spot, barrier, var_bits, tau, margin).map_err(err::guard)?;
     let e = gp::premium_entry(d, &parts, var_bits, sigma_hat, keys.k_lo_e4, frozen, has_alt.then_some((am, as_))).map_err(err::guard)?;
-    w.bool(e.alt_chosen);
+    w.bool(e.alt_m);
+    w.bool(e.alt_floor);
     w.u16(e.path_mult_e4);
     w.u16(e.smile_e4);
     w.bool(e.refused);
@@ -459,16 +462,19 @@ pub fn distance(r: &mut Reader, w: &mut Writer) -> OpResult {
 /// (`tests/litesvm/src/world.rs::quote` + `flows.rs::buy_with_print`):
 ///
 /// `market, guards?, now i64, end_ts i64, cover u64, direction u8, barrier_e8 i64,
-/// price i64, exponent i32, var_bits u128, m_e4 u16, smile_e4 u16, anchor_smile_e4 u16,
+/// price i64, exponent i32, var_bits u128, m_e4 u16, dstar fx, anchor_smile_e4 u16,
 /// margin_bps u16, event_bps u16, gas u64, max_dz_e4 u16, min_dstar_bps u64,
 /// max_dstar_bps u64, max_in u64`
 ///
-/// `smile_e4` is the premium entry's (the bracket's largest, `table_entry`) and prices
-/// D* (the sales band and the loading floor); `anchor_smile_e4` is the anchor grid's at the
-/// print's own k (`anchor_smile`, docs/TABLES.md V2.12) and prices the pool band's anchor.
+/// `m_e4` and `dstar` are the premium entry's ([`premium_entry`]: the bracket's largest m and
+/// the D* at its largest s, or with the V2.19 S1 alternative the V2.20 M and floor
+/// `⌈max m·D* / M⌉`): the loading's multiplier and floor. `anchor_smile_e4` is the anchor
+/// grid's at the print's own k (`anchor_smile`, docs/TABLES.md V2.12) and prices the pool
+/// band's anchor.
 ///
 /// → `dstar fx, dstar_bps u64, anchor_z fx, pool_z fx, in_sales_band u8,
-/// in_pool_band u8`, ClaimQuote (as [`claim_quote_floored`]), then the replica
+/// in_pool_band u8` (`in_sales_band` on `dstar` alone: `buy_claim` requires it on every
+/// entry's D*, which [`premium_entry`] returns), ClaimQuote (as [`claim_quote_floored`]), then the replica
 /// swap at `amount_in` (`SwapOut`) and the on-chain `buy_cost` of that fill:
 /// `max_premium u64, loading u64`. Pass `max_premium` as the buy's argument; the
 /// program refuses anything above it.
@@ -477,15 +483,13 @@ pub fn buy_quote(r: &mut Reader, w: &mut Writer) -> OpResult {
     let g = r.guards_opt()?;
     let (now, end_ts, cover) = (r.i64()?, r.i64()?, r.u64()?);
     let (d, barrier_e8, price, expo) = (barrier_dir(r.u8()?)?, r.i64()?, r.i64()?, r.i32()?);
-    let (var_bits, m_e4, smile_e4, anchor_smile_e4) = (r.u128()?, r.u16()?, r.u16()?, r.u16()?);
+    let (var_bits, m_e4, dstar, anchor_smile_e4) = (r.u128()?, r.u16()?, r.fx()?, r.u16()?);
     let (margin_bps, event_bps, gas) = (r.u16()?, r.u16()?, r.u64()?);
     let (max_dz_e4, min_bps, max_bps, max_in) = (r.u16()?, r.u64()?, r.u64()?, r.u64()?);
 
     let tau = end_ts - now;
-    let sigma = gp::sigma_eff(var_bits, smile_e4).map_err(err::guard)?;
     let spot = gp::price_to_fixed(price, expo).map_err(err::guard)?;
     let barrier = gp::barrier_to_fixed(barrier_e8).map_err(err::guard)?;
-    let dstar = gp::dstar(d, spot, barrier, sigma, tau).map_err(err::guard)?;
     let sigma_anchor = gp::sigma_eff(var_bits, anchor_smile_e4).map_err(err::guard)?;
     let dstar_anchor = gp::dstar(d, spot, barrier, sigma_anchor, tau).map_err(err::guard)?;
     let az = gp::anchor_z(dstar_anchor).map_err(err::guard)?;

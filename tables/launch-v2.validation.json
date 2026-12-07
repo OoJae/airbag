@@ -9,8 +9,8 @@
   "hashMatchesProvenance": true
  },
  "golden": {
-  "cases": 17,
-  "matched": 17,
+  "cases": 19,
+  "matched": 19,
   "mismatches": []
  },
  "failures": [],
