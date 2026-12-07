@@ -34,7 +34,7 @@ scripts/localnet/build.sh       # SDK (+WASM), keepers, indexer, CLI; airbag_run
 
 ## A. `scripts/demo/replay.sh`: prove a real archived wick yourself
 
-This is for judges who cannot reach a Phoenix-eligible mainnet. It needs no validator and no network.
+This is for judges who cannot reach a Phoenix-eligible mainnet. It needs no validator, and no network after a one-time setup: from a clean clone, the Pyth, Wormhole and Chainlink ELFs the VM loads are re-dumped once from mainnet (`python3 -I spikes/oracles/tools/dump_for_replay.py`, read-only; JUDGES.md "Run it yourself").
 
 ```bash
 scripts/demo/replay.sh                    # first run builds clients/ts/vm-bridge (cargo, ~3 min, ~1.3 GB)
@@ -186,7 +186,7 @@ It was **not** exercised in a browser against this validator in this pass; the a
 |---|---|---|
 | pm-AMM, Pyth receivers, Wormhole receivers, SPL Token/ATA, Metaplex | **mainnet bytecode** at mainnet addresses, pinned slots | same |
 | airbag_vault, airbag_claims | deploy build (docs/SBF_BUILD.md §3), real program ids | same build, same ids |
-| airbag_rungs | `devnet`-feature build: timelock floors 0 (only difference) | deploy build, 72 h / 24 h floors |
+| airbag_rungs | `devnet`-feature build: timelock floors 0, plus D1 (the sampler accepts a print up to 10 s after each grid point) | deploy build, 72 h / 24 h floors, exact grid crossing |
 | signed prints | **localnet oracle**: Pyth wire format, local guardian set, verified Full by the real `rec2HHDD` | Pyth Pro routers (guardian set 1), via Hermes (key) or the ledger scrape |
 | USDC | local mint at the mainnet USDC address | Circle USDC |
 | policy | min rung 8 min, sales close T − 4 min, final lock T − 2 min, challenge window 60 s (`cli/src/localnet/params.ts`) | 1 h, 10 min, 5 min, 10 min |

@@ -392,7 +392,7 @@ Without the feature, these paths return `FeatureDisabled`, so the IDL is the sam
 
 ## 10. Deviations from PLAN.md, and why
 
-1. **Buy freshness is 5 s, not 2 s.** The spike measured 2–4 s from publish to on-chain (NOTES.md §1.3), so at 2 s most buys would fail. It is a timelocked parameter.
+1. **Buy freshness is 5 s, not 2 s** (later widened to ≤ 8 s back and ≤ 2 s ahead with a matching k margin: docs/TABLES.md V2.13/V2.19). The spike measured 2–4 s from publish to on-chain (NOTES.md §1.3), so at 2 s most buys would fail. It is a timelocked parameter.
 2. **The premium is π = X·[2·max(p̄, D*)·m·(1+λ) + 2p̄·f + e] + g with p̄ = ⌈swap_in / 2X⌉ and f = 1/49.**
    - p̄ per escrowed token means overbuying cannot dodge the loading (H1).
    - The loading is floored at the gate's D*, so a fee-free self-sandwich cannot shrink it (F7).

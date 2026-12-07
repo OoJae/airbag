@@ -1,177 +1,242 @@
 # Airbag: guide for judges
 
-> **Status: skeleton, pre-launch (P0).** Nothing is deployed yet. Every `TODO` gets filled before submission, and a `TODO` left in the submitted version means the item does not exist. Don't assume it does.
-> Last updated: 2026-11-19. Changelog: [`BUILD_LOG.md`](BUILD_LOG.md). Work done before the official build window is marked **[pre-launch]**.
+> Devnet only. Mainnet is off for budget reasons (see [Known gaps](#known-gaps)). Collateral on devnet is a test token (dUSDC), so no real money moves.
+> Every number below cites its source file or git command. `{{…}}` marks a link or signature filled in at the devnet deploy.
+> Changelog: [BUILD_LOG.md](BUILD_LOG.md). Most of this system was written before the build window; see [Built before vs during the hackathon](#built-before-vs-during-the-hackathon).
 
-## What Airbag is (30 seconds)
+## What Airbag is
 
-Airbag sells **touch claims**. A touch claim pays a fixed amount the moment any verified oracle print reaches a price level inside a window, for example "SOL touches $66 before Monday 00:00 UTC".
-- **Anyone** holding the signed print can trigger the payout. There is no resolver key.
-- Every claim is **fully collateralized** by PREDICT pm-AMM digitals, plus a reserve that is always ≥ open cover.
-- There are two ways in. **Cover** attaches a claim to a Phoenix perp position. The **Hit Board** lets anyone call a level.
+Airbag sells **touch claims** on BTC and SOL. A claim pays a fixed amount (for example $25) if any **Full-verified Pyth print** reaches its level (for example "BTC ≤ 62,000") before the rung ends.
 
-**The one thing we claim:** permissionless, signature-verified touch proofs on Solana, paid to the claim owner and deliverable into an order-book perp account, collateralized by pm-AMM digitals. Everything else is in [non-claims](docs/compliance/non-claims.md).
+- **Anyone can trigger the payout.** Whoever holds the signed print posts it and calls `prove_touch`. There is no resolver key, and no instruction takes an outcome argument.
+- **Built on the PREDICT pm-AMM.** A buy is the user's own wallet signing a pm-AMM swap, routed through `buy_claim`, for 2× the claim size of the market "ends at or below B at T". Those tokens are escrowed and the vault locks the claim size from a reserve that always covers open claims (invariant I1, [docs/ARCHITECTURE.md §5](docs/ARCHITECTURE.md)).
+- **Settlement needs no human.** Each rung settles at T from the median of five Pyth checkpoints (T … T + 60 s). Our MarketAuthority PDA is the pm-AMM `market.authority` and resolves the market; `settle_rungs` is permissionless.
+- **Two ways in.** The *Hit Board* lets anyone call a level. *Cover* attaches a claim to a Phoenix perp; Phoenix is mainnet-only, so that layer is **not live** (exercised in LiteSVM only, [below](#known-gaps)).
+- **Odds and timing.** The app shows Pyth-touch odds. Payouts take seconds: 1.7–2.7 s from print publish time to confirmed payout on a local validator ([docs/QA-p1.md §2](docs/QA-p1.md)), 1.9 s in the latest run. On devnet the mirror's delay comes on top ([Known gaps](#known-gaps)).
 
 ## The 10-minute review path
 
 | Minute | Do this | You should see |
 |---|---|---|
-| 0–1 | Read "What Airbag is" above and the [README](README.md) | One instrument, two ways to buy it |
-| 1–3 | Watch the pitch video `TODO: <PITCH_VIDEO_URL>` (3:00). The technical video is optional: `TODO: <TECH_VIDEO_URL>` (5:00). | Wick → a stranger's proof → payout → the Phoenix liquidation price moves, with an on-screen latency timer |
-| 3–5 | Open the three key transactions in the [transaction index](#transaction-index) | (1) a payout proven by a wallet that is not ours; (2) a permissionless `settle_rungs`; (3) a PREDICT DAO fee receipt |
-| 5–8 | Run the [fork replay](#fork-replay) | A recorded wick replayed on a mainnet fork: a third wallet proves, the claim pays, the rung settles, and vault P&L reconciles to the cent |
-| 8–9 | Skim the [code hot spots](#code-hot-spots) | Proof validation, settlement, reserve invariant |
-| 9–10 | Read [known gaps](#known-gaps) and [non-claims](docs/compliance/non-claims.md) | What we don't claim, and what's unfinished |
+| 0–1 | Read the section above. Optional: pitch video {{PITCH_VIDEO_URL}} | One instrument; why "anyone can prove" matters |
+| 1–3 | Open {{DEVNET_APP_URL}}: the Hit Board, `/dashboard/`, `/verify/` | Live devnet rungs priced from mirrored Pyth prints; a "Devnet" banner (the geofence is advisory on devnet) |
+| 3–5 | Open the [transaction index](#transaction-index) on Solana Explorer (devnet) | A user-signed pm-AMM swap by CPI, a payout, a permissionless settlement, a PREDICT DAO fee receipt |
+| 5–8 | Run the [replay](#run-it-yourself) (no validator, no network once built), or read its recorded output | A real archived BTC print, posted by your key through the real Pyth receiver bytecode, pays a claim |
+| 8–9 | Skim the [code hot spots](#code-hot-spots) | Proof validation, settlement, reserve invariant, the V2.19 pricing gate |
+| 9–10 | Read [known gaps](#known-gaps) and [built before vs during](#built-before-vs-during-the-hackathon) | What is not done, and what was written in the window |
 
-**If you are in a geofenced jurisdiction** (US, CA, UK, EEA, AU, KR, or sanctioned): please **do not buy**. Everything above can be checked without buying, through the fork replay, the explorer links and the dashboard. See [docs/compliance/geofence-policy.md](docs/compliance/geofence-policy.md).
+## Program IDs (devnet) and build hashes
 
-## Program IDs
+| Program | Program ID | ELF deployed on devnet | Size | sha256 |
+|---|---|---|---|---|
+| `airbag_rungs` | `AirRsqwKxr5Ggo48HH5YukQAQLE6EvvSQk7SbqH6toN2` | `devnet`-feature build (`scripts/localnet/build-sbf.sh`) | 773,416 B | `96f627ad55dbf4def10ebf40fbf62384ff67c871bb43068a8b4cc8213301f076` |
+| `airbag_vault` | `AirVE1A5tkzCBy4RqznqPXvVQW47um1w79mMRFXhqsB6` | deploy build | 868,904 B | `b01cbbbb43f28d367c76e0c7bbafa8ed4f43f1ec6e76afcb1a2d718ca79b0355` |
+| `airbag_claims` | `AirC5y2kifutGfwgeuz9i1G7unUDG1EvNZ4NLT3dbBxe` | deploy build | 657,544 B | `cf04d58a322871376a1dc0a18ee8cbf7b954fb84497d4c9417e913b071361f85` |
 
-| Program | Cluster | Program ID | Upgrade authority | Verified-build hash | Source commit |
-|---|---|---|---|---|---|
-| `airbag_rungs` | mainnet | `TODO` | `TODO` (Squads vault, 72 h timelock) | `TODO` | `TODO` |
-| `airbag_claims` | mainnet | `TODO` | `TODO` | `TODO` | `TODO` |
-| `airbag_vault` | mainnet | `TODO` | `TODO` | `TODO` | `TODO` |
+Source: [docs/SBF_BUILD.md §3](docs/SBF_BUILD.md) (phase 3b, 2026-12-06), declared in `Anchor.toml` and each `programs/*/src/lib.rs` `declare_id!`. Deployed at slot {{DEPLOY_SLOT}}; upgrade authority = the `deployer` role in [`app/public/deployments/devnet.json`](app/public/deployments/devnet.json).
 
-**External programs we depend on.** Read from mainnet on 2026-11-19; full table and sources in [THREAT_MODEL.md §5](THREAT_MODEL.md#5-external-dependency-snapshot).
+- **Why rungs differs on devnet.** The `devnet` feature sets the config timelock and re-pin floors to 0 and adds D1, the sampler tolerance for mirrored prints ([docs/DEVNET.md §8.2](docs/DEVNET.md)). The mainnet deploy build of rungs is `7cf528494f40fd1d43f4bdf491c72986020b3aef0efd5ec53c8672169cba1c45` (772,968 B) and is byte-identical with or without the D1 code. It is not deployed anywhere.
+- **Reproduce.** Toolchain: Agave CLI 4.1.2, `cargo-build-sbf` 4.1.0, platform-tools v1.54, SBPF v0 ([docs/SBF_BUILD.md §1–2](docs/SBF_BUILD.md)). `scripts/devnet/build.sh --skip-js` builds all four ELFs, prints their sha256 and flags any that differ from the recorded hashes. `node cli/dist/main.js devnet status` (read-only) checks that the deployed programs equal the local builds.
+- **Caveat.** The hashes were reproduced byte for byte in clean target directories **on one machine**. A Docker verified build, so a third party can match them, is not done ([docs/SBF_BUILD.md §3](docs/SBF_BUILD.md), [docs/MAINNET.md §12](docs/MAINNET.md)).
 
-| Dependency | Program ID |
-|---|---|
-| PREDICT pm-AMM | `GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y` |
-| Phoenix Eternal / Hawkeye / Flight | `EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih` / `RiSeVw3ZjNfsaXPRb4mgaqYaEEt41pNNJoDvVh7pgQj` / `F1ightu9cujFYo34k9CabifLrJT8qzfDVM2Q7BqhJn2W` |
-| Pyth receivers (Core / Core Compatible) | `rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ` / `rec2HHDDnjLfj4kE7VyEtFA1HPGQLK33259532cRyHp` |
-| Chainlink Data Streams verifier | `Gt9S41PtjR58CbG9JhJ3J6vxesqrNAswbWYbLNTMZA3c` |
-
-## Verified builds
-
-- Tool: `TODO`. Planned: Ellipsis Labs' `solana-verifiable-build`, https://github.com/Ellipsis-Labs/solana-verifiable-build.
-- Command to reproduce each hash: `TODO`
-- Expected output: `TODO`
+External programs (same IDs on devnet and mainnet; devnet ELFs checked against the mainnet dumps by `airbag devnet pins`, [docs/DEVNET.md §4](docs/DEVNET.md)): PREDICT pm-AMM `GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y`; Pyth receivers `rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ` (Core) and `rec2HHDDnjLfj4kE7VyEtFA1HPGQLK33259532cRyHp` (Pro-compatible, the one we post through). Full table: [THREAT_MODEL.md §5](THREAT_MODEL.md).
 
 ## Transaction index
 
-All links point to mainnet unless marked `fork`.
+Devnet. Explorer: `https://explorer.solana.com/tx/<signature>?cluster=devnet`. Our role wallets are listed under `roles` in [`app/public/deployments/devnet.json`](app/public/deployments/devnet.json).
 
-| # | What it proves | Signature | Slot | Explorer | Wallet type |
-|---|---|---|---|---|---|
-| 1 | Our PDA creates a rung (pm-AMM `initialize_market` with `market.authority` = our PDA) | `TODO` | `TODO` | `TODO` | team |
-| 2 | A user buys a claim. Their wallet signs the pm-AMM swap, made by CPI. | `TODO` | | | outside |
-| 3 | **A payout proven by a wallet that is not ours** (`prove_touch`) | `TODO` | | | outside prover |
-| 4 | **Permissionless rung settlement** (`settle_rungs`, 5-checkpoint median) | `TODO` | | | anyone |
-| 5 | **PREDICT DAO fee receipt** from a user's claim purchase | `TODO` | | | — |
-| 6 | One-tap Open + Airbag: a Flight market order and `buy_claim` in one transaction | `TODO` | | | outside |
-| 7 | Catch v1: the payout deposited into the user's **own** Phoenix account | `TODO` | | | outside |
-| 8 | A circuit breaker tripped by a non-team wallet; new sales paused, payouts still working | `TODO` | | | anyone |
+| # | What it shows | Signature |
+|---|---|---|
+| 1 | Rung creation: `create_rung` CPIs pm-AMM `initialize_market` with our MarketAuthority PDA as `market.authority`, seeded in the same transaction | {{TX_CREATE_RUNG}} |
+| 2 | A buy: the buyer's wallet signs the pm-AMM swap, made by CPI from `buy_claim`; the vault locks the claim size | {{TX_BUY}} |
+| 3 | A payout: a mirrored Pyth print posted Full through `rec2HHDD`, then `prove_touch` pays the owner (check the fee payer against the role list) | {{TX_PROVE}} |
+| 4 | Permissionless settlement: `settle_rungs` on the 5-checkpoint fixing; the MarketAuthority PDA signs `resolve_market` | {{TX_SETTLE}} |
+| 5 | PREDICT DAO fee receipt: the pm-AMM's 1 % DAO cut of a user's buy, paid in dUSDC (test token) | {{TX_DAO_FEE}} |
 
-## Fork replay
+Re-check a payout from chain data alone: `node cli/dist/main.js verify {{TX_PROVE}} --rpc https://api.devnet.solana.com` (the `verify` command reads the devnet manifest when the RPC is devnet; it has not yet been run against devnet).
 
-- **What it does:**
-  1. Starts a local fork of mainnet with the real pm-AMM, Phoenix (Flight/Hawkeye) and Pyth receiver bytecode.
-  2. Creates and seeds a rung, then buys a claim.
-  3. Replays a **recorded** Pyth update from a real wick.
-  4. Has a third wallet run `prove_touch`.
-  5. Settles with the 5-checkpoint fixing, then runs `claim_winnings` and `withdraw_liquidity`.
-  6. Reconciles vault P&L to the cent.
-- **Requirements:** `TODO` (Node and pnpm versions; fork tooling).
-- **Command:** `TODO: npx airbag prove --replay <WICK_ID>`
-- **Expected output:** `TODO` (paste a real run, with timings).
-- **Time to run:** `TODO`
+Recorded local evidence (not devnet): the replay's signed print comes from mainnet transaction `t1LDvJFtWDV7g3RPscZH5BhXSabrdvuV6y4nUsshush3zFSfZ4LWLdisttbMqoLGQ838gz6VVqoE7eipXjBdXBK` (BTC 61,916.38 at 2026-11-20T00:00:00Z).
 
-## Live dashboard
+## Run it yourself
 
-`TODO: <DASHBOARD_URL>`. Every number on it should reconcile with on-chain accounts:
-- reserve coverage (must be ≥ 100%);
-- outside, team and promo-funded wallets, with the team wallet list published at `TODO`;
-- pm-AMM volume and DAO fees, cross-checked against the DAO account's inflows;
-- payout count and latency histogram;
-- calibration (predicted versus realized touch rates);
-- Phoenix notional routed through our builder code;
-- vault P&L attribution.
+Nothing here sends a transaction to devnet or mainnet. Tested on macOS arm64 with Agave CLI 4.1.2 (`solana-test-validator`, `cargo-build-sbf` 4.1.0, platform-tools v1.54), Node 26 (≥ 22.13 works), pnpm 11 and host Rust 1.96 ([docs/DEMO.md §0](docs/DEMO.md)).
+
+**One-time setup from a clean clone.** Build outputs and third-party bytecode are git-ignored, so:
+1. `pnpm install`, then the SBF build of the three programs ([docs/DEMO.md §0](docs/DEMO.md), [docs/SBF_BUILD.md §2](docs/SBF_BUILD.md)) and `scripts/localnet/build.sh` (SDK + WASM, keepers, indexer, CLI, devnet-feature rungs; ~45 s).
+2. The Pyth, Wormhole and Chainlink ELFs the VM loads (`spikes/oracles/replay/state/programs/*.so`) are re-dumped by `python3 -I spikes/oracles/tools/dump_for_replay.py` (read-only mainnet RPC; hashes in `spikes/oracles/replay/state/manifest.json`). The pm-AMM, SPL and Metaplex ELFs are committed in `spikes/pm-amm/`.
+3. For the full QA only: the feature builds (`tests/litesvm/scripts/build_feature_sbf.sh`; without them the feature tests print SKIP) and the Phoenix fixtures. Those are a one-slot mainnet snapshot that is not committed; `spikes/phoenix/harness/scripts/dump_fixtures.py` (read-only) takes a **new** snapshot, so the recorded Phoenix figures cannot be reproduced byte for byte from a clean clone ([spikes/phoenix/harness/README.md](spikes/phoenix/harness/README.md)).
+
+| What | Command | Needs | Time | Expected |
+|---|---|---|---|---|
+| **A. Replay a real wick** (VM, no validator, no network) | `scripts/demo/replay.sh` (wraps `node cli/dist/main.js prove --replay`); `--keypair <file>` proves as your key (public key only) | Rust; the initial run builds `clients/ts/vm-bridge` (~3 min, ~1.3 GB) | then < 1 s | `"ok": true`; claim status `Paid`; trader +$25.00; router signatures 3/3 of guardian set 1; WASM verifier ok; Merkle path ok |
+| **B. Full local demo** (local validator) | `scripts/demo/run.sh --fresh`, then `scripts/localnet/down.sh` | Agave, Node, pnpm | ~13–14 min (latest: 795 s) | localnet up ~90 s; buys; a third key with no role proves the touch in one transaction; payout 1.9 s after the print; `airbag verify` passes; settled by the fixing 121 s after T; indexer shows 0 unexplained reserve |
+| **C. Every suite** | `scripts/qa.sh` (`--quick` skips clippy and the app build) | as above | — | 19/19 steps PASS ([Tests](#tests)) |
+
+Replay transactions, from the latest QA run (`scripts/.qa/20261207T003351Z/cli-replay.log`, git-ignored):
+
+| Transaction | Size | CU |
+|---|---|---|
+| `create_rung + seed_rung` | 858 B | 1,040,320 |
+| `buy_claim` ($25 cover) | 503 B | 933,896 |
+| `post_update_atomic` (rec2HHDD, the archived signed print) | 1,081 B | 99,424 |
+| `prove_touch` | 406 B | 108,420 |
+
+The replay runs in a VM because a validator's clock is wall time: no archived print can prove a claim bought today ([docs/DEMO.md A](docs/DEMO.md)). In the local demo the prints come from a localnet oracle with a local guardian set, not from Pyth; `airbag verify` says so ([docs/DEMO.md "What is real here"](docs/DEMO.md)).
 
 ## Code hot spots
 
-| File | What to look for |
+| File | What to look at |
 |---|---|
-| `TODO: crates/airbag_guard/src/…` | Pyth `PriceUpdateV2` checks (owner, discriminator, `Full`, feed, conf, window); Chainlink verify CPI; durable-nonce rejection; pm-AMM ProgramData guard |
-| `TODO: programs/airbag_claims/src/instructions/prove_touch.rs` | No outcome argument; the window check; one terminal state per claim |
-| `TODO: programs/airbag_rungs/src/instructions/settle_rungs.rs` | Crossing rule, median, challenge window, 72 h fallback |
-| `TODO: programs/airbag_vault/src/state.rs` | Reserve ≥ open cover; caps; breakers; the pause guardian's limited powers |
+| `programs/airbag_claims/src/instructions/prove.rs` | `handle_prove_touch(rule, chainlink_report)`: no outcome argument; window and arming checks; pays only the claim owner; one hand-built payout CPI reused per batch (20 claims per transaction) |
+| `crates/airbag_guard/src/pyth.rs` | `PriceUpdateV2` checks (owner is one of the two Pyth receivers, discriminator, Full verification only, feed, conf, window); `is_through` |
+| `crates/airbag_guard/src/fixing.rs`, `programs/airbag_rungs/src/instructions/settle.rs` | 5-checkpoint median, challenge, 72 h fallback; `resolve_market` signed by the MarketAuthority PDA |
+| `programs/airbag_vault/src/instructions/reserve.rs`, `crates/airbag_guard/src/caps.rs` | `lock_reserve` / `pay_claim`, only callable by the claims PDA; I1 reserve ≥ Σ open cover |
+| `programs/airbag_claims/src/instructions/buy.rs`, `crates/airbag_guard/src/pricing.rs` | The buy gate: print freshness, k keys, dearer table entry, sales and pool bands; `premium_entry` and `check_sales_band_entry` (V2.19 S1) |
+| `programs/airbag_rungs/src/logic.rs` | V2.19: `premium_alt_class`, `buy_max_staleness_s`, `tables_eta`, `MIN_K_MARGIN_LP_BPS` = 27; D1: `vol_grid_hit` and `DEVNET_VOL_GRID_TOLERANCE_S` (10 on devnet, 0 in the deploy build) |
+| `programs/airbag_vault/src/instructions/breakers.rs` | `trip_breaker`: anyone, with on-chain proof; stops new sales only |
+| `crates/airbag_guard/src/program_data.rs`, `crates/airbag_guard/src/nonce.rs` | ProgramData pins on every dependency; durable-nonce rejection on admin instructions |
+| `keepers/archivist-prover/src/kit/mirror.ts` | The devnet price source: finds each mainnet Pro push post, re-assembles the VAA, checks the Merkle path, emits each (feed, publish time) once |
+| `tests/xcheck/` | On-chain Rust lookups vs the dist SDK vs the Python model, 128,444 cases |
+
+Code-reading assistants: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) maps every account, PDA and flow; [docs/TABLES.md](docs/TABLES.md) is the normative pricing spec.
 
 ## Tests
 
+Latest run: `scripts/qa.sh`, 2026-12-07 00:33 UTC, `scripts/.qa/20261207T003351Z/summary.txt`: **19/19 steps PASS**. Nothing in it sends a transaction.
+
 | Suite | Command | Result |
 |---|---|---|
-| Unit plus property tests (fixed-point Φ/Φ⁻¹ against f64, reflection identity) | `TODO` | `TODO` |
-| Per-instruction LiteSVM/Mollusk tests with compute-unit assertions | `TODO` | `TODO` |
-| Randomized invariant fuzzing (I1–I9, see [THREAT_MODEL.md §7](THREAT_MODEL.md#7-invariants-fuzzed-planmd-verification)) | `TODO` | `TODO` |
-| Adversarial suite: forged or partially verified updates, wrong feed, out-of-window prints, replays, equivocation, squatted market IDs, stale-pool buys, durable-nonce admin transactions | `TODO` | `TODO` |
-| Mainnet-fork end to end | `TODO` | `TODO` |
+| Host, default features | `cargo test --workspace --offline` | 208 passed |
+| Host, all features | `cargo test --workspace --all-features --offline` | 270 passed |
+| Host, rungs `devnet` feature | `cargo test -p airbag_rungs --features devnet --offline` | 34 passed |
+| Clippy, both feature modes | `cargo clippy --workspace --all-targets [--all-features] --offline -- -D warnings` | clean |
+| VM: our SBF programs in LiteSVM 0.16.0 next to mainnet-dumped dependency ELFs | `cd tests/litesvm && cargo test --offline` (and `--features 'chainlink phoenix'`) | 38/38, both modes |
+| P0 spikes (pm-AMM, oracle decoder, oracle replay, Phoenix) | `cargo test --offline` in each harness | 9 + 10 + 8 + 11 |
+| Pricing-table generator | `python3 -I research/calibration/to_tables.py --check` + its unit tests | byte-identical; 24 tests OK |
+| Differential test | `python3 -I research/calibration/diff_v2.py --n 100000` | 110,000 points, 0 mismatches |
+| Cross-implementation check | `python3 -I tests/xcheck/xcheck.py --n 100000` | 128,444 cases; 0 Rust-vs-SDK and 0 Rust-vs-model mismatches (250 degenerate inputs refused by both sides) |
+| JS | `pnpm -r test` | SDK 46, archivist-prover 76, indexer 61, app 109 (+1 skipped), CLI 64, rung-factory 43 |
+| Build, typecheck, lint | `pnpm -r build`, `pnpm -r typecheck`, `pnpm --filter ./app lint` | pass |
+| Replay | `node cli/dist/main.js prove --replay --json` | `ok: true` |
 
-**Compute-unit budgets.** PLAN.md targets, to be replaced with measurements:
+What the VM suite covers (lifecycle reconciled to the base unit, 11 adversarial cases, CU limits, admin, tables): [tests/README.md §4](tests/README.md). Invariants I1–I9 and where each is tested: [tests/README.md §2](tests/README.md). Also run on 2026-12-07 (all local): `airbag devnet rehearse` 16/16 in 117 s; `airbag mainnet rehearse` 19/19 in 27 s ([BUILD_LOG.md](BUILD_LOG.md), last entry).
 
-| Transaction | Target | Measured |
+## Measured compute units
+
+Measured in LiteSVM on the SBF builds above, next to the mainnet-dumped dependency ELFs ([docs/CU_TABLE.md §1–2](docs/CU_TABLE.md)). Every user, keeper and admin flow fits 1.4M CU and one 1,232-byte packet.
+
+| Transaction | Measured CU | Size |
 |---|---|---|
-| `buy_claim` | ~0.70–0.73M | `TODO` |
-| Open + Airbag | ~1.0M | `TODO` |
-| `prove_touch` + 20 payouts | ~0.15–0.4M (+166K with Chainlink) | `TODO` |
-| `settle_rungs` | 20+ rungs per transaction | `TODO` |
-| `create_rung` | ~0.6M | `TODO` |
-| re-anchor or `sell_back` | ~0.65–0.68M | `TODO` |
+| `create_rung` + `seed_rung` (one tx) | 0.751M (seed 50 %) – 1.205M (seed 1 %) | 857 B, v0 + ALT |
+| `buy_claim` | 0.393M – 0.95M, depending on pool state | 503 B, v0 + ALT |
+| Pyth Full post (`rec2HHDD` `post_update_atomic`, real payload) | 99,274 | 1,079 B |
+| Pyth post + `prove_touch` in one transaction | 0.211M (1 claim), 0.331M (5 claims) | 1,189 / 1,205 B |
+| `prove_touch` | ≈ 60K + 29.9K per paid claim; 20 claims (the account-lock limit) 0.659M | 378 B + 4 B per claim |
+| `settle_rungs` | 28.4K + 13.5K per rung; at most 25 rungs per transaction | 448 B (1 rung) |
+| `vol_sample` (in-order sample) | 74.0–75.0K | 415 B |
+| `reanchor` | 0.329M – 0.804M | 994–1,006 B |
+| `expire_batch` | 165K for 40 claims | 404 B, v0 + ALT |
+| Attached `buy_claim` with a Hawkeye CPI (feature build, not deployed) | 0.480M (Hawkeye `view_liquidation_price` 27,601) | 767 B |
+| `prove_touch` rule (c), Chainlink (feature build, not deployed) | 0.264M (verifier CPI 165,820) | 1,177 B |
+
+On the local validator, a stranger's post + `prove_touch` measured 1,079 B / 197,630 CU (latest demo run).
 
 ## Economics evidence
 
-- Calibration notebook and data: `TODO: research/calibration/…`. Shows predicted versus realized touch rates per bucket, and the m and s tables.
-- Monte Carlo launch gate: `TODO: research/montecarlo/…`. Thresholds: ruin < 1% at caps, LP loss to arbitrage < 15%, expected vault P&L ≥ 0.
-- Why the vault doesn't hedge: `TODO` (link to the hedging Monte Carlo).
+| Evidence | Where | What it says |
+|---|---|---|
+| Touch-rate calibration | [research/calibration/REPORT.md](research/calibration/REPORT.md) | Binance 1-minute BTC, SOL, ETH, 2024-11-01 → 2026-11-18: how often a level is touched versus closed beyond; smile and path-multiplier tables |
+| On-chain pricing tables | [docs/TABLES.md](docs/TABLES.md), [tables/launch-v2.md](tables/launch-v2.md), [tables/launch-v2.validation.md](tables/launch-v2.validation.md) | Launch rungs priced at a median 1.152× the empirical touch rate before the margin λ = 0.30 (p90 1.588); 0 points below a reliable rate; 17 golden vectors, WASM validation PASS 17/17 |
+| Format study | [research/calibration/FORMAT_STUDY.md](research/calibration/FORMAT_STUDY.md) | Why the k-keyed format v2 replaced v1 (over-pricing 1.59× → 1.12× median before λ) |
+| Vault Monte Carlo (findings only) | [research/montecarlo/FINDINGS_v2.md](research/montecarlo/FINDINGS_v2.md), [VERIFY_v2.md](research/montecarlo/VERIFY_v2.md), [REPORT.md](research/montecarlo/REPORT.md) (v1, superseded) | For the Recoverable-first setup (the schedule devnet runs; figures are for the planned mainnet capital and period): expected vault result +$487 / +$609 (realistic / caps), ruin 0.00 %. The independent check confirms the core claims and corrects the "outsiders win every race" tail rows (1-in-100 month about −$2.5K / −$3.0K, not −$1.5K / −$1.9K). Sunk costs make the expected all-in result negative at this size |
 
-## Trust model in one table
+The Monte Carlo model code is withheld from the public repo; the findings above are what we publish. The calibration is Binance spot, not Pyth, over one two-year, down-drifting sample ([docs/TABLES.md "Limits"](docs/TABLES.md)).
+
+## Trust model
 
 | Who | Can | Cannot |
 |---|---|---|
-| Anyone | prove touches, settle rungs, trip breakers when conditions hold, expire claims, run keepers | choose outcomes; pay anyone but the claim owner |
-| Squads multisig (3-of-5, 72 h timelock) | upgrade programs; change config and tables after the timelock | skip the timelock; act through durable-nonce transactions |
-| Pause guardian (2-of-3) | pause new sales and re-anchoring | pause payouts, expiries or settlement; move the reserve |
-| Our keepers | run the schedule; band-checked re-anchors | withdraw funds; resolve outside the rules |
-| External | Pyth/Chainlink signers produce prints; the pm-AMM upgrade key can change the pm-AMM; Phoenix's operators can freeze accounts and redeploy | — (see [THREAT_MODEL.md](THREAT_MODEL.md)) |
+| Anyone | post a Full-verified print and `prove_touch`; record checkpoints and `settle_rungs`; expire claims; activate tables or config after their ETA; `trip_breaker` when its on-chain condition holds; run the keepers | choose an outcome; pay anyone but the claim owner; skip a timelock |
+| Our keepers (factory, keeper, prover keys) | create and seed rungs; re-anchor; final-lock and collect; prove and settle like anyone | withdraw the reserve; resolve outside the fixing |
+| Admin (devnet: a single role key) | change config, tables and vault params through timelocks; lift a pause | act through durable-nonce transactions |
+| Guardian (devnet: a single role key) | pause new sales and re-anchoring | lift a pause; stop payouts, expiry or settlement; move the reserve |
+| Upgrade authority (devnet: the single `deployer` key) | upgrade all three programs at any time | — (the Squads multisig and 72 h timelock are the mainnet design, not deployed) |
+| External | Pyth Pro routers (guardian set 1) sign every print; Pyth governance sets the receiver config; the pm-AMM's single upgrade key can change the pm-AMM (a ProgramData pin halts our pm-AMM calls if it does) | — ([THREAT_MODEL.md §3–5](THREAT_MODEL.md)) |
+
+Devnet specifics: the config timelock and re-pin delay are 0 (devnet-feature rungs build); the vault keeps 72 h ([docs/DEVNET.md §15](docs/DEVNET.md)). If the dUSDC faucet is on, the indexer that serves it holds the admin key, which is also the dUSDC mint authority ([docs/DEVNET.md §10](docs/DEVNET.md)). The mirror only relays prints: each one is still verified against Pyth's router signatures by `rec2HHDD` on devnet.
 
 ## Known gaps
 
-As of 2026-11-19; update at submission.
-- **Nothing deployed.** P0 spikes are in progress (`spikes/`).
-- **No audit.** The pm-AMM we build on is also unaudited and has a single upgrade key.
-- **The proof rules share one oracle signer set.** Chainlink access is still unconfirmed (outreach pending).
-- **Catch v1 is not atomic.** It is a user-authorized deposit after the payout. Native Catch depends on a Phoenix permission we have not received.
-- **The Phoenix-mark trigger is a stretch goal (P4).**
-- **The legal memo is pending, and the geofence is not yet enforced.**
-- **About 0.039 SOL of rent per rung is locked permanently.** The pm-AMM has no `close_market`.
-- **Open design items** are listed in [THREAT_MODEL.md §8](THREAT_MODEL.md#8-open-design-items-found-while-writing-this).
+- **Devnet only.** Mainnet is off for budget reasons; this is a disclosed gap, not a plan. Collateral is dUSDC, a test token.
+- **No real users yet.** Devnet activity uses test money.
+- **No audit.** The pm-AMM we build on is also unaudited and has a single upgrade key (`2TBg1fasPKnBczbtJpvD6LmEUxNnCoigTDQHB3VnUpv7`, [THREAT_MODEL.md §5](THREAT_MODEL.md)).
+- **Single-key control on devnet.** One deployer key can upgrade all three programs; the config timelock is 0. No Squads proposal has been executed end to end (sizes are computed, [docs/CU_TABLE.md §7](docs/CU_TABLE.md)).
+- **No third-party verified build** (above).
+- **Devnet prices come from the mirror.** Mainnet Pyth Pro push prints for BTC and SOL, re-posted Full on devnet ([docs/DEVNET.md §8.1](docs/DEVNET.md), [keepers/README.md](keepers/README.md)). Measured into a local validator (four 12-minute runs, 812 posts, none refused): postable p50 3.5–4.6 s after publish and p90 7.4–17.2 s per run; p50 3.4 s / p90 6.5 s in the minutes the link held. The ≤ 7 s p90 target was not met over whole runs. Buys often wait for the next print and retry once on a stale print, which needs a second wallet approval. No ETH (its push feed is too sparse). There is no Hermes key.
+- **D1, the devnet-only sampler tolerance.** Mirrored prints never land on a 60 s grid point, so the devnet rungs build accepts any Full print in [t_k, t_k + 10 s] (our keeper takes the earliest). A permissionless cranker can choose which qualifying print to sample: two per grid point from the mirror, or up to ~11 for anyone holding 1-second signed prints. In simulation that can bias σ̂ by roughly ×0.91–×1.09 (mirror prints only) or ×0.83–×1.22 (1-second prints). This is devnet-only; the deploy build keeps the exact crossing rule ([docs/TABLES.md D1](docs/TABLES.md)).
+- **The vault's σ breaker (`trip_breaker` kind 1) cannot trip from mirrored prints on devnet.** It needs exact grid crossings and the vault has no devnet feature. The conf breaker, `sales_paused` and the guardian pause work.
+- **The Phoenix layer is not live.** Attached cover, Open + Airbag and Catch are compiled out on devnet (Phoenix is mainnet-only). What is exercised, all in LiteSVM against dumped mainnet bytecode: an attached `buy_claim` with a Hawkeye CPI on a real trader snapshot (`tests/litesvm/tests/features.rs`, feature build, signature verification off); and, in the Phoenix spike, a Flight market order composed with another instruction and a user-granted deposit into the user's own Phoenix account (`spikes/phoenix/`). A Flight order and `buy_claim` have **never run in one transaction** (the CU figure is composed from parts, [docs/CU_TABLE.md §5](docs/CU_TABLE.md)), and native Catch is not in the programs.
+- **Chainlink rule (c) is compiled out** of the deploy build (Data Streams access unconfirmed). Proof rules (a) and (b) share one Pyth signer set.
+- **Not yet tested:** randomized instruction-sequence fuzzing in LiteSVM, a Surfpool mainnet-fork run (LiteSVM with dumped ELFs is the stand-in), the app in a browser against the local validator ([tests/README.md §4](tests/README.md), [docs/DEMO.md](docs/DEMO.md)).
+- **Pricing limits.** Median 1.15× the empirical touch rate before λ; Binance is not Pyth; the half-life (168 h vs 336 h) and emitting `k_e4` in `ClaimBought` are open ([docs/TABLES.md](docs/TABLES.md), [docs/DEVNET.md §15](docs/DEVNET.md)).
+- **Compliance.** The geofence is advisory on devnet (a banner, never blocking; `app/lib/geofence.ts`); mainnet builds enforce it. The compliance documents are drafts that still require legal review ([docs/compliance/](docs/compliance/)).
+- **About 0.0392 SOL of rent per pm-AMM market is never returned** ([docs/ARCHITECTURE.md §3](docs/ARCHITECTURE.md)).
+- **Smaller items from the docs' gap lists:** the 1 h adverse-selection breaker is not an on-chain instruction ([keepers/README.md](keepers/README.md) "Findings and limits"); the Phoenix exposure cap (`view_margin_for_asset`) is not wired (`TODO(phoenix-cap)`, [docs/CU_TABLE.md §2.4](docs/CU_TABLE.md)); an oracle outage is tracked per program, so one receiver stack's redeploy also stops proofs through the other ([docs/ARCHITECTURE.md §4.7](docs/ARCHITECTURE.md)); `sell_back` is blocked while the pm-AMM upgrade guard is tripped.
+- **Open design items:** [THREAT_MODEL.md §8](THREAT_MODEL.md).
 
 ## Non-claims (short form)
 
 We do **not** claim:
-- insurance, protection or guarantees;
-- "same slot" payouts (they take seconds);
-- liquidation odds (we show Pyth-touch odds);
-- a hedged vault;
+- that a claim prevents liquidation or makes good a loss: it pays a fixed amount on a verified touch, and the premium can be lost;
+- payouts faster than "seconds";
+- that our odds predict Phoenix liquidations: we show Pyth-touch odds, and Phoenix liquidates on its own mark;
+- a hedged vault: it is fully reserved and unhedged;
 - independence between our two Pyth proof rules;
-- to be first to touch markets (Kalshi, Polymarket), to wick cover (Synthetix, other-chain repos), to in-program oracle verification (Jupiter Forecast), or to PDA-resolved pm-AMM markets (grad_resolver).
+- novelty: touch markets (Kalshi, Polymarket), wick cover for perps (Synthetix, other-chain hackathon repos), in-program oracle verification (Jupiter Forecast) and PDA-resolved pm-AMM markets (grad_resolver) all exist;
+- an audit, decentralized dependencies, proven demand, or an airtight geofence.
 
-The full list is in [docs/compliance/non-claims.md](docs/compliance/non-claims.md).
+Full list: [docs/compliance/non-claims.md](docs/compliance/non-claims.md).
 
-## What was built, and when
+## Built before vs during the hackathon
 
-- **Repository tag at hackathon launch:** `TODO: <LAUNCH_TAG>`
-- **Changelog:** [`BUILD_LOG.md`](BUILD_LOG.md). Pre-launch work is marked **[pre-launch]**.
+The build window is 1–8 Dec 2026. Work stalled from 25 Nov to 6 Dec. **Most of the system predates the window.** The first two commits hold everything written 19–25 Nov, unchanged and with their original author dates: the 20 Nov baseline and the 25 Nov snapshot, tagged `pre-hackathon-2026-11-25`. Every commit after the tag (6–8 Dec) is in-window work: `git log --format='%ad %s' pre-hackathon-2026-11-25..HEAD`.
+
+| Before the window (19–25 Nov) | During the window (6–8 Dec) |
+|---|---|
+| Research: two-year calibration, Monte Carlo v1/v2 and its verification, P0 spikes on dumped mainnet bytecode (pm-AMM, oracles, Phoenix) | **Pricing hardening V2.19** after two independent reviews: Monday-ending rungs priced off the dearer class (S1), k margin 25 → 27 bps (S2), 1 h cancel window for the initial tables version (S3), staleness cap at the gate (S5), `max_dstar_bps ≤ 5,000` (S6); all three programs rebuilt; tables and golden vectors regenerated ([docs/TABLES.md V2.19](docs/TABLES.md)) |
+| The three programs (48 instructions), the guard, math and WASM crates, pm-AMM CPI bindings | **D1**, the devnet-only sampler tolerance, so mirrored prints can feed σ̂ |
+| TypeScript SDK, both keepers, indexer, web app, CLI (`prove --replay`, `verify`, localnet, devnet and mainnet runbooks) | **Hermes-free mirror**: `mirror.ts`, `mirror-relay.ts`, `airbag devnet pusher --source mirror`, `devnet mirror-measure` and four measured runs |
+| Pricing tables format v2 and hardening V2.12–V2.18 | **Cross-implementation checks**: 60-digit reference (C3), `tests/xcheck` Rust vs SDK vs Python, 128,444 cases (C4), exact near-bound checks (C5); `diff_v2.py` 110,000 points |
+| LiteSVM suite (38 tests), local-validator demo, devnet and mainnet rehearsals | **Off-chain gate parity**: SDK, app and factory mirror the on-chain gate (C1, C2, C6, S4); app retries a buy once on a stale print; indexer SIGTERM and faucet-IP fixes; devnet geofence made advisory |
+| Real program IDs and reproducible SBF builds | **Hosting and packaging**: one `Dockerfile` for app, indexer, keepers and pusher; `scripts/railway/`; [docs/DEPLOY_RAILWAY.md](docs/DEPLOY_RAILWAY.md) |
+| | **QA re-run** (19/19), fresh local demo, both rehearsals, all on 7 Dec |
+| | **The live devnet deployment** (slot {{DEPLOY_SLOT}}) |
+
+Size: the tag holds 1,056 tracked files; the in-window commits change 175 of them (33 added, 142 modified; +11,575 / −1,841 lines, including regenerated tables and fixtures). Dated detail: [BUILD_LOG.md](BUILD_LOG.md), entries of 2026-12-06 and 2026-12-07.
 
 ## Third-party code and licenses
 
-`TODO`: list everything vendored or generated (pm-AMM IDL and bindings, Rise SDK, `pyth-solana-receiver-sdk`, the Chainlink verifier client, Squads), with licenses.
+Our code is MIT ([LICENSE](LICENSE); Cargo workspace, root `package.json`, SDK, keepers, indexer, CLI, app), except `app/verifier` and `spikes/oracles/{decoder,replay}`, which declare Apache-2.0.
+
+| Third-party | How it is used | License (as checked) |
+|---|---|---|
+| PREDICT pm-AMM (sparkfun-labs/pm-amm @ `d5b407b`) | mainnet ELF `spikes/pm-amm/pm_amm.so`, IDL `idls/pm_amm.json`, CPI bindings `crates/pm_amm_cpi`; math vendored into `crates/airbag_math` (bit-exact replica) | MIT, per `crates/airbag_math/README.md` "Provenance and licences" |
+| SPL Token, Associated Token Account, Metaplex Token Metadata | mainnet ELFs in `spikes/pm-amm/deps/` (VM and localnet only) | not verified in this repo |
+| Pyth and Wormhole receivers, Chainlink verifier; Phoenix, Hawkeye, Flight, Ember | mainnet ELFs and account snapshots, re-dumped by scripts and **not committed** (`spikes/oracles/replay/.gitignore`, `spikes/phoenix/harness/.gitignore`) | not redistributed |
+| Archived Pyth payloads and account snapshots | `spikes/oracles/fixtures/`, `spikes/oracles/replay/state/accounts/` | public chain data |
+| Rust crates | anchor-lang / anchor-spl 1.2.2 (Apache-2.0), fixed 1.28.0 (MIT/Apache-2.0), litesvm 0.16.0 (Apache-2.0, tests), k256 0.13 (Apache-2.0 OR MIT), pyth-solana-receiver-sdk 2.0.0 (Apache-2.0, optional spike cross-check), phoenix-rise-ix 0.10.2 (MIT, Phoenix spike) | from each crate's `Cargo.toml` |
+| JS packages | @solana/kit 8.6.0, codama 1.11.0, @noble/hashes 2.4.0, next 16.4.6, react 19.3.1 (MIT); @solana-program/* and @wallet-standard/* (Apache-2.0) | from each package's `package.json` |
+| Squads v4 | layout cited, not vendored, for proposal sizes (`tests/litesvm/src/squads.rs`, @ `887627b3`) | not verified |
 
 ## Sponsor tracks
 
-- **PREDICT pm-AMM bounty.** To count traction, filter pm-AMM markets by `market.authority = TODO <MarketAuthority PDA>`. The dashboard separates outside, team and promo wallets.
-- **OrbitFlare (free RPC).** Credit here if used: `TODO`.
+**Best use of the pm-AMM by PREDICT.** Every Airbag rung is a standard pm-AMM market whose `market.authority` is our MarketAuthority PDA; every claim is a user-signed pm-AMM swap; settlement resolves the market from verified prints.
+
+- **MarketAuthority PDA:** seeds `[b"authority"]` under `airbag_rungs` (`AirRsqwKxr5Ggo48HH5YukQAQLE6EvvSQk7SbqH6toN2`); `crates/airbag_guard/src/ids.rs` `MARKET_AUTHORITY`, `programs/airbag_rungs/src/state.rs`. Address: {{MARKET_AUTHORITY_PDA}}. Derive it offline with `solana find-program-derived-address AirRsqwKxr5Ggo48HH5YukQAQLE6EvvSQk7SbqH6toN2 string:authority`.
+- **Filter our markets:** `getProgramAccounts` on `GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y` with `dataSize` 443 and `memcmp` at offset 8 (the Market's `authority`) = the PDA ([spikes/pm-amm/INTERFACE.md §2.3](spikes/pm-amm/INTERFACE.md)).
+- **Counting trades:** the pm-AMM emits no swap events and our users' swaps are inner instructions of `buy_claim`, so count them from inner instructions or from our `ClaimBought` events. Our vault's re-anchoring swaps (fee-free YES↔NO) are team volume.
+- **Traction:** devnet only, test money, no real users yet. The indexer classes every wallet as team (configured), protocol (our PDAs and escrows) or outside (`indexer/src/queries.ts`); the dashboard is at {{DEVNET_APP_URL}}`/dashboard/`.
 
 ## Contact
 
-`<CONTACT>` · `<REPO_URL>`
+{{CONTACT}} · {{REPO_URL}}

@@ -5,7 +5,7 @@
   "description": "Airbag JS/TS workspace: the SDK (clients/ts), keepers, indexer and CLI. The Rust programs and crates build with cargo (Cargo.toml); app/ joins this workspace later.",
   "license": "MIT",
   "engines": {
-    "node": ">=22.6"
+    "node": ">=22.13"
   },
   "packageManager": "pnpm@11.1.2",
   "scripts": {

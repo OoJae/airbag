@@ -15,7 +15,7 @@ Both keepers share these properties:
 - **Lookup tables:** each keeper deactivates and then closes its own tables once their rung has finished, and the rent returns to its wallet (below).
 - **Dry run:** `--dry-run` prints every planned transaction (size, CU limit, programs, accounts) and sends nothing.
 - **Mainnet:** they **refuse to act on mainnet** unless `AIRBAG_CLUSTER=mainnet` is set in the environment **and** `--i-understand-real-funds` is on the command line (exit code 3).
-- **Hermes:** on devnet and mainnet they refuse to start (`run`, `once`) without `HERMES_API_KEY` (exit code 4): the sampler, seeds and buys cannot work on free prints (Findings below), and devnet's sponsored push feeds are hours to days stale.
+- **Hermes:** on mainnet, and on devnet unless `AIRBAG_PRINT_SOURCE=mirror` (next item), they refuse to start (`run`, `once`) without `HERMES_API_KEY` (exit code 4): the sampler, seeds and buys cannot work on free prints (Findings below), and devnet's sponsored push feeds are hours to days stale.
 - **The mirror (devnet only):** with `AIRBAG_PRINT_SOURCE=mirror` they start on devnet without a key. Every ~5 s mainnet Pro push update is re-posted Full from its own signed payload (`kit/mirror.ts`; docs/DEVNET.md §8). Seeds, re-anchors, buys, proofs and fixings get fresh prints. The vol sampler still cannot run (no exact-second print), unless a Hermes key is set as well, which is then used only for those exact seconds. Mainnet is unchanged: the key stays required and the mirror is refused.
 - **Devnet:** `scripts/devnet/run.sh factory|archivist` with `scripts/devnet/.env.devnet` (docs/DEVNET.md).
 - **Mainnet:** `scripts/mainnet/run.sh factory|archivist|indexer` with `scripts/mainnet/.env.mainnet`. It sets `AIRBAG_CLUSTER=mainnet` and adds `--i-understand-real-funds` only to `run`/`once` without `--dry-run`. `HERMES_API_KEY` comes from the shell only (docs/MAINNET.md).
@@ -232,13 +232,13 @@ AIRBAG_SCRAPE=false  AIRBAG_PUSH_READS=false
 
 ## Findings and limits
 
-- **Without Hermes the volatility sampler cannot run, so nothing can be seeded or sold.**
+- **Without Hermes the volatility sampler cannot run on the deploy build, so nothing can be seeded or sold.** (On devnet this is resolved since 2026-12-06 by the mirror plus D1, the devnet-only sampler tolerance: docs/DEVNET.md §8.1–8.2, docs/TABLES.md D1.)
   - `vol_sample` accepts only the print that crosses the next 60 s grid point (`prev < g ≤ publish`).
   - Under the routers `prev = publish − 1`, so that is the print published at exactly g.
   - The free sources never land on g: the Pro-compatible pusher publishes at ≡ 4 (mod 5), as live-read above, and the scraped posters at arbitrary seconds.
   - With a missed point the sampler blocks in order. After 30 min `VolStale` stops buys, seeds and re-anchors; a Rebase also needs a fresh exact-second crossing.
   - The factory raises `vol_blocked` and documents this. The fixing, by contrast, works without Hermes: its window is 10 s and the pusher ticks every 5 s.
-- **Seed, re-anchor and buy freshness is 5 s.** Free prints are 4–7 s old by execution: the push accounts on mainnet, and the scrape, which is coarser still. The factory waits for a print ≤ 3 s old, so in practice it needs the Hermes stream.
+- **Seed, re-anchor and buy freshness was 5 s (now ≤ 8 s back, ≤ 2 s ahead: docs/TABLES.md V2.13/V2.19).** Free prints are 4–7 s old by execution: the push accounts on mainnet, and the scrape, which is coarser still. The factory waits for a print ≤ 3 s old, so in practice it needs the Hermes stream.
 - **The mirror (2026-12-06, docs/DEVNET.md §8.1)** gives devnet fresh signed prints without Hermes: every ~5 s BTC/SOL Pro push update, postable 3.4–3.9 s (p50) after its publish time; p90 7.4–9.6 s over whole 12-minute runs on the lead's lossy network, 6.5 s in the minutes the link held. The floor is mainnet's own pusher (the account is visible at p50 2.6 s, p90 4–6 s). It does not lift the first finding: the push feeds publish at ≡ 4 (mod 5) with prev = publish − 1, so no mirrored print crosses a 60 s grid point and the sampler stays blocked (`vol_blocked`) unless a Hermes key serves the exact seconds (`at(t)` only, ~2 requests a minute) or the devnet build relaxes `vol_sample`.
 - **The ETH push is sparse (22–252 s),** so the ETH alarm fires without Hermes, consistent with NOTES.md §5d. Ship ETH (Balanced) only with a key.
 - **Chainlink rule (c)** is plumbed (an operator command supplies the compressed report) but inert: the deploy build returns `FeatureDisabled`.

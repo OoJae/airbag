@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # airbag_rungs with the `devnet` feature, for the localnet only (NOT deployable).
-# The only difference from the deploy build is that the 72 h config timelock and the
+# It differs from the deploy build in two ways: D1 (vol_sample accepts a Full print up to
+# 10 s after each grid point; docs/DEVNET.md §8.2), and the 72 h config timelock and the
 # 24 h re-pin floors are 0 (programs/airbag_rungs/src/state.rs MIN_TIMELOCK_S /
 # MIN_REPIN_DELAY_S), so the localnet bootstrap can activate its tables at once.
 # airbag_vault and airbag_claims run from the deploy build (target/deploy,

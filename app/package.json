@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Airbag web app: Hit Board, Cover, Radar, Verify, Dashboard. Live on-chain data through @airbag/sdk (localnet/devnet/mainnet by env), or mock data for demos.",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "node": ">=20.9"
   },
