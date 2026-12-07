@@ -26,6 +26,7 @@ export function Footer() {
         </ul>
         <ul className="space-y-1.5">
           <li><Link className="hover:text-ink" href="/verify/">Verify a payout</Link></li>
+          <li><Link className="hover:text-ink" href="/saved/">Saved by Airbag</Link></li>
           <li><Link className="hover:text-ink" href="/dashboard/">Public dashboard</Link></li>
           <li><UseSystemTheme /></li>
         </ul>

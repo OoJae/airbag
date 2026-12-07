@@ -9,6 +9,7 @@ export const NAV = [
   { href: "/cover/", label: "Cover", short: "Cover", icon: "cover" },
   { href: "/radar/", label: "Radar", short: "Radar", icon: "radar" },
   { href: "/verify/", label: "Verify", short: "Verify", icon: "verify" },
+  { href: "/saved/", label: "Saved", short: "Saved", icon: "saved" },
   { href: "/dashboard/", label: "Dashboard", short: "Stats", icon: "stats" },
 ] as const;
 
@@ -54,6 +55,14 @@ function Icon({ name }: { name: (typeof NAV)[number]["icon"] }) {
           <path d="M8.8 12.2l2.2 2.2 4.4-4.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
+    case "saved":
+      return (
+        <svg {...common}>
+          <path d="M3 9h18" strokeDasharray="3 2" />
+          <path d="M5 19l4-6 3 2.5L17 9" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="17" cy="9" r="2" fill="currentColor" stroke="none" />
+        </svg>
+      );
     case "stats":
       return (
         <svg {...common}>
@@ -95,7 +104,7 @@ export function BottomNav() {
       className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur md:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <ul className="mx-auto grid max-w-md grid-cols-5">
+      <ul className="mx-auto grid max-w-md grid-cols-6">
         {NAV.map((n) => {
           const on = isActive(pathname, n.href);
           return (

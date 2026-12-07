@@ -6,7 +6,7 @@
  * |---|---|
  * | `GET /v1/rungs?limit=` | `rungs[].rung`: the rung addresses (their accounts are then read on-chain) |
  * | `GET /v1/claims?owner=&limit=` | `claims[].claim`: a wallet's claim addresses (re-read on-chain) |
- * | `GET /v1/payouts?limit=` | `claim`, `signature`, `slot`, `block_time`, `rung`, `owner`, `prover`, `latency_s` |
+ * | `GET /v1/payouts?limit=` | `claim`, `signature`, `slot`, `block_time`, `rung`, `owner`, `prover`, `latency_s`; the Saved wall also takes `asset`, `direction`, `barrier_e8`, `class`, `cover`, `rule`, `price_e18`, `publish_time` (`payouts`) |
  * | `GET /v1/verify/<claim>` | `print.{vaaHex, messageHex, merkleProof, publishTime}`: the signed payload of a proof whose print was posted in another transaction |
  * | `GET /v1/dashboard` | claims, vault, pm-AMM volume and fees, payout latency, calibration (mapped to DashboardMetrics); `tables`, the active pricing-tables version |
  * | `GET /v1/tables` | the pricing tables the indexer read: `activeVersion`, `active`, `pending` (staged above it), roll events (`tables`) |
@@ -28,6 +28,33 @@ export interface IndexedProof {
   owner: string | null;
   prover: string | null;
   latencySeconds: number | null;
+}
+
+/** One row of `/v1/payouts` (indexer/src/queries.ts `payouts`: the `payouts` table joined to its rung). */
+export interface IndexedPayout {
+  claim: string;
+  /** The prove transaction that paid the claim. */
+  signature: string;
+  slot: number;
+  /** Block time of the payout (unix s); null when the node did not report one. */
+  blockTime: number | null;
+  owner: string | null;
+  rung: string | null;
+  prover: string | null;
+  /** Cover paid, USDC base units. */
+  cover: number;
+  /** Proof rule: 0 = (a) a single print, 1 = (b), 2 = (c). */
+  rule: number | null;
+  /** The touching print: its publish time (unix s) and its price × 1e18 (decimal string). */
+  publishTime: number | null;
+  priceE18: string | null;
+  /** Payout block time minus the print's publish time (s), as the indexer computed it. */
+  latencySeconds: number | null;
+  /** The rung's terms: asset index (SDK `ASSET`), 0 down / 1 up, barrier × 1e8, 0 cover / 1 ladder. */
+  asset: number | null;
+  direction: number | null;
+  barrierE8: number | null;
+  class: number | null;
 }
 
 export interface IndexedPrint {
@@ -137,6 +164,12 @@ export class IndexerClient {
       }));
   }
 
+  /** Every payout the indexer has seen, newest first (`/v1/payouts`, at most 500 per page). */
+  async payouts(limit = 200, offset = 0): Promise<IndexedPayout[]> {
+    const r = await this.get<{ payouts?: Record<string, unknown>[] }>(`/v1/payouts?limit=${limit}&offset=${offset}`);
+    return (r.payouts ?? []).map(parsePayout).filter((p): p is IndexedPayout => p !== null);
+  }
+
   /** The signed payload of a paid claim's print, when the indexer has it. */
   async signedPrint(claim: string): Promise<IndexedPrint | null> {
     const r = await this.get<{ print?: Record<string, unknown> | null }>(`/v1/verify/${encodeURIComponent(claim)}`);
@@ -185,6 +218,31 @@ export class IndexerClient {
       history: Array.isArray(r.history) ? r.history : [],
     };
   }
+}
+
+/** A `/v1/payouts` row in the app's shape; null when it lacks the claim or the signature. */
+export function parsePayout(p: Record<string, unknown>): IndexedPayout | null {
+  const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+  const str = (v: unknown) => (typeof v === "string" && v !== "" ? v : null);
+  if (typeof p.claim !== "string" || typeof p.signature !== "string") return null;
+  return {
+    claim: p.claim,
+    signature: p.signature,
+    slot: num(p.slot) ?? 0,
+    blockTime: num(p.block_time),
+    owner: str(p.owner),
+    rung: str(p.rung),
+    prover: str(p.prover),
+    cover: num(p.cover) ?? 0,
+    rule: num(p.rule),
+    publishTime: num(p.publish_time),
+    priceE18: typeof p.price_e18 === "string" && /^-?\d+$/.test(p.price_e18) ? p.price_e18 : null,
+    latencySeconds: num(p.latency_s),
+    asset: num(p.asset),
+    direction: num(p.direction),
+    barrierE8: num(p.barrier_e8),
+    class: num(p.class),
+  };
 }
 
 /** Cumulative `{ le, count }` buckets → disjoint histogram bins. */
