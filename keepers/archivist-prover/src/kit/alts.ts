@@ -274,7 +274,7 @@ export class AltManager {
       this.store.putAlt({ k: key, address: a, authority: this.authority.address, addresses: addrs, created_at: Date.now(), ready_slot: 0 });
       return t;
     }
-    const recentSlot = this.chain.recentSlot ? await this.chain.recentSlot() : await this.chain.slot();
+    const recentSlot = this.chain.altSlot ? await this.chain.altSlot() : this.chain.recentSlot ? await this.chain.recentSlot() : await this.chain.slot();
     const [table, bump] = await findAddressLookupTablePda({ authority: this.authority.address, recentSlot });
     const create = getCreateLookupTableInstruction({ address: [table, bump], authority: this.authority, payer: this.payer, recentSlot });
     const plans = await this.extendPlans(key, table, addrs, lifetime, [create]);

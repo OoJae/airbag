@@ -100,6 +100,11 @@ export interface Chain {
    * ("N is not a recent slot", seen on solana-test-validator); finalized is safe.
    */
   recentSlot?(): Promise<bigint>;
+  /**
+   * The slot a new lookup table is derived from (`CreateLookupTable.recent_slot`): it must be in the
+   * SlotHashes of whichever node simulates and runs the transaction. Defaults to `recentSlot`.
+   */
+  altSlot?(): Promise<bigint>;
   latestBlockhash(): Promise<Lifetime>;
   /** Sends a signed transaction and waits for confirmation (or failure). */
   send(wire: SignedWire, opts?: SendOptions): Promise<SendResult>;
@@ -241,6 +246,24 @@ export class RpcChain implements Chain {
 
   async slot(): Promise<bigint> {
     return BigInt(await this.rpc.getSlot({ commitment: this.commitment }).send());
+  }
+
+  /**
+   * A rooted block 16–48 slots behind the finalized tip. A load-balanced public RPC can answer
+   * getSlot from one node and simulate on another a few slots behind, which refuses the tip as
+   * "N is not a recent slot" (devnet, 2026-12-07); SlotHashes holds 512 slots, so this is safe.
+   * A skipped slot is never in SlotHashes, hence getBlocks rather than plain arithmetic.
+   */
+  async altSlot(): Promise<bigint> {
+    const tip = await this.recentSlot();
+    if (tip < 64n) return tip;
+    try {
+      const blocks = await this.rpc.getBlocks(tip - 48n, tip - 16n, { commitment: 'finalized' }).send();
+      if (blocks.length) return BigInt(blocks[blocks.length - 1]);
+    } catch {
+      /* fall back to the tip */
+    }
+    return tip;
   }
 
   async recentSlot(): Promise<bigint> {
