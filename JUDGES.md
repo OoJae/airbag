@@ -241,4 +241,4 @@ Our code is MIT ([LICENSE](LICENSE); Cargo workspace, root `package.json`, SDK, 
 
 ## Contact
 
-{{CONTACT}} · {{REPO_URL}}
+{{CONTACT}} · [github.com/<owner>/airbag](https://github.com/<owner>/airbag)
