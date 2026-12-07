@@ -9,7 +9,7 @@ Status 2026-11-20 (UTC), **[pre-launch]**, after the **deployment-hardening pass
 **Short answer.**
 - Every user, keeper and admin flow fits in 1.4M CU **and** in one 1,232-byte packet.
 - `buy_claim` costs **0.39–0.48M CU** when the pool has no pending accrual and **0.84–0.95M** when it pays the pm-AMM accrual (about 0.475M per market per clock second, whatever the gap). PLAN's figure was 0.70–0.73M.
-- `buy_claim` + Flight order fits in one v0 transaction with an ALT: worst case ≈ 1.28M CU, about 57 keys (composed, §5).
+- `buy_claim` + Flight order fits in one v0 transaction with an ALT, **measured** in LiteSVM on Phoenix's localnet exchange (mainnet Phoenix/Flight/Hawkeye ELFs, feature build, 2026-12-07): **0.604M CU** without a pending pm-AMM accrual and **1.080M** with one; 650 B, 49 keys (§5). Flight cost 104–111K there against the fixture's thin book; with the 283.7K of the mainnet sample instead, the worst case is about 1.26M.
 - **What did not fit before, and now does (§6):**
   - `initialize_config` / `propose_config` carried 1,245 B of data; the config and the tables are now **staged in ≤ 620 B chunks**. The largest admin transaction is 1,011 B, and every admin instruction also fits a **Squads v4 proposal** (≤ 1,213 B with a priority fee, §7);
   - `prove_touch` ran out of its 32 KB heap at the 13th payout; a payout now allocates nothing, so a batch pays **20 claims** (the 64-account lock limit) in 0.659M CU;
@@ -21,7 +21,8 @@ Status 2026-11-20 (UTC), **[pre-launch]**, after the **deployment-hardening pass
 |---|---|
 | VM | LiteSVM `=0.16.0` (agave 4.2.2 program runtime, litesvm's mainnet feature set), host Rust 1.96 |
 | our programs | `target/deploy/airbag_{rungs,vault,claims}.so` built as in docs/SBF_BUILD.md §2. sha256 `7cf52849…1c45` / `c4c5ad41…bd64` / `0a3a4ea8…6895` (docs/TABLES.md V2.20, 2026-12-07; phase 3b V2.19's were `7cf52849…` / `b01cbbbb…` / `cf04d58a…`, the tables hardening's `4db4a2bb…` / `e1191826…` / `14367fbc…`), identical to docs/SBF_BUILD.md §3. Loaded at the real program ids, with the ProgramData upgrade authority set to the test deployer |
-| feature build (§2.4 only) | `tests/litesvm/scripts/build_feature_sbf.sh`: claims with `chainlink phoenix` (sha256 `6b52e49a…0145`), rungs with `chainlink` (`e7d689a2…c87e`). Platform-tools v1.54, SBPF v0, private target dir. **Not deployable** |
+| feature build (§2.4, §5 only) | `tests/litesvm/scripts/build_feature_sbf.sh`: claims with `chainlink phoenix` (sha256 `3d6b81b0…7b3c`, 2026-12-07: the exposure cap and native Catch), rungs with `chainlink` (`ff9c61df…b450`). Platform-tools v1.54, SBPF v0, private target dir. **Not deployable** |
+| Phoenix localnet exchange (§2.4, §5) | Phoenix's own LiteSVM fixture (`phoenix-rise-litesvm-test` 0.10.2) on the dumped mainnet Phoenix, Ember, Hawkeye and Flight ELFs, built and exported by `spikes/phoenix/harness/tests/export_localnet.rs` (git-ignored `fixtures/localnet/state.json`) and loaded next to our programs by `tests/litesvm/src/phoenix.rs`. It cannot be linked into this crate (`airbag_math` pins `fixed` 1.28.0, `phoenix-rise-math` pins 1.29.0). BTC at 100,000, isolated 0.05 / 0.03 BTC longs opened through Flight; BTC is Phoenix asset 0 there (1 on mainnet), set in the suite's config |
 | pm-AMM, SPL Token (p-token), ATA, Metaplex | `spikes/pm-amm/{pm_amm.so, deps/*.so}`. The pm-AMM ProgramData slot is set to the pin, 457,158,853 |
 | Pyth receivers, Wormhole receivers, Chainlink verifier and their config / guardian-set accounts | `spikes/oracles/replay/state/` (manifest: deploy slots, sha256). ProgramData slots are set to the pins: 327,047,637 / 417,825,260 / 441,901,675 / 417,825,233 / 306,675,177 |
 | Hawkeye, Phoenix and the trader snapshot | `spikes/phoenix/harness/fixtures/` (sha256-checked at load). Hawkeye slot 466,314,629 |
@@ -43,7 +44,7 @@ PLAN = `.private/research/PLAN.md` "CU budgets to confirm in P0". ARCH = `docs/A
 | `buy_claim`, no pending accrual | **0.393–0.480M** (+≈30–60K when the buyer's YES/NO ATAs are created; before the hardening 0.371–0.458M; format v1: 0.350–0.437M) | PLAN 0.70–0.73M; ARCH 0.30–0.95M | v0+ALT 503 B (8 static + 25 ALT); **legacy 1,242 B** (33 keys) | fits; needs v0+ALT |
 | `buy_claim` paying a pending accrual (1 s, 7 s or 60 s gap: same cost) | **0.84–0.95M** (swap 0.63–0.66M) | PLAN 0.70–0.73M | as above | fits 1.4M; 0.11–0.22M above PLAN |
 | `accrue` + `buy_claim` in one tx | 0.90–0.94M (accrue 0.47–0.49M + buy 0.41–0.46M) | ARCH "~0.3–0.4M after a same-slot accrue" | v0 546 B | the buy part matches ARCH; bundling only moves the accrual cost |
-| Open + Airbag (Flight order + attached `buy_claim`) | **composed: 0.81M** (no accrual) to **1.28M** (pending accrual), §5 | PLAN ~1.0M | ≈ 57 keys with ALT (composed) | fits |
+| Open + Airbag (Flight order + attached `buy_claim`, one v0 tx) | **measured: 0.604M** (no accrual) / **1.080M** (pending accrual) on the localnet exchange; ≈ 1.26M with the mainnet sample's Flight cost, §5 | PLAN ~1.0M | **650 B v0**, 49 keys (9 static + 40 ALT) | fits |
 | Pyth Full post (`rec2HHDD` `post_update_atomic`, real payload) | **99,274** (Core `rec5EKMG`: 114,851, records Partial{3}) | PLAN 1–2 tx | 1,079 B legacy | 1 tx |
 | Pyth post + `prove_touch` (rule a) in **one** v0 tx | 0.211M (1 claim), 0.331M (5 claims) | ARCH "needs v1 or v0+ALT" | **1,189 B / 1,205 B** v0 (fits the 1,232 B limit by 43 / 27 B) | fits, tight |
 | `prove_touch`, rule (a) or (b) | **≈ 60K + 29.9K per paid claim** (the 60K includes the vault YES ATA, 13.5–18.0K, created on a rung's first proof, and the format-v2 `Tables` decode, 7.2K). 1 claim 90K, 10 → 0.359M, **20 → 0.659M (max)** | PLAN "+20 payouts: 0.15–0.4M"; ARCH ~0.03M + ~20K/claim | 23 base keys + 2 per claim | **20 payouts max** (the 64-lock limit; the heap no longer binds, §6.2) — PLAN's 20 |
@@ -125,11 +126,14 @@ PLAN = `.private/research/PLAN.md` "CU budgets to confirm in P0". ARCH = `docs/A
 
 | path | CU | detail |
 |---|---|---|
-| `buy_claim(attached = true)` with a Hawkeye CPI, against the snapshot's real BTC long (liquidation 55,251, mark 62,040; Down barrier 60,000) | **0.480M** (no accrual, ATAs created; 0.457M before the tables hardening) | Hawkeye `view_liquidation_price` **27,601 by CPI**, the same as the spike's top-level figure. 41 keys (16 static + 25 ALT), 767 B. A non-authority buyer gets `TraderAccountMismatch`; a Hawkeye redeploy gets `ProgramUpgraded` |
-| `prove_touch` rule (c) | 0.264M (264,448) | verify 165,820 (spike: 165,818 top-level). A tampered report fails inside the verifier (6007) |
+| `buy_claim(attached = true)` with two Hawkeye CPIs, against the snapshot's real BTC long (liquidation 55,251, mark 62,040; Down barrier 60,000) | **0.498M** (no accrual, ATAs created; 0.480M before the exposure cap, 0.457M before the tables hardening) | Hawkeye `view_liquidation_price` **27,601** and `view_margin_for_asset` **7,821 by CPI**, the same as the spike's top-level figures. 41 keys (16 static + 25 ALT), 767 B. A non-authority buyer gets `TraderAccountMismatch`; a Hawkeye redeploy gets `ProgramUpgraded` (`features_hawkeye.json`) |
+| exposure cap (`check_exposure`): cover ≤ the position's notional at the mark, $471.504 on the snapshot (76 lots × 62,040) | at the cap **0.502M**, sold; $471.504001 refused before the swap with `CoverAboveTierCap { cover: 471504001, cap: 471504000 }` (0.250M) | Hawkeye accounts missing or the trader account missing: `MissingAccount`; another ProgramData in Hawkeye's place: refused; Hawkeye redeployed: `ProgramUpgraded` (`features_hawkeye_cap.json`, vault at tier 2 so the $500 tier cap does not bind) |
+| Open + Airbag on the localnet exchange (§5) | 0.604M / 1.080M | an attached buy on the flat isolated account before the order: refused (`HawkeyeBadReturn`, status no position) (`phoenix_open_airbag.json`) |
+| `prove_touch` + native Catch (rule a), localnet exchange | **1 claim 130,934**; 2 claims 187,632 (≈ +57K per Catch payout) | per payout: `pay_claim` into the catcher's USDC, Ember wrap **10,227**, Phoenix `deposit_funds` **11,064–11,102** (spike: 11,050), the route checks; 380–388 B v0, 43–47 keys. A claim that falls back to the wallet with the Catch block present: 105.0–105.6K; no Catch block: 96.6K (`phoenix_catch.json`) |
+| `prove_touch` rule (c) | 0.271M (271,171; 264,448 before this feature build derived the catcher PDA on every call) | verify 165,820 (spike: 165,818 top-level). A tampered report fails inside the verifier (6007) |
 | `record_chainlink_checkpoint` | 0.186M | fills a slot voided by equivocation; then `settle_rungs` settles on 4 Pyth slots + 1 Chainlink slot (28.4K) |
 
-`view_margin_for_asset` is not called by our code yet (`TODO(phoenix-cap)` in `crates/airbag_guard/src/phoenix.rs`). The spike measured it at 7,821 CU top-level (`spikes/phoenix/harness/results/hawkeye_views.json`).
+The phoenix build's `prove_touch` derives the catcher PDA on every call (≈ 6K more than the deploy build's 90K for one wallet payout).
 
 ## 3. The P0 wrapper-CPI question
 
@@ -158,25 +162,20 @@ P0_STATUS.md §1 row 7a/7e asked what calling the pm-AMM swap through our progra
 
 ## 5. `buy_claim` + Flight order in one transaction
 
-Composed from measured parts. The Flight order cannot run in this LiteSVM next to our deployment; the Phoenix spike used Phoenix's own localnet fixture for it.
+**Measured** (2026-12-07), no longer composed: `tests/litesvm/tests/phoenix_fixture.rs::open_and_airbag_in_one_transaction`, results in `results/phoenix_open_airbag.json`. The user (fixture `taker0`, sigverify on, keys from the fixture's public seeds) signs one v0 transaction: SetComputeUnitLimit, a Flight `proxy_instruction(place_market_order)` that buys 0.05 BTC on its isolated subaccount (built with the Rise SDK in the harness, 10 bps builder fee), then `buy_claim(attached)` on that subaccount, whose Hawkeye CPIs read the position the order just opened (liquidation 95,846, mark 100,000; Down barrier 97,000).
 
-| part | CU | source |
+| part | no pending accrual | pending accrual (one second later, `taker1`, 0.03 BTC) |
 |---|---|---|
-| Flight `proxy_instruction(place_market_order)` + isolated transfer + sweep | 320,554 (Flight 283,701) | mainnet transaction, spikes/phoenix/NOTES.md §3.2 |
-| attached `buy_claim`, no pending accrual (Hawkeye included, ATAs created) | 480,405 | this suite (`features_hawkeye.json`) |
-| pending accrual (if the user is first in the second) | +475,000 ± 15,000 | this suite (`buy_claim` with and without accrual; `accrue` 0.46–0.49M) |
-| `view_margin_for_asset` (exposure cap, not yet implemented) | +7,821 | spike, top-level |
-| ComputeBudget instructions | ~300 | |
-| **total** | **0.81M** (no accrual) – **1.28M** (accrual) | 0.12M of headroom in the worst case |
+| Flight `proxy_instruction(place_market_order)` (Phoenix order 40.9–47.4K, builder fee transfer 24.3K inside) | 111,153 | 106,311 |
+| attached `buy_claim` | 492,911 | 973,808 |
+| of which Hawkeye `view_liquidation_price` + `view_margin_for_asset` | 28,207 + 7,360 | 28,168 + 7,284 |
+| of which the pm-AMM swap | 192,195 | 668,713 |
+| **transaction** | **604,214** | **1,080,269** |
 
-- **Accounts:** the attached `buy_claim` uses 41 unique keys. Flight + Phoenix use about 16, some of them shared (user, System, Token).
-- **That gives about 50–57**, under the 64-lock limit. All non-signers go through an ALT.
-- **Size:** not measured. The attached buy alone is 767 B in v0, and the Flight instruction adds its data plus about 16 one-byte ALT indexes. It is expected to fit 1,232 B, but this must be checked once Flight runs next to our programs.
-- **What would break it:**
-  - a Flight sweep across many more price levels than the mainnet sample;
-  - adding a Pyth post (+99K and about 650 B, which no longer fits the size limit).
-
-  Keep the Pyth post in its own transaction, or in a Jito bundle ahead of the order.
+- **Size and accounts:** 650 B, 49 keys (9 static + 40 through one ALT holding the rung's accounts and every non-signer Phoenix/Flight/Hawkeye key). Well inside 1,232 B and the 64-lock limit.
+- **The Flight cost is the fixture's.** Its BTC book has two ask levels; the order sweeps both. The mainnet sample of NOTES.md §3.1 spent 283,701 CU in Flight (with an isolated transfer and the sweep around it). Substituting that figure gives about **1.26M** in the worst case, 0.14M under the limit. Not measured on a mainnet-sized book.
+- **Clock:** Phoenix's oracle update costs about 0.7 CU per second since the previous update, and refuses orders on a mark older than its staleness bound; the exporter builds the exchange at the suite's clock and the suite replays the fixture's oracle and spline templates before trading (`src/phoenix.rs`).
+- **What would break it:** a Flight sweep across many more levels; adding a Pyth post (+99K and about 650 B, which no longer fits the size limit). Keep the Pyth post in its own transaction, or in a Jito bundle ahead of the order.
 
 ## 6. What did not fit, and what was done
 

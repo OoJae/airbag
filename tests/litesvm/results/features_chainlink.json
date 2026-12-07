@@ -1466,7 +1466,7 @@
     "label": "prove_touch rule (c): real Chainlink report via verifier CPI",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 271170,
+    "tx_cu": 271171,
     "size": 1177,
     "version": "v0",
     "static_keys": 11,
@@ -1485,8 +1485,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "ProveTouch",
-        "cu": 271020,
-        "self_cu": 66903
+        "cu": 271021,
+        "self_cu": 66904
       },
       {
         "depth": 2,

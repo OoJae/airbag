@@ -73,7 +73,7 @@ crates/airbag_math         fixed-point math and the bit-exact pm-AMM replica (me
 
   `sweep_fees` moves fee-pool funds and `pay_bounty` moves bounty-pool funds. `lock_reserve`, `release_reserve`, `pay_claim` and `pay_bounty` accept only the claims program's `["claims_authority"]` PDA as signer.
 - **claims** never holds reserve. It holds the escrowed YES, plus swap proceeds for a moment during `sell_back`.
-- **No write CPI into Phoenix.** Open + Airbag is a sibling Flight instruction built by the client. The Hawkeye read for attached cover is read-only and sits behind a feature flag.
+- **Phoenix, behind the `phoenix` feature (never in the deploy or devnet build).** Open + Airbag is a sibling Flight instruction built by the client; our program makes no CPI into Flight. The Hawkeye reads for attached cover are read-only. The one write CPI into Phoenix is native Catch's `deposit_funds` in `prove_touch`, signed by the `["catcher"]` PDA under the owner's deposit-only grant (§4.3); it can credit the owner's own trader account and nothing else.
 - **Crate dependencies:** `airbag_vault → airbag_rungs (cpi)` and `airbag_claims → {airbag_rungs, airbag_vault} (cpi)`. The vault knows the claims id from a constant, which avoids a dependency cycle.
 - **CPI depth.** The deepest path is `create_rung → pm-AMM → Metaplex → System`: 4 of the 5 allowed levels (INTERFACE.md §9). Every other path is at most 3: claims → vault → token, claims → pm-AMM → token, vault → pm-AMM → token.
 
@@ -172,9 +172,11 @@ Arguments: `cover, nonce, amount_in, max_premium, mode, attached`. There is no p
    - the premium D* (at that larger smile) inside [1 %, 35 %] (LUT Φ);
    - the stale-pool guard: the pool's own score `z = (y − x)/L_eff(last)` must be within `max_dz` of Φ⁻¹(D*_anchor), the anchor D\* at the anchor grid's smile interpolated at the print's own k and τ (docs/TABLES.md V2.12). The band is in z-space because breaching it costs a constant ≈ V·Δz²/2 on every rung (airbag_math README, finding 1).
 2. **Attached cover** (feature `phoenix`). This runs before the swap, because the swap overwrites return data.
-   - Bind the trader account: owner Phoenix, discriminant, header authority = buyer, portfolio index 0.
-   - Call Hawkeye `view_liquidation_price`.
-   - Require a found long with liq < B < mark for a down barrier (mirrored for up barriers).
+   - Bind the trader account: owner Phoenix, discriminant, header authority = buyer, portfolio index 0. Hawkeye's ProgramData must match its pin.
+   - Call Hawkeye `view_liquidation_price`; require a found long with liq < B < mark for a down barrier (mirrored for up barriers).
+   - **Exposure cap:** call Hawkeye `view_margin_for_asset` (128-byte `ViewAssetReturn`, rise `hawkeye.rs`) and require the same asset and mark, a position on the covered side, and **cover ≤ the position's notional at the mark** (`airbag_guard::phoenix::check_exposure`); over the cap the buy is refused with `CoverAboveTierCap { cover, cap }`, cap = the exposure. On the spike's real BTC long the cap is $471.504 (76 lots × 62,040).
+   - A `CatchDeposit` claim must be attached (the account is recorded in the claim for the payout).
+   - Measured in LiteSVM: the attached buy 0.498M CU on the mainnet snapshot; **Open + Airbag** (Flight `place_market_order` + this buy, one v0 transaction, 650 B, 49 keys) 0.604M without a pending accrual and 1.080M with one, on Phoenix's localnet exchange (docs/CU_TABLE.md §2.4, §5).
 3. **CPI** `swap(UsdcToYes, amount_in, min_output = 2X)` signed by the buyer. The YES minted is measured from the buyer's balance delta, because the pm-AMM returns no data.
 4. **Premium** from the executed swap (`airbag_guard::pricing::buy_cost`):
    - p̄ = ⌈swap_in / 2X⌉, the curve cost per escrowed YES, rounded up.
@@ -198,6 +200,7 @@ Arguments: `rule` (0 single, 1 pair, 2 Chainlink) and `chainlink_report` (empty 
 - **Rule c** (feature `chainlink`):
   - CPI `verify`, signed by the `["cl_user"]` PDA;
   - then check the stream, the observation window, the price against B, and the spread cap.
+- **Native Catch** (feature `phoenix`, `prove/phoenix_catch.rs`). After the `(claim, owner_usdc)` pairs the prover may pass a Catch block (first account the `["catcher"]` PDA). For a `CatchDeposit` claim, if Phoenix and Ember are at their pinned deploy slots, the trader account is the one recorded in the claim with the owner as authority (portfolio 0, recorded subaccount), and the owner's Phoenix permission grants the catcher `DEPOSIT_PERMISSION` (1 << 12), unexpired with uses left, then: the vault's `pay_claim` pays the catcher's USDC account, Ember wraps it, and Phoenix `deposit_funds`, signed by the catcher PDA, credits the owner's account. The catcher must end with nothing and Phoenix's vault with exactly the cover more. Otherwise the claim pays the owner's USDC account as before; a CPI failure cannot be caught, so all of this is checked before money moves. `ClaimPaid.destination` names the account credited. Measured on the localnet exchange: 130,934 CU for one Catch payout (Ember 10,227, `deposit_funds` 11,102), about +57K per further one. The Phoenix and Ember pins are compile-time constants of the feature build; a deployable version would keep them in `Config` with the re-pin timelock.
   - Our code checks time itself, because the verifier ignores `expiresAt`.
   - A Pyth outage does not block rule c.
 - **Per claim**, from remaining accounts given as `(claim, owner_usdc)` pairs. The decision is `logic::claim_payable`: the claim must be `Open` and armed at or before the earliest print used (`t0 + 30 s`). Rule a pays a rung at most the asset's size threshold ($1,000) **in total, over the rung's life** (`RungEscrow.single_rule_paid`, `claim::single_rule_budget`); claims beyond it wait for rule b or c (P0_STATUS.md §4 risk 9: per claim, the threshold never fired against $100–500 claim caps). Otherwise the claim is skipped, never an error. For a claim that pays:
@@ -327,7 +330,7 @@ These were the pre-SBF estimates. **Every row is now measured on SBF: see `docs/
 | `create_rung` + `seed_rung` | initialize_market 122,785 + first deposit 464,730 (50 %) to 882,449 (1 %) measured, + our pins, introspection and 3 account inits (est. 40–80K) | 0.63–1.05M | INTERFACE.md §10 |
 | `buy_claim` | swap 188–192K fresh / up to 701K with a pending accrual (measured) + our gates: LUT D* ~37K, Φ⁻¹ ~24K, premium ~8K (math proxy), `pool_z` and pool value (exact sqrt, unmeasured), Pyth parse (est. < 10K), 2 transfers, vault CPI, ATA creation if needed | 0.30–0.95M | INTERFACE.md §10, airbag_math README "CU notes" |
 | `buy_claim` after a same-slot `accrue` (Jito bundle) | swap ~0.19M + ours | ~0.3–0.4M | INTERFACE.md §13.1.4 |
-| Open + Airbag | Flight order ~0.32M (mainnet) + `buy_claim` + Hawkeye `view_liquidation_price` 27.6K | 0.65–1.3M | phoenix NOTES.md §3.4 |
+| Open + Airbag | Flight order ~0.32M (mainnet) + `buy_claim` + Hawkeye `view_liquidation_price` 27.6K (measured since: 0.604M / 1.080M in one v0 transaction, docs/CU_TABLE.md §5) | 0.65–1.3M | phoenix NOTES.md §3.4 |
 | Pyth Full post | rec2HHDD `post_update_atomic` 99,274; encoded-VAA path ~118.2K | +0.1M | oracles NOTES.md §5e |
 | `prove_touch` | validation (est. < 10K) + per claim: vault `pay_claim` CPI + transfer (est. 15–25K) + one YES transfer + optional bounty CPI; rule c adds `verify` 165,818 | ~0.03M + ~20K per claim | NOTES.md §5e (verify measured) |
 | `settle_rungs` | `resolve_market` 4,417 (8,927 with a PDA signer) measured + Borsh rung r/w (est. 5K) per rung | ~15K per rung | INTERFACE.md §10 |
@@ -347,8 +350,8 @@ These were the pre-SBF estimates. **Every row is now measured on SBF: see `docs/
 | feature | code | confirmed | not confirmed (TODO tag) |
 |---|---|---|---|
 | `chainlink` (guard, rungs, claims) | `airbag_guard::chainlink`, `record_chainlink_checkpoint`, `prove_touch` rule 2 | verifier id, `verify` discriminator, account order, ReportDataV3 layout (decoded from mainnet tx F7t8WvTL… in a test); the verifier ignores `expiresAt` | `chainlink-q2` open access, `chainlink-q4` cadence, `chainlink-q5` digest rotation, `sbf` CPI and CU |
-| `phoenix` (guard, claims) | `airbag_guard::phoenix`, `buy_claim(attached = true)` | Hawkeye discriminators, return layouts, magics, version; trader header binding (all tested on mainnet bytecode by the Phoenix spike) | `phoenix-cap` exposure cap (`view_margin_for_asset` offsets), `phoenix-q1` DEPOSIT_PERMISSION stability, `phoenix-catch` native Catch CPI (not implemented; `mode = CatchDeposit` is rejected), `sbf` Hawkeye CPI CU |
-| Flight | not in on-chain code | n/a: Open + Airbag is a sibling instruction built by the client (`proxy_instruction`, NOTES.md §3.1) | — |
+| `phoenix` (guard, claims) | `airbag_guard::phoenix`, `buy_claim(attached = true)` with the exposure cap, native Catch in `prove_touch` | Hawkeye discriminators, return layouts (incl. `view_margin_for_asset`), magics, version; trader header binding; the permission layout; Ember wrap and `deposit_funds` by CPI from our PDA (all run on mainnet bytecode: the snapshot and Phoenix's localnet exchange) | `phoenix-q1` DEPOSIT_PERMISSION stability for third-party PDAs (Ellipsis); Phoenix/Ember pins are compile-time constants, not `Config` pins |
+| Flight | not in on-chain code | n/a: Open + Airbag is a sibling instruction built by the client (`proxy_instruction`, NOTES.md §3.1); measured with `buy_claim` in one transaction on Phoenix's localnet exchange | a mainnet-sized book (the localnet book has two levels) |
 
 Without the feature, these paths return `FeatureDisabled`, so the IDL is the same either way. `grep -rn "TODO(" programs crates/airbag_guard` lists every tag.
 
@@ -381,7 +384,7 @@ Without the feature, these paths return `FeatureDisabled`, so the IDL is the sam
    5. 5-checkpoint settle, then `final_lock` and `collect`;
    6. reconcile vault P&L to the base unit.
 8. **Chainlink rule c and checkpoint replacement** against the dumped verifier (`spikes/oracles/replay`).
-9. **Hawkeye CPI from our program**, and **Phoenix native Catch**: DEPOSIT_PERMISSION, Ember + `deposit_funds`. Native Catch is not written yet.
+9. **Hawkeye CPI from our program**, and **Phoenix native Catch**: DEPOSIT_PERMISSION, Ember + `deposit_funds`. Done in LiteSVM on the feature build (`tests/litesvm/tests/features.rs`, `phoenix_fixture.rs`); never on a cluster (Phoenix is mainnet-only).
 10. **Re-run the Phoenix harness** on every Hawkeye or Phoenix redeploy (about every 9 days), and re-pin Hawkeye.
 11. **Adversarial VM cases that the host tests cannot reach** (add the P1 ones: the self-sandwich around `buy_claim` (F7), a skip or out-of-order `vol_sample` (P6/O1), an off-grid breaker pair (O10), `propose_repin` for a future or older slot (O2), and `expire_batch` with both stacks redeployed (O13)):
     - a squatted market id (pre-created market PDA);
@@ -409,7 +412,7 @@ Without the feature, these paths return `FeatureDisabled`, so the IDL is the sam
    - `forward_creator_fees`: the creator fee lands in a MarketAuthority-owned ATA by pm-AMM rule;
    - `cancel_tables` (M5) and `PendingConfig`.
 9. **`create_rung` enforces the same-transaction seed** by instruction introspection; `seed_rung` also checks the same clock second (INTERFACE.md §13.2.2).
-10. **Chainlink and Phoenix sit behind feature flags** (§8). Catch v1 (session-signed deposit) is client-side; native Catch is a TODO.
+10. **Chainlink and Phoenix sit behind feature flags** (§8). Catch v1 (session-signed deposit) is client-side; native Catch (in `prove_touch`) exists only in the `phoenix` feature build and is exercised in LiteSVM only.
 11. **Re-anchoring also accepts partial same-side steps** that end strictly closer to the anchor. PLAN.md says "the program rejects any result outside the band". Read literally, a keeper with limited YES/NO inventory could then never repair a pool that a large move pushed far out of band, and sales on that rung would stay blocked by the stale-pool guard. Each accepted step can only shrink |z − z_anchor|, and overshooting outside the band is still rejected (N2).
 12. **`final_lock` calls `withdraw_liquidity` alone before resolution.** The spec says withdraw + `claim_lp_residuals`, but withdraw already pays all pending residuals and excess (INTERFACE.md §6.7), so a following residual claim fails with 6011. After resolution it calls `claim_lp_residuals`.
 13. **The volatility sampler is a fixed 60 s grid sampled in order** (P6/O1). PLAN says "an EWMA volatility sampler that anyone can crank"; it still is, but each crank must be the print that crosses the next grid point. The keeper therefore needs every grid point's exact-second print (Hermes), and sales pause (30 min staleness) while the sampler is behind.
