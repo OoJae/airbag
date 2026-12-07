@@ -25,6 +25,10 @@
  *   GET /v1/flight?ours=1          Flight orders (our builder code)
  *   GET /v1/upgrades               loader instructions on the pm-AMM and our programs (upgrade watch)
  *   GET /v1/tx/:signature          one indexed transaction, decoded
+ *   GET /v1/odds                   public touch-odds API: every open rung's pool, anchor and historical odds,
+ *                                  and whether it sells now (and why not); from stored state only (odds.ts)
+ *   GET /v1/odds/quote?asset=&level=&direction=&end=
+ *                                  touch odds for any level and window, from the stored σ̂, print and tables
  *
  * Devnet only (AIRBAG_CLUSTER=devnet and AIRBAG_FAUCET_KEYPAIR set; faucet.ts):
  *   POST /v1/devnet/faucet {"wallet"}   the wallet's dUSDC account + a fixed grant of the test token,
@@ -32,10 +36,13 @@
  */
 import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http';
 
+import type { AirbagEngine } from '@airbag/sdk';
+
 import { calibrationReport } from './calibration.js';
 import { type DevnetFaucet, FaucetError } from './faucet.js';
 import { stringify } from './json.js';
 import { renderMetrics } from './metrics.js';
+import { OddsError, type OddsState, TtlCache, loadOddsState, oddsBoard, oddsQuote, parseQuote } from './odds.js';
 import * as Q from './queries.js';
 import type { RpcStats } from './rpc.js';
 
@@ -48,6 +55,12 @@ export interface ApiOptions {
   faucet?: Pick<DevnetFaucet, 'grant'> | null;
   /** Take the client IP from the proxy's headers (faucet limits behind your own proxy): `clientIp`. */
   trustProxy?: boolean;
+  /** The WASM quote engine (the odds routes answer 503 without it). */
+  engine?: AirbagEngine | null;
+  /** Cluster name for the odds routes' labels (`devnet`: test money). */
+  cluster?: string;
+  /** How long the odds routes reuse an answer (ms); also their `cache-control: max-age`. Default 5 s. */
+  oddsTtlMs?: number;
 }
 
 const headerValues = (v: string | string[] | undefined): string[] => (Array.isArray(v) ? v : v === undefined ? [] : [v]).flatMap((x) => x.split(','));
@@ -119,8 +132,20 @@ function assetParam(u: URL): number | undefined {
 
 type Handler = (u: URL, m: RegExpExecArray) => unknown;
 
+/** Routes answered from a short cache: their `cache-control` max-age (s). */
+const CACHED = /^\/v1\/odds(\/quote)?$/;
+
 export function createApi(o: ApiOptions): { server: Server; handle: (req: IncomingMessage, res: ServerResponse) => void } {
   const q = o.q;
+  const oddsTtl = o.oddsTtlMs ?? 5_000;
+  const meta = { cluster: o.cluster ?? 'unknown' };
+  // one state read per TTL for every odds request; answers cached by their normalized inputs
+  const stateCache = new TtlCache<OddsState>(oddsTtl, 1);
+  const answers = new TtlCache<unknown>(oddsTtl, 2_000);
+  const engine = () => {
+    if (!o.engine) throw new HttpError(503, 'the quote engine is not loaded');
+    return o.engine;
+  };
   const routes: [RegExp, Handler][] = [
     [
       /^\/health$/,
@@ -168,6 +193,22 @@ export function createApi(o: ApiOptions): { server: Server; handle: (req: Incomi
     [/^\/v1\/tables$/, () => Q.tablesReport(q)],
     [/^\/v1\/flight$/, (u) => Q.flight(q, { ours: u.searchParams.get('ours') === '1', limit: intParam(u, 'limit', 100, 1000) })],
     [
+      /^\/v1\/odds$/,
+      () => {
+        const e = engine();
+        return answers.get('board', () => oddsBoard(e, q.store, stateCache.get('s', () => loadOddsState(q.store, q.now())), meta));
+      },
+    ],
+    [
+      /^\/v1\/odds\/quote$/,
+      (u) => {
+        const e = engine();
+        const s = stateCache.get('s', () => loadOddsState(q.store, q.now()));
+        const p = parseQuote(u.searchParams, s);
+        return answers.get(`q|${p.asset}|${p.levelE8}|${p.direction}|${p.endTs}`, () => oddsQuote(e, s, p, meta));
+      },
+    ],
+    [
       /^\/v1\/tx\/([^/]+)$/,
       (_, m) => {
         if (!SIG.test(m[1])) throw new HttpError(400, 'invalid signature');
@@ -178,13 +219,13 @@ export function createApi(o: ApiOptions): { server: Server; handle: (req: Incomi
 
   const handle = (req: IncomingMessage, res: ServerResponse) => {
     const cors = o.corsOrigin ?? '*';
-    const send = (code: number, body: string, type = 'application/json; charset=utf-8') => {
+    const send = (code: number, body: string, type = 'application/json; charset=utf-8', maxAgeS = 0) => {
       res.writeHead(code, {
         'content-type': type,
         'access-control-allow-origin': cors,
         'access-control-allow-methods': o.faucet ? 'GET, HEAD, OPTIONS, POST' : 'GET, HEAD, OPTIONS',
         ...(o.faucet ? { 'access-control-allow-headers': 'content-type' } : {}),
-        'cache-control': 'no-store',
+        'cache-control': maxAgeS > 0 ? `public, max-age=${maxAgeS}` : 'no-store',
         'x-content-type-options': 'nosniff',
       });
       res.end(req.method === 'HEAD' ? undefined : body);
@@ -215,11 +256,11 @@ export function createApi(o: ApiOptions): { server: Server; handle: (req: Incomi
       }
       for (const [re, h] of routes) {
         const m = re.exec(u.pathname);
-        if (m) return send(200, stringify(h(u, m)));
+        if (m) return send(200, stringify(h(u, m)), undefined, CACHED.test(u.pathname) ? Math.max(1, Math.round(oddsTtl / 1000)) : 0);
       }
       throw new HttpError(404, 'not found');
     } catch (e) {
-      const status = e instanceof HttpError ? e.status : 500;
+      const status = e instanceof HttpError || e instanceof OddsError ? e.status : 500;
       send(status, stringify({ error: status === 500 ? 'internal error' : (e as Error).message }));
       if (status === 500) console.error(e);
     }

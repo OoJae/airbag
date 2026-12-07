@@ -28,6 +28,7 @@ export * from './faucet.js';
 export * from './ingest.js';
 export * from './json.js';
 export * from './metrics.js';
+export * from './odds.js';
 export * from './process.js';
 export * as queries from './queries.js';
 export * from './rpc.js';
@@ -103,6 +104,15 @@ export async function createApp(
   const q: QueryContext = { store, keys: ctx.keys, now: o.now ?? (() => Math.floor(Date.now() / 1000)) };
   // the devnet test-token faucet: devnet only, and only with a faucet key (faucet.ts)
   const faucet = cfg.cluster === 'devnet' && cfg.faucet.keypair ? new DevnetFaucet({ rpcUrl: cfg.rpcUrl, mint: cfg.usdcMint as Address, store, cfg: cfg.faucet }) : null;
-  const api = createApi({ q, corsOrigin: cfg.api.corsOrigin, rpcStats: () => (rpc instanceof HttpRpc ? rpc.stats : null), cycles: () => indexer.cycles, faucet, trustProxy: cfg.faucet.trustProxy });
+  const api = createApi({
+    q,
+    corsOrigin: cfg.api.corsOrigin,
+    rpcStats: () => (rpc instanceof HttpRpc ? rpc.stats : null),
+    cycles: () => indexer.cycles,
+    faucet,
+    trustProxy: cfg.faucet.trustProxy,
+    engine,
+    cluster: cfg.cluster,
+  });
   return { cfg, store, rpc, processor, poller, indexer, q, api, engine, close: () => store.close() };
 }
