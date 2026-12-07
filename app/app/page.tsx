@@ -7,7 +7,7 @@ import { Card, PageHeader } from "@/components/ui";
 export default function HitBoardPage() {
   return (
     <>
-      <PageHeader eyebrow="Hit Board · BTC and SOL year-end ladders" title={<>Call the level. The claim pays seconds after a print touches it.</>}>
+      <PageHeader eyebrow="Hit Board · BTC and SOL, one board per window" title={<>Call the level. The claim pays seconds after a print touches it.</>}>
         A touch claim pays its cover once a verified Pyth print reaches your level before the window ends. Anyone can submit
         the proof and payment always goes to the claim’s owner. The most you can lose is the premium.
       </PageHeader>

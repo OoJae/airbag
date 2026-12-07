@@ -77,7 +77,9 @@ describe("HitBoard", () => {
       </GeoGate>,
     );
     expect(await screen.findByText(/What will BTC touch by 1 January\?/)).toBeTruthy();
-    const up = screen.getByRole("list", { name: "BTC up levels" });
+    // one board per window: the mock lists a to-Monday window and the year-end one
+    expect(screen.getByRole("navigation", { name: "BTC windows" })).toBeTruthy();
+    const up = screen.getByRole("list", { name: /^BTC up levels, window ending .* 1 Jan/ });
     expect(within(up).getByText("$67,500")).toBeTruthy();
     expect(within(up).getByText("$100,000")).toBeTruthy();
     // Live levels are buttons with an accessible "pays … costs …" label.
@@ -93,7 +95,7 @@ describe("HitBoard", () => {
         <HitBoard />
       </GeoGate>,
     );
-    await screen.findByText(/What will BTC touch/);
+    await screen.findAllByText(/What will BTC touch/);
     await act(async () => {
       fireEvent.click(screen.getByRole("radio", { name: "SOL" }));
     });

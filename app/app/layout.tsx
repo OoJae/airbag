@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/schibsted-grotesk";
 import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
+import { AlertWatcher } from "@/components/alerts/AlertWatcher";
 import { Providers } from "@/components/providers";
 import { Footer } from "@/components/shell/Footer";
 import { Header, PreviewBanner } from "@/components/shell/Header";
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <BottomNav />
           <ConnectDialog />
           <ServiceWorker />
+          <AlertWatcher />
         </Providers>
       </body>
     </html>

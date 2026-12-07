@@ -81,7 +81,7 @@ export function ClaimTicket({
         rung ? (
           <span>
             {rung.asset} touches {level(rung.asset, rung.barrier)}{" "}
-            <span className="text-muted">{rung.window === "year-end" && rung.windowLabel === "Year-end" ? "by 1 Jan" : rung.window === "year-end" ? `by ${utc(rung.endsAt)}` : "before Monday"}</span>
+            <span className="text-muted">{byEnd(rung.endsAt)}</span>
           </span>
         ) : (
           ""
@@ -91,6 +91,15 @@ export function ClaimTicket({
       {rung ? <TicketBody key={rung.id} rung={rung} initialCover={initialCover} onBought={onBought} extras={extras} /> : null}
     </Sheet>
   );
+}
+
+/** "by 1 Jan", "before Monday" (a weekend window ending Monday 00:00 UTC), else "by <end, UTC>". */
+export function byEnd(endsAt: number): string {
+  const d = new Date(endsAt * 1000);
+  const midnight = d.getUTCHours() === 0 && d.getUTCMinutes() === 0 && d.getUTCSeconds() === 0;
+  if (midnight && d.getUTCMonth() === 0 && d.getUTCDate() === 1) return "by 1 Jan";
+  if (midnight && d.getUTCDay() === 1 && endsAt - Date.now() / 1000 < 7 * 86_400) return "before Monday";
+  return `by ${utc(endsAt)}`;
 }
 
 export function TicketBody({

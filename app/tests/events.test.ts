@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { boardsOf } from "@/components/board/HitBoard";
+import { boardsOf, windowKind } from "@/components/board/HitBoard";
 import type { Rung } from "@/lib/data";
 import { EVENT_KINDS, eventNote, eventsInWindow } from "@/lib/events";
 
@@ -64,5 +64,16 @@ describe("scheduled events on the Hit Board", () => {
     ]);
     // nothing open: the latest board still shows (its rows say the window ended)
     expect(boardsOf([r("old", NOW - 60)], NOW).map((b) => b.endsAt)).toEqual([NOW - 60]);
+  });
+
+  it("names each window: year-end, event, daily, to Monday", () => {
+    const live = { deployment: { tables: { params: { events: EVENTS.map((e) => ({ ...e, ts: BigInt(e.ts) })) } } } };
+    const r = (endsAt: number, createdAt: number, withTables = false) => ({ asset: "BTC", endsAt, createdAt, ...(withTables ? { live } : {}) }) as unknown as Rung;
+    expect(windowKind(1798761600, [r(1798761600, NOW - 30 * 86_400)])).toBe("year-end");
+    expect(windowKind(FOMC + 7200, [r(FOMC + 7200, NOW, true)])).toBe("event");
+    expect(windowKind(CPI + 7200, [r(CPI + 7200, NOW, true)])).toBe("event");
+    expect(windowKind(1796688000, [r(1796688000, 1796688000 - 86_400, true)])).toBe("daily"); // Tue 8 Dec 00:00, listed a day before
+    expect(windowKind(1797206400, [r(1797206400, NOW - 6 * 86_400)])).toBe("weekend"); // Mon 14 Dec 00:00
+    expect(windowKind(1796950000, [r(1796950000, NOW - 5 * 86_400)])).toBe("other");
   });
 });

@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { type Quoter, usePrices, useNow, useQuoter, useRungs } from "@/components/hooks";
+import { AlertBell, AlertSheet, MyAlerts } from "@/components/alerts/Alerts";
 import { useData, useLive } from "@/components/providers";
 import { Badge, Card, InfoNote, Segmented, Skeleton, cx } from "@/components/ui";
 import { POLICY } from "@/lib/constants";
@@ -25,8 +26,10 @@ export function HitBoard() {
   const [size, setSize] = useState<(typeof SIZES)[number]>(10);
   const [sellableOnly, setSellableOnly] = useState(false);
   const [ticket, setTicket] = useState<Rung | null>(null);
+  const [alertFor, setAlertFor] = useState<LevelQuote | null>(null);
   const [bought, setBought] = useState(0);
-  const rungs = useRungs({ window: "year-end" });
+  // every class: ladder rungs and cover-class rungs (daily and event windows) buy the same way
+  const rungs = useRungs();
   const prices = usePrices(["BTC", "SOL"]);
   const now = useNow(1000);
   const quoter = useQuoter();
@@ -77,16 +80,19 @@ export function HitBoard() {
       {kind === "live" && status.phase !== "ready" && status.phase !== "loading" ? (
         <InfoNote tone={status.phase === "error" ? "bad" : "neutral"}>{status.message}</InfoNote>
       ) : kind === "live" && rungs && rungs.filter((r) => r.asset === asset).length === 0 ? (
-        <InfoNote>No {asset} ladder levels are live on this deployment yet.</InfoNote>
+        <InfoNote>No {asset} levels are live on this deployment yet.</InfoNote>
       ) : !rungs || now === null || !prices[asset] ? (
         <div className="space-y-3">
           <Skeleton className="h-16" />
           <Skeleton className="h-64" />
         </div>
       ) : (
-        boardsOf(rungs.filter((r) => r.asset === asset), now).map((b) => (
+        <Boards boards={boardsOf(rungs.filter((r) => r.asset === asset), now)} asset={asset} now={now}>
+          {(b) => (
           <Ladder
             key={b.endsAt}
+            id={boardId(asset, b.endsAt)}
+            kind={b.kind}
             asset={asset}
             rungs={b.rungs}
             tick={prices[asset]!}
@@ -95,31 +101,108 @@ export function HitBoard() {
             dir={dir}
             sellableOnly={sellableOnly}
             onPick={setTicket}
+            onAlert={setAlertFor}
             quoter={quoter}
           />
-        ))
+          )}
+        </Boards>
       )}
 
-      <Legend />
+      <Legend classCapsBps={rungs?.find((r) => r.live)?.live?.deployment.vault.params.classCapBps ?? null} />
       <MyClaims refreshKey={bought} />
+      <MyAlerts asset={asset} defaultEnd={rungs?.filter((r) => r.asset === asset).reduce<number | null>((m, r) => (m === null || r.endsAt > m ? r.endsAt : m), null) ?? null} />
+      <AlertSheet q={alertFor} onClose={() => setAlertFor(null)} />
       <ClaimTicket rung={ticket} initialCover={size} onClose={() => setTicket(null)} onBought={() => setBought((b) => b + 1)} />
     </div>
   );
 }
 
+export type WindowKind = "year-end" | "event" | "daily" | "weekend" | "other";
+
+const WINDOW_NAME: Record<WindowKind, string> = {
+  "year-end": "Year-end",
+  event: "Event window",
+  daily: "Daily",
+  weekend: "To Monday",
+  other: "Window",
+};
+
 /**
- * One board per window end (the factory lists event-window rungs beside the year-end ladder), earliest
- * end first. Boards whose window has ended are left out unless nothing else is listed.
+ * What kind of window a board is, from its end and its rungs: year-end (1 Jan 00:00 UTC), an event
+ * window (ends within 6 h after a scheduled print for the asset, from the deployment's tables), daily
+ * (listed at most 36 h before its end), to Monday (ends Monday 00:00 UTC), else a plain window.
  */
-export function boardsOf(rungs: Rung[], now: number): { endsAt: number; rungs: Rung[] }[] {
+export function windowKind(endsAt: number, rungs: Rung[]): WindowKind {
+  const d = new Date(endsAt * 1000);
+  const midnight = d.getUTCHours() === 0 && d.getUTCMinutes() === 0 && d.getUTCSeconds() === 0;
+  if (midnight && d.getUTCMonth() === 0 && d.getUTCDate() === 1) return "year-end";
+  const dep = rungs.find((r) => r.live)?.live?.deployment;
+  const asset = rungs[0] ? ASSET_INDEX[rungs[0].asset] : -1;
+  if (dep && eventsInWindow(dep.tables.params.events, asset, endsAt - 6 * 3600, endsAt).length) return "event";
+  const created = Math.min(...rungs.map((r) => r.createdAt).filter((t) => Number.isFinite(t) && t > 0));
+  if (Number.isFinite(created) && endsAt - created <= 36 * 3600) return "daily";
+  if (midnight && d.getUTCDay() === 1) return "weekend";
+  return "other";
+}
+
+/**
+ * One board per window end (the factory lists daily and event-window rungs beside the year-end
+ * ladder, in both classes), the nearest end first. Boards whose window has ended are left out unless
+ * nothing else is listed.
+ */
+export function boardsOf(rungs: Rung[], now: number): { endsAt: number; kind: WindowKind; rungs: Rung[] }[] {
   const by = new Map<number, Rung[]>();
   for (const r of rungs) by.set(r.endsAt, [...(by.get(r.endsAt) ?? []), r]);
-  const all = [...by.entries()].map(([endsAt, l]) => ({ endsAt, rungs: l })).sort((a, b) => a.endsAt - b.endsAt);
+  const all = [...by.entries()].map(([endsAt, l]) => ({ endsAt, kind: windowKind(endsAt, l), rungs: l })).sort((a, b) => a.endsAt - b.endsAt);
   const open = all.filter((b) => b.endsAt > now);
   return open.length ? open : all.slice(-1);
 }
 
+const boardId = (asset: string, endsAt: number) => `board-${asset.toLowerCase()}-${endsAt}`;
+
+/** The boards, with a jump list when there is more than one window. */
+function Boards({
+  boards,
+  asset,
+  now,
+  children,
+}: {
+  boards: ReturnType<typeof boardsOf>;
+  asset: Asset;
+  now: number;
+  children: (b: ReturnType<typeof boardsOf>[number]) => ReactNode;
+}) {
+  return (
+    <>
+      {boards.length > 1 ? (
+        <nav aria-label={`${asset} windows`} className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-muted">{boards.length} windows:</span>
+          {boards.map((b) => (
+            <a
+              key={b.endsAt}
+              href={`#${boardId(asset, b.endsAt)}`}
+              className="rounded-full border border-line bg-surface px-3 py-1 font-semibold text-ink-2 hover:border-line-strong hover:text-ink"
+            >
+              {WINDOW_NAME[b.kind]} · <span className="num font-normal">{shortEnd(b.endsAt, now)}</span>
+            </a>
+          ))}
+        </nav>
+      ) : null}
+      {boards.map(children)}
+    </>
+  );
+}
+
+/** "Tue 8 Dec 00:00" (or "1 Jan" for a year-end), for the jump list. */
+function shortEnd(endsAt: number, now: number): string {
+  const d = new Date(endsAt * 1000);
+  if (d.getUTCMonth() === 0 && d.getUTCDate() === 1 && d.getUTCHours() === 0) return "1 Jan";
+  return `${utc(endsAt).replace(",", "").replace(" UTC", "")} · ${duration(endsAt - now)} left`;
+}
+
 function Ladder({
+  id,
+  kind,
   asset,
   rungs,
   tick,
@@ -128,8 +211,11 @@ function Ladder({
   dir,
   sellableOnly,
   onPick,
+  onAlert,
   quoter,
 }: {
+  id: string;
+  kind: WindowKind;
   asset: Asset;
   rungs: Rung[];
   tick: PriceTick;
@@ -138,6 +224,7 @@ function Ladder({
   dir: DirFilter;
   sellableOnly: boolean;
   onPick: (r: Rung) => void;
+  onAlert: (q: LevelQuote) => void;
   quoter: Quoter;
 }) {
   const spot = tick.price;
@@ -156,9 +243,12 @@ function Ladder({
   const note = eventNote(events, endsAt, d ? Number(d.config.params.policy.eventLockS) : null, now);
 
   return (
-    <Card className="overflow-hidden">
+    <Card className="scroll-mt-20 overflow-hidden" id={id}>
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line px-4 py-4 sm:px-5">
         <div>
+          <div className="mb-1">
+            <Badge tone={kind === "event" ? "accent" : "neutral"}>{WINDOW_NAME[kind]}</Badge>
+          </div>
           <h2 className="text-xl font-bold tracking-tight">
             What will {asset} touch {byWhen(endsAt)}?
           </h2>
@@ -185,9 +275,9 @@ function Ladder({
         <span className="text-right">Sell back now</span>
       </div>
 
-      <ul aria-label={`${asset} up levels`}>
+      <ul aria-label={`${asset} up levels, window ending ${utc(endsAt)}`}>
         {ups.map((q) => (
-          <LevelRow key={q.rung.id} q={q} onPick={onPick} />
+          <LevelRow key={q.rung.id} q={q} onPick={onPick} onAlert={onAlert} />
         ))}
       </ul>
       <div className="relative flex items-center gap-3 bg-surface-2 px-4 py-2 sm:px-5" aria-label="Current price">
@@ -196,9 +286,9 @@ function Ladder({
         <span className="num text-sm font-semibold">{fmtPrice(asset, spot)}</span>
         <span className="h-px flex-1 bg-line-strong" aria-hidden />
       </div>
-      <ul aria-label={`${asset} down levels`}>
+      <ul aria-label={`${asset} down levels, window ending ${utc(endsAt)}`}>
         {downs.map((q) => (
-          <LevelRow key={q.rung.id} q={q} onPick={onPick} />
+          <LevelRow key={q.rung.id} q={q} onPick={onPick} onAlert={onAlert} />
         ))}
       </ul>
       {ups.length + downs.length === 0 ? (
@@ -242,7 +332,7 @@ function OddsBar({ market, historical }: { market: number; historical: number })
   );
 }
 
-function LevelRow({ q, onPick }: { q: LevelQuote; onPick: (r: Rung) => void }) {
+function LevelRow({ q, onPick, onAlert }: { q: LevelQuote; onPick: (r: Rung) => void; onAlert: (q: LevelQuote) => void }) {
   const r = q.rung;
   const state = saleStateText(q);
   const open = q.saleState === "open";
@@ -259,6 +349,15 @@ function LevelRow({ q, onPick }: { q: LevelQuote; onPick: (r: Rung) => void }) {
               {r.direction === "up" ? "▲" : "▼"}
             </span>
             <span className={cx("num text-lg font-semibold", dim && "text-ink-2")}>{level(r.asset, r.barrier)}</span>
+            {r.window === "weekend" ? (
+              <span
+                className="rounded-full border border-line px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-muted"
+                title="A cover-class level: bought, proven and paid exactly like a ladder level; its open claims count against the vault's cover-class cap instead of the ladder cap."
+              >
+                cover class
+              </span>
+            ) : null}
+            <AlertBell label={`Alert me about ${r.asset} ${level(r.asset, r.barrier)}`} onClick={() => onAlert(q)} />
           </div>
           <div className="num text-xs text-muted">
             {q.distance > 0 ? "+" : "−"}
@@ -319,8 +418,10 @@ function LevelRow({ q, onPick }: { q: LevelQuote; onPick: (r: Rung) => void }) {
   );
 }
 
-function Legend() {
+function Legend({ classCapsBps }: { classCapsBps: readonly bigint[] | null }) {
   const live = useData().kind === "live";
+  const capCover = classCapsBps?.[0];
+  const capLadder = classCapsBps?.[1];
   return (
     <Card className="p-4 text-sm text-ink-2 sm:p-5">
       <h2 className="mb-2 font-semibold text-ink">Reading the board</h2>
@@ -351,6 +452,17 @@ function Legend() {
           <dd>
             Sales run only while the anchored odds are between 1% and 35% and the pool can fill your size within 10% price
             impact. {live ? "The vault’s caps bound each claim, level and asset." : "Launch seeds 8 year-end levels; queued levels open at the next capital tier."}
+          </dd>
+        </div>
+        <div className="md:col-span-2">
+          <dt className="font-semibold text-ink">One board per window; two classes</dt>
+          <dd>
+            Each window (daily, around a scheduled print, year-end) has its own board, end time and odds. Levels marked
+            “cover class” are bought, proven and paid exactly like ladder levels; the class only decides which share of the
+            reserve backs them
+            {capCover !== undefined && capLadder !== undefined
+              ? `: open cover-class claims are capped at ${Number(capCover) / 100}% of the reserve and ladder claims at ${Number(capLadder) / 100}%.`
+              : "."}
           </dd>
         </div>
       </dl>
