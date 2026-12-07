@@ -19,7 +19,7 @@ Airbag sells **touch claims** on BTC and SOL. A claim pays a fixed amount (for e
 | Minute | Do this | You should see |
 |---|---|---|
 | 0–1 | Read the section above. Optional: pitch video {{PITCH_VIDEO_URL}} | One instrument; why "anyone can prove" matters |
-| 1–3 | Open {{DEVNET_APP_URL}}: the Hit Board, `/dashboard/`, `/verify/` | Live devnet rungs priced from mirrored Pyth prints; a "Devnet" banner (the geofence is advisory on devnet) |
+| 1–3 | Open [airbag-beta.vercel.app](https://airbag-beta.vercel.app): the Hit Board, `/dashboard/`, `/verify/` | Live devnet rungs priced from mirrored Pyth prints; a "Devnet" banner (the geofence is advisory on devnet) |
 | 3–5 | Open the [transaction index](#transaction-index) on Solana Explorer (devnet) | A user-signed pm-AMM swap by CPI, a payout, a permissionless settlement, a PREDICT DAO fee receipt |
 | 5–8 | Run the [replay](#run-it-yourself) (no validator, no network after a one-time setup), or read its recorded output | A real archived BTC print, posted by your key through the real Pyth receiver bytecode, pays a claim |
 | 8–9 | Skim the [code hot spots](#code-hot-spots) | Proof validation, settlement, reserve invariant, the V2.19 pricing gate |
@@ -33,7 +33,7 @@ Airbag sells **touch claims** on BTC and SOL. A claim pays a fixed amount (for e
 | `airbag_vault` | `AirVE1A5tkzCBy4RqznqPXvVQW47um1w79mMRFXhqsB6` | SBPF v3, deploy features | 820,728 B | `192a592aa7ffecacbde7f0aa9b407e664150a7be783407dfce989908821d1e95` |
 | `airbag_claims` | `AirC5y2kifutGfwgeuz9i1G7unUDG1EvNZ4NLT3dbBxe` | SBPF v3, deploy features | 622,352 B | `4c4f52f614fe8b0bc7ed9331e84d16737c363620fc3eb56d421f209bec025b2b` |
 
-Source: [docs/SBF_BUILD.md §8](docs/SBF_BUILD.md) (V2.20 sources, built as SBPF v3 on 2026-12-07), declared in `Anchor.toml` and each `programs/*/src/lib.rs` `declare_id!`. Deployed at slot {{DEPLOY_SLOT}}; upgrade authority = the `deployer` role in [`app/public/deployments/devnet.json`](app/public/deployments/devnet.json).
+Source: [docs/SBF_BUILD.md §8](docs/SBF_BUILD.md) (V2.20 sources, built as SBPF v3 on 2026-12-07), declared in `Anchor.toml` and each `programs/*/src/lib.rs` `declare_id!`. Deployed on 2026-12-07 at slots 530,391,744 (rungs), 530,391,977 (vault) and 530,406,784 (claims); upgrade authority = the `deployer` role in [`app/public/deployments/devnet.json`](app/public/deployments/devnet.json).
 
 - **Why SBPF v3.** Devnet activated SIMD-0500 ("Disable deployment of SBPF v0, v1 and v2 programs") before our deploy, and refused the v0 ELFs. The same sources build as v3 with `--arch v3` and no code change; the LiteSVM suite passes 39/39 on the v3 ELFs, with CU slightly lower ([docs/SBF_BUILD.md §8](docs/SBF_BUILD.md)). Mainnet still accepts v0, so the v0 deploy builds ([docs/SBF_BUILD.md §3](docs/SBF_BUILD.md): rungs `7cf52849…`, vault `c4c5ad41…`, claims `0a3a4ea8…`) remain the mainnet record; none of them is deployed anywhere.
 - **Why rungs differs on devnet.** The `devnet` feature sets the config timelock and re-pin floors to 0 and adds D1, the sampler tolerance for mirrored prints ([docs/DEVNET.md §8.2](docs/DEVNET.md)). The deploy-feature rungs is byte-identical with or without the D1 code (v0 `7cf52849…`).
@@ -48,11 +48,11 @@ Devnet. Explorer: `https://explorer.solana.com/tx/<signature>?cluster=devnet`. O
 
 | # | What it shows | Signature |
 |---|---|---|
-| 1 | Rung creation: `create_rung` CPIs pm-AMM `initialize_market` with our MarketAuthority PDA as `market.authority`, seeded in the same transaction | {{TX_CREATE_RUNG}} |
-| 2 | A buy: the buyer's wallet signs the pm-AMM swap, made by CPI from `buy_claim`; the vault locks the claim size | {{TX_BUY}} |
+| 1 | Rung creation: `create_rung` CPIs pm-AMM `initialize_market` with our MarketAuthority PDA as `market.authority`, seeded in the same transaction | [`4yLvyevV…`](https://explorer.solana.com/tx/4yLvyevVZxXA4HdrwQF4pk9oePPML6Df33HxSrjpVv7EYbkxMrxZDbuMZYHZoM19aPq5PBM1skKGdBdESfNHS5Lf?cluster=devnet): BTC ≤ 45,500 by 2026-12-31, $250 seed at 28.74 %, 7 Dec 09:40 UTC |
+| 2 | A buy: the buyer's wallet signs the pm-AMM swap, made by CPI from `buy_claim`; the vault locks the claim size | [`38Pamwod…`](https://explorer.solana.com/tx/38PamwodjLfFCrM4EqVPspGhBj5XkPumg2SodnQCpjHrZ5hQ26nh6fsMSU8Si1gVrK9p9j22U63sppSQ32uW6VyG?cluster=devnet): $10 of cover on that rung, premium $9.16, 913,359 CU, 503 B v0 (a team test wallet, `2JpHVxj2…`) |
 | 3 | A payout: a mirrored Pyth print posted Full through `rec2HHDD`, then `prove_touch` pays the owner (check the fee payer against the role list) | {{TX_PROVE}} |
 | 4 | Permissionless settlement: `settle_rungs` on the 5-checkpoint fixing; the MarketAuthority PDA signs `resolve_market` | {{TX_SETTLE}} |
-| 5 | PREDICT DAO fee receipt: the pm-AMM's 1 % DAO cut of a user's buy, paid in dUSDC (test token) | {{TX_DAO_FEE}} |
+| 5 | PREDICT DAO fee receipt: the pm-AMM's 1 % DAO cut of a user's buy, paid in dUSDC (test token) | The same buy, [`38Pamwod…`](https://explorer.solana.com/tx/38PamwodjLfFCrM4EqVPspGhBj5XkPumg2SodnQCpjHrZ5hQ26nh6fsMSU8Si1gVrK9p9j22U63sppSQ32uW6VyG?cluster=devnet): +0.061039 dUSDC to the DAO's fee account `5iYopKSz…` (owner `4qXyczAr…`), and +0.061040 creator fee to the MarketAuthority PDA's account |
 
 Re-check a payout from chain data alone: `node cli/dist/main.js verify {{TX_PROVE}} --rpc https://api.devnet.solana.com` (the `verify` command reads the devnet manifest when the RPC is devnet; it has not yet been run against devnet).
 
@@ -212,7 +212,7 @@ The build window is 1–8 Dec 2026. Work stalled from 25 Nov to 6 Dec. **Most of
 | Real program IDs and reproducible SBF builds | **Hosting and packaging**: one `Dockerfile` for app, indexer, keepers and pusher; `scripts/railway/`; [docs/DEPLOY_RAILWAY.md](docs/DEPLOY_RAILWAY.md) |
 | | **QA re-run** (20/20 after V2.20; the VM suites can no longer be skipped silently), fresh local demo, both rehearsals, all on 7 Dec |
 | | **Devnet schedule for judging**: the launch grid plus three daily rolling demo rungs, so touches and payouts happen during judging (`keepers/rung-factory/config/devnet-live.json`) |
-| | **The live devnet deployment** (slot {{DEPLOY_SLOT}}) |
+| | **The live devnet deployment** (7 Dec, from slot 530,391,744: deploy, dUSDC, bootstrap, the hosted keepers and indexer, the app) |
 
 Size: the tag holds 1,056 tracked files; the in-window commits change 175 of them (33 added, 142 modified; +11,575 / −1,841 lines, including regenerated tables and fixtures). Dated detail: [BUILD_LOG.md](BUILD_LOG.md), entries of 2026-12-06 and 2026-12-07.
 
@@ -234,10 +234,10 @@ Our code is MIT ([LICENSE](LICENSE); Cargo workspace, root `package.json`, SDK, 
 
 **Best use of the pm-AMM by PREDICT.** Every Airbag rung is a standard pm-AMM market whose `market.authority` is our MarketAuthority PDA; every claim is a user-signed pm-AMM swap; settlement resolves the market from verified prints.
 
-- **MarketAuthority PDA:** seeds `[b"authority"]` under `airbag_rungs` (`AirRsqwKxr5Ggo48HH5YukQAQLE6EvvSQk7SbqH6toN2`); `crates/airbag_guard/src/ids.rs` `MARKET_AUTHORITY`, `programs/airbag_rungs/src/state.rs`. Address: {{MARKET_AUTHORITY_PDA}}. Derive it offline with `solana find-program-derived-address AirRsqwKxr5Ggo48HH5YukQAQLE6EvvSQk7SbqH6toN2 string:authority`.
+- **MarketAuthority PDA:** seeds `[b"authority"]` under `airbag_rungs` (`AirRsqwKxr5Ggo48HH5YukQAQLE6EvvSQk7SbqH6toN2`); `crates/airbag_guard/src/ids.rs` `MARKET_AUTHORITY`, `programs/airbag_rungs/src/state.rs`. Address: `7bA9BDRVrrw861PbQEtaaPT5FxBzzq33C9pSHHH4UBkN` (the owner of the creator-fee account in the buy above). Derive it offline with `solana find-program-derived-address AirRsqwKxr5Ggo48HH5YukQAQLE6EvvSQk7SbqH6toN2 string:authority`.
 - **Filter our markets:** `getProgramAccounts` on `GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y` with `dataSize` 443 and `memcmp` at offset 8 (the Market's `authority`) = the PDA ([spikes/pm-amm/INTERFACE.md §2.3](spikes/pm-amm/INTERFACE.md)).
 - **Counting trades:** the pm-AMM emits no swap events and our users' swaps are inner instructions of `buy_claim`, so count them from inner instructions or from our `ClaimBought` events. Our vault's re-anchoring swaps (fee-free YES↔NO) are team volume.
-- **Traction:** devnet only, test money, no real users yet. The indexer classes every wallet as team (configured), protocol (our PDAs and escrows) or outside (`indexer/src/queries.ts`); the dashboard is at {{DEVNET_APP_URL}}`/dashboard/`.
+- **Traction:** devnet only, test money, no real users yet. The indexer classes every wallet as team (configured), protocol (our PDAs and escrows) or outside (`indexer/src/queries.ts`); the dashboard is at [airbag-beta.vercel.app/dashboard](https://airbag-beta.vercel.app/dashboard/).
 
 ## Contact
 

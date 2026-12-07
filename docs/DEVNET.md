@@ -291,6 +291,34 @@ scripts/devnet/run.sh archivist                   # archivist-prover run
 
 Before the first send, each keeper checks that the RPC's genesis is devnet.
 
+### 9.1 Several services on one public RPC (2026-12-07)
+
+The public devnet RPC limits **each IP** per 10 s window and per method. Its `x-ratelimit-*` headers on 2026-12-07:
+
+| calls per 10 s | methods |
+|---:|---|
+| 10 | `getProgramAccounts`, `getSignaturesForAddress`, `getSignatureStatuses`, `getTransaction` |
+| 20 | `sendTransaction`, `getRecentPrioritizationFees` |
+| 50 | `getMultipleAccounts`, `getAccountInfo`, `getBlockHeight` |
+| 100 | `getLatestBlockhash` |
+| 150 | most others (`getSlot`, `getBalance`, `simulateTransaction`, …); 250 in all |
+
+Going over **any** of them refuses the whole IP (HTTP 429, `retry-after: 10`). The hosted deployment runs the pusher, both keepers and the indexer behind one IP. At their default pace (a keeper snapshot is 4–5 `getProgramAccounts` every 2 s; confirmations are polled every 400 ms) they asked for ~45 `getProgramAccounts` per 10 s, and the IP stayed refused. Each service therefore takes a slice of every budget. All of these are opt-in, and unset nothing changes:
+
+| setting | what it does |
+|---|---|
+| `AIRBAG_RPC_LIMITS` (`AIRBAG_RPC_WINDOW_MS`) | per-method calls per window for this process, e.g. `getProgramAccounts=4,sendTransaction=5,*=20`; a call that would exceed it waits; a 429 pauses every call to that URL (2 s, doubling, ≤ 12 s) and retries up to 4 times, with one `[rpc-budget]` stderr line at most every 30 s (`keepers/archivist-prover/src/kit/rpcbudget.ts`) |
+| `AIRBAG_GPA_REFRESH_MS` | a `getProgramAccounts` result is re-scanned at most this often; in between the same accounts are re-read with `getMultipleAccounts` and filtered locally (a new account appears at the next scan) |
+| `AIRBAG_CONFIRM_POLL_MS` | the confirmation poll (default 400 ms) |
+| `AIRBAG_TX_META=0` | no `getTransaction` after a successful send (fee and CU fall back to the sender's estimates; a failure is still read for its logs) |
+| `AIRBAG_INTAKE_CLOCK_MS` | the intake's Clock read (it only ages prints) at most this often, extrapolated in between |
+| `AIRBAG_TICK_MS` | the keeper's tick (archivist default 2 s; the factory's from its schedule) |
+| `AIRBAG_INDEXER_RPS`, `AIRBAG_INDEXER_POLL_MS`, `AIRBAG_INDEXER_FOLLOW_PM_AMM=0` | the indexer's own limiter, its signature poll, and dropping the pm-AMM program from the polled addresses (on devnet it carries other teams' traffic; our buys, re-anchors and settlements are indexed through our programs) |
+
+The hosted values (per 10 s): pusher `getSignatureStatuses=5, sendTransaction=8, getBlockHeight=15, getMultipleAccounts=8`; archivist and factory each `getProgramAccounts=4, getSignatureStatuses=2, sendTransaction=5, getBlockHeight=10, getMultipleAccounts=16, getAccountInfo=8, *=20` with a 30 s scan refresh, 1 s confirmation poll, 5 s tick and a 10 s intake clock; indexer 0.7 requests/s, 10 s poll, no pm-AMM. Measured after the change: no 429 in most 30 s windows, and the occasional single one is retried.
+
+The app runs in each visitor's browser against the public RPC from the visitor's own IP: it reads rungs in batches and makes **one** lookup-table scan per reload (tables whose first address is Config, matched to rungs locally), and keeps the tables it found (`app/lib/chain/deployment.ts` `scanConfigAlts`).
+
 ## 10. Indexer and the faucet route
 
 ```bash
