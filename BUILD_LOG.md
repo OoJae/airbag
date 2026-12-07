@@ -184,3 +184,57 @@ A cold review raised three spec-level concerns about format v2; docs/TABLES.md V
 - **Rehearsals:** `airbag mainnet rehearse` 21/21; `airbag devnet rehearse` 16/16.
 - Everything was stopped afterwards.
 - **Canary:** the 2 h rungs stay sellable; the 25 bps margin prices them at a median 1.19× their own bucket at creation (docs/MAINNET.md §7).
+
+## 2026-12-06 19:34 UTC (Railway packaging for the devnet deployment)
+Packaging only: no Railway project, service or variable was created, nothing was deployed, and nothing was sent to devnet or mainnet. docs/DEPLOY_RAILWAY.md has the details.
+- **Files (new only):** `Dockerfile` (one multi-stage image for app, indexer, archivist, factory and pusher; `AIRBAG_SERVICE` picks the service), `.dockerignore`, `scripts/railway/` (`start.sh`, `keys.mjs`, `serve-static.mjs`, `provision.sh`, five `<service>.env.example`), `docs/DEPLOY_RAILWAY.md`.
+- **Keys:** each role key is passed as a variable `AIRBAG_KEY_<ROLE>`, holding the JSON of `keys/devnet/<role>.json`. `keys.mjs` checks it against the manifest's roles, writes a 0600 file in the container and prints public keys only. The variables are unset before the service starts.
+- **Local test (clean export of pre-hackathon-2026-11-25):**
+  - The image is 448 MB (452 MB with the app export) and needs no Rust: the committed WASM is used.
+  - The indexer served `/health` and `/v1/tables` against devnet, read-only.
+  - The static app served the live devnet build.
+  - The keepers exited 4 and the pusher exited 1 without `HERMES_API_KEY`, as expected.
+- **Found:**
+  - The indexer does not stop on SIGTERM while it drains its queue.
+  - The faucet takes the client IP from the first `X-Forwarded-For` entry.
+  - The CLI needs `programs/` and `Cargo.toml` to load.
+  - In a live build without `NEXT_PUBLIC_GEO_URL`, `?geo=` passes the geofence.
+  - Config as Code is closed to new Railway services.
+  - The workspace has already used its $5 of included usage this billing period (on other projects).
+
+## 2026-12-06 20:32 UTC (the Hermes-free "mirror" price source for devnet)
+In-window. The owner has no Pyth Hermes key, so devnet gets its prints from mainnet's own posts. Mainnet was only read (public RPC). The measured posts went only to a throwaway local validator. Nothing was sent to devnet or mainnet, and nothing was committed. docs/DEVNET.md §8.1 has the runbook.
+- **Mirror** (`keepers/archivist-prover/src/kit/mirror.ts`).
+  - It watches mainnet's Pro push accounts for BTC and SOL (`pyt2F414…`, Full, every 5 s at publish times ≡ 4 mod 5): `getMultipleAccounts` every second, or `accountSubscribe` with `MAINNET_WS_URL`.
+  - On each new publish time it finds the posting transaction (`getSignaturesForAddress` at the account's `posted_slot` → `getTransaction`) and takes the message and Merkle proof.
+  - It re-assembles the round's VAA. The Pro poster writes it into a fresh `EncodedVaa` account: byte 0 at creation, the rest with the SOL post; the BTC post only cites it, so the SDK's `extractPrints` found nothing there.
+  - It checks the Merkle path to the VAA root with its own keccak-256 (checked against @noble/hashes), then emits each (feed, publish time) once to every listener.
+  - Requests go through one token bucket (3/s, burst 5), with back-off on 429 (1 → 10 s), a 5 s timeout and one hedge after 1.5 s.
+- **Fan-out.**
+  - (a) `airbag devnet pusher --source mirror` (or `AIRBAG_PRINT_SOURCE=mirror`) posts each print Full through rec2HHDD into the manifest's print accounts as soon as it is postable: one post in flight per asset, latest wins, never older over newer. It serves the prints on 127.0.0.1:8789 (`kit/mirror-relay.ts`: SSE + JSON).
+  - (b, c) The keepers (`AIRBAG_PRINT_SOURCE=mirror`, `AIRBAG_MIRROR_URL` for the relay, else mainnet directly) book every print as source `mirror` for proofs, fixings, seeds, re-anchors and the archive. The factory sends seeds and re-anchors on prints ≤ 5 s old (was 3 s).
+- **Start without Hermes.** On devnet with `AIRBAG_PRINT_SOURCE=mirror`, `run`/`once` no longer need `HERMES_API_KEY`. The refusal message now names the option. Mainnet is unchanged: it still needs the key, and the mirror is refused at config load. With both the mirror and a key, Hermes serves only `at(t)` (the exact seconds), about 2 requests a minute.
+- **App.** A buy refused with StalePrint (7008) or FuturePrint (7007) is retried once with a fresh blockhash and a fresh print wait. This needs a second wallet approval; the ticket says why. If the retry is refused too, the app says so plainly (`withPrintRetry`, `lib/chain/trade.ts`).
+- **Not solved: the volatility sampler.** `vol_sample` needs the print published exactly at each 60 s grid point (prev = publish − 1). The push feeds publish at ≡ 4 (mod 5), so no mirrored print crosses one. Public Hermes and Benchmarks answered 401 without a key (checked 6 Dec). Mainnet's Pyth receivers carry ~87 posts/min in all (rec2HHDD 65, rec5EKM 22), too few to find an exact-second BTC and SOL print every minute. A mirror-only devnet therefore cannot start σ̂, so it seeds and sells nothing. The fixes are a Hermes key used only for `at(t)`, or a devnet-only `vol_sample` relaxation in the programs (not made: another owner).
+- **Measured** (`airbag devnet mirror-measure`). Four 12-minute runs on the lead's network, reading the public mainnet RPC and posting into a local validator with the mainnet rec2HHDD/HDw2E bytecode and guardian set 1. 812 posts, none refused; 190/190 read-backs Full.
+  - **Postable** (mainnet publish time → signed payload checked) p50 3.5–3.9 s. p90 7.4 s in the best whole run, 8.5–9.6 s in two others, and 17.2 s in a run during a link outage (3/10 plain `getSlot` calls timed out).
+  - In the 15 minutes in which ≥ 22 of 24 prints arrived: p50 3.4 s, **p90 6.5 s**, max 15.6 s; age at landing p50 4.1 s, p90 7.3 s.
+  - The floor is mainnet's pusher: the account is visible at p50 2.6 s and p90 4–6 s after publish. The rest is this link's timeouts.
+  - **Age when posted** = postable + ms.
+  - **Requests:** 66–95/min polling, 82/min on a websocket that reconnected 10 times; 6 × HTTP 429 in 49 min. The p90 ≤ 7 s target is therefore not met over whole runs from this network. docs/DEVNET.md §8.1 has the table.
+- **Tests.** keepers `mirror.test.ts` 23 (on one real mainnet round recorded as fixtures); CLI `mirror.test.ts` 6; app `print-retry.test.ts` 4. Other results: archivist-prover unit 75/75, rung-factory unit 40/40, CLI 64/64, app 109 (+1 skipped); the VM suites were not re-run.
+
+## 2026-12-06 17:15 UTC → 2026-12-07 UTC (phase 3b hardening, docs/TABLES.md V2.19) [in-window]
+In-window work, separate from the pre-hackathon work of 19–25 Nov. Two independent reviews of V2.12–V2.18; every item verified against the code and decided by the coordinator. Nothing was sent to devnet or mainnet; nothing was committed. Spec: docs/TABLES.md V2.19 (design delta written first, 17:25 UTC).
+- **Programs** (all three rebuilt; IDLs unchanged):
+  - S1: a Monday-00:00 rung of frozen class OTHER, in its last 8 d + the 10 % horizon margin (8.8 d), prices its premium from the dearer (m·D\*, exact integers) of its OTHER and to-Monday entries; the up refusal uses the larger s; the sales band must hold on both D\*s; the anchor keeps the frozen class (`logic::premium_alt_class`, `premium_entries`, `airbag_guard::pricing::premium_entry`, `check_sales_band_entry`; `buy_claim`, `oracle_anchor_z`). **Deviation:** not applied to frozen to-Monday rungs (weekend/weekly cover), which would have raised their price ≈ 16–25 % for no risk reason (V2.19 S1).
+  - S2: `MIN_K_MARGIN_LP_BPS` 25 → 27 (the buy window is 11 s of whole-second publish times; P(range > 27 bps) = 0.51 % at σ 1.5).
+  - S3: `tables_eta` for the first version = now + min(timelock, `FIRST_TABLES_DELAY_S` = 1 h) (devnet, timelock 0: immediate).
+  - S5: `logic::buy_max_staleness_s` caps the staleness at 8 s at the gate (`buy_claim`, `oracle_anchor_z`). S6: `validate_config` requires `max_dstar_bps ≤ MAX_DSTAR_BPS` = 5,000. C7: stale "5 s" comments.
+  - D1 (devnet feature only): `vol_sample` takes a print with t_k ≤ publish ≤ t_k + 10 as grid point t_k's sample (mirrored Pro push prints never cross a grid point). The deploy build is byte-identical with and without it. The rung-factory picks such a print on devnet (`vol.gridToleranceS` 10, earliest print in [t_k, t_k + 10] when none crosses). The vault's σ breaker is not covered (no devnet feature in the vault).
+- **Tables:** `tables/launch-v2.{json,md}` regenerated (generator 2.2.0, k margin 27, Borsh sha256 `8495e231…`): launch median 1.152 (was 1.147), p90 1.588 (1.561); sweep 1.162 / 1.684; 0 below a reliable rate. Golden vectors 15 → 17 (two S1 cases) with an independent 60-digit Decimal reference for σ_eff, D\* and z in `golden_v2.py` (C3; worst D\* error 1.5·10⁻¹²). WASM validation PASS, 17/17.
+- **WASM + SDK:** op `premium_entry`; `gateEntry` (premiumCls, dstar, dstarLo/Hi, alt), `premiumAltClass`, `inSalesBandFx`, `entryInSalesBand`, `buyPrintChecks` (C2: conf and the time window), `buyMaxStalenessS`, `tables.ts` (S4 effective ETA). Both WASM modules now built with `--remap-path-prefix` (no local paths).
+- **Off-chain** (helper): C1 (factory never shifts a Monday-00:00 end on 6038; re-plans other shifts; `adopt()` accepts them), C2 (app preflight refuses a stale/future/wide print; conf passed everywhere), C6 (exact band compare in the factory and the app), S4 (indexer `effectiveActivatesAt`, app, CLI), S3 (bootstraps, `mainnet rehearse` checks the 1 h window, `--wait-eta`).
+- **Tests:** `diff_v2.py` 110,000 points incl. 10,000 S1, 0 skipped (C5: near-bound keys verified exactly), 0 mismatches; new `tests/xcheck` (C4: on-chain Rust vs dist SDK vs Python, 128,444 cases, 0 mismatches) in `scripts/qa.sh`.
+- **Builds** (docs/SBF_BUILD.md §3): rungs `7cf52849…`, vault `b01cbbbb…`, claims `cf04d58a…`, devnet-feature rungs `96f627ad…`; a clean rebuild into empty target directories reproduces all four.
+- **QA (2026-12-07 00:33 UTC):** `scripts/.qa/20261207T003351Z`, 19/19 steps PASS (host 208 / 270 / 34, clippy clean, VM 38/38 both modes, tables-gen, tables-diff, xcheck, JS SDK 46, archivist 76, indexer 61, app 109 + 1 skipped, CLI 64, rung-factory 43, typecheck, lint, replay). Localnet demo `--fresh` 00:38 UTC: PASS in 795 s (buy, payout 1.9 s after the print, 5-checkpoint settlement 121 s after T, collect, indexer). `airbag devnet rehearse` 00:52 UTC: 16/16 in 117 s. `airbag mainnet rehearse` 00:54 UTC: 19/19 in 27 s (the 1 h first-tables window checked; activation pending without `--wait-eta`). All local; every validator and keeper stopped.
