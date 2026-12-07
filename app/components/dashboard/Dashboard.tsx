@@ -153,8 +153,8 @@ export function Dashboard({ m }: { m: DashboardMetrics }) {
             ]}
           />
           <div className="mt-5 grid grid-cols-2 gap-3">
-            <Tile label="PREDICT DAO fees (1%)" value={usd(m.fees.daoUsd, { decimals: 0 })} />
-            <Tile label="Creator fees to Airbag (1%)" value={usd(m.fees.creatorUsd, { decimals: 0 })} />
+            <Tile label="PREDICT DAO fees (1%)" value={usd(m.fees.daoUsd, { decimals: m.fees.daoUsd < 100 ? 2 : 0 })} />
+            <Tile label="Creator fees to Airbag (1%)" value={usd(m.fees.creatorUsd, { decimals: m.fees.creatorUsd < 100 ? 2 : 0 })} />
           </div>
         </Panel>
 

@@ -122,7 +122,7 @@ These risks are summarized in the [Risk Disclosure](risk-disclosure.md). You con
 9.3 **Timing.** Payouts take **seconds or longer, not the same block.** Someone has to submit the proof, and posting verified oracle data can take more than one transaction.
 
 9.4 **Smart-contract risk.**
-- Airbag's programs are new and `<AUDIT_STATUS>`.
+- Airbag's programs are new and **unaudited**, and so is the PREDICT pm-AMM they build on.
 - The PREDICT pm-AMM is **unaudited**, and **a single key can upgrade it** (on 2026-11-19 the key was `2TBg1fasPKnBczbtJpvD6LmEUxNnCoigTDQHB3VnUpv7`).
 - Phoenix, Hawkeye, the Pyth receiver programs and the Chainlink verifier can each be upgraded by their own operators. Phoenix's operator can freeze accounts.
 - Solana itself can halt or degrade.
@@ -162,7 +162,7 @@ You are responsible for any taxes on your premiums and payouts. [COUNSEL]
 
 ## 14. Open-source software and third-party services
 
-14.1 Airbag's code is open source under `<LICENSE>`. It is provided **"as is", without warranty.**
+14.1 Airbag's code is open source under the MIT License ([LICENSE](https://github.com/<owner>/airbag/blob/main/LICENSE)). It is provided **"as is", without warranty.**
 
 14.2 Phoenix, Pyth, Chainlink, the PREDICT pm-AMM, Privy, Kora, wallets and RPC providers are **third-party services under their own terms.** We do not control them.
 

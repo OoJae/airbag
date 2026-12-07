@@ -9,7 +9,7 @@
 3. **It tracks the oracle, not your liquidation.** Phoenix liquidates using its own mark price. A claim can pay when you were not liquidated, and fail to pay when you were. "Odds" in the app are *Pyth-touch odds*, not liquidation odds.
 4. **Payouts take seconds, not instantly.** Someone has to submit the proof. An optional deposit into your Phoenix account is a separate step, and it can arrive too late or fail.
 5. **The software can fail.**
-   - Airbag's programs are new and `<AUDIT_STATUS>`.
+   - Airbag's programs are new and **unaudited**, and so is the PREDICT pm-AMM they build on.
    - The PREDICT pm-AMM it uses is **unaudited**, and **one key can upgrade it**.
    - Phoenix, Pyth, Chainlink and Solana can change, pause, freeze accounts or go down.
    - Bugs or upgrades in any of them can cause losses.

@@ -2,7 +2,7 @@
 
 > **DRAFT. REQUIRES LEGAL REVIEW** (wording and regulatory characterization). Version 0.1, 2026-11-19.
 
-This page lists what Airbag does **not** claim. If a page, video, post or code comment contradicts it, this page wins and the other is a bug. Please report it at `<REPO_URL>` (issues) or `<CONTACT>`. Every correction is logged in `BUILD_LOG.md`.
+This page lists what Airbag does **not** claim. If a page, video, post or code comment contradicts it, this page wins and the other is a bug. Please report it as an issue at [github.com/<owner>/airbag](https://github.com/<owner>/airbag/issues). Every correction is logged in `BUILD_LOG.md`.
 
 ## The one thing we do claim
 
