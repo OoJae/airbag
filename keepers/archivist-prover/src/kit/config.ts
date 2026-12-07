@@ -15,6 +15,13 @@ import { type Cluster, DEFAULT_RPC, REAL_FUNDS_FLAG, parseCluster } from './clus
 import type { LogLevel } from './log.js';
 
 export interface PriceSourceConfig {
+  /**
+   * `AIRBAG_CITE_PRINT_ACCOUNTS=1` (devnet only, 2026-12-07): read the deployment manifest's
+   * `printAccounts` (the pusher's Full PriceUpdateV2 accounts) as citable on-chain prints, as a mainnet
+   * keeper reads Pyth's push accounts. Seeds and re-anchors then cite them instead of posting a copy,
+   * which saves the post's confirmation (seed_rung takes a print at most 8 s old).
+   */
+  citePrintAccounts: boolean;
   /** Hermes key; optional. Without it the intake falls back to the ledger scrape. */
   hermesApiKey?: string;
   hermesUrl?: string;
@@ -279,6 +286,7 @@ export function loadConfig(o: LoadOptions): { cfg: KitConfig; args: CliArgs } {
       },
       alarmGapS: num(prices.alarmGapS, 15),
       source: printSource,
+      citePrintAccounts: bool(env.AIRBAG_CITE_PRINT_ACCOUNTS, false),
       mirror: {
         rpcUrl: env.MAINNET_RPC_URL || (mirrorJ.rpcUrl as string | undefined) || DEFAULT_RPC.mainnet,
         wsUrl: env.MAINNET_WS_URL || (mirrorJ.wsUrl as string | undefined) || undefined,

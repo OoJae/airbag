@@ -287,6 +287,14 @@ export class RungFactory {
 
   /** Where `p` lives on-chain: cite it, or post it into our account for `purpose` (returns the post ix). */
   private async place(p: Print, purpose: string): Promise<{ ref: PrintRef; post?: Instruction; account: Address }> {
+    // The deployment's own print accounts (AIRBAG_CITE_PRINT_ACCOUNTS, devnet) are rewritten by the pusher every
+    // ~5 s, possibly before our transaction runs: fine for a seed or a re-anchor (any fresh print passes), not for
+    // the sampler and the breaker, which need these exact prints, so those still post their own copy.
+    const exact = purpose.startsWith('vol-') || purpose.startsWith('breaker-');
+    if (p.onchain?.citable && exact && p.signed && this.rt.cfg.prices.citePrintAccounts) {
+      const acct = await this.rt.postbox.account(purpose);
+      return { ref: { priceUpdate: acct.address, receiver: PYTH_RECEIVER_PRO }, post: await this.rt.postbox.postIx(acct, p.signed), account: acct.address };
+    }
     if (p.onchain?.citable) return { ref: { priceUpdate: p.onchain.address, receiver: p.onchain.receiver }, account: p.onchain.address };
     if (!p.signed) throw new Error('print is neither citable nor signed');
     const acct = await this.rt.postbox.account(purpose);

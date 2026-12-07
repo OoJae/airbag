@@ -250,6 +250,8 @@ export interface IntakeOptions {
   pushChain?: Chain;
   pushCitable: boolean;
   push: { enabled: boolean; everyS: number };
+  /** Explicit accounts to read instead of Pyth's push-feed PDAs (devnet: the manifest's print accounts). */
+  pushAccounts?: { asset: AssetSymbol; address: Address }[];
   chainlink?: ChainlinkSource;
   /** The Hermes-free mirror of mainnet's Pro push prints (kit/mirror.ts), or its local relay. */
   mirror?: MirrorSource;
@@ -297,6 +299,9 @@ export class PrintIntake {
   }
 
   private async pushAddresses() {
+    if (!this.pushAddrs.length && this.o.pushAccounts?.length) {
+      for (const x of this.o.pushAccounts) this.pushAddrs.push({ asset: x.asset, program: PYTH_RECEIVER_PRO, address: x.address });
+    }
     if (!this.pushAddrs.length) {
       for (const asset of this.o.assets) {
         for (const program of [PYTH_PUSH_ORACLE_PRO, PYTH_PUSH_ORACLE_CORE]) {
@@ -517,8 +522,16 @@ export function makeMirror(assets: AssetSymbol[], m: import('./config.js').Mirro
   return new PrintMirror({ assets, rpcUrl: m.rpcUrl, wsUrl: m.wsUrl, pollMs: m.pollMs, maxRps: m.maxRps }, l);
 }
 
+/** The manifest's print accounts as push accounts, when `citePrintAccounts` is on and the cluster is devnet. */
+export function ownPrintAccounts(cfg: { assets: AssetSymbol[]; cluster: string; prices: { citePrintAccounts?: boolean }; deployment?: { printAccounts?: Partial<Record<string, string>> | null } }): { asset: AssetSymbol; address: Address }[] | undefined {
+  if (!cfg.prices.citePrintAccounts || cfg.cluster !== 'devnet') return undefined;
+  const pa = cfg.deployment?.printAccounts;
+  const out = cfg.assets.flatMap((a) => (pa?.[a] ? [{ asset: a, address: pa[a] as Address }] : []));
+  return out.length ? out : undefined;
+}
+
 export function makeIntake(
-  cfg: { assets: AssetSymbol[]; cluster: string; prices: import('./config.js').PriceSourceConfig },
+  cfg: { assets: AssetSymbol[]; cluster: string; prices: import('./config.js').PriceSourceConfig; deployment?: { printAccounts?: Partial<Record<string, string>> | null } },
   pushChain: Chain | undefined,
   log: Logger,
   reg: Registry,
@@ -526,6 +539,7 @@ export function makeIntake(
 ): PrintIntake {
   const p = cfg.prices;
   const hermes = p.hermesApiKey ? new HermesClient({ apiKey: p.hermesApiKey, baseUrl: p.hermesUrl }) : undefined;
+  const own = ownPrintAccounts(cfg);
   return new PrintIntake(
     {
       assets: cfg.assets,
@@ -534,9 +548,11 @@ export function makeIntake(
       scrapeRpc: p.scrape.enabled ? (createSolanaRpc(p.printRpcUrl) as unknown as Rpc<GetSignaturesForAddressApi & GetTransactionApi>) : undefined,
       scrape: p.scrape,
       pushChain,
-      // push accounts live on mainnet: citable only by a mainnet keeper
-      pushCitable: cfg.cluster === 'mainnet',
-      push: p.push,
+      // push accounts live on mainnet: citable only by a mainnet keeper; a devnet keeper may cite the
+      // deployment's own print accounts (the pusher's, AIRBAG_CITE_PRINT_ACCOUNTS), read from its own cluster
+      pushCitable: cfg.cluster === 'mainnet' || Boolean(own),
+      push: own ? { ...p.push, enabled: true } : p.push,
+      pushAccounts: own,
       chainlink: p.chainlink.enabled && p.chainlink.reportCmd ? new CommandChainlinkSource(p.chainlink.reportCmd) : undefined,
       mirror: p.source === 'mirror' ? makeMirror(cfg.assets, p.mirror, log) : undefined,
       alarmGapS: p.alarmGapS,

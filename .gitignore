@@ -33,3 +33,6 @@ research/**/.venv/
 
 # local Claude Code settings
 .claude/settings.local.json
+
+# browser automation artifacts
+.playwright-mcp/

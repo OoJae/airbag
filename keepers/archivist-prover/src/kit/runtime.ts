@@ -14,7 +14,7 @@ import type { KitConfig } from './config.js';
 import { Logger, type LogSink, consoleSink } from './log.js';
 import { Registry, serveMetrics, type Route } from './metrics.js';
 import { PostBox } from './postbox.js';
-import { type PrintIntake, makeIntake } from './prints.js';
+import { type PrintIntake, makeIntake, ownPrintAccounts } from './prints.js';
 import { Sender } from './sender.js';
 import { type Migration, Store } from './store.js';
 
@@ -77,7 +77,8 @@ export function makeRuntime(cfg: KitConfig, o: RuntimeOptions): Runtime {
     keeper: o.svc,
   });
   // push accounts live where Pyth posts (mainnet): a separate read-only chain unless it is the keeper's own
-  const pushChain = o.pushChain === null ? undefined : (o.pushChain ?? (cfg.prices.printRpcUrl === cfg.rpcUrl ? chain : new RpcChain(cfg.prices.printRpcUrl)));
+  // (the deployment's own print accounts, AIRBAG_CITE_PRINT_ACCOUNTS on devnet, live on the keeper's cluster)
+  const pushChain = o.pushChain === null ? undefined : (o.pushChain ?? (ownPrintAccounts(cfg) || cfg.prices.printRpcUrl === cfg.rpcUrl ? chain : new RpcChain(cfg.prices.printRpcUrl)));
   // The intake's clock only ages prints (gauges, the no-print alarm, pruning). On a shared public RPC
   // (AIRBAG_INTAKE_CLOCK_MS, docs/DEVNET.md §9.1) it reads the Clock sysvar at most that often and
   // extrapolates with the local clock in between, instead of one read per second per keeper.

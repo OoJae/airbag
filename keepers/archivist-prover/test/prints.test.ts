@@ -19,7 +19,7 @@ import { describe, expect, it } from 'vitest';
 
 import { Logger, MemorySink } from '../src/kit/log.js';
 import { Registry } from '../src/kit/metrics.js';
-import { type IntakeOptions, PrintBook, PrintIntake, pushFeedAddress } from '../src/kit/prints.js';
+import { type IntakeOptions, PrintBook, PrintIntake, ownPrintAccounts, pushFeedAddress } from '../src/kit/prints.js';
 import { MockChain } from './support/mockChain.js';
 
 const ORACLE_FIXTURES = new URL('../../../spikes/oracles/fixtures/', import.meta.url);
@@ -70,6 +70,31 @@ describe('push accounts', () => {
     const { i: local } = intake({ pushChain: chain, push: { enabled: true, everyS: 3 }, pushCitable: false }, () => chain.nowTs);
     await local.readPush();
     expect(local.book.latest('BTC')!.onchain?.citable).toBe(false);
+  });
+});
+
+describe("the deployment's own print accounts (AIRBAG_CITE_PRINT_ACCOUNTS, devnet, 2026-12-07)", () => {
+  it('reads explicit accounts instead of the push-feed PDAs, citable', async () => {
+    const chain = new MockChain(1_795_130_870n);
+    const meta = json(new URL('btc_usd.pro_compatible.snap1.json', ORACLE_FIXTURES));
+    // the same PriceUpdateV2 bytes at a devnet print account address (what the pusher writes through rec2HHDD)
+    const own = address('CEMxmjwwYGyXifFxL5m1UNhdxGfnvKpHkJrNSzHokyqk');
+    chain.set(own, meta.owner as Address, Uint8Array.from(Buffer.from(readFileSync(new URL('btc_usd.pro_compatible.snap1.b64', ORACLE_FIXTURES), 'utf8').trim(), 'base64')));
+    const { i } = intake({ pushChain: chain, push: { enabled: true, everyS: 3 }, pushCitable: true, pushAccounts: [{ asset: 'BTC', address: own }] }, () => chain.nowTs);
+    expect(await i.readPush()).toBe(1);
+    expect(i.book.latest('BTC')!.onchain).toMatchObject({ address: own, receiver: PYTH_RECEIVER_PRO, citable: true });
+  });
+
+  it('applies on devnet only, and only when asked', () => {
+    const deployment = { printAccounts: { BTC: 'CEMxmjwwYGyXifFxL5m1UNhdxGfnvKpHkJrNSzHokyqk', SOL: '2NikF4DipQfVsttuCjL7nEd3DMYchBtNXUhUEEnnQ5jq' } };
+    const base = { assets: ['BTC', 'SOL'] as ('BTC' | 'SOL')[], deployment };
+    expect(ownPrintAccounts({ ...base, cluster: 'devnet', prices: { citePrintAccounts: true } })).toEqual([
+      { asset: 'BTC', address: 'CEMxmjwwYGyXifFxL5m1UNhdxGfnvKpHkJrNSzHokyqk' },
+      { asset: 'SOL', address: '2NikF4DipQfVsttuCjL7nEd3DMYchBtNXUhUEEnnQ5jq' },
+    ]);
+    expect(ownPrintAccounts({ ...base, cluster: 'devnet', prices: { citePrintAccounts: false } })).toBeUndefined();
+    expect(ownPrintAccounts({ ...base, cluster: 'mainnet', prices: { citePrintAccounts: true } })).toBeUndefined();
+    expect(ownPrintAccounts({ assets: ['BTC'], cluster: 'devnet', prices: { citePrintAccounts: true }, deployment: { printAccounts: {} } })).toBeUndefined();
   });
 });
 
