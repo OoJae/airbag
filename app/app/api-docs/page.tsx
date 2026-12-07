@@ -39,6 +39,7 @@ const ODDS_EXAMPLE = `{
       "historical": { "touchOdds": 0.1949, "dstar": 0.0812, "pathMult": 1.2 },
       "eventAddonBps": 34,
       "touched": false,
+      "lastProvenTouchAt": null,
       "sellable": true,
       "reasons": []
     }
@@ -78,7 +79,7 @@ export default function ApiDocsPage() {
               Hit Board’s “Market odds”.
             </Field>
             <Field name="anchor.touchOdds">
-              The oracle anchor: twice D*, the close-beyond probability at the on-chain volatility σ̂ times the anchor smile.
+              The oracle anchor: twice D*, the close-beyond probability at the on-chain volatility estimate σ times the anchor smile.
               The keeper anchors each pool to this; <span className="num">anchor.z</span> is its normal score.
             </Field>
             <Field name="historical.touchOdds">
@@ -87,12 +88,17 @@ export default function ApiDocsPage() {
             </Field>
             <Field name="sellable, reasons[]">
               Whether a buy would pass the gates the indexer can check (touched, seeding, pauses, breakers, final and event
-              locks, a stale σ̂, the 1–35% sales band, the up-level refusal, the pool against its anchor). The chain still
+              locks, a stale volatility sample, the 1–35% sales band, the up-level refusal, the pool against its anchor). The chain still
               checks the vault’s caps and the print at buy time.
             </Field>
             <Field name="spot, vol">
               The print the odds use (the newest the indexer stored: the volatility sampler’s or a posted Pyth print) and its{" "}
-              <span className="num">ageS</span>, and σ̂ from the on-chain sampler.
+              <span className="num">ageS</span>, and the volatility estimate σ from the on-chain sampler.
+            </Field>
+            <Field name="touched, lastProvenTouchAt">
+              <span className="num">touched</span>: the newest stored print is through the level now (the board shows it as
+              touched). <span className="num">lastProvenTouchAt</span>: the print time of the newest accepted proof. A level
+              stays on sale after a touch, because a claim bought later needs a print after its own arming.
             </Field>
             <Field name="eventAddonBps">
               The largest scheduled-event add-on (FOMC, CPI…) inside the window, in bps of cover.
@@ -113,7 +119,7 @@ export default function ApiDocsPage() {
           </div>
           <p className="mt-2 text-sm text-ink-2">
             Touch odds for any level and window, priced exactly as a level created now with those terms would be gated: the
-            same σ̂, anchor smile and tables as the listed levels.
+            same volatility estimate, anchor smile and tables as the listed levels.
           </p>
           <div className="mt-3 space-y-2">
             <Code>{`curl -s "${BASE}/v1/odds/quote?asset=BTC&level=45000&direction=down&end=2027-01-01T00:00:00Z"`}</Code>

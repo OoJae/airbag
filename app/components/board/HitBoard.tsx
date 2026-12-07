@@ -12,6 +12,7 @@ import { duration, level, pct, price as fmtPrice, usd, utc } from "@/lib/format"
 import { ASSET_INDEX } from "@/lib/chain/units";
 import { eventNote, eventsInWindow } from "@/lib/events";
 import { saleStateText } from "@/lib/quote";
+import { WINDOW_NAME, type WindowKind, boardsOf } from "@/lib/windows";
 import { ClaimTicket } from "./ClaimTicket";
 import { MyClaims } from "./MyClaims";
 
@@ -26,6 +27,8 @@ export function HitBoard() {
   const [size, setSize] = useState<(typeof SIZES)[number]>(10);
   const [sellableOnly, setSellableOnly] = useState(false);
   const [ticket, setTicket] = useState<Rung | null>(null);
+  // a roll opens the ticket with the old claim's cover; a pick from the board uses the size filter
+  const [ticketCover, setTicketCover] = useState<number | null>(null);
   const [alertFor, setAlertFor] = useState<LevelQuote | null>(null);
   const [bought, setBought] = useState(0);
   // every class: ladder rungs and cover-class rungs (daily and event windows) buy the same way
@@ -100,7 +103,10 @@ export function HitBoard() {
             cover={size}
             dir={dir}
             sellableOnly={sellableOnly}
-            onPick={setTicket}
+            onPick={(r) => {
+              setTicketCover(null);
+              setTicket(r);
+            }}
             onAlert={setAlertFor}
             quoter={quoter}
           />
@@ -109,53 +115,18 @@ export function HitBoard() {
       )}
 
       <Legend classCapsBps={rungs?.find((r) => r.live)?.live?.deployment.vault.params.classCapBps ?? null} />
-      <MyClaims refreshKey={bought} />
+      <MyClaims
+        refreshKey={bought}
+        onRoll={(r, cover) => {
+          setTicketCover(cover);
+          setTicket(r);
+        }}
+      />
       <MyAlerts asset={asset} defaultEnd={rungs?.filter((r) => r.asset === asset).reduce<number | null>((m, r) => (m === null || r.endsAt > m ? r.endsAt : m), null) ?? null} />
       <AlertSheet q={alertFor} onClose={() => setAlertFor(null)} />
-      <ClaimTicket rung={ticket} initialCover={size} onClose={() => setTicket(null)} onBought={() => setBought((b) => b + 1)} />
+      <ClaimTicket rung={ticket} initialCover={ticketCover ?? size} onClose={() => setTicket(null)} onBought={() => setBought((b) => b + 1)} />
     </div>
   );
-}
-
-export type WindowKind = "year-end" | "event" | "daily" | "weekend" | "other";
-
-const WINDOW_NAME: Record<WindowKind, string> = {
-  "year-end": "Year-end",
-  event: "Event window",
-  daily: "Daily",
-  weekend: "To Monday",
-  other: "Window",
-};
-
-/**
- * What kind of window a board is, from its end and its rungs: year-end (1 Jan 00:00 UTC), an event
- * window (ends within 6 h after a scheduled print for the asset, from the deployment's tables), daily
- * (listed at most 36 h before its end), to Monday (ends Monday 00:00 UTC), else a plain window.
- */
-export function windowKind(endsAt: number, rungs: Rung[]): WindowKind {
-  const d = new Date(endsAt * 1000);
-  const midnight = d.getUTCHours() === 0 && d.getUTCMinutes() === 0 && d.getUTCSeconds() === 0;
-  if (midnight && d.getUTCMonth() === 0 && d.getUTCDate() === 1) return "year-end";
-  const dep = rungs.find((r) => r.live)?.live?.deployment;
-  const asset = rungs[0] ? ASSET_INDEX[rungs[0].asset] : -1;
-  if (dep && eventsInWindow(dep.tables.params.events, asset, endsAt - 6 * 3600, endsAt).length) return "event";
-  const created = Math.min(...rungs.map((r) => r.createdAt).filter((t) => Number.isFinite(t) && t > 0));
-  if (Number.isFinite(created) && endsAt - created <= 36 * 3600) return "daily";
-  if (midnight && d.getUTCDay() === 1) return "weekend";
-  return "other";
-}
-
-/**
- * One board per window end (the factory lists daily and event-window rungs beside the year-end
- * ladder, in both classes), the nearest end first. Boards whose window has ended are left out unless
- * nothing else is listed.
- */
-export function boardsOf(rungs: Rung[], now: number): { endsAt: number; kind: WindowKind; rungs: Rung[] }[] {
-  const by = new Map<number, Rung[]>();
-  for (const r of rungs) by.set(r.endsAt, [...(by.get(r.endsAt) ?? []), r]);
-  const all = [...by.entries()].map(([endsAt, l]) => ({ endsAt, kind: windowKind(endsAt, l), rungs: l })).sort((a, b) => a.endsAt - b.endsAt);
-  const open = all.filter((b) => b.endsAt > now);
-  return open.length ? open : all.slice(-1);
 }
 
 const boardId = (asset: string, endsAt: number) => `board-${asset.toLowerCase()}-${endsAt}`;
@@ -245,7 +216,7 @@ function Ladder({
   return (
     <Card className="scroll-mt-20 overflow-hidden" id={id}>
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line px-4 py-4 sm:px-5">
-        <div>
+        <div className="min-w-0 flex-1 basis-80">
           <div className="mb-1">
             <Badge tone={kind === "event" ? "accent" : "neutral"}>{WINDOW_NAME[kind]}</Badge>
           </div>
@@ -258,7 +229,7 @@ function Ladder({
           </p>
           {note ? <EventLine note={note} /> : null}
         </div>
-        <div className="text-right">
+        <div className="shrink-0 text-right">
           <div className="text-xs text-muted">{asset}/USD now</div>
           <div className="num text-2xl font-semibold">{fmtPrice(asset, spot)}</div>
         </div>
@@ -351,7 +322,7 @@ function LevelRow({ q, onPick, onAlert }: { q: LevelQuote; onPick: (r: Rung) => 
             <span className={cx("num text-lg font-semibold", dim && "text-ink-2")}>{level(r.asset, r.barrier)}</span>
             {r.window === "weekend" ? (
               <span
-                className="rounded-full border border-line px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-muted"
+                className="whitespace-nowrap rounded-full border border-line px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-muted"
                 title="A cover-class level: bought, proven and paid exactly like a ladder level; its open claims count against the vault's cover-class cap instead of the ladder cap."
               >
                 cover class

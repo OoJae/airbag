@@ -85,6 +85,10 @@ push accounts of spikes/oracles/NOTES.md §1.2). Fetched JSON is validated, neve
 | Radar | perp-api + Hawkeye, as Cover | `lib/chain/phoenix.ts` |
 | Verify | paid Claim → its prove transaction (found by its `ClaimPaid` event) → the signed VAA + Merkle proof posted in it → router signatures, quorum, emitter and Merkle path verified in WASM in the browser, plus every `prove_touch` check from the account bytes and a second decoder | `lib/chain/proofs.ts`, `lib/verifier.ts`, `/verify/live/?claim=` |
 | Dashboard | the indexer's `/v1/dashboard`, else the Vault's books and every escrow's totals | `lib/data/live/index.ts` |
+| Saved by Airbag (`/saved/`) | the indexer's `/v1/payouts`: every payout with its touching print, print-to-payout latency, prover, Verify and explorer links, and a PNG share card | `components/saved/`, `lib/payouts.ts` |
+| Touch-odds API docs (`/api-docs/`) | curl examples against the devnet indexer's `/v1/odds` and `/v1/odds/quote`, and a try-it form (indexer builds only). Not at `/api/`: the deployment rewrites `/api/*` to the indexer | `app/api-docs/page.tsx` |
+| Odds alerts | client-side only: alerts in `localStorage`, checked every 30 s while a tab is open from the indexer's `/v1/odds` (else `/v1/rungs`), `/v1/payouts` and `/v1/odds/quote`; an in-page toast, and a browser notification once the viewer allows them (asked on a click only) | `lib/alerts.ts`, `lib/alertSources.ts`, `components/alerts/` |
+| Hit Board windows | one board per (asset, window end), both rung classes, with the scheduled events (FOMC, CPI…) the active tables price inside each window; an expired daily claim offers a roll into the next window (the ticket opens; the viewer signs) | `lib/windows.ts`, `lib/events.ts` |
 
 Wallets: Wallet Standard (`solana:signTransaction`, v0) for Phantom, Solflare, Backpack and any registered wallet,
 including Privy's embedded wallet, which Privy registers as a standard wallet named "Privy"

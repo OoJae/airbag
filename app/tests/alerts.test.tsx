@@ -20,11 +20,12 @@ const alert = (when: OddsAlert["when"], extra: Partial<OddsAlert> = {}): OddsAle
   firedAt: null,
   ...extra,
 });
-const obs = (o: Partial<{ marketOdds: number | null; historicalOdds: number | null; touched: boolean | null; paid: boolean | null }>) => ({
+const obs = (o: Partial<{ marketOdds: number | null; historicalOdds: number | null; throughNow: boolean | null; touchedAt: number | null; paidAt: number | null }>) => ({
   marketOdds: null,
   historicalOdds: null,
-  touched: false,
-  paid: null,
+  throughNow: false,
+  touchedAt: null,
+  paidAt: null,
   ...o,
 });
 
@@ -45,22 +46,28 @@ describe("alert rules", () => {
     expect(evaluate(down, obs({ historicalOdds: 0.1 }), NOW).fire).toBe(true);
     // unknown odds never fire; a touch fires any odds alert
     expect(evaluate(up, obs({}), NOW).fire).toBe(false);
-    expect(evaluate(down, obs({ touched: true }), NOW).text).toBe("BTC ▼ $45,500 was touched.");
+    expect(evaluate(down, obs({ throughNow: true }), NOW).text).toBe("BTC ▼ $45,500 was touched.");
     // one-shot, and nothing after the window
     expect(evaluate({ ...up, firedAt: NOW - 1 }, obs({ marketOdds: 0.9 }), NOW).fire).toBe(false);
     expect(alertState(up, END)).toBe("ended");
     expect(evaluate(up, obs({ marketOdds: 0.9 }), END).fire).toBe(false);
   });
 
-  it("fires on a touch and on a payout", () => {
-    expect(evaluate(alert({ kind: "touched" }), obs({ touched: true }), NOW).fire).toBe(true);
-    expect(evaluate(alert({ kind: "touched" }), obs({ touched: null }), NOW).fire).toBe(false);
-    expect(evaluate(alert({ kind: "paid" }), obs({ paid: true }), NOW).text).toBe("A claim on BTC ▼ $45,500 was paid.");
+  it("fires on a touch or a payout after the alert was set, never on an older one", () => {
+    const created = NOW - 60;
+    expect(evaluate(alert({ kind: "touched" }), obs({ throughNow: true }), NOW).fire).toBe(true);
+    expect(evaluate(alert({ kind: "touched" }), obs({ throughNow: null }), NOW).fire).toBe(false);
+    // a level stays on sale after a touch: a proof from before the alert does not fire it
+    expect(evaluate(alert({ kind: "touched" }), obs({ touchedAt: created - 1 }), NOW).fire).toBe(false);
+    expect(evaluate(alert({ kind: "touched" }), obs({ touchedAt: created + 5 }), NOW).fire).toBe(true);
+    expect(evaluate(alert({ kind: "odds", source: "market", cmp: "above", threshold: 0.5 }), obs({ touchedAt: created - 1, marketOdds: 0.2 }), NOW).fire).toBe(false);
+    expect(evaluate(alert({ kind: "paid" }), obs({ paidAt: created - 1 }), NOW).fire).toBe(false);
+    expect(evaluate(alert({ kind: "paid" }), obs({ paidAt: created + 1 }), NOW).text).toBe("A claim on BTC ▼ $45,500 was paid.");
   });
 
   it("stamps fired alerts and keeps the last value seen", () => {
     const list = [alert({ kind: "odds", source: "market", cmp: "above", threshold: 0.5 }), alert({ kind: "touched" }, { id: "a2" })];
-    const r = applyPoll(list, () => obs({ marketOdds: 0.4, touched: true }), NOW);
+    const r = applyPoll(list, () => obs({ marketOdds: 0.4, throughNow: true }), NOW);
     expect(r.fired.map((f) => f.alert.id)).toEqual(["a1", "a2"]); // a touch fires the odds alert too
     const r2 = applyPoll([alert({ kind: "odds", source: "market", cmp: "above", threshold: 0.5 })], () => obs({ marketOdds: 0.4 }), NOW);
     expect(r2.fired).toEqual([]);
@@ -97,10 +104,10 @@ describe("observations from the indexer", () => {
       status: 200,
       body: {
         spot: { BTC: { price: 47_900 }, SOL: { price: 130 } },
-        rungs: [{ rung: RUNG, poolOdds: { touchOdds: 0.34 }, historical: { touchOdds: 0.41 }, touched: false }],
+        rungs: [{ rung: RUNG, poolOdds: { touchOdds: 0.34 }, historical: { touchOdds: 0.41 }, touched: false, lastProvenTouchAt: 1_796_600_000 }],
       },
     },
-    "/v1/payouts?limit=500": { status: 200, body: { payouts: [{ rung: RUNG }] } },
+    "/v1/payouts?limit=500": { status: 200, body: { payouts: [{ rung: RUNG, block_time: 1_796_600_020 }, { rung: RUNG, block_time: 1_796_500_000 }] } },
   };
   const fake = (a: Record<string, { status: number; body: unknown }>, seen: string[] = []) =>
     (async (url: string | URL | Request) => {
@@ -128,9 +135,9 @@ describe("observations from the indexer", () => {
         seen,
       ),
     });
-    expect(observe(alert({ kind: "paid" }).target)).toEqual({ marketOdds: 0.34, historicalOdds: 0.41, touched: false, paid: true });
-    expect(observe(level.target)).toEqual({ marketOdds: null, historicalOdds: 0.22, touched: false, paid: null });
-    expect(observe(reachedLevel.target)).toMatchObject({ touched: true, historicalOdds: 1 });
+    expect(observe(alert({ kind: "paid" }).target)).toEqual({ marketOdds: 0.34, historicalOdds: 0.41, throughNow: false, touchedAt: 1_796_600_000, paidAt: 1_796_600_020 });
+    expect(observe(level.target)).toEqual({ marketOdds: null, historicalOdds: 0.22, throughNow: false, touchedAt: null, paidAt: null });
+    expect(observe(reachedLevel.target)).toMatchObject({ throughNow: true, historicalOdds: 1 });
     expect(seen.filter((p) => p.startsWith("/v1/odds/quote"))).toHaveLength(2);
   });
 
@@ -138,7 +145,7 @@ describe("observations from the indexer", () => {
     const observe = await observeFromIndexer("https://idx.example", [alert({ kind: "touched" })], {
       fetch: fake({ "/v1/rungs?limit=1000": { status: 200, body: { rungs: [{ rung: RUNG, touchedAt: 1_796_000_000, pool: { touchOddsReflection: 0.5 } }] } } }),
     });
-    expect(observe(alert({ kind: "touched" }).target)).toEqual({ marketOdds: 1, historicalOdds: null, touched: true, paid: null });
+    expect(observe(alert({ kind: "touched" }).target)).toEqual({ marketOdds: 0.5, historicalOdds: null, throughNow: null, touchedAt: 1_796_000_000, paidAt: null });
   });
 });
 

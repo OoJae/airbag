@@ -20,7 +20,7 @@ import {
   targetLabel,
 } from "@/lib/alerts";
 import type { Asset, Direction, LevelQuote } from "@/lib/data";
-import { isoSeconds, pct, utc } from "@/lib/format";
+import { isoSeconds, level as fmtLevel, pct, utc } from "@/lib/format";
 
 export const ALERTS_ONLY_WHILE_OPEN =
   "Alerts are kept in this browser only and checked about every 30 seconds while an Airbag tab is open. Close every tab and nothing is checked; nothing is sent to a server.";
@@ -69,7 +69,7 @@ type Kind = "odds" | "touched" | "paid";
 /** "Alert me" for a listed level, from its board row. */
 export function AlertSheet({ q, onClose }: { q: LevelQuote | null; onClose: () => void }) {
   return (
-    <Sheet open={q !== null} onClose={onClose} title={q ? `Alert me: ${q.rung.asset} ${q.rung.direction === "up" ? "▲" : "▼"} ${q.rung.barrier.toLocaleString("en-US")}` : ""}>
+    <Sheet open={q !== null} onClose={onClose} title={q ? `Alert me: ${q.rung.asset} ${q.rung.direction === "up" ? "▲" : "▼"} ${fmtLevel(q.rung.asset, q.rung.barrier)}` : ""}>
       {q ? <AlertForm key={q.rung.id} q={q} onDone={onClose} /> : null}
     </Sheet>
   );
@@ -87,16 +87,17 @@ function AlertForm({ q, onDone }: { q: LevelQuote; onDone: () => void }) {
   const t = Number(threshold);
   const target: AlertTarget = { type: "rung", rung: q.rung.id, asset: q.rung.asset, direction: q.rung.direction, level: q.rung.barrier, endsAt: q.rung.endsAt };
 
-  async function submit() {
+  function submit() {
     let when: AlertCondition;
     if (kind === "odds") {
       if (!Number.isFinite(t) || t <= 0 || t >= 100) return setErr("Pick a threshold between 1% and 99%.");
       when = { kind: "odds", source, cmp, threshold: t / 100 };
     } else when = { kind };
     if (list.length >= MAX_ALERTS) return setErr(`At most ${MAX_ALERTS} alerts; delete one first.`);
-    await askNotificationPermission(); // on this click only, never on page load
     const ok = save([...list, { id: newAlertId(), target, when, createdAt: Math.floor(Date.now() / 1000), firedAt: null }]);
     if (!ok) return setErr("This browser does not allow local storage here (a private window?), so the alert cannot be kept.");
+    // asked on this click only, never on page load; the alert is kept whatever the answer (or none)
+    void askNotificationPermission();
     onDone();
   }
 
@@ -146,7 +147,7 @@ function AlertForm({ q, onDone }: { q: LevelQuote; onDone: () => void }) {
       ) : null}
       <InfoNote>{ALERTS_ONLY_WHILE_OPEN} Your browser asks once whether Airbag may show notifications; without them you still get the in-page message.</InfoNote>
       {err ? <p className="text-sm text-bad">{err}</p> : null}
-      <Button variant="primary" className="w-full" onClick={() => void submit()}>
+      <Button variant="primary" className="w-full" onClick={submit}>
         Save alert
       </Button>
     </div>
@@ -233,7 +234,7 @@ function LevelForm({ asset, defaultEnd, list, save }: { asset: Asset; defaultEnd
   const [end, setEnd] = useState(() => (defaultEnd ? isoSeconds(defaultEnd).slice(0, 10) : ""));
   const [msg, setMsg] = useState<{ bad: boolean; text: string } | null>(null);
 
-  async function submit() {
+  function submit() {
     const level = Number(lvl);
     const endsAt = Math.floor(Date.parse(`${end}T00:00:00Z`) / 1000);
     if (!Number.isFinite(level) || level <= 0) return setMsg({ bad: true, text: "Enter a level in USD." });
@@ -241,11 +242,13 @@ function LevelForm({ asset, defaultEnd, list, save }: { asset: Asset; defaultEnd
     const t = Number(threshold);
     if (kind === "odds" && (!Number.isFinite(t) || t <= 0 || t >= 100)) return setMsg({ bad: true, text: "Pick a threshold between 1% and 99%." });
     if (list.length >= MAX_ALERTS) return setMsg({ bad: true, text: `At most ${MAX_ALERTS} alerts; delete one first.` });
-    await askNotificationPermission();
     const when: AlertCondition = kind === "odds" ? { kind: "odds", source: "historical", cmp: "above", threshold: t / 100 } : { kind: "touched" };
     const ok = save([...list, { id: newAlertId(), target: { type: "level", asset, direction: dir, level, endsAt }, when, createdAt: Math.floor(Date.now() / 1000), firedAt: null }]);
     setMsg(ok ? { bad: false, text: `Watching ${asset} ${level.toLocaleString("en-US")} until ${utc(endsAt)}.` } : { bad: true, text: "This browser does not allow local storage here, so the alert cannot be kept." });
-    if (ok) setLvl("");
+    if (ok) {
+      setLvl("");
+      void askNotificationPermission();
+    }
   }
 
   return (
@@ -253,7 +256,7 @@ function LevelForm({ asset, defaultEnd, list, save }: { asset: Asset; defaultEnd
       className="mt-3 flex flex-wrap items-end gap-3 text-sm"
       onSubmit={(e) => {
         e.preventDefault();
-        void submit();
+        submit();
       }}
     >
       <span className="font-semibold">{asset}</span>

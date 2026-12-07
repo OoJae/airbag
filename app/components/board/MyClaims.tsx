@@ -13,9 +13,11 @@ import { describeTxError } from "@/lib/chain/tx";
 import { usdToUsdc, usdcToNumber } from "@/lib/chain/units";
 import type { ClaimRecord } from "@/lib/data";
 import { duration, level, usd } from "@/lib/format";
+import { rollTarget } from "@/lib/windows";
+import type { Rung } from "@/lib/data";
 
 /** The wallet's claims (simulated in mock mode, Claim accounts in live mode) with sell-back. */
-export function MyClaims({ refreshKey }: { refreshKey: number }) {
+export function MyClaims({ refreshKey, onRoll }: { refreshKey: number; onRoll?: (rung: Rung, cover: number) => void }) {
   const w = useWallet();
   const data = useData();
   const { hub } = useLive();
@@ -98,6 +100,7 @@ export function MyClaims({ refreshKey }: { refreshKey: number }) {
               }
             } else if (!live) sellUsd = quoter(rung, tick, c.cover, now)?.sellBackUsd ?? null;
           }
+          const roll = onRoll && rungs && now ? rollTarget(c, rungs, now) : null;
           return (
             <li key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 text-sm">
               <DirectionTag direction={c.direction} compact />
@@ -122,6 +125,15 @@ export function MyClaims({ refreshKey }: { refreshKey: number }) {
                 {c.status === "paid" && live && c.payoutMode === "phoenix" && data.env.cluster === "mainnet" ? (
                   <Button size="sm" disabled={busy !== null || !signer} onClick={() => void catchV1(c)}>
                     Deposit into Phoenix
+                  </Button>
+                ) : null}
+                {roll ? (
+                  <Button
+                    size="sm"
+                    onClick={() => onRoll!(roll, c.cover)}
+                    title={`Opens the ticket for ${roll.asset} ${level(roll.asset, roll.barrier)} in the next window with the same ${usd(c.cover, { decimals: 0 })} cover. Nothing is bought until you sign.`}
+                  >
+                    Roll into the next window: {level(roll.asset, roll.barrier)}
                   </Button>
                 ) : null}
                 {c.status === "open" && sellUsd !== null ? (

@@ -13,7 +13,8 @@ type Fetch = typeof fetch;
 interface RungObs {
   marketOdds: number | null;
   historicalOdds: number | null;
-  touched: boolean;
+  throughNow: boolean | null;
+  touchedAt: number | null;
 }
 
 async function getJson(f: Fetch, url: string): Promise<{ ok: boolean; status: number; body: Record<string, unknown> }> {
@@ -45,7 +46,12 @@ export async function observeFromIndexer(
       const hist = r.historical as Record<string, unknown> | null;
       const touched = r.touched === true;
       if (typeof r.rung === "string")
-        rungs.set(r.rung, { marketOdds: touched ? 1 : num(pool?.touchOdds), historicalOdds: touched ? 1 : num(hist?.touchOdds), touched });
+        rungs.set(r.rung, {
+          marketOdds: touched ? 1 : num(pool?.touchOdds),
+          historicalOdds: touched ? 1 : num(hist?.touchOdds),
+          throughNow: typeof r.touched === "boolean" ? r.touched : null,
+          touchedAt: num(r.lastProvenTouchAt),
+        });
     }
     for (const [sym, s] of Object.entries((odds.body.spot ?? {}) as Record<string, Record<string, unknown> | null>)) {
       const p = num(s?.price);
@@ -57,16 +63,22 @@ export async function observeFromIndexer(
     if (r?.ok && Array.isArray(r.body.rungs)) {
       for (const x of r.body.rungs as Record<string, unknown>[]) {
         const pool = x.pool as Record<string, unknown> | null;
-        const touched = x.touchedAt !== null && x.touchedAt !== undefined;
-        if (typeof x.rung === "string") rungs.set(x.rung, { marketOdds: touched ? 1 : num(pool?.touchOddsReflection), historicalOdds: null, touched });
+        // `touchedAt` here is the first proven touch: only a newer alert can miss it, never misfire on it
+        if (typeof x.rung === "string") rungs.set(x.rung, { marketOdds: num(pool?.touchOddsReflection), historicalOdds: null, throughNow: null, touchedAt: num(x.touchedAt) });
       }
     }
   }
-  let paidRungs: Set<string> | null = null;
+  // the newest payout per rung (block time)
+  let paidAt: Map<string, number> | null = null;
   if (alerts.some((a) => a.when.kind === "paid")) {
     const p = await getJson(f, `${base}/v1/payouts?limit=500`).catch(() => null);
-    if (p?.ok && Array.isArray(p.body.payouts))
-      paidRungs = new Set((p.body.payouts as Record<string, unknown>[]).map((x) => x.rung).filter((x): x is string => typeof x === "string"));
+    if (p?.ok && Array.isArray(p.body.payouts)) {
+      paidAt = new Map();
+      for (const x of p.body.payouts as Record<string, unknown>[]) {
+        const t = num(x.block_time);
+        if (typeof x.rung === "string" && t !== null) paidAt.set(x.rung, Math.max(t, paidAt.get(x.rung) ?? 0));
+      }
+    }
   }
   // price levels with an odds condition: one quote each
   const quotes = new Map<string, { odds: number | null; reached: boolean }>();
@@ -84,19 +96,20 @@ export async function observeFromIndexer(
   return (t) => {
     if (t.type === "rung") {
       const r = t.rung ? rungs.get(t.rung) : undefined;
-      if (!r && !paidRungs) return null;
+      if (!r && !paidAt) return null;
+      // a rung missing from the answer has ended (or the read failed): unknown, not "untouched"
       return {
         marketOdds: r?.marketOdds ?? null,
         historicalOdds: r?.historicalOdds ?? null,
-        // a rung missing from the answer has ended (or the read failed): unknown, not "untouched"
-        touched: r ? r.touched : null,
-        paid: paidRungs && t.rung ? paidRungs.has(t.rung) : null,
+        throughNow: r?.throughNow ?? null,
+        touchedAt: r?.touchedAt ?? null,
+        paidAt: paidAt && t.rung ? (paidAt.get(t.rung) ?? null) : null,
       };
     }
     const spot = spots.get(t.asset) ?? o.spot?.(t.asset) ?? null;
     const q = quotes.get(levelKey(t));
-    const touched = q?.reached ? true : spot === null ? null : reached(t.direction, t.level, spot);
-    return { marketOdds: null, historicalOdds: q?.odds ?? null, touched, paid: null };
+    const through = q?.reached ? true : spot === null ? null : reached(t.direction, t.level, spot);
+    return { marketOdds: null, historicalOdds: q?.odds ?? null, throughNow: through, touchedAt: null, paidAt: null };
   };
 }
 

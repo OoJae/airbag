@@ -42,8 +42,21 @@ export interface OddsAlert {
 export interface Observation {
   marketOdds: number | null;
   historicalOdds: number | null;
-  touched: boolean | null;
-  paid: boolean | null;
+  /** The newest price the source has is through the level now (the board's "touched"). */
+  throughNow: boolean | null;
+  /**
+   * The newest proven touch of the level (the print's publish time). A level stays on sale after a
+   * touch (a claim bought later needs a print after its own arming), so only a touch after the alert
+   * was set counts.
+   */
+  touchedAt: number | null;
+  /** The newest payout on the level (block time). */
+  paidAt: number | null;
+}
+
+/** Whether the level was touched since the alert was set (or is through the level now). */
+export function touchedSince(a: OddsAlert, o: Observation): boolean {
+  return o.throughNow === true || (o.touchedAt !== null && o.touchedAt >= a.createdAt);
 }
 
 export const ALERTS_KEY = "airbag.alerts.v1";
@@ -136,16 +149,16 @@ export function evaluate(a: OddsAlert, o: Observation, now: number): { fire: boo
   switch (w.kind) {
     case "odds": {
       // a touched level reads 100% on the board; an odds alert on it fires as a touch instead
-      if (o.touched) return { fire: true, seen: 1, text: `${label} was touched.` };
+      if (touchedSince(a, o)) return { fire: true, seen: 1, text: `${label} was touched.` };
       const v = w.source === "market" ? o.marketOdds : o.historicalOdds;
       if (v === null) return { fire: false, seen: null, text: "" };
       const hit = w.cmp === "above" ? v >= w.threshold : v <= w.threshold;
       return { fire: hit, seen: v, text: `${label}: ${w.source} odds are ${pct(v)} (your alert: ${w.cmp} ${pct(w.threshold)}).` };
     }
     case "touched":
-      return { fire: o.touched === true, seen: null, text: `${label} was touched by a Pyth print.` };
+      return { fire: touchedSince(a, o), seen: null, text: `${label} was touched by a Pyth print.` };
     case "paid":
-      return { fire: o.paid === true, seen: null, text: `A claim on ${label} was paid.` };
+      return { fire: o.paidAt !== null && o.paidAt >= a.createdAt, seen: null, text: `A claim on ${label} was paid.` };
   }
 }
 

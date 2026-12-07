@@ -37,11 +37,11 @@ async function observeMock(data: DataSources): Promise<(t: AlertTarget) => Obser
   return (t) => {
     const spot = data.priceFeed.latest(t.asset)?.price ?? null;
     if (spot === null) return null;
-    if (t.type === "level") return { marketOdds: null, historicalOdds: null, touched: reached(t.direction, t.level, spot), paid: null };
+    if (t.type === "level") return { marketOdds: null, historicalOdds: null, throughNow: reached(t.direction, t.level, spot), touchedAt: null, paidAt: null };
     const r = rungs.find((x) => x.id === t.rung);
     if (!r) return null;
     const q = quoteLevel(r, spot, 10, now);
-    return { marketOdds: q.marketOdds, historicalOdds: q.historicalOdds, touched: q.saleState === "touched", paid: null };
+    return { marketOdds: q.marketOdds, historicalOdds: q.historicalOdds, throughNow: q.saleState === "touched", touchedAt: null, paidAt: null };
   };
 }
 
