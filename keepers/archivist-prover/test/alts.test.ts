@@ -51,3 +51,37 @@ describe('AltManager readiness', () => {
     expect(alts.containing(addrs, 0n)).toBeUndefined();
   });
 });
+
+describe('AltManager: a recorded table that does not exist', () => {
+  it('retires its key once past readiness, so the next ensure makes a fresh table (devnet, 2026-12-07)', async () => {
+    const chain = new LaggingChain(); // MockChain never materialises tables: every "created" table is missing on chain
+    const store = new Store(':memory:');
+    const log = new Logger('t', 'error', new MemorySink());
+    const sender = new Sender(chain, store, log, { dryRun: false, guard: { cluster: 'localnet', envCluster: undefined, realFundsFlag: false, dryRun: false }, keeper: 't' });
+    const authority = await generateKeyPairSigner();
+    const alts = new AltManager(chain, store, sender, log, authority);
+    const addrs = await Promise.all(Array.from({ length: 3 }, async () => (await generateKeyPairSigner()).address));
+    const lifetime = async () => ({ blockhash: '11111111111111111111111111111111' as never, lastValidBlockHeight: 1n << 40n });
+
+    expect(await alts.ensure('deployment', addrs, lifetime)).toBeUndefined();
+    const first = store.alt('deployment')!.address;
+    const sent = chain.sent.length;
+    // still warming up: a missing account is a lagging RPC, not a missing table
+    await alts.refreshRoot();
+    await alts.refreshKnown(0);
+    expect(store.alt('deployment')!.retired).toBe(0);
+    // past readiness and still missing: no longer offered, by content or by key
+    chain.slotN += 40n;
+    await alts.refreshRoot();
+    expect(await alts.refreshKnown(0)).toBe(1);
+    expect(alts.containing(addrs, null)).toBeUndefined();
+    expect(alts.byKey('deployment', null)).toBeUndefined();
+    expect(store.alt('deployment')!.retired).toBe(1);
+    // and the next ensure creates a fresh table instead of citing the missing one
+    chain.slotN += 1n;
+    expect(await alts.ensure('deployment', addrs, lifetime)).toBeUndefined();
+    expect(chain.sent.length).toBeGreaterThan(sent);
+    expect(store.alt('deployment')!.address).not.toBe(first);
+    expect(store.alt('deployment')!.retired).toBe(0);
+  });
+});

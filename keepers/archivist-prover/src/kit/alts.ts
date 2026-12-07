@@ -137,6 +137,12 @@ export class AltManager {
         const known = this.tables.get(a.address);
         if (known && this.rootSlot !== undefined && known.readySlot > this.rootSlot) continue;
         if (this.drop(a.address, 'closed')) dropped++;
+        // its store key must stop naming it too, or `byKey` keeps handing a missing table to new
+        // transactions ("loads an address table account that doesn't exist") and `ensure` never makes
+        // a fresh one. Seen on devnet 2026-12-07: a create recorded as done that never landed.
+        for (const r of this.store.alts()) {
+          if (r.address === a.address && !r.retired) this.store.putAlt({ ...r, retired: RETIRED_SUPERSEDED });
+        }
         continue;
       }
       if (a.owner !== undefined && a.owner !== ALT_PROGRAM) continue;
