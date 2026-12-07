@@ -4,36 +4,36 @@ Written by `airbag tables validate --write` (cli/src/tables/validate.ts) through
 
 - **Result:** PASS
 - **On-chain checks:** validate_tables accepts the table; Borsh length 3264 B; sha256 equals the provenance.
-- **Borsh sha256 (the update_tables params_hash):** `18498b7ada74ff7aa85d582a27ee74f9eb073eca4c62ae6445ba9f82bf6336f1`.
-- **Golden vectors (V2.8) through the engine:** 15/15 bit-exact (class, k keys, ranges, m, s, σ_eff, D*, anchor smile, anchor D* and z, up refusal).
-- **Engine vs float model:** max |ΔD*| 2.39e-8 at the same entry over 1866 priced points; 0 point(s) where the program's fixed-point k picks another entry than the float k; max |Δratio| 2.60e-6 where the entries agree; largest summary difference from the generator 0.000005.
+- **Borsh sha256 (the update_tables params_hash):** `8495e2315c4f52386de3aa379ffc3da52da9a3aa06a575813f219dee73e64c05`.
+- **Golden vectors (V2.8) through the engine:** 17/17 bit-exact (class, k keys, ranges, m, s, σ_eff, D*, anchor smile, anchor D* and z, up refusal).
+- **Engine vs float model:** max |ΔD*| 2.39e-8 at the same entry over 1866 priced points; 0 point(s) where the program's fixed-point k picks another entry than the float k; max |Δratio| 2.60e-6 where the entries agree; largest summary difference from the generator 0.000009.
 
-Model = 2·D*·m per unit of cover (pool cost + path loading, before λ), priced by the program's own k keys, table lookup (class from the window, dearer entry over the horizon margin and the ±25 bps log-price k margin), gate D* and premium. Empirical = the touch frequency of the k bin × τ group (2024-11 → 2026-11), the asset's own when reliable, else BTC+SOL+ETH pooled. Margin after λ = model × (1 + λ) ÷ empirical − 1. Percentiles are over points with a reliable reference.
+Model = 2·D*·m per unit of cover (pool cost + path loading, before λ), priced by the program's own k keys, table lookup (class from the window, dearer entry over the horizon margin and the ±27 bps log-price k margin), gate D* and premium. Empirical = the touch frequency of the k bin × τ group (2024-11 → 2026-11), the asset's own when reliable, else BTC+SOL+ETH pooled. Margin after λ = model × (1 + λ) ÷ empirical − 1. Percentiles are over points with a reliable reference.
 
 ## Summary: engine against the generator
 
 | Set | source | median | p25 | p75 | p90 | worst after λ | below reliable | below thin (after λ) | sellable points |
 |---|---|---|---|---|---|---|---|---|---|
-| launch | WASM engine | 1.147 | 1.060 | 1.328 | 1.561 | 30.3 % | 0 | 22 (1) | 543 |
-| launch | float model (here) | 1.147 | 1.060 | 1.328 | 1.561 | 30.3 % | 0 | 22 (1) | 543 |
-| launch | generator (file) | 1.147 | 1.060 | 1.328 | 1.561 | 30.3 % | 0 | 22 (1) | 543 |
-| sweep | WASM engine | 1.159 | 1.052 | 1.354 | 1.653 | 30.3 % | 0 | 43 (10) | 1222 |
-| sweep | float model (here) | 1.159 | 1.052 | 1.354 | 1.653 | 30.3 % | 0 | 43 (10) | 1222 |
-| sweep | generator (file) | 1.159 | 1.052 | 1.354 | 1.653 | 30.3 % | 0 | 43 (10) | 1222 |
+| launch | WASM engine | 1.152 | 1.069 | 1.339 | 1.588 | 30.3 % | 0 | 22 (1) | 543 |
+| launch | float model (here) | 1.152 | 1.069 | 1.339 | 1.588 | 30.3 % | 0 | 22 (1) | 543 |
+| launch | generator (file) | 1.152 | 1.069 | 1.339 | 1.588 | 30.3 % | 0 | 22 (1) | 543 |
+| sweep | WASM engine | 1.162 | 1.055 | 1.370 | 1.684 | 30.3 % | 0 | 43 (10) | 1222 |
+| sweep | float model (here) | 1.162 | 1.055 | 1.370 | 1.684 | 30.3 % | 0 | 43 (10) | 1222 |
+| sweep | generator (file) | 1.162 | 1.055 | 1.370 | 1.684 | 30.3 % | 0 | 43 (10) | 1222 |
 
 ## Per product (engine; reliable references)
 
 | Product | points | median | min | generator median (min) |
 |---|---|---|---|---|
-| hitboard-btc-down endgame | 52 | 1.094 | 1.003 | 1.094 (1.003) |
+| hitboard-btc-down endgame | 52 | 1.131 | 1.003 | 1.131 (1.003) |
 | hitboard-btc-down | 35 | 1.163 | 1.018 | 1.163 (1.018) |
-| hitboard-btc-up endgame | 51 | 1.130 | 1.004 | 1.130 (1.004) |
+| hitboard-btc-up endgame | 51 | 1.159 | 1.004 | 1.159 (1.004) |
 | hitboard-btc-up | 35 | 1.261 | 1.031 | 1.261 (1.031) |
 | hitboard-sol-down endgame | 51 | 1.083 | 1.006 | 1.083 (1.006) |
 | hitboard-sol-down | 30 | 1.135 | 1.033 | 1.135 (1.033) |
 | hitboard-sol-up endgame | 53 | 1.077 | 1.006 | 1.077 (1.006) |
 | hitboard-sol-up | 35 | 1.170 | 1.052 | 1.170 (1.052) |
-| weekend-btc-down | 40 | 1.278 | 1.002 | 1.278 (1.002) |
+| weekend-btc-down | 40 | 1.283 | 1.002 | 1.283 (1.002) |
 | weekend-sol-down | 41 | 1.168 | 1.005 | 1.168 (1.005) |
 
 ## Launch points below a thin empirical estimate (not failures)
@@ -113,9 +113,9 @@ Placed as the rung factory does (D* inside the sales band less 50 bps). The mode
 | weekend-sol-down | h0 tg0 k2.33 | 2.53 | 2 h | 2.6811 / 1.1494 | 7.50 % | 7.46 % (pooled) | 30.7 % | – | ok |
 | hitboard-btc-up endgame | h0 tg2 k0.75 | 0.87 | 19 h | 1.1155 / 0.8619 | 34.50 % | 34.32 % (own) | 30.7 % | 31.46 % | ok |
 | hitboard-btc-down endgame | h1 tg0 k0.75 | 0.87 | 33 h | 1.0767 / 0.9487 | 39.47 % | 39.26 % (own) | 30.7 % | 34.01 % | ok |
-| hitboard-btc-down endgame | h0 tg2 k1.25 | 1.37 | 19 h | 1.1248 / 0.9953 | 19.27 % | 19.16 % (own) | 30.7 % | 16.64 % | ok |
 | hitboard-sol-up endgame | h0 tg2 k0.25 | 0.36 | 19 h | 1.0377 / 0.8215 | 67.47 % | 67.06 % (own) | 30.8 % | 65.37 % | ok |
 | hitboard-sol-down endgame | h0 tg2 k0.5 | 0.62 | 19 h | 1.0947 / 0.8619 | 53.01 % | 52.68 % (own) | 30.8 % | 48.88 % | ok |
+| hitboard-btc-down endgame | h1 tg0 k1 | 1.12 | 33 h | 1.1160 / 0.9487 | 27.11 % | 26.94 % (own) | 30.8 % | 23.98 % | ok |
 
 ## Sweep (every asset, direction and family the classes price)
 

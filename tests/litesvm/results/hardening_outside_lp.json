@@ -423,7 +423,7 @@
     "label": "update_tables (from the stage)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 154349,
+    "tx_cu": 154376,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -442,8 +442,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 154199,
-        "self_cu": 154199
+        "cu": 154226,
+        "self_cu": 154226
       },
       {
         "depth": 2,
@@ -675,7 +675,7 @@
     "label": "create_rung + seed_rung",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 1054398,
+    "tx_cu": 1054824,
     "size": 857,
     "version": "v0",
     "static_keys": 16,
@@ -827,8 +827,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "SeedRung",
-        "cu": 882965,
-        "self_cu": 143904
+        "cu": 883391,
+        "self_cu": 144330
       },
       {
         "depth": 2,
@@ -1004,7 +1004,7 @@
     "label": "buy_claim (sole LP)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 443893,
+    "tx_cu": 444411,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1023,8 +1023,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 443743,
-        "self_cu": 194510
+        "cu": 444261,
+        "self_cu": 195028
       },
       {
         "depth": 2,
@@ -1431,7 +1431,7 @@
     "label": "buy_claim (an outsider holds half the pool)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 882627,
+    "tx_cu": 883173,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1450,8 +1450,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 882477,
-        "self_cu": 183028
+        "cu": 883023,
+        "self_cu": 183574
       },
       {
         "depth": 2,

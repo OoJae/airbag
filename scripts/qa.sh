@@ -46,6 +46,8 @@ run tables-gen           "python3 -I research/calibration/to_tables.py --check &
 run pnpm-build           "pnpm -r build"
 # docs/TABLES.md V2.17: 100K random points, the SDK + WASM engine (needs the build above) against the float model
 run tables-diff          "python3 -I research/calibration/diff_v2.py --n 100000"
+# docs/TABLES.md V2.19 C4: the on-chain Rust lookups (tests/xcheck, cargo --offline) vs the dist SDK bit for bit, and vs the Python model
+run xcheck               "python3 -I tests/xcheck/xcheck.py --n 100000"
 run pnpm-test            "pnpm -r test"
 run pnpm-typecheck       "pnpm -r typecheck"
 [ $QUICK = 0 ] && run app-lint "pnpm --filter ./app lint"

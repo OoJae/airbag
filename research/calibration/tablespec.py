@@ -16,7 +16,7 @@ with the calibration's own estimators (s: sum D(sigma_hat s) = closes; m: touche
 (2 sum D)) at these keys.
 """
 
-GENERATOR_VERSION = "2.1.0"
+GENERATOR_VERSION = "2.2.0"
 SPEC_ID = "launch-v2"
 FORMAT_VERSION = 2
 
@@ -68,7 +68,7 @@ TAU_GROUPS_H = [
 K_BOUNDS_E4 = [5_000, 7_500, 10_000, 12_500, 15_000, 17_500, 20_000, U16_MAX]
 
 BUCKET_MARGIN_BPS = 1_000                           # horizon axis: 10 % of each boundary (review P1-L4)
-K_MARGIN_LP_BPS = 25                                # k axis: every bucket reachable by moving the print +-25 bps of log-price (V2.13)
+K_MARGIN_LP_BPS = 27                                # k axis: every bucket reachable by moving the print +-27 bps of log-price (V2.13, V2.19 S2)
 MARGIN_BPS = 3_000                                  # lambda = 0.30 (kept for launch; the MC capital gate was sized on it)
 GAS_USDC = 100_000                                  # g = $0.10
 MAX_DZ_E4 = 1_000                                   # stale-pool band 0.10 z
@@ -76,7 +76,7 @@ SALES_BAND = (0.01, 0.35)                           # PolicyParams::DEFAULT min/
 LAMBDA = MARGIN_BPS / 10_000.0
 
 # validate_tables bounds added by format v2 (docs/TABLES.md "Format v2", validate_tables)
-MIN_K_MARGIN_LP_BPS = 25                            # V2.13: the capped 10 s print window at sigma 1.5: P(range > 25 bps) = 0.6 %
+MIN_K_MARGIN_LP_BPS = 27                            # V2.19 S2: the buy window is 11 s (whole-second publish times in [now-8, now+2]): P(range > 27 bps) = 0.51 % at sigma 1.5
 MAX_K_MARGIN_LP_BPS = 1_000
 MAX_S_STEP_K_E4 = 12_500                            # neighbouring k buckets: max(s) <= 1.25 x min(s)
 MAX_S_STEP_H_E4 = 20_000                            # neighbouring horizon buckets: max(s) <= 2.00 x min(s)

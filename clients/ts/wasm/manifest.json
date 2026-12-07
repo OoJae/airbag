@@ -1,10 +1,11 @@
 {
   "file": "airbag_wasm.wasm",
-  "sha256": "09091c1132b01508b686a498b771f40e3e899e61cb92310616e8216a90ff01eb",
-  "bytes": 285869,
+  "sha256": "81efc112d1a72a08e8ebd2735b0a7436a101b2c8cd63f889ec99c422ca39343d",
+  "bytes": 290516,
   "abi_version": 1,
   "target": "wasm32-unknown-unknown",
   "profile": "release (workspace profile: lto = \"fat\", codegen-units = 1)",
+  "rustflags": "--remap-path-prefix <cargo registry>=/cargo --remap-path-prefix <checkout>=/airbag",
   "rustc": "rustc 1.96.0 (ac68faa20 2026-05-25)",
   "source": "crates/airbag_wasm (airbag_math + airbag_guard without the onchain feature)",
   "exports": [
@@ -34,6 +35,7 @@
     "ab_pool_state",
     "ab_pool_value",
     "ab_pool_value_now",
+    "ab_premium_entry",
     "ab_premium_params",
     "ab_price",
     "ab_price_from_reserves",

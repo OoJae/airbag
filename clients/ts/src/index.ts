@@ -15,6 +15,7 @@ export * from './constants.js';
 export * from './fixed.js';
 export * from './pda.js';
 export * from './gate.js';
+export * from './tables.js';
 export * from './decode.js';
 export * from './accounts/pmAmm.js';
 export * from './accounts/fetch.js';

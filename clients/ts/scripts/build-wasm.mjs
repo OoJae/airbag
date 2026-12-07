@@ -9,6 +9,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -24,7 +25,11 @@ if (process.argv.includes('--if-missing') && existsSync(out)) {
 
 const args = ['build', '-p', 'airbag_wasm', '--release', '--target', 'wasm32-unknown-unknown'];
 if (process.argv.includes('--offline')) args.push('--offline');
-execFileSync('cargo', args, { cwd: repo, stdio: 'inherit' });
+// Panic-location strings embed source paths: map the checkout and the cargo registry to
+// neutral prefixes so the published module carries no local path (only strings change).
+const remap = `--remap-path-prefix=${join(homedir(), '.cargo', 'registry', 'src')}=/cargo --remap-path-prefix=${repo}=/airbag`;
+const rustflags = [process.env.RUSTFLAGS, remap].filter(Boolean).join(' ');
+execFileSync('cargo', args, { cwd: repo, stdio: 'inherit', env: { ...process.env, RUSTFLAGS: rustflags } });
 
 const built = join(repo, 'target', 'wasm32-unknown-unknown', 'release', 'airbag_wasm.wasm');
 mkdirSync(dirname(out), { recursive: true });
@@ -42,6 +47,7 @@ const manifest = {
   abi_version: new WebAssembly.Instance(mod, {}).exports.ab_abi_version(),
   target: 'wasm32-unknown-unknown',
   profile: 'release (workspace profile: lto = "fat", codegen-units = 1)',
+  rustflags: '--remap-path-prefix <cargo registry>=/cargo --remap-path-prefix <checkout>=/airbag',
   rustc,
   source: 'crates/airbag_wasm (airbag_math + airbag_guard without the onchain feature)',
   exports,

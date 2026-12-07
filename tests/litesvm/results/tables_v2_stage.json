@@ -423,7 +423,7 @@
     "label": "update_tables (from the stage)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 154349,
+    "tx_cu": 154376,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -442,8 +442,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 154199,
-        "self_cu": 154199
+        "cu": 154226,
+        "self_cu": 154226
       },
       {
         "depth": 2,
@@ -822,7 +822,7 @@
     "label": "update_tables (v2, 6-chunk stage)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 154369,
+    "tx_cu": 154372,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -841,8 +841,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 154219,
-        "self_cu": 154219
+        "cu": 154222,
+        "self_cu": 154222
       },
       {
         "depth": 2,

@@ -57,8 +57,8 @@ pub fn suite_tables() -> airbag_rungs::TablesParams {
 
 impl World {
     /// Deploy and configure everything at `start`; sales open at
-    /// `start + 72 h + 60 s`. The first tables version could activate at once
-    /// (docs/TABLES.md V2.18, `tables_v2::first_tables_activate_at_once`); the boot keeps
+    /// `start + 72 h + 60 s`. The first tables version could activate after 1 h
+    /// (docs/TABLES.md V2.18, V2.19 S3, `tables_v2::first_tables_activate_at_once`); the boot keeps
     /// the 72 h wait of the earlier bootstrap so every recorded time line is unchanged. The vault
     /// boots with PLAN's Starter params (5 × V, $25K seeds, one book) so the
     /// $20K rungs exercise depth; `tests/hardening.rs` boots the v2 launch

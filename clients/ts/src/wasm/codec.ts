@@ -91,6 +91,11 @@ export class AbiReader {
   bool(): boolean {
     return this.u8() !== 0;
   }
+  u16(): number {
+    const v = this.view.getUint16(this.o, true);
+    this.o += 2;
+    return v;
+  }
   u64(): bigint {
     const v = this.view.getBigUint64(this.o, true);
     this.o += 8;

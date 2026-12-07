@@ -332,7 +332,7 @@ fn anchor_z(a: &Reanchor, now: i64) -> Result<airbag_math::I80F48> {
 }
 
 /// The oracle anchor's Gaussian score `Φ⁻¹(D*)` for a rung, with the buy
-/// gate's inputs: a fresh Full print (<= `buy_max_staleness_s` back, <= 2 s ahead, conf
+/// gate's inputs: a fresh Full print (<= `buy_max_staleness_s` (capped at 8 s) back, <= 2 s ahead, conf
 /// <= `buy_max_conf_bps`, pinned receiver + Wormhole receiver), a fresh EWMA and the
 /// active tables' anchor smile at the print's own k (docs/TABLES.md V2.12). Used by
 /// `reanchor` and `seed_rung` (P1-M2). With `refuse_up_regime` (the seed) an up rung in
@@ -359,7 +359,9 @@ pub(crate) fn oracle_anchor_z(
     let receivers = cfg.receivers();
     let u = with_view(price_update, |v| {
         let skew = airbag_rungs::logic::buy_future_skew_s(&p);
-        check_fresh_print(v, &receivers, &feed, now, p.buy_max_staleness_s, skew, p.buy_max_conf_bps)
+        // V2.19 S5: the staleness cap holds here too, whatever config is queued
+        let stale = airbag_rungs::logic::buy_max_staleness_s(&p);
+        check_fresh_print(v, &receivers, &feed, now, stale, skew, p.buy_max_conf_bps)
     })?;
     let m = u.price_message;
     let tau = rung.end_ts - now;
@@ -373,8 +375,12 @@ pub(crate) fn oracle_anchor_z(
     let class = airbag_rungs::logic::rung_class(rung.end_ts, rung.created_at);
     let dir = BarrierDirection::from_u8(rung.direction).ok_or(VaultError::InvalidDirection)?;
     if refuse_up_regime {
-        let (_, s_max) = airbag_rungs::logic::table_entry(t, rung.asset, class, rung.direction, tau, keys.k_lo_e4, keys.k_hi_e4)
-            .ok_or(VaultError::AssetNotEnabled)?;
+        // the buy gate's refusal: the larger premium smile of the frozen class's entry and, for a
+        // Monday-00:00 rung of class OTHER in its last 8 d, the to-Monday entry (V2.19 S1)
+        let ((_, s_f), alt) =
+            airbag_rungs::logic::premium_entries(t, rung.asset, class, rung.direction, rung.end_ts, tau, keys.k_lo_e4, keys.k_hi_e4)
+                .ok_or(VaultError::AssetNotEnabled)?;
+        let s_max = alt.map_or(s_f, |(_, s_a)| s_a.max(s_f));
         require!(!pricing::up_smile_refused(dir, &parts, sigma_hat, s_max, keys.k_lo_e4)?, VaultError::SmileNotMonotone);
     }
     let s_anchor = airbag_rungs::logic::anchor_smile(t, rung.asset, class, rung.direction, tau, keys.k_e4)

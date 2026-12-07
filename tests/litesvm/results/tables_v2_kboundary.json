@@ -423,7 +423,7 @@
     "label": "update_tables (from the stage)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 154321,
+    "tx_cu": 154348,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -442,8 +442,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 154171,
-        "self_cu": 154171
+        "cu": 154198,
+        "self_cu": 154198
       },
       {
         "depth": 2,
@@ -675,7 +675,7 @@
     "label": "create_rung + seed_rung (k just above 1.0, inside the margin)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 1055832,
+    "tx_cu": 1056073,
     "size": 857,
     "version": "v0",
     "static_keys": 16,
@@ -827,8 +827,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "SeedRung",
-        "cu": 869399,
-        "self_cu": 129821
+        "cu": 869640,
+        "self_cu": 130118
       },
       {
         "depth": 2,
@@ -841,8 +841,8 @@
         "depth": 2,
         "program": "pm-AMM",
         "ix": "DepositLiquidity",
-        "cu": 739578,
-        "self_cu": 739502
+        "cu": 739522,
+        "self_cu": 739446
       },
       {
         "depth": 3,
@@ -1004,7 +1004,7 @@
     "label": "buy_claim (k just above 1.0, inside the margin)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 459350,
+    "tx_cu": 458435,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1023,8 +1023,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 459200,
-        "self_cu": 189626
+        "cu": 458285,
+        "self_cu": 189876
       },
       {
         "depth": 2,
@@ -1107,8 +1107,8 @@
         "depth": 2,
         "program": "pm-AMM",
         "ix": "Swap",
-        "cu": 196761,
-        "self_cu": 196413
+        "cu": 195641,
+        "self_cu": 195293
       },
       {
         "depth": 3,
@@ -1156,8 +1156,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "LockReserve",
-        "cu": 39843,
-        "self_cu": 39843
+        "cu": 39798,
+        "self_cu": 39798
       }
     ]
   },
@@ -1165,7 +1165,7 @@
     "label": "create_rung + seed_rung (k above 1.0, past the margin)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 1050659,
+    "tx_cu": 1051599,
     "size": 857,
     "version": "v0",
     "static_keys": 16,
@@ -1317,8 +1317,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "SeedRung",
-        "cu": 868726,
-        "self_cu": 129173
+        "cu": 869666,
+        "self_cu": 129958
       },
       {
         "depth": 2,
@@ -1331,8 +1331,8 @@
         "depth": 2,
         "program": "pm-AMM",
         "ix": "DepositLiquidity",
-        "cu": 739553,
-        "self_cu": 739477
+        "cu": 739708,
+        "self_cu": 739632
       },
       {
         "depth": 3,
@@ -1494,7 +1494,7 @@
     "label": "buy_claim (k above 1.0, past the margin)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 449150,
+    "tx_cu": 450677,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1513,8 +1513,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 449000,
-        "self_cu": 182692
+        "cu": 450527,
+        "self_cu": 183893
       },
       {
         "depth": 2,
@@ -1597,8 +1597,8 @@
         "depth": 2,
         "program": "pm-AMM",
         "ix": "Swap",
-        "cu": 196748,
-        "self_cu": 196400
+        "cu": 197005,
+        "self_cu": 196657
       },
       {
         "depth": 3,
@@ -1646,8 +1646,8 @@
         "depth": 2,
         "program": "airbag_vault",
         "ix": "LockReserve",
-        "cu": 39590,
-        "self_cu": 39590
+        "cu": 39659,
+        "self_cu": 39659
       }
     ]
   }

@@ -423,7 +423,7 @@
     "label": "update_tables (from the stage)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 154349,
+    "tx_cu": 154376,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -442,8 +442,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 154199,
-        "self_cu": 154199
+        "cu": 154226,
+        "self_cu": 154226
       },
       {
         "depth": 2,
@@ -675,7 +675,7 @@
     "label": "create_rung + seed_rung ($5,000.000001)",
     "ok": false,
     "custom_code": 6008,
-    "tx_cu": 277657,
+    "tx_cu": 278155,
     "size": 857,
     "version": "v0",
     "static_keys": 16,
@@ -827,8 +827,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "SeedRung",
-        "cu": 103224,
-        "self_cu": 103224
+        "cu": 103722,
+        "self_cu": 103722
       },
       {
         "depth": 2,
@@ -843,7 +843,7 @@
     "label": "create_rung + seed_rung (cover class, $5,000)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 1093223,
+    "tx_cu": 1093509,
     "size": 857,
     "version": "v0",
     "static_keys": 16,
@@ -995,8 +995,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "SeedRung",
-        "cu": 909790,
-        "self_cu": 143927
+        "cu": 910076,
+        "self_cu": 144213
       },
       {
         "depth": 2,
@@ -1172,7 +1172,7 @@
     "label": "create_rung + seed_rung (ladder class, $5,000)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 1023241,
+    "tx_cu": 1023538,
     "size": 857,
     "version": "v0",
     "static_keys": 16,
@@ -1317,8 +1317,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "SeedRung",
-        "cu": 837868,
-        "self_cu": 127687
+        "cu": 838165,
+        "self_cu": 127984
       },
       {
         "depth": 2,
@@ -1494,7 +1494,7 @@
     "label": "buy_claim (cover class)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 450255,
+    "tx_cu": 450865,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1513,8 +1513,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 450105,
-        "self_cu": 205594
+        "cu": 450715,
+        "self_cu": 206204
       },
       {
         "depth": 2,
@@ -1655,7 +1655,7 @@
     "label": "buy_claim (ladder class)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 421638,
+    "tx_cu": 422122,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1674,8 +1674,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 421488,
-        "self_cu": 178844
+        "cu": 421972,
+        "self_cu": 179328
       },
       {
         "depth": 2,
@@ -1900,7 +1900,7 @@
     "label": "buy_claim (cover: $200 of a ~$225 share)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 901733,
+    "tx_cu": 902282,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1919,8 +1919,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 901583,
-        "self_cu": 185175
+        "cu": 902132,
+        "self_cu": 185724
       },
       {
         "depth": 2,
@@ -1991,7 +1991,7 @@
     "label": "buy_claim over the cover share (refused)",
     "ok": false,
     "custom_code": 7056,
-    "tx_cu": 382116,
+    "tx_cu": 382763,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -2010,8 +2010,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 381966,
-        "self_cu": 168404
+        "cu": 382613,
+        "self_cu": 169051
       },
       {
         "depth": 2,
@@ -2082,7 +2082,7 @@
     "label": "buy_claim (ladder, unaffected)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 843827,
+    "tx_cu": 844253,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -2101,8 +2101,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 843677,
-        "self_cu": 171042
+        "cu": 844103,
+        "self_cu": 171468
       },
       {
         "depth": 2,

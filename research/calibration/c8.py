@@ -59,6 +59,140 @@ def d_close(direction, x, v):
     return phi_cdf(-x / v - 0.5 * v)
 
 
+def premium_alt_class(cls, end_ts, tau_s, bucket_margin_bps):
+    """logic::premium_alt_class (docs/TABLES.md V2.19 S1): the to-Monday class when the frozen class is
+    OTHER, the rung ends Monday 00:00 UTC and tau <= W' = 8 d + ceil(8 d x bucket_margin_bps / 1e4); else None."""
+    if cls != T.CLASS_OTHER or end_ts % T.WEEK_S != T.MONDAY_OFFSET_S:
+        return None
+    w = T.CLASS_WINDOW_MAX_S + -(-T.CLASS_WINDOW_MAX_S * bucket_margin_bps // 10_000)
+    return T.CLASS_TO_MONDAY if tau_s <= w else None
+
+
+def dstar_f(direction, lnr_abs, vhat, s_e4, at_or_beyond):
+    """The float model's D* at smile s_e4: driftless GBM at v = vhat * s (the degenerate v = 0 case is
+    whether the spot is already at or beyond the barrier)."""
+    v = vhat * s_e4 / 1e4
+    if v > 0:
+        return d_close(direction, lnr_abs, v)
+    return float(at_or_beyond)
+
+
+def premium_entry(direction, lnr_abs, vhat, k_lo_e4, frozen, alt, at_or_beyond=False, band=BAND, tie_abs=2e-11, tie_rel=1e-9):
+    """airbag_guard::pricing::premium_entry in the float model (docs/TABLES.md V2.19 S1).
+
+    frozen = (m_e4, s_e4) of the frozen class, alt = the to-Monday (m_e4, s_e4) when premium_alt_class
+    applies, else None.  The premium takes the dearer by floor loading: alt replaces frozen iff
+    m_a D*(s_a) > m_f D*(s_f) (a tie keeps frozen); the up refusal (V2.15) is at the larger s
+    (vhat s^2 x 1e4 >= k_lo_e4); the sales band must hold for the D* of every entry considered.
+
+    `near_tie` flags a comparison the float model cannot resolve: |m_a D_a - m_f D_f| within tie_rel of
+    the larger loading plus tie_abs x (m_a + m_f) (the LUT D* agrees with the float D* to ~2e-11); the
+    caller decides those exactly (the program compares I80F48 bits x m_e4)."""
+    m_f, s_f = frozen
+    d_f = dstar_f(direction, lnr_abs, vhat, s_f, at_or_beyond)
+    out = {"m": m_f, "s": s_f, "dstar": d_f, "alt_chosen": False, "dstar_frozen": d_f, "dstar_alt": None, "near_tie": False}
+    s_ref = s_f
+    ds = [d_f]
+    if alt is not None:
+        m_a, s_a = alt
+        d_a = dstar_f(direction, lnr_abs, vhat, s_a, at_or_beyond)
+        out["dstar_alt"] = d_a
+        ds.append(d_a)
+        s_ref = max(s_f, s_a)
+        la, lf = m_a * d_a, m_f * d_f
+        out["near_tie"] = abs(la - lf) <= tie_rel * max(la, lf) + tie_abs * (m_a + m_f)
+        if la > lf:
+            out.update(m=m_a, s=s_a, dstar=d_a, alt_chosen=True)
+    out["s_ref"] = s_ref
+    out["refused"] = direction == "up" and vhat > 0 and k_lo_e4 < 2 ** 31 and vhat * (s_ref / 1e4) ** 2 * 1e4 >= k_lo_e4
+    out["in_band"] = all(band[0] <= d <= band[1] for d in ds)
+    out["dstar_lo"], out["dstar_hi"] = min(ds), max(ds)
+    return out
+
+
+# ----------------------------------------------------------------------------- exact keys (V2.4) on the program's inputs
+# The program's own arithmetic, reproduced in integers where it is exact (I80F48 / I32F96 truncation,
+# fixed's floor sqrt) and in 60-digit Decimal where it is not (ln): docs/TABLES.md V2.4, V2.15.
+def fx_bits(price, exponent):
+    """airbag_guard price_to_fixed(price, exponent) as I80F48 bits (truncating division by 10^-exponent)."""
+    if exponent >= 0:
+        return price * 10 ** exponent << 48
+    return (price << 48) // 10 ** (-exponent)
+
+
+def isqrt_floor(n):
+    return math.isqrt(n) if n > 0 else 0
+
+
+def sigma_hat_bits(var_bits):
+    """vol::sigma_eff(var, 1) = sqrt(var) in I80F48, rounded down (fixed's sqrt)."""
+    return isqrt_floor(var_bits << 48)
+
+
+def vhat96(var_bits, tau_s):
+    """v_hat = widen(sigma_hat) x sqrt(tau / year) in I32F96 bits (each step truncated)."""
+    t96 = (tau_s << 96) // YEAR_S
+    rt96 = isqrt_floor(t96 << 96)
+    return ((sigma_hat_bits(var_bits) << 48) * rt96) >> 96
+
+
+def exact_keys(price, exponent, barrier_e8, var_bits, tau_s, margin_lp_bps, guard=1e-9):
+    """k_e4, k_lo_e4, k_hi_e4 from the exact |ln(S/B)| (60 digits) of the program's I80F48 inputs, its
+    I32F96 v_hat and delta (truncated); a quotient >= 2^31 or v_hat = 0 is u64::MAX.  Returns
+    (keys, ambiguous, raw): `ambiguous` names the keys within `guard` (x 1e4 units) of an integer (or of
+    2^31), whose floor the program's fixed-point ln could move; `raw` the exact quotients (float)."""
+    import decimal
+    u64max = 2 ** 64 - 1
+    v = vhat96(var_bits, tau_s)
+    if v <= 0:
+        return {"k": u64max, "lo": u64max, "hi": u64max}, [], {}
+    with decimal.localcontext() as lc:
+        lc.prec = 60
+        D = decimal.Decimal
+        two96 = D(2) ** 96
+        lnr = abs((D(fx_bits(price, exponent)) / D(fx_bits(barrier_e8, -8))).ln())
+        vh = D(v) / two96
+        delta = D((margin_lp_bps << 96) // 10_000) / two96
+        raw = {"k": lnr, "lo": max(lnr - delta, D(0)), "hi": lnr + delta}
+        keys, amb, qs = {}, [], {}
+        g = D(guard)
+        for name, x in raw.items():
+            if x == 0:                  # ln = 0 or the clamp max(|ln| - delta, 0): exactly 0 on chain too
+                keys[name], qs[name] = 0, 0.0
+                continue
+            q = x * 10_000 / vh
+            qs[name] = float(q)
+            if q >= 2 ** 31:
+                keys[name] = u64max
+                if q - 2 ** 31 < g:
+                    amb.append(name)
+                continue
+            f = int(q.to_integral_value(rounding=decimal.ROUND_FLOOR))
+            keys[name] = f
+            if (q - f) < g or (f + 1 - q) < g:
+                amb.append(name)
+    return keys, amb, qs
+
+
+def exact_up_refused(var_bits, tau_s, s_e4, k_lo_e4):
+    """DigitalParts::up_smile_refused exactly (I32F96): v_hat * s * s * 1e4 >= k_lo_e4, s = s_e4 / 1e4
+    truncated; k_lo_e4 >= 2^31 never refuses; a product beyond I32F96 refuses."""
+    if k_lo_e4 >= 1 << 31:
+        return False
+    lim = 1 << (31 + 96)
+    s96 = (s_e4 << 96) // 10_000
+    x = (vhat96(var_bits, tau_s) * s96) >> 96
+    if x >= lim:
+        return True
+    x = (x * s96) >> 96
+    if x >= lim:
+        return True
+    x *= 10_000
+    if x >= lim:
+        return True
+    return x >= k_lo_e4 << 96
+
+
 def iso_to_ts(iso):
     return int(dt.datetime.strptime(iso, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc).timestamp())
 

@@ -52,9 +52,57 @@ export function rungClass(endTs: bigint, createdAt: bigint): 0 | 1 {
   return ((endTs % w) + w) % w === 345_600n && endTs - createdAt <= CLASS_WINDOW_MAX_S ? 1 : 0;
 }
 
+/**
+ * `logic::premium_alt_class` (docs/TABLES.md V2.19 S1): a rung ending Monday 00:00 UTC whose frozen
+ * class is OTHER also prices its premium from the to-Monday entry while τ ≤ 8 d + the horizon
+ * margin (`bucketMarginBps` of 8 d, ceil). `null` otherwise (and always for a to-Monday rung).
+ */
+export function premiumAltClass(cls: number, endTs: bigint, tauS: bigint, bucketMarginBps: number): 1 | null {
+  const w = 604_800n;
+  if (cls !== 0 || ((endTs % w) + w) % w !== 345_600n) return null;
+  const lim = CLASS_WINDOW_MAX_S + (CLASS_WINDOW_MAX_S * BigInt(bucketMarginBps) + 9_999n) / 10_000n;
+  return tauS <= lim ? 1 : null;
+}
+
+const FX_ONE = 1n << 48n;
+
+/**
+ * `pricing::check_sales_band`, exactly: `D*·1e4` (unfloored, I80F48 bits) within
+ * [`minBps`, `maxBps`]. A D* that floors to `maxDstarBps` bps can still be above the band.
+ */
+export function inSalesBandFx(dstarFx: bigint, minBps: bigint, maxBps: bigint): boolean {
+  const scaled = dstarFx * 10_000n;
+  return scaled >= minBps * FX_ONE && scaled <= maxBps * FX_ONE;
+}
+
+/** `pricing::check_sales_band_entry` (V2.19 S1): the band on every entry the premium considered. */
+export function entryInSalesBand(e: Pick<GateEntry, 'dstarLo' | 'dstarHi'>, policy: { minDstarBps: bigint; maxDstarBps: bigint }): boolean {
+  return inSalesBandFx(e.dstarLo, policy.minDstarBps, policy.maxDstarBps) && inSalesBandFx(e.dstarHi, policy.minDstarBps, policy.maxDstarBps);
+}
+
 /** `logic::buy_future_skew_s`: the config's future skew, capped at 2 s (V2.13). */
 export function buyFutureSkewS(policy: Pick<PolicyParams, 'maxFutureSkewS'>): bigint {
   return policy.maxFutureSkewS < BUY_MAX_FUTURE_SKEW_S ? policy.maxFutureSkewS : BUY_MAX_FUTURE_SKEW_S;
+}
+
+/** `logic::buy_max_staleness_s`: the config's staleness, capped at 8 s at the gate too (V2.19 S5). */
+export function buyMaxStalenessS(policy: Pick<PolicyParams, 'buyMaxStalenessS'>): bigint {
+  return policy.buyMaxStalenessS < MAX_BUY_STALENESS_S ? policy.buyMaxStalenessS : MAX_BUY_STALENESS_S;
+}
+
+/**
+ * `pyth::check_fresh_print` as the buy gate calls it: `publishTime` within
+ * [now − staleness (≤ 8 s), now + 2 s] (`StalePrint` / `FuturePrint`) and
+ * `conf·1e4 ≤ buyMaxConfBps·price` (`ConfTooWide`; a non-positive price fails).
+ */
+export function buyPrintChecks(
+  print: { price: bigint; conf: bigint; publishTime: bigint },
+  now: bigint,
+  policy: Pick<PolicyParams, 'buyMaxStalenessS' | 'maxFutureSkewS' | 'buyMaxConfBps'>,
+): { timeOk: boolean; confOk: boolean } {
+  const timeOk = now - print.publishTime <= buyMaxStalenessS(policy) && print.publishTime - now <= buyFutureSkewS(policy);
+  const confOk = print.price > 0n && print.conf * 10_000n <= policy.buyMaxConfBps * print.price;
+  return { timeOk, confOk };
 }
 
 /**
@@ -113,18 +161,31 @@ export function tableEntry(
 }
 
 export interface GateEntry {
-  /** Tables class from `endTs` and `createdAt` (0 other, 1 to-Monday). */
+  /** Tables class from `endTs` and `createdAt` (0 other, 1 to-Monday): the frozen class; the anchor's. */
   cls: 0 | 1;
+  /** The class whose entry priced the premium (V2.19 S1: the to-Monday class when its entry was dearer). */
+  premiumCls: 0 | 1;
   /** k × 1e4 and the ±`kMarginLpBps` ends (u64; 2^64 − 1 when saturated). */
   kE4: bigint;
   kLoE4: bigint;
   kHiE4: bigint;
-  /** The premium entry (the bracket's largest m and s): the loading, the sales band and the floor D*. */
+  /** The premium entry (the bracket's largest m and s; V2.19 S1: the dearer class's): the loading and the floor D*. */
   pathMultE4: number;
   smileE4: number;
+  /** The premium D* (I80F48 bits) and its floored bps. */
+  dstar: bigint;
+  dstarBps: bigint;
+  /**
+   * The smallest and largest D* (I80F48 bits) of the entries considered (one entry: both are
+   * `dstar`): `buy_claim` requires the sales band on each (`entryInSalesBand`).
+   */
+  dstarLo: bigint;
+  dstarHi: bigint;
+  /** The to-Monday entry V2.19 S1 also considered, with its D*; null when the rule does not apply. */
+  alt: { pathMultE4: number; smileE4: number; dstar: bigint } | null;
   /** The pool anchor's smile at the print's own k (V2.12): the pool band, the seed price and re-anchors. */
   sAnchorE4: number;
-  /** `buy_claim` and `seed_rung` refuse this up rung (`SmileNotMonotone`, V2.15); false for down rungs. */
+  /** `buy_claim` and `seed_rung` refuse this up rung (`SmileNotMonotone`, V2.15, at the larger s of the entries); false for down rungs. */
   upRefused: boolean;
 }
 
@@ -140,8 +201,9 @@ export interface GateRung {
 /**
  * The table entry `buy_claim`, `seed_rung` and `reanchor` use for a rung, a print, the
  * EWMA variance and the clock: the class, the k keys (WASM, the program's fixed point),
- * the dearer premium entry, the anchor smile and the up refusal. `null` when the table has
- * no entry (asset/direction out of range).
+ * the dearer premium entry (V2.5; across classes for a Monday-ending OTHER rung in its last
+ * 8 d, V2.19 S1, chosen by the program's own `premium_entry` in the WASM), its D*, the anchor
+ * smile (frozen class) and the up refusal. `null` when the table has no entry.
  */
 export function gateEntry(
   engine: AirbagEngine,
@@ -157,17 +219,25 @@ export function gateEntry(
   const e = tableEntry(t, rung.asset, cls, rung.direction, tau, k.kLoE4, k.kHiE4);
   const sAnchorE4 = anchorSmile(t, rung.asset, cls, rung.direction, tau, k.kE4);
   if (!e || sAnchorE4 === null) return null;
-  const upRefused = engine.upSmileRefused(
-    rung.direction as 0 | 1,
-    print.price,
-    print.exponent,
-    rung.barrierE8,
-    varBits,
-    tau,
-    t.kMarginLpBps,
-    e.smileE4,
-  );
-  return { cls, ...k, ...e, sAnchorE4, upRefused };
+  const altCls = premiumAltClass(cls, rung.endTs, tau, t.bucketMarginBps);
+  const a = altCls === null ? null : tableEntry(t, rung.asset, altCls, rung.direction, tau, k.kLoE4, k.kHiE4);
+  if (altCls !== null && !a) return null;
+  const p = engine.premiumEntry(rung.direction as 0 | 1, print.price, print.exponent, rung.barrierE8, varBits, tau, t.kMarginLpBps, e, a);
+  const ds = p.dstarAlt === null ? [p.dstarFrozen] : [p.dstarFrozen, p.dstarAlt];
+  return {
+    cls,
+    premiumCls: p.altChosen ? 1 : cls,
+    ...k,
+    pathMultE4: p.pathMultE4,
+    smileE4: p.smileE4,
+    dstar: p.dstar,
+    dstarBps: p.dstarBps,
+    dstarLo: ds.reduce((x, y) => (y < x ? y : x)),
+    dstarHi: ds.reduce((x, y) => (y > x ? y : x)),
+    alt: a && p.dstarAlt !== null ? { ...a, dstar: p.dstarAlt } : null,
+    sAnchorE4,
+    upRefused: p.refused,
+  };
 }
 
 function applies(e: { assetMask: number }, asset: number): boolean {
@@ -242,29 +312,26 @@ export interface TicketInput {
   tables: TablesParams;
   policy: PolicyParams;
   vol: { varBits: bigint; samples: bigint; lastPublishTime: bigint };
-  /** The Full print the buy will cite (price, exponent, publish time). */
-  print: { price: bigint; exponent: number; publishTime: bigint };
+  /** The Full print the buy will cite (price, exponent, publish time, conf in the price's exponent). */
+  print: { price: bigint; exponent: number; publishTime: bigint; conf: bigint };
   cover: bigint;
   /** The cluster clock the buy will execute at (next slot's unix timestamp). */
   now: bigint;
   maxIn?: bigint;
 }
 
-export interface Ticket extends BuyQuote {
-  pathMultE4: number;
-  smileE4: number;
-  /** The anchor smile the pool band used (V2.12). */
-  sAnchorE4: number;
-  /** The gate refuses this up rung (`SmileNotMonotone`, V2.15). */
-  upRefused: boolean;
+export interface Ticket extends BuyQuote, GateEntry {
+  /** The premium D* (the buy quote's, = the gate entry's `dstar`). */
+  dstar: bigint;
+  dstarBps: bigint;
   eventBps: number;
-  /** Tables class of the rung (0 other, 1 to-Monday) and the format-v2 k keys of the print. */
-  cls: 0 | 1;
-  kE4: bigint;
-  kLoE4: bigint;
-  kHiE4: bigint;
   saleWindow: SaleWindow;
   volFresh: boolean;
+  /** The print's publish time is inside the buy window (≤ 8 s back, ≤ 2 s ahead: `StalePrint` / `FuturePrint`). */
+  printTimeOk: boolean;
+  /** The print's conf is within `buyMaxConfBps` of its price (`ConfTooWide`). */
+  printConfOk: boolean;
+  /** `printTimeOk && printConfOk`: the chain's `check_fresh_print` accepts the print. */
   printFresh: boolean;
   /** Every off-chain-checkable gate passes (the chain still checks pins, pauses, caps). */
   sellable: boolean;
@@ -304,14 +371,20 @@ export function ticketQuote(i: TicketInput): Ticket {
   });
   const window = saleWindow(i.now, r.endTs, p, eventLockActive(t, r.asset, i.now, p.eventLockS));
   const vf = volFresh(i.vol, i.now, p.volMaxStalenessS);
-  const pf = i.now - i.print.publishTime <= p.buyMaxStalenessS && i.print.publishTime - i.now <= buyFutureSkewS(p);
+  const pc = buyPrintChecks(i.print, i.now, p);
+  const pf = pc.timeOk && pc.confOk;
+  // V2.19 S1: the band on every entry considered (the quote's own band is the premium entry's)
+  const band = entryInSalesBand(entry, p) && q.inSalesBand;
   return {
     ...q,
     ...entry,
+    inSalesBand: band,
     eventBps,
     saleWindow: window,
     volFresh: vf,
+    printTimeOk: pc.timeOk,
+    printConfOk: pc.confOk,
     printFresh: pf,
-    sellable: window === 'open' && vf && pf && !entry.upRefused && q.inSalesBand && q.inPoolBand,
+    sellable: window === 'open' && vf && pf && !entry.upRefused && band && q.inPoolBand,
   };
 }

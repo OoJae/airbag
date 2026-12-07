@@ -423,7 +423,7 @@
     "label": "update_tables (from the stage)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 154349,
+    "tx_cu": 154376,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -442,8 +442,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 154199,
-        "self_cu": 154199
+        "cu": 154226,
+        "self_cu": 154226
       },
       {
         "depth": 2,
@@ -647,7 +647,7 @@
     "label": "create_rung + seed_rung",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 1059150,
+    "tx_cu": 1059597,
     "size": 857,
     "version": "v0",
     "static_keys": 16,
@@ -799,8 +799,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "SeedRung",
-        "cu": 874217,
-        "self_cu": 138411
+        "cu": 874664,
+        "self_cu": 138858
       },
       {
         "depth": 2,
@@ -976,7 +976,7 @@
     "label": "create_rung + seed_rung",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 1188490,
+    "tx_cu": 1188813,
     "size": 857,
     "version": "v0",
     "static_keys": 16,
@@ -1128,8 +1128,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "SeedRung",
-        "cu": 1005057,
-        "self_cu": 144227
+        "cu": 1005380,
+        "self_cu": 144550
       },
       {
         "depth": 2,
@@ -1305,7 +1305,7 @@
     "label": "buy_claim (C)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 456027,
+    "tx_cu": 456368,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1324,8 +1324,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 455877,
-        "self_cu": 201069
+        "cu": 456218,
+        "self_cu": 201410
       },
       {
         "depth": 2,

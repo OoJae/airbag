@@ -64,6 +64,12 @@ pub const CLASS_WINDOW_MAX_S: i64 = 691_200;
 /// use `min(max_future_skew_s, BUY_MAX_FUTURE_SKEW_S)`).
 pub const MAX_BUY_STALENESS_S: i64 = 8;
 pub const BUY_MAX_FUTURE_SKEW_S: i64 = 2;
+/// docs/TABLES.md V2.19 (S3): the first tables version (none active) waits `min(timelock_s, 1 h)`,
+/// a window in which `cancel_tables` can withdraw a mistaken first version.
+pub const FIRST_TABLES_DELAY_S: i64 = 3_600;
+/// docs/TABLES.md V2.19 (S6): the sales band's upper bound stays below D* 50 %, where a larger
+/// smile always raises a down rung's D* (V2.15).
+pub const MAX_DSTAR_BPS: u64 = 5_000;
 /// Barrier directions in the tables: 0 down, 1 up. Up barriers need their own
 /// path multiplier: at an up touch the mirror rung is worth Φ(−v/2) < ½, and the
 /// GBM-implied m is 1.007–1.052 up versus 0.958–0.994 down (crates/airbag_math
@@ -149,9 +155,9 @@ pub struct PolicyParams {
 
 impl PolicyParams {
     /// PLAN.md values, with two deliberate changes:
-    /// - buys accept prints up to 5 s old (PLAN says 2 s) because the oracle
-    ///   spike measured publish → on-chain latency of 2–4 s (NOTES.md §1.3);
-    ///   2 s would reject most buys;
+    /// - buys accept prints up to 8 s old (PLAN says 2 s; the cap is `MAX_BUY_STALENESS_S`,
+    ///   docs/TABLES.md V2.13) because the oracle spike measured publish → on-chain
+    ///   latency of 2–4 s (NOTES.md §1.3); 2 s would reject most buys;
     /// - prints at most 10 s ahead of the chain clock are accepted (was 30 s),
     ///   so the 30 s arm delay is strictly larger than the accepted clock skew
     ///   (review P1-L6; `validate_config` requires `arm_delay_s >

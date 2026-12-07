@@ -271,7 +271,7 @@ fn generate() -> Vec<Value> {
         let got = hex::decode(gen.vectors[last]["output"].as_str().unwrap()).unwrap();
         assert_eq!(i128::from_le_bytes(got[..16].try_into().unwrap()), direct.to_bits());
     }
-    // format-v2 table keys: the 15 golden cases of tables/launch-v2.golden.json (checked
+    // format-v2 table keys: the golden cases of tables/launch-v2.golden.json (checked
     // against their expected keys) and the edges (σ̂ = 0 or τ = 0 saturate; S = B is 0)
     let golden: Value = serde_json::from_str(&std::fs::read_to_string(repo().join("tables/launch-v2.golden.json")).unwrap()).unwrap();
     let launch: Value = serde_json::from_str(&std::fs::read_to_string(repo().join("tables/launch-v2.json")).unwrap()).unwrap();
@@ -296,9 +296,35 @@ fn generate() -> Vec<Value> {
         w.u128(n(&i["var_bits"]) as u128);
         w.i64(tau);
         w.u16(margin);
-        w.u16(n(&e["s_e4"]) as u16);
+        // V2.19 S1: the refusal at the larger s of the entries the premium considers
+        let alt = e["alt_m_e4"].as_u64().map(|m| (m as u16, e["alt_s_e4"].as_u64().unwrap() as u16));
+        let s_f = n(&e["s_e4"]) as u16;
+        w.u16(alt.map_or(s_f, |a| a.1.max(s_f)));
         let got = gen.add("up_smile_refused", w).expect("up_smile_refused");
         assert_eq!(got, vec![e["up_smile_refused"].as_bool().unwrap() as u8], "{}: up refusal", c["name"]);
+        // V2.19 S1: the premium entry (the dearer of the frozen and the to-Monday entries)
+        let mut w = Writer::default();
+        w.u8(dir);
+        w.i64(n(&i["price"]) as i64);
+        w.i32(n(&i["exponent"]) as i32);
+        w.i64(n(&i["barrier_e8"]) as i64);
+        w.u128(n(&i["var_bits"]) as u128);
+        w.i64(tau);
+        w.u16(margin);
+        w.u16(n(&e["m_e4"]) as u16);
+        w.u16(s_f);
+        w.bool(alt.is_some());
+        w.u16(alt.map_or(0, |a| a.0));
+        w.u16(alt.map_or(0, |a| a.1));
+        let got = gen.add("premium_entry", w).expect("premium_entry");
+        let mut rd = Reader::new(&got);
+        assert_eq!(rd.bool().unwrap(), n(&e["premium_class"]) != n(&e["class"]), "{}: premium class", c["name"]);
+        assert_eq!((rd.u16().unwrap(), rd.u16().unwrap()), (n(&e["premium_m_e4"]) as u16, n(&e["premium_s_e4"]) as u16), "{}: premium entry", c["name"]);
+        assert_eq!(rd.bool().unwrap(), e["up_smile_refused"].as_bool().unwrap(), "{}: premium refusal", c["name"]);
+        assert_eq!(rd.i128().unwrap(), n(&e["premium_dstar_bits"]), "{}: premium D*", c["name"]);
+        assert_eq!(rd.u64().unwrap(), n(&e["premium_dstar_bps"]) as u64, "{}: premium D* bps", c["name"]);
+        assert_eq!(rd.i128().unwrap(), n(&e["dstar_bits"]), "{}: frozen D*", c["name"]);
+        assert_eq!(rd.i128().unwrap(), e["dstar_alt_bits"].as_str().map_or(0, |x| x.parse().unwrap()), "{}: alt D*", c["name"]);
         let mut w = Writer::default();
         w.u8(dir);
         w.i64(n(&i["price"]) as i64);

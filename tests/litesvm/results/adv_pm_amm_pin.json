@@ -423,7 +423,7 @@
     "label": "update_tables (from the stage)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 154349,
+    "tx_cu": 154376,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -442,8 +442,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 154199,
-        "self_cu": 154199
+        "cu": 154226,
+        "self_cu": 154226
       },
       {
         "depth": 2,
@@ -675,7 +675,7 @@
     "label": "create_rung + seed_rung",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 1040538,
+    "tx_cu": 1041014,
     "size": 857,
     "version": "v0",
     "static_keys": 16,
@@ -827,8 +827,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "SeedRung",
-        "cu": 870605,
-        "self_cu": 127775
+        "cu": 871081,
+        "self_cu": 128251
       },
       {
         "depth": 2,
@@ -1004,7 +1004,7 @@
     "label": "buy_claim (before the redeploy)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 445672,
+    "tx_cu": 446226,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1023,8 +1023,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 445522,
-        "self_cu": 180223
+        "cu": 446076,
+        "self_cu": 180777
       },
       {
         "depth": 2,
@@ -1431,7 +1431,7 @@
     "label": "buy_claim while the vault is pm-AMM-halted",
     "ok": false,
     "custom_code": 6002,
-    "tx_cu": 867833,
+    "tx_cu": 868295,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1450,8 +1450,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 867683,
-        "self_cu": 167985
+        "cu": 868145,
+        "self_cu": 168447
       },
       {
         "depth": 2,
@@ -1690,7 +1690,7 @@
     "label": "accrue + buy_claim after the halt is cleared",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 902835,
+    "tx_cu": 903422,
     "size": 546,
     "version": "v0",
     "static_keys": 9,
@@ -1716,8 +1716,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 409240,
-        "self_cu": 171842
+        "cu": 409827,
+        "self_cu": 172429
       },
       {
         "depth": 2,

@@ -423,7 +423,7 @@
     "label": "update_tables (from the stage)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 154349,
+    "tx_cu": 154376,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -442,8 +442,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 154199,
-        "self_cu": 154199
+        "cu": 154226,
+        "self_cu": 154226
       },
       {
         "depth": 2,
@@ -675,7 +675,7 @@
     "label": "create_rung + seed_rung",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 1026167,
+    "tx_cu": 1026544,
     "size": 857,
     "version": "v0",
     "static_keys": 16,
@@ -827,8 +827,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "SeedRung",
-        "cu": 847234,
-        "self_cu": 127144
+        "cu": 847611,
+        "self_cu": 127521
       },
       {
         "depth": 2,
@@ -1004,7 +1004,7 @@
     "label": "buy_claim $100 (#0)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 435766,
+    "tx_cu": 436283,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1023,8 +1023,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 435616,
-        "self_cu": 181907
+        "cu": 436133,
+        "self_cu": 182424
       },
       {
         "depth": 2,
@@ -1165,7 +1165,7 @@
     "label": "buy_claim $100 (#1)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 399554,
+    "tx_cu": 400111,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1184,8 +1184,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 399404,
-        "self_cu": 172360
+        "cu": 399961,
+        "self_cu": 172917
       },
       {
         "depth": 2,
@@ -1256,7 +1256,7 @@
     "label": "buy_claim $100 (#2)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 396778,
+    "tx_cu": 397351,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1275,8 +1275,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 396628,
-        "self_cu": 169470
+        "cu": 397201,
+        "self_cu": 170043
       },
       {
         "depth": 2,
@@ -1466,7 +1466,7 @@
     "label": "reanchor NoToYes on a crashed rung (30 s pending accrual, 68 % of the vault inventory)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 781934,
+    "tx_cu": 781927,
     "size": 994,
     "version": "legacy",
     "static_keys": 26,
@@ -1485,8 +1485,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "Reanchor",
-        "cu": 781784,
-        "self_cu": 130846
+        "cu": 781777,
+        "self_cu": 130839
       },
       {
         "depth": 2,
@@ -1515,7 +1515,7 @@
     "label": "reanchor NoToYes on a crashed rung (300 s pending accrual, 22 % of the vault inventory)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 753579,
+    "tx_cu": 753730,
     "size": 994,
     "version": "legacy",
     "static_keys": 26,
@@ -1534,8 +1534,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "Reanchor",
-        "cu": 753429,
-        "self_cu": 130284
+        "cu": 753580,
+        "self_cu": 130435
       },
       {
         "depth": 2,
@@ -1592,7 +1592,7 @@
     "label": "reanchor YesToNo on a crashed rung (1200 s pending accrual, 7 % of the vault inventory)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 767899,
+    "tx_cu": 768028,
     "size": 994,
     "version": "legacy",
     "static_keys": 26,
@@ -1611,8 +1611,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "Reanchor",
-        "cu": 767749,
-        "self_cu": 130461
+        "cu": 767878,
+        "self_cu": 130590
       },
       {
         "depth": 2,
@@ -1669,7 +1669,7 @@
     "label": "reanchor NoToYes on a crashed rung (3600 s pending accrual, 2 % of the vault inventory)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 738916,
+    "tx_cu": 739063,
     "size": 994,
     "version": "legacy",
     "static_keys": 26,
@@ -1688,8 +1688,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "Reanchor",
-        "cu": 738766,
-        "self_cu": 130727
+        "cu": 738913,
+        "self_cu": 130874
       },
       {
         "depth": 2,

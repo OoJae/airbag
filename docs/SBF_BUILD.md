@@ -1,8 +1,8 @@
 # SBF build record
 
-Date: 2026-11-20 (UTC); rebuilt 2026-11-24 after the hardening **verification pass** (`docs/REVIEW-p1.md` §9: one guard added to `create_rung`); rebuilt 2026-11-25 with the real program ids (§4; no logic change); rebuilt 2026-11-25 for the format-v2 pricing tables (docs/TABLES.md "Format v2": k-keyed tables with a class axis in `airbag_rungs`, the buy gate and the vault anchor); **rebuilt 2026-11-25 for the tables hardening** (docs/TABLES.md V2.12–V2.18: the anchor grid and the up-rung refusal in the buy gate and the vault anchor, the capped buy print window, the class window, the new `validate_tables` rules, the immediate first tables activation). This records the SBF builds of `airbag_rungs`, `airbag_vault` and `airbag_claims` **after the deployment-hardening pass** (`docs/ARCHITECTURE.md` §11, "Deployment-hardening pass"; `docs/REVIEW-p1.md` §§8–9). The earlier builds are kept in §3 for the record. Nothing was deployed and no transaction was sent. The program ids are the real ones (§4); their keypairs are in `keys/programs/`, git-ignored.
+Date: 2026-11-20 (UTC); rebuilt 2026-11-24 after the hardening **verification pass** (`docs/REVIEW-p1.md` §9: one guard added to `create_rung`); rebuilt 2026-11-25 with the real program ids (§4; no logic change); rebuilt 2026-11-25 for the format-v2 pricing tables (docs/TABLES.md "Format v2": k-keyed tables with a class axis in `airbag_rungs`, the buy gate and the vault anchor); rebuilt 2026-11-25 for the tables hardening (docs/TABLES.md V2.12–V2.18: the anchor grid and the up-rung refusal in the buy gate and the vault anchor, the capped buy print window, the class window, the new `validate_tables` rules, the immediate first tables activation); **rebuilt 2026-12-06 for the phase-3b hardening** (docs/TABLES.md V2.19: the to-Monday premium entry for Monday-ending OTHER rungs, the 27 bps k-margin floor, the 1 h first tables delay, the staleness cap at the gate, `max_dstar_bps ≤ 5,000`, and in the devnet-feature rungs only the D1 sampler grid tolerance). This records the SBF builds of `airbag_rungs`, `airbag_vault` and `airbag_claims` **after the deployment-hardening pass** (`docs/ARCHITECTURE.md` §11, "Deployment-hardening pass"; `docs/REVIEW-p1.md` §§8–9). The earlier builds are kept in §3 for the record. Nothing was deployed and no transaction was sent. The program ids are the real ones (§4); their keypairs are in `keys/programs/`, git-ignored.
 
-**Result in one line:** all three programs build for SBF with no compiler diagnostics and no stack frame larger than 4 KB; a clean rebuild in a fresh target directory reproduces the same bytes; the VM suite (38/38) runs these exact ELFs.
+**Result in one line:** all three programs build for SBF with no compiler diagnostics and no stack frame larger than 4 KB; a clean rebuild in a fresh target directory reproduces the same bytes (phase 3b, 2026-12-06: `7cf52849…` / `b01cbbbb…` / `cf04d58a…`, devnet rungs `96f627ad…`); the VM suite (38/38) runs these exact ELFs.
 
 ## 1. Toolchain
 
@@ -17,7 +17,7 @@ Date: 2026-11-20 (UTC); rebuilt 2026-11-24 after the hardening **verification pa
 | host Rust (tests, IDL build) | rustc 1.96.0, cargo 1.96.0 | `rustc --version` |
 | host | macOS 27.2.1, arm64 | `sw_vers`, `uname -m` |
 
-`Cargo.lock` sha256 at build time: `6a405d0b68bb3b1de223464d3d1c8defc3fcb980b61b3adb978f3e1847e8e702` (the hardening build and the format-v2 build, 2026-11-25, unchanged between them; the format-v2 build it gained only `serde_json` as a **dev**-dependency of `airbag_rungs`, for the golden-vector test, already in the lock through `airbag_guard`; no program links it). Real-id build: `af0cf5cb03e30476709575a5bbcbd63ef75ff4796506fcc540b771b84da6381d` (since the verification pass it gained only the host-only `airbag_wasm` crate, which no program links). Verification pass: `4e14c47dc78fc475c8ce0ca4302b9d1913d126535d0cc720b037b915414ba52d` (hardening pass; it gained `solana-sha256-hasher` 3.1.0 as a direct dependency of `airbag_rungs`, already in the lock through anchor-spl). First build: `7d8198738d5d1ae4474411b6876fb92fe260bfda7db6c35930e4402bd544fe0c`.
+`Cargo.lock` sha256 at build time: `6a405d0b68bb3b1de223464d3d1c8defc3fcb980b61b3adb978f3e1847e8e702` (the phase-3b build of 2026-12-06, the hardening build and the format-v2 build, 2026-11-25, unchanged between them; the format-v2 build it gained only `serde_json` as a **dev**-dependency of `airbag_rungs`, for the golden-vector test, already in the lock through `airbag_guard`; no program links it). Real-id build: `af0cf5cb03e30476709575a5bbcbd63ef75ff4796506fcc540b771b84da6381d` (since the verification pass it gained only the host-only `airbag_wasm` crate, which no program links). Verification pass: `4e14c47dc78fc475c8ce0ca4302b9d1913d126535d0cc720b037b915414ba52d` (hardening pass; it gained `solana-sha256-hasher` 3.1.0 as a direct dependency of `airbag_rungs`, already in the lock through anchor-spl). First build: `7d8198738d5d1ae4474411b6876fb92fe260bfda7db6c35930e4402bd544fe0c`.
 
 anchor-lang 1.2.2 declares `rust-version = 1.89`, and platform-tools v1.54 ships rustc 1.89.0, so the pinned Anchor builds for SBF without changes. `airbag_math` (and `fixed` 1.28) compiles for SBF as a dependency of every program, which closes the airbag_math README's "build for SBF" gate.
 
@@ -59,7 +59,21 @@ tests/litesvm/scripts/build_feature_sbf.sh
 
 ## 3. Artifacts
 
-`target/deploy/` after the commands of §2 (git-ignored), **current** (format-v2 tables with the hardening revision, real program ids, 2026-11-25):
+`target/deploy/` after the commands of §2 (git-ignored), **current** (phase 3b, docs/TABLES.md V2.19, real program ids, 2026-12-06):
+
+| program | id | `.so` size (bytes) | SBPF (ELF flags) | sha256 |
+|---|---|---|---|---|
+| `airbag_rungs` | `AirRsqwKxr5Ggo48HH5YukQAQLE6EvvSQk7SbqH6toN2` | 772,968 (+24) | v0 (`0x0`) | `7cf528494f40fd1d43f4bdf491c72986020b3aef0efd5ec53c8672169cba1c45` |
+| `airbag_vault` | `AirVE1A5tkzCBy4RqznqPXvVQW47um1w79mMRFXhqsB6` | 868,904 (+880) | v0 (`0x0`) | `b01cbbbb43f28d367c76e0c7bbafa8ed4f43f1ec6e76afcb1a2d718ca79b0355` |
+| `airbag_claims` | `AirC5y2kifutGfwgeuz9i1G7unUDG1EvNZ4NLT3dbBxe` | 657,544 (+4,728) | v0 (`0x0`) | `cf04d58a322871376a1dc0a18ee8cbf7b954fb84497d4c9417e913b071361f85` |
+
+Not deployable, same date and ids:
+- **Devnet / localnet `airbag_rungs` with the `devnet` feature** (`scripts/localnet/build-sbf.sh`, output `scripts/localnet/.build/sbf/`; THE rungs ELF devnet runs): 773,416 B, v0, `96f627ad55dbf4def10ebf40fbf62384ff67c871bb43068a8b4cc8213301f076`. Besides the zero timelock and re-pin floors it carries D1 (docs/DEVNET.md §8.2).
+- **Feature builds** (`tests/litesvm/sbf-features/`): claims with `chainlink phoenix` `b3dca0d0e5509d46b680cb76ba62d6422404f6440b4bd339c34b4a9710cc2be0`, rungs with `chainlink` `ff9c61dfaad77246adf8204a07f5a279a0ec87d08d708c68c691b17386dfb450`, vault copied from the deploy build.
+
+**Phase-3b build (docs/TABLES.md V2.19).** All three programs changed: rungs (`premium_alt_class`, `premium_entries`, `buy_max_staleness_s`, `MIN_K_MARGIN_LP_BPS` 27, `MAX_DSTAR_BPS`, `tables_eta` with `FIRST_TABLES_DELAY_S`, and the D1 helpers, which compile to nothing outside the devnet feature); claims (`buy_claim`: `premium_entry`, the band on both entries, the capped staleness) and vault (`oracle_anchor_z`: the refusal at the larger smile, the capped staleness) link it and `airbag_guard::pricing::premium_entry`. No instruction, account, event or error changed: the IDLs regenerate byte-identical, so the Codama clients are unchanged. **D1 does not touch the deploy build:** with the D1 hunks removed, `airbag_rungs` builds to the same `7cf52849…`. **Clean rebuild:** the three deploy programs and the devnet-feature rungs, rustup-free, into new, empty `CARGO_TARGET_DIR`s (every dependency recompiled, 144 s for the four), gave the same four hashes; `rustup toolchain list` was identical before and after. The WASM modules (`clients/ts/wasm/airbag_wasm.wasm`, `app/public/wasm/airbag_verify.wasm`) are now built with `--remap-path-prefix` (their build scripts), so they embed no local path.
+
+Superseded (tables hardening, 2026-11-25; the QA run `scripts/.qa/20261125T161838Z`, the demo and the rehearsals of that date ran these):
 
 | program | id | `.so` size (bytes) | SBPF (ELF flags) | sha256 |
 |---|---|---|---|---|
@@ -67,7 +81,7 @@ tests/litesvm/scripts/build_feature_sbf.sh
 | `airbag_vault` | `AirVE1A5tkzCBy4RqznqPXvVQW47um1w79mMRFXhqsB6` | 868,024 (+11,816) | v0 (`0x0`) | `e119182698e974b0e3d6c93cda1a7b0095b7809d91bad08d840795b29711987f` |
 | `airbag_claims` | `AirC5y2kifutGfwgeuz9i1G7unUDG1EvNZ4NLT3dbBxe` | 652,816 (+12,064) | v0 (`0x0`) | `14367fbc5c7dea89b2dde3fb0ea00bbb272b50485d4decd42e0bf0e1fa408124` |
 
-Not deployable, same date and ids:
+Not deployable, same date and ids (superseded):
 - **Localnet / devnet `airbag_rungs` with the `devnet` feature** (`scripts/localnet/build-sbf.sh`, output `scripts/localnet/.build/sbf/`): 772,944 B, v0, `0827e446c3856f9d4289610c86c9c4c7af092ad722c290d31ca7f6a78a7a822e`.
 - **Feature builds** (`tests/litesvm/sbf-features/`): claims with `chainlink phoenix` 677,440 B `6b52e49a87a105e972e265b7c42729cdf935960e452c901cebedff944d4b0145`, rungs with `chainlink` 788,696 B `e7d689a2e8c847a592c4b6d89e6ad82f56ae7d39363885da4a7701655607c87e`, vault copied from the deploy build.
 

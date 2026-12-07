@@ -152,7 +152,7 @@ describe.skipIf(!bridgeAvailable())('SDK transactions on the VM suite deployment
       tables: s.tables.params,
       policy: s.config.params.policy,
       vol: s.vol,
-      print: { price: spot, exponent: -8, publishTime: t - 2n },
+      print: { price: spot, exponent: -8, publishTime: t - 2n, conf: spot / 20_000n },
       cover,
       now: t,
     });

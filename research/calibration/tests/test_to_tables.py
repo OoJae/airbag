@@ -69,7 +69,7 @@ class ShapeAndBounds(unittest.TestCase):
         self.assertEqual(p["ewmaHalfLifeS"], 168 * 3_600)
         self.assertEqual(p["horizonBoundsS"], [86_400, 216_000, 691_200, 34_560_000])
         self.assertEqual(p["kBoundsE4"], [5_000, 7_500, 10_000, 12_500, 15_000, 17_500, 20_000, 65_535])
-        self.assertEqual((p["marginBps"], p["gasUsdc"], p["maxDzE4"], p["bucketMarginBps"], p["kMarginLpBps"]), (3_000, 100_000, 1_000, 1_000, 25))
+        self.assertEqual((p["marginBps"], p["gasUsdc"], p["maxDzE4"], p["bucketMarginBps"], p["kMarginLpBps"]), (3_000, 100_000, 1_000, 1_000, 27))
         self.assertEqual((p["kNodesE4"], p["hNodesS"]), (T.K_NODES_E4, T.H_NODES_S))
         for name in ("pathMultE4", "smileE4", "anchorSmileE4"):
             g = p[name]

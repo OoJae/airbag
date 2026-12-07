@@ -423,7 +423,7 @@
     "label": "update_tables (from the stage)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 154349,
+    "tx_cu": 154376,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -442,8 +442,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 154199,
-        "self_cu": 154199
+        "cu": 154226,
+        "self_cu": 154226
       },
       {
         "depth": 2,
@@ -675,7 +675,7 @@
     "label": "create_rung + seed_rung (up, v̂·s² ≥ k: refused)",
     "ok": false,
     "custom_code": 6027,
-    "tx_cu": 253461,
+    "tx_cu": 253926,
     "size": 857,
     "version": "v0",
     "static_keys": 16,
@@ -827,8 +827,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "SeedRung",
-        "cu": 83528,
-        "self_cu": 83528
+        "cu": 83993,
+        "self_cu": 83993
       },
       {
         "depth": 2,
@@ -843,7 +843,7 @@
     "label": "create_rung + seed_rung (up, k 0.8)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 1083948,
+    "tx_cu": 1084298,
     "size": 857,
     "version": "v0",
     "static_keys": 16,
@@ -995,8 +995,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "SeedRung",
-        "cu": 905015,
-        "self_cu": 134031
+        "cu": 905365,
+        "self_cu": 134381
       },
       {
         "depth": 2,
@@ -1172,7 +1172,7 @@
     "label": "buy_claim (up, v̂·s² ≥ k: refused)",
     "ok": false,
     "custom_code": 6025,
-    "tx_cu": 135061,
+    "tx_cu": 152110,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1191,8 +1191,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 134911,
-        "self_cu": 108093
+        "cu": 151960,
+        "self_cu": 125142
       },
       {
         "depth": 2,
@@ -1277,7 +1277,7 @@
     "label": "buy_claim (up, k 0.8: sold)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 460755,
+    "tx_cu": 461507,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1296,8 +1296,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 460605,
-        "self_cu": 181498
+        "cu": 461357,
+        "self_cu": 182250
       },
       {
         "depth": 2,
@@ -1557,7 +1557,7 @@
     "label": "reanchor NoToYes toward an anchor inside the refused regime (runs)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 344716,
+    "tx_cu": 344702,
     "size": 1006,
     "version": "legacy",
     "static_keys": 26,
@@ -1583,8 +1583,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "Reanchor",
-        "cu": 341186,
-        "self_cu": 134013
+        "cu": 341172,
+        "self_cu": 133999
       },
       {
         "depth": 2,

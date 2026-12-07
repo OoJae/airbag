@@ -423,7 +423,7 @@
     "label": "update_tables (from the stage)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 154349,
+    "tx_cu": 154376,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -442,8 +442,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 154199,
-        "self_cu": 154199
+        "cu": 154226,
+        "self_cu": 154226
       },
       {
         "depth": 2,
@@ -731,7 +731,7 @@
     "label": "update_tables (from the stage)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 154349,
+    "tx_cu": 154376,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -750,8 +750,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 154199,
-        "self_cu": 154199
+        "cu": 154226,
+        "self_cu": 154226
       },
       {
         "depth": 2,
@@ -763,7 +763,63 @@
     ]
   },
   {
-    "label": "activate_tables (v1, the first: at once)",
+    "label": "activate_tables (v1, at its staging)",
+    "ok": false,
+    "custom_code": 7038,
+    "tx_cu": 25544,
+    "size": 283,
+    "version": "legacy",
+    "static_keys": 5,
+    "alt_keys": 0,
+    "total_keys": 5,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "ActivateTables",
+        "cu": 25394,
+        "self_cu": 25394
+      }
+    ]
+  },
+  {
+    "label": "activate_tables (v1, 1 s early)",
+    "ok": false,
+    "custom_code": 7038,
+    "tx_cu": 25544,
+    "size": 283,
+    "version": "legacy",
+    "static_keys": 5,
+    "alt_keys": 0,
+    "total_keys": 5,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "ActivateTables",
+        "cu": 25394,
+        "self_cu": 25394
+      }
+    ]
+  },
+  {
+    "label": "activate_tables (v1, after its hour)",
     "ok": true,
     "custom_code": null,
     "tx_cu": 99866,
@@ -990,7 +1046,7 @@
     "label": "update_tables (from the stage)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 154374,
+    "tx_cu": 154377,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -1009,8 +1065,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 154224,
-        "self_cu": 154224
+        "cu": 154227,
+        "self_cu": 154227
       },
       {
         "depth": 2,

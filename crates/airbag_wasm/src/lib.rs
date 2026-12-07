@@ -153,6 +153,7 @@ exports! {
     ab_distance => ops::distance,
     ab_table_keys => ops::table_keys,
     ab_up_smile_refused => ops::up_smile_refused,
+    ab_premium_entry => ops::premium_entry,
     ab_buy_quote => ops::buy_quote,
     ab_ewma_update => ops::ewma_update,
     ab_ewma_variance_update => ops::ewma_variance_update,

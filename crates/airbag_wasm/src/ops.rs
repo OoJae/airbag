@@ -419,6 +419,32 @@ pub fn up_smile_refused(r: &mut Reader, w: &mut Writer) -> OpResult {
     w.bool(gp::up_smile_refused(d, &parts, sigma_hat, s_max, keys.k_lo_e4).map_err(err::guard)?);
     Ok(())
 }
+/// The buy gate's premium entry (docs/TABLES.md V2.19 S1, `airbag_guard::pricing::premium_entry`):
+/// `direction u8, price i64, exponent i32, barrier_e8 i64, var_bits u128, tau i64,
+/// k_margin_lp_bps u16, m_e4 u16, smile_e4 u16, has_alt u8, alt_m_e4 u16, alt_smile_e4 u16`
+/// (the frozen class's `table_entry` and, when `premium_alt_class` applies, the to-Monday one)
+/// → `alt_chosen u8, m_e4 u16, smile_e4 u16, refused u8, dstar fx, dstar_bps u64,
+/// dstar_frozen fx, dstar_alt fx` (`dstar_alt` 0 without an alternative). `buy_claim` refuses
+/// when `refused`, and requires the sales band on `dstar_frozen` and `dstar_alt`.
+pub fn premium_entry(r: &mut Reader, w: &mut Writer) -> OpResult {
+    let (d, price, expo, barrier_e8, var_bits, tau, margin) = (barrier_dir(r.u8()?)?, r.i64()?, r.i32()?, r.i64()?, r.u128()?, r.i64()?, r.u16()?);
+    let frozen = (r.u16()?, r.u16()?);
+    let (has_alt, am, as_) = (r.bool()?, r.u16()?, r.u16()?);
+    let spot = gp::price_to_fixed(price, expo).map_err(err::guard)?;
+    let barrier = gp::barrier_to_fixed(barrier_e8).map_err(err::guard)?;
+    let (parts, keys, sigma_hat) = gp::table_keys(spot, barrier, var_bits, tau, margin).map_err(err::guard)?;
+    let e = gp::premium_entry(d, &parts, var_bits, sigma_hat, keys.k_lo_e4, frozen, has_alt.then_some((am, as_))).map_err(err::guard)?;
+    w.bool(e.alt_chosen);
+    w.u16(e.path_mult_e4);
+    w.u16(e.smile_e4);
+    w.bool(e.refused);
+    w.fx(e.dstar);
+    w.u64(gp::to_bps(e.dstar));
+    w.fx(e.dstar_frozen);
+    w.fx(e.dstar_alt.unwrap_or(I80F48::ZERO));
+    Ok(())
+}
+
 /// `price i64, exponent i32, barrier_e8 i64` → `spot_e8 i128, distance_bps u64`
 /// (|B/S − 1| for display; format v2 keys the tables by k, `table_keys`).
 pub fn distance(r: &mut Reader, w: &mut Writer) -> OpResult {
@@ -558,6 +584,7 @@ pub const OPS: &[(&str, OpFn)] = &[
     ("distance", distance),
     ("table_keys", table_keys),
     ("up_smile_refused", up_smile_refused),
+    ("premium_entry", premium_entry),
     ("buy_quote", buy_quote),
     ("ewma_update", ewma_update),
     ("ewma_variance_update", ewma_variance_update),

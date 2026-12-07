@@ -7645,7 +7645,7 @@
    20000,
    65535
   ],
-  "kMarginLpBps": 25,
+  "kMarginLpBps": 27,
   "kNodesE4": [
    3600,
    6170,
@@ -9087,17 +9087,17 @@
   },
   "format_version": 2,
   "generator": "research/calibration/to_tables.py",
-  "generator_version": "2.1.0",
+  "generator_version": "2.2.0",
   "params_borsh_len": 3264,
-  "params_borsh_sha256": "18498b7ada74ff7aa85d582a27ee74f9eb073eca4c62ae6445ba9f82bf6336f1",
+  "params_borsh_sha256": "8495e2315c4f52386de3aa379ffc3da52da9a3aa06a575813f219dee73e64c05",
   "regenerate": "python3 -I research/calibration/onchain_fit.py && python3 -I research/calibration/to_tables.py",
   "sources": {
    "research/calibration/anchor_v2.py": "653bb63a7d61f45af0ba7cb6fb79cd549425e73a30f04a7247b8ae6688b651cc",
-   "research/calibration/c8.py": "aa9d4123f527a9ae857b3aea2511c53a32d7cf75d1031f72ebab5b78388e26c8",
+   "research/calibration/c8.py": "e32b89106e869f4872ac894c0b72e82058515f0e62f37bf9a01acd4757a4370b",
    "research/calibration/out/k_tables.json": "a75722a98d368f4d614156e1b11343b91985da0e725fb6773657efdfd88dacba",
    "research/calibration/out/onchain_fit.json": "e23f832e8e671b8a979e94265e7966871336b6fea659c6cf3968e32dfe7fd67d",
    "research/calibration/out/tables.json": "3a296c614c4535b12ae02041d51ed5b7042c9ce2a796d04c1c2e2aa687bd4c11",
-   "research/calibration/tablespec.py": "da14d18ce850c23d86abb6c287fe383cea4ade8424c30f7b44576e312f1091b2",
+   "research/calibration/tablespec.py": "fa911c0bbde723ac842663b319dd0b4c51fe5aa626425899cb4e2b2b99b7391b",
    "research/calibration/to_tables.py": "0eea6dcc19bcae4c4dbc0d67cb93dc94691c7e912ce0af71797089714e04877c",
    "tables/events.json": "de6cff3cd8b5b33ffe5b219ae33a1e4a7a0cdcb8c867fbaae6eb7dcf77a8ad86",
    "tables/sources/mc_v2_tables_full.json": "3743a6d96a97de4bac1b46306b84561b9547ea3d9ecb08b502929018d2224756"
@@ -24798,7 +24798,7 @@
     "n": 35
    },
    "hitboard-btc-down endgame": {
-    "median": 1.09377,
+    "median": 1.13084,
     "min": 1.00343,
     "n": 52
    },
@@ -24808,7 +24808,7 @@
     "n": 35
    },
    "hitboard-btc-up endgame": {
-    "median": 1.13021,
+    "median": 1.15896,
     "min": 1.00366,
     "n": 51
    },
@@ -24833,7 +24833,7 @@
     "n": 53
    },
    "weekend-btc-down": {
-    "median": 1.27751,
+    "median": 1.2828,
     "min": 1.00229,
     "n": 40
    },
@@ -24959,11 +24959,11 @@
    "below_reliable": 0,
    "below_thin": 22,
    "below_thin_after_lambda": 1,
-   "median": 1.14747,
-   "median_all_refs": 1.13094,
-   "p25": 1.06033,
-   "p75": 1.32827,
-   "p90": 1.56067,
+   "median": 1.15211,
+   "median_all_refs": 1.13764,
+   "p25": 1.06885,
+   "p75": 1.33929,
+   "p90": 1.58804,
    "sellable_points": 543,
    "with_reliable_ref": 423,
    "with_thin_ref": 120,
@@ -24974,11 +24974,11 @@
    "below_reliable": 0,
    "below_thin": 43,
    "below_thin_after_lambda": 10,
-   "median": 1.15859,
-   "median_all_refs": 1.1607,
-   "p25": 1.05224,
-   "p75": 1.3537,
-   "p90": 1.65294,
+   "median": 1.16192,
+   "median_all_refs": 1.16589,
+   "p25": 1.05548,
+   "p75": 1.36993,
+   "p90": 1.68406,
    "sellable_points": 1222,
    "with_reliable_ref": 1002,
    "with_thin_ref": 220,

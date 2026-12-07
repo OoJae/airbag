@@ -1,16 +1,16 @@
 {
  "ok": true,
  "file": "tables/launch-v2.json",
- "sha256": "18498b7ada74ff7aa85d582a27ee74f9eb073eca4c62ae6445ba9f82bf6336f1",
- "kMarginLpBps": 25,
+ "sha256": "8495e2315c4f52386de3aa379ffc3da52da9a3aa06a575813f219dee73e64c05",
+ "kMarginLpBps": 27,
  "onchain": {
   "errors": [],
   "bytes": 3264,
   "hashMatchesProvenance": true
  },
  "golden": {
-  "cases": 15,
-  "matched": 15,
+  "cases": 17,
+  "matched": 17,
   "mismatches": []
  },
  "failures": [],
@@ -44,11 +44,11 @@
     "sellable_points": 543,
     "with_reliable_ref": 423,
     "with_thin_ref": 120,
-    "median": 1.147467,
-    "p25": 1.060326,
-    "p75": 1.32827,
-    "p90": 1.560665,
-    "median_all_refs": 1.130941,
+    "median": 1.152113,
+    "p25": 1.068845,
+    "p75": 1.339286,
+    "p90": 1.588049,
+    "median_all_refs": 1.137637,
     "worst_margin_after_lambda": 0.302976,
     "below_reliable": 0,
     "below_thin": 22,
@@ -58,11 +58,11 @@
     "sellable_points": 543,
     "with_reliable_ref": 423,
     "with_thin_ref": 120,
-    "median": 1.147468,
-    "p25": 1.060326,
-    "p75": 1.32827,
-    "p90": 1.560665,
-    "median_all_refs": 1.130941,
+    "median": 1.152113,
+    "p25": 1.068845,
+    "p75": 1.339286,
+    "p90": 1.588049,
+    "median_all_refs": 1.137637,
     "worst_margin_after_lambda": 0.302976,
     "below_reliable": 0,
     "below_thin": 22,
@@ -72,11 +72,11 @@
     "below_reliable": 0,
     "below_thin": 22,
     "below_thin_after_lambda": 1,
-    "median": 1.14747,
-    "median_all_refs": 1.13094,
-    "p25": 1.06033,
-    "p75": 1.32827,
-    "p90": 1.56067,
+    "median": 1.15211,
+    "median_all_refs": 1.13764,
+    "p25": 1.06885,
+    "p75": 1.33929,
+    "p90": 1.58804,
     "sellable_points": 543,
     "with_reliable_ref": 423,
     "with_thin_ref": 120,
@@ -88,11 +88,11 @@
     "sellable_points": 1222,
     "with_reliable_ref": 1002,
     "with_thin_ref": 220,
-    "median": 1.158591,
-    "p25": 1.052244,
-    "p75": 1.3537,
-    "p90": 1.652945,
-    "median_all_refs": 1.160703,
+    "median": 1.161926,
+    "p25": 1.055479,
+    "p75": 1.369932,
+    "p90": 1.684058,
+    "median_all_refs": 1.165892,
     "worst_margin_after_lambda": 0.302976,
     "below_reliable": 0,
     "below_thin": 43,
@@ -102,11 +102,11 @@
     "sellable_points": 1222,
     "with_reliable_ref": 1002,
     "with_thin_ref": 220,
-    "median": 1.158591,
-    "p25": 1.052244,
-    "p75": 1.3537,
-    "p90": 1.652945,
-    "median_all_refs": 1.160703,
+    "median": 1.161926,
+    "p25": 1.055479,
+    "p75": 1.369932,
+    "p90": 1.684058,
+    "median_all_refs": 1.165892,
     "worst_margin_after_lambda": 0.302976,
     "below_reliable": 0,
     "below_thin": 43,
@@ -116,11 +116,11 @@
     "below_reliable": 0,
     "below_thin": 43,
     "below_thin_after_lambda": 10,
-    "median": 1.15859,
-    "median_all_refs": 1.1607,
-    "p25": 1.05224,
-    "p75": 1.3537,
-    "p90": 1.65294,
+    "median": 1.16192,
+    "median_all_refs": 1.16589,
+    "p25": 1.05548,
+    "p75": 1.36993,
+    "p90": 1.68406,
     "sellable_points": 1222,
     "with_reliable_ref": 1002,
     "with_thin_ref": 220,
@@ -130,9 +130,9 @@
   "byProduct": {
    "hitboard-btc-down endgame": {
     "n": 52,
-    "median": 1.093778,
+    "median": 1.130841,
     "min": 1.003426,
-    "generatorMedian": 1.09377,
+    "generatorMedian": 1.13084,
     "generatorMin": 1.00343
    },
    "hitboard-btc-down": {
@@ -144,9 +144,9 @@
    },
    "hitboard-btc-up endgame": {
     "n": 51,
-    "median": 1.130195,
+    "median": 1.158961,
     "min": 1.003656,
-    "generatorMedian": 1.13021,
+    "generatorMedian": 1.15896,
     "generatorMin": 1.00366
    },
    "hitboard-btc-up": {
@@ -186,9 +186,9 @@
    },
    "weekend-btc-down": {
     "n": 40,
-    "median": 1.27752,
+    "median": 1.282803,
     "min": 1.002289,
-    "generatorMedian": 1.27751,
+    "generatorMedian": 1.2828,
     "generatorMin": 1.00229
    },
    "weekend-sol-down": {
@@ -205,7 +205,7 @@
   "points": 1866,
   "entryDifferences": 0,
   "maxAbsRatioDiff": 0.0000026,
-  "maxAbsMedianDiff": 0.000005
+  "maxAbsMedianDiff": 0.000009
  },
  "launch": [
   {
@@ -413,7 +413,7 @@
     0
    ],
    "kRange": [
-    1,
+    0,
     3
    ],
    "pathMultE4": 19716,
@@ -450,24 +450,24 @@
     0
    ],
    "kRange": [
-    2,
-    4
+    1,
+    5
    ],
-   "pathMultE4": 19716,
-   "smileE4": 8619,
-   "floatModel": 0.38333755,
+   "pathMultE4": 22641,
+   "smileE4": 9042,
+   "floatModel": 0.48958651,
    "floatSellable": true,
    "entryDiffers": false,
-   "dstar": 0.09721483,
+   "dstar": 0.10811945,
    "sellable": true,
-   "model": 0.38333752,
-   "modelAfterMargin": 0.49833878,
+   "model": 0.48958647,
+   "modelAfterMargin": 0.63646241,
    "empirical": 0.301291,
    "reference": "own",
    "mcV2": 0.420645,
-   "ratio": 1.27231653,
-   "floatRatio": 1.27231662,
-   "marginAfterLambda": 0.65401149,
+   "ratio": 1.62496215,
+   "floatRatio": 1.62496226,
+   "marginAfterLambda": 1.11245079,
    "status": "ok"
   },
   {
@@ -487,24 +487,24 @@
     0
    ],
    "kRange": [
-    3,
-    5
+    2,
+    6
    ],
-   "pathMultE4": 22641,
-   "smileE4": 9042,
-   "floatModel": 0.29412861,
+   "pathMultE4": 29792,
+   "smileE4": 9487,
+   "floatModel": 0.44386838,
    "floatSellable": true,
    "entryDiffers": false,
-   "dstar": 0.06495486,
+   "dstar": 0.07449456,
    "sellable": true,
-   "model": 0.29412862,
-   "modelAfterMargin": 0.3823672,
+   "model": 0.44386838,
+   "modelAfterMargin": 0.57702889,
    "empirical": 0.215328,
    "reference": "own",
    "mcV2": 0.338145,
-   "ratio": 1.36595622,
-   "floatRatio": 1.36595618,
-   "marginAfterLambda": 0.77574308,
+   "ratio": 2.06135932,
+   "floatRatio": 2.06135933,
+   "marginAfterLambda": 1.67976712,
    "status": "ok"
   },
   {
@@ -524,24 +524,24 @@
     0
    ],
    "kRange": [
-    4,
-    6
+    3,
+    7
    ],
-   "pathMultE4": 29792,
-   "smileE4": 9487,
-   "floatModel": 0.26331095,
+   "pathMultE4": 36984,
+   "smileE4": 9953,
+   "floatModel": 0.38611333,
    "floatSellable": true,
    "entryDiffers": false,
-   "dstar": 0.04419155,
+   "dstar": 0.05220005,
    "sellable": true,
-   "model": 0.26331096,
-   "modelAfterMargin": 0.34230425,
+   "model": 0.38611334,
+   "modelAfterMargin": 0.50194734,
    "empirical": 0.166667,
    "reference": "own",
    "mcV2": 0.268089,
-   "ratio": 1.5798626,
-   "floatRatio": 1.57986251,
-   "marginAfterLambda": 1.05382138,
+   "ratio": 2.31667541,
+   "floatRatio": 2.31667537,
+   "marginAfterLambda": 2.01167803,
    "status": "ok"
   },
   {
@@ -561,7 +561,7 @@
     0
    ],
    "kRange": [
-    5,
+    4,
     7
    ],
    "pathMultE4": 36984,
@@ -1043,23 +1043,23 @@
    ],
    "kRange": [
     0,
-    1
+    2
    ],
-   "pathMultE4": 12602,
+   "pathMultE4": 15389,
    "smileE4": 7830,
-   "floatModel": 0.5487981,
+   "floatModel": 0.67016774,
    "floatSellable": true,
    "entryDiffers": false,
    "dstar": 0.21774247,
    "sellable": true,
-   "model": 0.54879812,
-   "modelAfterMargin": 0.71343755,
+   "model": 0.67016777,
+   "modelAfterMargin": 0.8712181,
    "empirical": 0.419155,
    "reference": "own",
    "mcV2": 0.478845,
-   "ratio": 1.30929637,
-   "floatRatio": 1.30929632,
-   "marginAfterLambda": 0.70208528,
+   "ratio": 1.59885429,
+   "floatRatio": 1.59885423,
+   "marginAfterLambda": 1.07851058,
    "status": "ok"
   },
   {
@@ -1080,23 +1080,23 @@
    ],
    "kRange": [
     1,
-    2
+    3
    ],
-   "pathMultE4": 15389,
+   "pathMultE4": 19716,
    "smileE4": 7830,
-   "floatModel": 0.41628753,
+   "floatModel": 0.53333711,
    "floatSellable": true,
    "entryDiffers": false,
    "dstar": 0.13525489,
    "sellable": true,
-   "model": 0.4162875,
-   "modelAfterMargin": 0.54117375,
+   "model": 0.53333708,
+   "modelAfterMargin": 0.6933382,
    "empirical": 0.264472,
    "reference": "own",
    "mcV2": 0.354216,
-   "ratio": 1.57403241,
-   "floatRatio": 1.57403251,
-   "marginAfterLambda": 1.04624214,
+   "ratio": 2.01661076,
+   "floatRatio": 2.01661088,
+   "marginAfterLambda": 1.62159398,
    "status": "ok"
   },
   {
@@ -1117,23 +1117,23 @@
    ],
    "kRange": [
     2,
-    3
+    4
    ],
    "pathMultE4": 19716,
-   "smileE4": 7830,
-   "floatModel": 0.30543001,
+   "smileE4": 8619,
+   "floatModel": 0.3880484,
    "floatSellable": true,
    "entryDiffers": false,
-   "dstar": 0.07745739,
+   "dstar": 0.09840951,
    "sellable": true,
-   "model": 0.30543,
-   "modelAfterMargin": 0.397059,
+   "model": 0.38804838,
+   "modelAfterMargin": 0.50446289,
    "empirical": 0.195705,
    "reference": "pooled",
    "mcV2": 0.229335,
-   "ratio": 1.56066529,
-   "floatRatio": 1.56066533,
-   "marginAfterLambda": 1.02886487,
+   "ratio": 1.98282302,
+   "floatRatio": 1.98282314,
+   "marginAfterLambda": 1.57766993,
    "status": "ok"
   },
   {
@@ -1154,23 +1154,23 @@
    ],
    "kRange": [
     3,
-    4
+    5
    ],
-   "pathMultE4": 19716,
-   "smileE4": 8619,
-   "floatModel": 0.22395786,
+   "pathMultE4": 22641,
+   "smileE4": 9042,
+   "floatModel": 0.2981969,
    "floatSellable": true,
    "entryDiffers": false,
-   "dstar": 0.05679597,
+   "dstar": 0.0658533,
    "sellable": true,
-   "model": 0.22395787,
-   "modelAfterMargin": 0.29114523,
+   "model": 0.29819691,
+   "modelAfterMargin": 0.38765598,
    "empirical": 0.132684,
    "reference": "pooled",
    "mcV2": 0.158889,
-   "ratio": 1.68790412,
-   "floatRatio": 1.68790403,
-   "marginAfterLambda": 1.19427535,
+   "ratio": 2.24742177,
+   "floatRatio": 2.24742173,
+   "marginAfterLambda": 1.9216483,
    "status": "ok"
   },
   {
@@ -1191,23 +1191,23 @@
    ],
    "kRange": [
     4,
-    5
+    6
    ],
-   "pathMultE4": 22641,
-   "smileE4": 9042,
-   "floatModel": 0.16815726,
+   "pathMultE4": 29792,
+   "smileE4": 9487,
+   "floatModel": 0.26534424,
    "floatSellable": true,
    "entryDiffers": false,
-   "dstar": 0.03713557,
+   "dstar": 0.0445328,
    "sellable": true,
-   "model": 0.16815727,
-   "modelAfterMargin": 0.21860445,
+   "model": 0.26534424,
+   "modelAfterMargin": 0.34494751,
    "empirical": 0.0910588,
    "reference": "pooled",
    "mcV2": 0.103589,
-   "ratio": 1.84668884,
-   "floatRatio": 1.84668879,
-   "marginAfterLambda": 1.4006955,
+   "ratio": 2.91398788,
+   "floatRatio": 2.91398784,
+   "marginAfterLambda": 2.78818425,
    "status": "ok"
   },
   {
@@ -1228,23 +1228,23 @@
    ],
    "kRange": [
     5,
-    6
+    7
    ],
-   "pathMultE4": 29792,
-   "smileE4": 9487,
-   "floatModel": 0.14766903,
+   "pathMultE4": 36984,
+   "smileE4": 9953,
+   "floatModel": 0.22696405,
    "floatSellable": true,
    "entryDiffers": false,
-   "dstar": 0.02478334,
+   "dstar": 0.03068409,
    "sellable": true,
-   "model": 0.14766905,
-   "modelAfterMargin": 0.19196976,
+   "model": 0.22696407,
+   "modelAfterMargin": 0.29505329,
    "empirical": 0.069452,
    "reference": "pooled",
    "mcV2": 0.0728087,
-   "ratio": 2.12620299,
-   "floatRatio": 2.12620271,
-   "marginAfterLambda": 1.76406389,
+   "ratio": 3.26792706,
+   "floatRatio": 3.26792673,
+   "marginAfterLambda": 3.24830517,
    "status": "ok"
   },
   {
@@ -6749,7 +6749,7 @@
     0
    ],
    "kRange": [
-    1,
+    0,
     3
    ],
    "pathMultE4": 11254,
@@ -6786,7 +6786,7 @@
     0
    ],
    "kRange": [
-    2,
+    1,
     4
    ],
    "pathMultE4": 11254,
@@ -6823,24 +6823,24 @@
     0
    ],
    "kRange": [
-    3,
+    2,
     5
    ],
-   "pathMultE4": 11248,
+   "pathMultE4": 11254,
    "smileE4": 10442,
-   "floatModel": 0.21400979,
+   "floatModel": 0.21412395,
    "floatSellable": true,
    "entryDiffers": false,
    "dstar": 0.09513237,
    "sellable": true,
-   "model": 0.21400978,
-   "modelAfterMargin": 0.27821271,
+   "model": 0.21412394,
+   "modelAfterMargin": 0.27836112,
    "empirical": 0.1624,
    "reference": "own",
    "mcV2": 0.16307,
-   "ratio": 1.31779421,
-   "floatRatio": 1.31779426,
-   "marginAfterLambda": 0.71313248,
+   "ratio": 1.31849717,
+   "floatRatio": 1.31849721,
+   "marginAfterLambda": 0.71404632,
    "status": "ok"
   },
   {
@@ -7453,23 +7453,23 @@
    ],
    "kRange": [
     2,
-    3
+    4
    ],
    "pathMultE4": 11254,
-   "smileE4": 9487,
-   "floatModel": 0.27171665,
+   "smileE4": 9953,
+   "floatModel": 0.29776765,
    "floatSellable": true,
    "entryDiffers": false,
-   "dstar": 0.12072003,
+   "dstar": 0.13229413,
    "sellable": true,
-   "model": 0.27171663,
-   "modelAfterMargin": 0.35323162,
+   "model": 0.29776763,
+   "modelAfterMargin": 0.38709792,
    "empirical": 0.269821,
    "reference": "own",
    "mcV2": 0.241102,
-   "ratio": 1.00702551,
-   "floatRatio": 1.0070256,
-   "marginAfterLambda": 0.30913316,
+   "ratio": 1.1035747,
+   "floatRatio": 1.10357479,
+   "marginAfterLambda": 0.43464711,
    "status": "ok"
   },
   {
@@ -7489,24 +7489,24 @@
     0
    ],
    "kRange": [
-    4,
-    4
+    3,
+    5
    ],
    "pathMultE4": 11248,
-   "smileE4": 9953,
-   "floatModel": 0.1926623,
+   "smileE4": 10442,
+   "floatModel": 0.21659494,
    "floatSellable": true,
    "entryDiffers": false,
-   "dstar": 0.08564291,
+   "dstar": 0.09628153,
    "sellable": true,
-   "model": 0.19266229,
-   "modelAfterMargin": 0.25046098,
+   "model": 0.21659492,
+   "modelAfterMargin": 0.2815734,
    "empirical": 0.191599,
    "reference": "own",
    "mcV2": 0.166367,
-   "ratio": 1.00554956,
-   "floatRatio": 1.00554959,
-   "marginAfterLambda": 0.30721443,
+   "ratio": 1.13045955,
+   "floatRatio": 1.13045963,
+   "marginAfterLambda": 0.46959742,
    "status": "ok"
   },
   {
@@ -7526,24 +7526,24 @@
     0
    ],
    "kRange": [
-    5,
-    5
+    4,
+    6
    ],
-   "pathMultE4": 11069,
-   "smileE4": 10442,
-   "floatModel": 0.13619679,
+   "pathMultE4": 11580,
+   "smileE4": 10955,
+   "floatModel": 0.16428093,
    "floatSellable": true,
    "entryDiffers": false,
-   "dstar": 0.06152172,
+   "dstar": 0.07093304,
    "sellable": true,
-   "model": 0.13619679,
-   "modelAfterMargin": 0.17705583,
+   "model": 0.16428093,
+   "modelAfterMargin": 0.21356521,
    "empirical": 0.135348,
    "reference": "own",
    "mcV2": 0.112904,
-   "ratio": 1.00627117,
-   "floatRatio": 1.00627116,
-   "marginAfterLambda": 0.30815252,
+   "ratio": 1.21376696,
+   "floatRatio": 1.21376697,
+   "marginAfterLambda": 0.57789704,
    "status": "ok"
   },
   {
@@ -7563,24 +7563,24 @@
     0
    ],
    "kRange": [
-    6,
-    6
+    5,
+    7
    ],
-   "pathMultE4": 11580,
-   "smileE4": 10955,
-   "floatModel": 0.10381596,
+   "pathMultE4": 16478,
+   "smileE4": 11494,
+   "floatModel": 0.17462028,
    "floatSellable": true,
    "entryDiffers": false,
-   "dstar": 0.04482555,
+   "dstar": 0.05298588,
    "sellable": true,
-   "model": 0.10381597,
-   "modelAfterMargin": 0.13496076,
+   "model": 0.17462028,
+   "modelAfterMargin": 0.22700636,
    "empirical": 0.103094,
    "reference": "own",
    "mcV2": 0.0899985,
-   "ratio": 1.00700303,
-   "floatRatio": 1.00700297,
-   "marginAfterLambda": 0.30910393,
+   "ratio": 1.69379673,
+   "floatRatio": 1.6937967,
+   "marginAfterLambda": 1.20193575,
    "status": "ok"
   },
   {
@@ -10973,7 +10973,7 @@
     0
    ],
    "kRange": [
-    1,
+    0,
     3
    ],
    "pathMultE4": 11155,
@@ -11010,7 +11010,7 @@
     0
    ],
    "kRange": [
-    2,
+    1,
     4
    ],
    "pathMultE4": 11155,
@@ -11047,7 +11047,7 @@
     0
    ],
    "kRange": [
-    3,
+    2,
     5
    ],
    "pathMultE4": 11178,
@@ -11677,23 +11677,23 @@
    ],
    "kRange": [
     2,
-    3
+    4
    ],
    "pathMultE4": 11155,
-   "smileE4": 9042,
-   "floatModel": 0.23626502,
+   "smileE4": 9487,
+   "floatModel": 0.26066095,
    "floatSellable": true,
    "entryDiffers": false,
-   "dstar": 0.10590095,
+   "dstar": 0.11683592,
    "sellable": true,
-   "model": 0.23626501,
-   "modelAfterMargin": 0.30714451,
+   "model": 0.26066094,
+   "modelAfterMargin": 0.33885922,
    "empirical": 0.234219,
    "reference": "own",
    "mcV2": 0.20742,
-   "ratio": 1.00873546,
-   "floatRatio": 1.00873552,
-   "marginAfterLambda": 0.31135609,
+   "ratio": 1.11289409,
+   "floatRatio": 1.11289414,
+   "marginAfterLambda": 0.44676231,
    "status": "ok"
   },
   {
@@ -11713,24 +11713,24 @@
     0
    ],
    "kRange": [
-    4,
-    4
+    3,
+    5
    ],
-   "pathMultE4": 11016,
-   "smileE4": 9487,
-   "floatModel": 0.16023277,
+   "pathMultE4": 11178,
+   "smileE4": 9953,
+   "floatModel": 0.18440228,
    "floatSellable": true,
    "entryDiffers": false,
-   "dstar": 0.07272729,
+   "dstar": 0.08248447,
    "sellable": true,
-   "model": 0.16023277,
-   "modelAfterMargin": 0.2083026,
+   "model": 0.18440227,
+   "modelAfterMargin": 0.23972295,
    "empirical": 0.15911,
    "reference": "own",
    "mcV2": 0.138891,
-   "ratio": 1.00705656,
-   "floatRatio": 1.00705655,
-   "marginAfterLambda": 0.30917353,
+   "ratio": 1.15896091,
+   "floatRatio": 1.15896097,
+   "marginAfterLambda": 0.50664918,
    "status": "ok"
   },
   {
@@ -11750,24 +11750,24 @@
     0
    ],
    "kRange": [
-    5,
-    5
+    4,
+    6
    ],
    "pathMultE4": 11178,
-   "smileE4": 9953,
-   "floatModel": 0.11303569,
+   "smileE4": 10442,
+   "floatModel": 0.13179072,
    "floatSellable": true,
    "entryDiffers": false,
-   "dstar": 0.05056168,
+   "dstar": 0.05895094,
    "sellable": true,
-   "model": 0.11303569,
-   "modelAfterMargin": 0.1469464,
+   "model": 0.13179072,
+   "modelAfterMargin": 0.17132794,
    "empirical": 0.112145,
    "reference": "own",
    "mcV2": 0.10093,
-   "ratio": 1.00794231,
-   "floatRatio": 1.00794228,
-   "marginAfterLambda": 0.310325,
+   "ratio": 1.17518142,
+   "floatRatio": 1.17518139,
+   "marginAfterLambda": 0.52773584,
    "status": "ok"
   },
   {
@@ -11787,24 +11787,24 @@
     0
    ],
    "kRange": [
-    6,
-    6
+    5,
+    7
    ],
-   "pathMultE4": 10863,
-   "smileE4": 10442,
-   "floatModel": 0.0775147,
+   "pathMultE4": 12605,
+   "smileE4": 11494,
+   "floatModel": 0.12725732,
    "floatSellable": true,
    "entryDiffers": false,
-   "dstar": 0.03567832,
+   "dstar": 0.05047891,
    "sellable": true,
-   "model": 0.07751471,
-   "modelAfterMargin": 0.10076912,
+   "model": 0.12725732,
+   "modelAfterMargin": 0.16543452,
    "empirical": 0.0768302,
    "reference": "own",
    "mcV2": 0.0649992,
-   "ratio": 1.00890939,
-   "floatRatio": 1.00890931,
-   "marginAfterLambda": 0.3115822,
+   "ratio": 1.65634503,
+   "floatRatio": 1.65634501,
+   "marginAfterLambda": 1.15324854,
    "status": "ok"
   },
   {
@@ -15493,7 +15493,7 @@
     0
    ],
    "kRange": [
-    1,
+    0,
     1
    ],
    "pathMultE4": 10947,
@@ -15530,7 +15530,7 @@
     0
    ],
    "kRange": [
-    2,
+    1,
     2
    ],
    "pathMultE4": 11129,
@@ -15567,7 +15567,7 @@
     0
    ],
    "kRange": [
-    3,
+    2,
     3
    ],
    "pathMultE4": 12191,
@@ -19717,7 +19717,7 @@
     0
    ],
    "kRange": [
-    1,
+    0,
     1
    ],
    "pathMultE4": 11012,
@@ -19754,7 +19754,7 @@
     0
    ],
    "kRange": [
-    2,
+    1,
     2
    ],
    "pathMultE4": 11149,
@@ -19791,24 +19791,24 @@
     0
    ],
    "kRange": [
-    3,
+    2,
     3
    ],
-   "pathMultE4": 11110,
+   "pathMultE4": 11149,
    "smileE4": 9042,
-   "floatModel": 0.23508818,
+   "floatModel": 0.23591342,
    "floatSellable": true,
    "entryDiffers": false,
    "dstar": 0.10580025,
    "sellable": true,
-   "model": 0.23508817,
-   "modelAfterMargin": 0.30561462,
+   "model": 0.23591341,
+   "modelAfterMargin": 0.30668743,
    "empirical": 0.215014,
    "reference": "own",
    "mcV2": 0.202348,
-   "ratio": 1.09336215,
-   "floatRatio": 1.0933622,
-   "marginAfterLambda": 0.4213708,
+   "ratio": 1.09720023,
+   "floatRatio": 1.09720029,
+   "marginAfterLambda": 0.4263603,
    "status": "ok"
   },
   {

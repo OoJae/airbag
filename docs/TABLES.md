@@ -1,6 +1,6 @@
 # Pricing tables: from the calibration to `TablesParams`
 
-Status 2026-11-25, **[pre-launch]**. **Format v2** (k-keyed, with a class axis; [below](#format-v2-adopted-and-implemented-2026-11-25)) is implemented end to end, **with the hardening revision V2.12–V2.18** (a continuous pool-anchor smile, a capped buy print window and a 25 bps k margin, an m-step rule, the up-rung refusal, the class window, the k sentinel, an immediate first tables activation). `airbag devnet bootstrap` stages **`tables/launch-v2.json`** (its `params` object is the on-chain `TablesParams`, under the field names the SDK encoder takes). The localnet keeps the VM suite's flat tables (m = 1.25, s = 1 in every cell, same v2 shape) unless `airbag localnet up --tables calibrated` is passed, so the demo's timings and the VM fixtures do not depend on the calibration.
+Status 2026-12-06, **[pre-launch]**. **Format v2** (k-keyed, with a class axis; [below](#format-v2-adopted-and-implemented-2026-11-25)) is implemented end to end, **with the hardening revisions V2.12–V2.18 and V2.19** (a continuous pool-anchor smile, a capped buy print window and a 27 bps k margin (V2.19 S2), an m-step rule, the up-rung refusal, the class window, the k sentinel, a 1 h first tables activation (V2.19 S3), the to-Monday premium for Monday-ending rungs in their last 8 d (V2.19 S1)). `airbag devnet bootstrap` stages **`tables/launch-v2.json`** (its `params` object is the on-chain `TablesParams`, under the field names the SDK encoder takes). The localnet keeps the VM suite's flat tables (m = 1.25, s = 1 in every cell, same v2 shape) unless `airbag localnet up --tables calibrated` is passed, so the demo's timings and the VM fixtures do not depend on the calibration.
 
 | File | What |
 |---|---|
@@ -27,7 +27,7 @@ Status 2026-11-25, **[pre-launch]**. **Format v2** (k-keyed, with a class axis; 
 
 Format v1 (distance-keyed, `launch-v1*`) is retired. The programs, the WASM engine, the SDK, the keepers, the indexer, the app and the CLI read only v2, and there is no legacy decode path (`airbag tables` refuses a v1 file). The v1 files are kept only as the format study's baseline A, in `research/calibration/archive/launch-v1/` (research/calibration/FORMAT_STUDY.md, "Reproduce").
 
-**Why.** On the validation's points, v2 prices the launch rungs at a median 1.12× the empirical touch rate before λ (p90 1.52), against v1's 1.59× (p90 2.32). After λ that is 1.46× fair against 2.07×. There are 0 shortfalls against reliable references, and the ladder-endgame pause or table roll goes away. λ stays 0.30 for launch, because the Monte Carlo capital gate was sized on it. The hardening revision's 25 bps k margin and m-step rule raise the launch median to **1.148** (p90 1.561; V2.14), still 0 below a reliable rate.
+**Why.** On the validation's points, v2 prices the launch rungs at a median 1.12× the empirical touch rate before λ (p90 1.52), against v1's 1.59× (p90 2.32). After λ that is 1.46× fair against 2.07×. There are 0 shortfalls against reliable references, and the ladder-endgame pause or table roll goes away. λ stays 0.30 for launch, because the Monte Carlo capital gate was sized on it. The hardening revision's k margin (27 bps since V2.19 S2) and m-step rule raise the launch median to **1.152** (p90 1.588; V2.14, V2.19), still 0 below a reliable rate.
 
 **This section is normative.** It is implemented in `airbag_math` (`DigitalParts`, `TableKeys`, `up_smile_refused`), `airbag_guard` (`pricing::table_keys`, `up_smile_refused`, `dstar_parts`), `airbag_rungs` (state, `validate_tables`, `rung_class`, `k_bucket`, `table_entry`, `anchor_smile`, `buy_future_skew_s`, `tables_eta`, `tables_activation_eta`), the claims buy gates, the vault anchor (`oracle_anchor_z`: `seed_rung`, `reanchor`), the WASM engine (`table_keys`, `up_smile_refused` and `buy_quote` ops), the SDK `gate.ts` (`rungClass`, `kBucket`, `tableEntry`, `anchorSmile`, `buyFutureSkewS`, `gateEntry`), the rung-factory (`seedPlan`, `placeSellable`, re-anchoring), the app's quote and the CLI. Reviewers check against it. Where the implementation had to differ from the first text, the text below says what the code does, and V2.11 lists each change.
 
@@ -68,7 +68,7 @@ pub struct TablesParams {                                              // offset
 | `Tables` account `8 + 2 + 1 + 8 + 8 + 3,264 + 1` | 3,292 B (first v2 text: 2,236; v1: 714), rent ≈ 0.0238 SOL per version |
 | `STAGE_CAPACITY` = max(ConfigParams 1,237, 3,264) | 3,264 (`Stage::SPACE` = 3,302) |
 | tables staging | 6 `stage_write` chunks of ≤ 620 B (each fits one Squads vault transaction) |
-| `update_tables` params hash of `launch-v2` | sha256 of these 3,264 bytes = `18498b7a…` (full hash in `tables/launch-v2.md`) |
+| `update_tables` params hash of `launch-v2` | sha256 of these 3,264 bytes = `8495e231…` since V2.19 (`18498b7a…` at 25 bps; full hash in `tables/launch-v2.md`) |
 
 - **Field names** (Codama camelCase, `params` in `launch-v2.json`): `ewmaHalfLifeS`, `horizonBoundsS`, `kBoundsE4`, `pathMultE4`, `smileE4`, `marginBps`, `gasUsdc`, `maxDzE4`, `events`, `bucketMarginBps`, `kMarginLpBps`, `kNodesE4`, `hNodesS`, `anchorSmileE4`.
 - **The size assert.** `8 + Tables::INIT_SPACE < 4,000` (was `< 800`, then `< 2,400`). `Tables` is always `Box<Account<…>>` (heap), and its three grids are boxed too (V2.11). `Config` stays under 1,400 B. `logic::account_sizes::documented_account_sizes` pins 3,292 / 3,264 / 3,310 (`Tables`, `TablesParams`, `8 + Stage::SPACE`).
@@ -122,7 +122,7 @@ For example, `[0][0][0][0][1]` is the u16 at offset 58, and `[1][0][0][0][0]` th
 m = max path_mult_e4[asset][class][dir][h][b]  over h ∈ [h0, h1], b ∈ [b0, b1]
 s = max smile_e4[asset][class][dir][h][b]      over the same cells             // m and s maximised independently, as today
 ```
-- **The k axis's margin is ±`k_margin_lp_bps` of log-price** (25 bps since V2.13; the first text had 10 bps), not a fraction of the bound. It covers every bucket the key can reach when the buyer picks the print in the capped 10 s window (8 s back, 2 s ahead) up to a stress σ of 1.5 at **any** horizon.
+- **The k axis's margin is ±`k_margin_lp_bps` of log-price** (27 bps since V2.19 S2; 25 bps in V2.13; the first text had 10 bps), not a fraction of the bound. It covers every bucket the key can reach when the buyer picks the print in the capped window (publish times in whole seconds 8 s back to 2 s ahead: 11 s, V2.19 S2) up to a stress σ of 1.5 at **any** horizon.
 - **Why not reuse v1's relative rule.** A relative rule (10 % of the boundary) is ±0.2 in k at k = 2, which costs 0.08 of median and 0.5 of p90 (FORMAT_STUDY.md B8 vs B8r). At τ = 1 h it is also too narrow: 10 bps moves k by 0.22 there.
 - **The horizon axis keeps its rule.** The buyer's choice of second moves τ by ≤ 5 s.
 - **One function.** The same `table_entry(t, asset, class, direction, τ, k_lo_e4, k_hi_e4)` serves `buy_claim`'s premium and the up refusal of `buy_claim` and `seed_rung`; the pool anchor (`buy_claim`'s pool band, `oracle_anchor_z` for `seed_rung` and `reanchor`) uses `anchor_smile` (V2.12). Its port `tableEntry` serves the SDK's `gateEntry` (keys + class + entry), which `ticketQuote`, `spotForAnchorZ`, the factory's `seedPlan` / `placeSellable` / re-anchoring and the CLI validation call. `table_entry` takes the two keys in either order.
@@ -140,7 +140,7 @@ s = max smile_e4[asset][class][dir][h][b]      over the same cells             /
 | 7 | **horizon smoothness:** for every (asset, class, dir, k) and h < 3: `10_000·max ≤ 20_000·min` | the to-Monday class legitimately needs up to 1.78× between Sunday (≤ 24 h) and the weekend body; the bound catches an order-of-magnitude error, not that structure |
 | 8 | `max_dz_e4 > 0` | stale-pool band (unchanged) |
 | 9 | `bucket_margin_bps ≤ 5_000` | `MAX_BUCKET_MARGIN_BPS` (unchanged) |
-| 10 | `25 ≤ k_margin_lp_bps ≤ 1_000` (V2.13; the first text had 5) | lower: the eligible prints' range over the capped 10 s buy window at σ 1.5/yr exceeds 25 bps 0.6 % of the time, else a buyer can pick the print that lands in the cheaper k bucket; upper: 10 % of log-price, beyond which the dearer entry spans much of the table |
+| 10 | `27 ≤ k_margin_lp_bps ≤ 1_000` (V2.19 S2; 25 in V2.13; the first text had 5) | lower: the eligible prints' range over the capped 11 s buy window at σ 1.5/yr exceeds 27 bps 0.51 % of the time, else a buyer can pick the print that lands in the cheaper k bucket; upper: 10 % of log-price, beyond which the dearer entry spans much of the table |
 
 Rules 11–13 and 16 (the anchor grid, its nodes, the m step) are in the V2.12–V2.18 table below. `margin_bps`, `gas_usdc` and `events` are unchanged. Comparisons are in integers (u32 is enough), so there is no rounding.
 
@@ -173,52 +173,57 @@ The table is the first v2 build's measurement against format v1; the revision's 
   - The class is fixed by `end_ts`.
 
 ### V2.8 Golden vectors
-`tables/launch-v2.golden.json` (`research/calibration/golden_v2.py`, `--check` to verify) holds 15 cases (the first 12 of the first text, recomputed with the revision, and 3 for V2.12–V2.16).
+`tables/launch-v2.golden.json` (`research/calibration/golden_v2.py`, `--check` to verify) holds 17 cases (the first 12 of the first text, recomputed with the revision, 3 for V2.12–V2.16 and 2 for V2.19 S1), recomputed at the 27 bps margin. `--check` (and every write) also re-derives σ_eff, every D\* and the anchor z independently in 60-digit Decimal and asserts the documented bounds (σ_eff ≤ 4 ulp, LUT D\* ≤ 2·10⁻¹¹ while |d| < 6, z ≤ 10⁻¹²; V2.19 C3): worst σ_eff 1.96 ulp, D\* 1.5·10⁻¹², z 5.9·10⁻¹³.
 - **Inputs:** asset, direction, price, exponent, `barrier_e8`, `var_bits`, now, `end_ts`, `created_at`.
 - **Expected:**
   - class (with the 8 d window), τ;
-  - `k_e4`, `k_lo_e4`, `k_hi_e4` (25 bps margin);
+  - `k_e4`, `k_lo_e4`, `k_hi_e4` (27 bps margin);
   - the horizon and k ranges, and the premium entry (m, s) from `launch-v2`;
   - `sigma_eff_bits`, `dstar_bits`, `dstar_bps` (the premium D\* at s);
   - `s_anchor_e4`, `sigma_anchor_bits`, `dstar_anchor_bits`, `dstar_anchor_bps`, `anchor_z_bits` (the anchor smile at `k_e4` and τ, its D\* and z);
-  - `up_smile_refused`, and `sellable` (the premium D\* in the 1–35 % band and not refused).
+  - `up_smile_refused`, and `sellable` (every considered D\* in the 1–35 % band and not refused);
+  - V2.19 S1: `premium_alt_class`, `alt_m_e4`, `alt_s_e4`, `dstar_alt_bits`, and the premium's `premium_class`, `premium_m_e4`, `premium_s_e4`, `premium_dstar_bits`/`_bps`.
 
-The Rust unit tests (`airbag_rungs` lookup and `airbag_guard` k), the WASM op tests and the SDK gate tests must reproduce every field. **They do, 15/15 bit for bit, in each:**
-- Rust: `airbag_guard` `pricing::tests::golden_v2_keys_and_dstar` (k keys, σ_eff, D\* through `dstar_parts` and equal to `dstar`, D\* bps, the anchor σ, D\* and z, the up refusal) and `airbag_rungs` `logic::tests::golden_v2_lookup` (class with `created_at`, horizon and k ranges, entry, `anchor_smile`; the `launch-v2` Borsh hashes to `18498b7a…`).
-- WASM: the 15 cases' `table_keys`, `up_smile_refused` and anchor `gate_dstar` vectors (with 5 + 3 edge vectors) in `clients/ts/test/fixtures/wasm_vectors.json`, checked natively against the golden fields (`crates/airbag_wasm/tests/vectors.rs`) and through the compiled module (`clients/ts/test/wasm.vectors.test.ts`).
+The Rust unit tests (`airbag_rungs` lookup and `airbag_guard` k), the WASM op tests and the SDK gate tests must reproduce every field. **They do, 17/17 bit for bit, in each:**
+- Rust: `airbag_guard` `pricing::tests::golden_v2_keys_and_dstar` (k keys, σ_eff, D\* through `dstar_parts` and equal to `dstar`, D\* bps, the anchor σ, D\* and z, the up refusal) and `airbag_rungs` `logic::tests::golden_v2_lookup` (class with `created_at`, horizon and k ranges, entry, `anchor_smile`; the `launch-v2` Borsh hashes to the provenance's `8495e231…`).
+- WASM: the 17 cases' `table_keys`, `up_smile_refused`, `premium_entry` (V2.19) and anchor `gate_dstar` vectors (with 5 + 3 edge vectors) in `clients/ts/test/fixtures/wasm_vectors.json`, checked natively against the golden fields (`crates/airbag_wasm/tests/vectors.rs`) and through the compiled module (`clients/ts/test/wasm.vectors.test.ts`).
 - SDK: `clients/ts/test/sdk.test.ts` "format-v2 golden vectors" (`gateEntry` + `gateDstar` + `sigmaEff`, every field).
-- CLI: `airbag tables validate` re-checks them through the engine (15/15).
+- CLI: `airbag tables validate` re-checks them through the engine (17/17).
 
-| Case | class | k_e4 [lo, hi] | h range | k range | m / s | s_anchor | D\* premium / anchor | up refused |
+| Case | class | k_e4 [lo, hi] (27 bps) | h range | k range | m / s (frozen class) | s_anchor | D\* premium / anchor | up refused |
 |---|---|---|---|---|---|---|---|---|
-| BTC weekend cover at open (to-Monday, 52 h, k 1.6) | 1 | 15,851 [15,078, 16,623] | 1 | 5 | 2.2688 / 0.7830 | 0.7825 | 2.21 % / 2.20 % | no |
-| SOL weekend cover at open (to-Monday, 52 h, k 1.6) | 1 | 16,060 [15,621, 16,498] | 1 | 5 | 1.4208 / 0.8619 | 0.8639 | 3.29 % / 3.32 % | no |
-| the same BTC rung ending 1 s after Monday 00:00 (class other) | 0 | 15,851 [15,078, 16,623] | 1 | 5 | 1.1488 / 1.0442 | 1.0267 | 6.66 % / 6.33 % | no |
-| BTC year-end ladder down at launch (820 h, k 0.45) | 0 | 4,448 [4,253, 4,642] | 3 | 0 | 1.1451 / 0.7464 | 0.7480 | 29.18 % / 29.23 % | no |
-| BTC year-end ladder up at launch (820 h, k 0.9) | 0 | 8,973 [8,779, 9,168] | 3 | 2 | 1.0737 / 0.9042 | 0.9606 | 14.67 % / 15.96 % | no |
-| SOL ladder down, k just above 1.0 (the margin spans two k buckets) | 0 | 10,005 [9,867, 10,142] | 3 | **2–3** | 1.0524 / 0.9953 | 1.0132 | 18.01 % / 18.52 % | no |
-| ETH up, 58 h left (two horizon buckets) | 0 | 12,000 [11,527, 12,472] | **1–2** | 3 | 1.2955 / 1.0442 | 1.0266 | 11.96 % / 11.58 % | no |
-| BTC to-Monday down, 2 h left (the margin spans four k buckets) | 1 | 11,999 [8,060, 15,939] | 0 | **2–5** | 2.2641 / 0.9042 | 0.8305 | 9.27 % / 7.46 % | no |
-| SOL ladder endgame down near the money (30 h, k 0.55) | 0 | 5,508 [4,930, 6,085] | 1 | **0–1** | 1.0511 / 0.9953 | 0.9345 | 29.74 % / 28.46 % | no |
-| ETH down, 10 days, k 2.6 (the last k bucket) | 0 | 26,000 [25,767, 26,232] | 3 | 7 | 1.3318 / 1.2651 | 1.2145 | 2.34 % / 1.89 % | no |
-| BTC weekly up (to-Monday, 100 h, k 1.4) | 1 | 13,999 [13,442, 14,557] | 2 | 4 | 1.2260 / 0.8619 | 0.8758 | 5.01 % / 5.28 % | no |
-| BTC down 1 h, 20 % away (k above the sentinel, D\* = 0) | 0 | 497,264 [491,692, 502,835] | 0 | 7 | 1.6478 / 1.1494 | 1.1539 | 0.00 % / 0.00 % | no |
-| year-end 2028 BTC ladder down ending Monday 2029-01-01 00:00, a 40-day window (class other) | 0 | 8,922 [8,742, 9,102] | 3 | 2 | 1.1707 / 0.8619 | 0.8860 | 16.47 % / 17.22 % | no |
-| SOL up, 300 days, k 0.5 (the regime where a larger s lowers D\*) | 0 | 5,000 [4,969, 5,030] | 3 | **0–1** | 1.1061 / 0.9042 | 0.9132 | 17.81 % / 17.86 % | **yes** |
-| BTC down 30 h, k 1.25 between the anchor nodes in both axes | 0 | 12,499 [11,482, 13,517] | 1 | **3–4** | 1.1160 / 0.9953 | 0.9719 | 10.68 % / 10.12 % | no |
+| BTC weekend cover at open (to-Monday, 52 h, k 1.6) | 1 | 15,851 [15,016, 16,685] | 1 | 5 | 2.2688 / 0.7830 | 0.7825 | 2.21 % / 2.20 % | no |
+| SOL weekend cover at open (to-Monday, 52 h, k 1.6) | 1 | 16,060 [15,586, 16,534] | 1 | 5 | 1.4208 / 0.8619 | 0.8639 | 3.29 % / 3.32 % | no |
+| the same BTC rung ending 1 s after Monday 00:00 (class other) | 0 | 15,851 [15,016, 16,685] | 1 | 5 | 1.1488 / 1.0442 | 1.0267 | 6.66 % / 6.33 % | no |
+| BTC year-end ladder down at launch (820 h, k 0.45) | 0 | 4,448 [4,237, 4,658] | 3 | 0 | 1.1451 / 0.7464 | 0.7480 | 29.18 % / 29.23 % | no |
+| BTC year-end ladder up at launch (820 h, k 0.9) | 0 | 8,973 [8,763, 9,183] | 3 | 2 | 1.0737 / 0.9042 | 0.9606 | 14.67 % / 15.96 % | no |
+| SOL ladder down, k just above 1.0 (the margin spans two k buckets) | 0 | 10,005 [9,856, 10,153] | 3 | **2–3** | 1.0524 / 0.9953 | 1.0132 | 18.01 % / 18.52 % | no |
+| ETH up, 58 h left (two horizon buckets) | 0 | 12,000 [11,489, 12,510] | **1–2** | **3–4** | 1.3721 / 1.0955 | 1.0266 | 13.04 % / 11.58 % | no |
+| BTC to-Monday down, 2 h left (the margin spans four k buckets) | 1 | 11,999 [7,745, 16,254] | 0 | **2–5** | 2.2641 / 0.9042 | 0.8305 | 9.27 % / 7.46 % | no |
+| SOL ladder endgame down near the money (30 h, k 0.55) | 0 | 5,508 [4,884, 6,131] | 1 | **0–1** | 1.0511 / 0.9953 | 0.9345 | 29.74 % / 28.46 % | no |
+| ETH down, 10 days, k 2.6 (the last k bucket) | 0 | 26,000 [25,749, 26,251] | 3 | 7 | 1.3318 / 1.2651 | 1.2145 | 2.34 % / 1.89 % | no |
+| BTC weekly up (to-Monday, 100 h, k 1.4) | 1 | 13,999 [13,398, 14,601] | 2 | 4 | 1.2260 / 0.8619 | 0.8758 | 5.01 % / 5.28 % | no |
+| BTC down 1 h, 20 % away (k above the sentinel, D\* = 0) | 0 | 497,264 [491,247, 503,280] | 0 | 7 | 1.6478 / 1.1494 | 1.1539 | 0.00 % / 0.00 % | no |
+| year-end 2028 BTC ladder down ending Monday 2029-01-01 00:00, a 40-day window (class other) | 0 | 8,922 [8,728, 9,116] | 3 | 2 | 1.1707 / 0.8619 | 0.8860 | 16.47 % / 17.22 % | no |
+| SOL up, 300 days, k 0.5 (the regime where a larger s lowers D\*) | 0 | 5,000 [4,966, 5,033] | 3 | **0–1** | 1.1061 / 0.9042 | 0.9132 | 17.81 % / 17.86 % | **yes** |
+| BTC down 30 h, k 1.25 between the anchor nodes in both axes | 0 | 12,499 [11,401, 13,598] | 1 | **3–4** | 1.1160 / 0.9953 | 0.9719 | 10.68 % / 10.12 % | no |
+| **S1:** BTC up ending Monday 00:00, created 30 d before, 20 h left, k 1.85 (class other; to-Monday dearer) | 0 | 18,500 [17,154, 19,845] | 0 | **5–6** | 1.1178 / 1.0442 (to-Monday 2.0102 / 1.0442, **chosen**) | 1.0742 | 3.73 % / 4.15 % | no |
+| **S1:** SOL down ending Monday 00:00, created 30 d before, 8.5 d left (inside the 8.8 d margin), k 0.9 | 0 | 9,000 [8,761, 9,239] | **2–3** | 2 | 1.1433 / 0.9487 (to-Monday 1.2500 / 0.9487, **chosen**) | 0.9144 | 18.53 % / 17.54 % | no |
 
 ### V2.9 `launch-v2` validation (float model)
-These are the validation's points, priced with the v2 lookup (the 25 bps k margin and the m-step rule of V2.13–V2.14 included): ratio = 2·D\*·m ÷ the bin's empirical touch rate, over reliable references. The first text's table (10 bps, no m-step rule) is in brackets.
+These are the validation's points, priced with the v2 lookup (the 27 bps k margin of V2.19 S2 and the m-step rule of V2.14 included): ratio = 2·D\*·m ÷ the bin's empirical touch rate, over reliable references. The first text's table (10 bps, no m-step rule) is in brackets.
 
 | Set | median | p25 | p75 | p90 | worst after λ | below reliable | below thin (after λ) |
 |---|---|---|---|---|---|---|---|
-| launch rungs | 1.147 (1.122) | 1.060 (1.046) | 1.328 (1.280) | 1.561 (1.521) | +30.3 % | 0 | 22 (1) |
-| sweep | 1.159 (1.125) | 1.052 (1.038) | 1.354 (1.327) | 1.653 (1.575) | +30.3 % | 0 | 43 (10) |
+| launch rungs | 1.152 (1.122) | 1.069 (1.046) | 1.339 (1.280) | 1.588 (1.521) | +30.3 % | 0 | 22 (1) |
+| sweep | 1.162 (1.125) | 1.055 (1.038) | 1.370 (1.327) | 1.684 (1.575) | +30.3 % | 0 | 43 (10) |
 
 **Per product, median (min):**
 - weekend BTC 1.28 (1.00) and SOL 1.17 (1.01);
-- ladders 1.14–1.26 (≥ 1.02);
-- ladder endgame 1.08–1.13 (≥ 1.00).
+- ladders 1.13–1.26 (≥ 1.02);
+- ladder endgame 1.08–1.16 (≥ 1.00).
+
+(25 bps, V2.13: launch 1.147 / 1.060 / 1.328 / 1.561, sweep 1.159 / 1.052 / 1.354 / 1.653.)
 
 The generator refuses any table with a point below a reliable rate.
 
@@ -227,16 +232,16 @@ The generator refuses any table with a point below a reliable rate.
 - Thin cells carry the 1.40/1.30 loading.
 - The WASM validation on the real build agrees with this float model (below).
 
-**WASM validation on the real build** (`airbag tables validate --write`, `tables/launch-v2.validation.{md,json}`): PASS. `validate_tables` accepts the table (3,264 B, sha256 = the provenance's), the golden vectors match 15/15, and the engine (the program's k keys, lookup, gate D\*, up refusal and floored premium) reproduces the generator's summary:
+**WASM validation on the real build** (`airbag tables validate --write`, `tables/launch-v2.validation.{md,json}`): PASS. `validate_tables` accepts the table (3,264 B, sha256 = the provenance's), the golden vectors match 17/17, and the engine (the program's k keys, lookup, gate D\*, up refusal and floored premium) reproduces the generator's summary:
 
 | Set | source | median | p25 | p75 | p90 | worst after λ | below reliable | below thin (after λ) |
 |---|---|---|---|---|---|---|---|---|
-| launch | WASM engine | 1.147 | 1.060 | 1.328 | 1.561 | +30.3 % | 0 | 22 (1) |
-| launch | generator (float) | 1.147 | 1.060 | 1.328 | 1.561 | +30.3 % | 0 | 22 (1) |
-| sweep | WASM engine | 1.159 | 1.052 | 1.354 | 1.653 | +30.3 % | 0 | 43 (10) |
-| sweep | generator (float) | 1.159 | 1.052 | 1.354 | 1.653 | +30.3 % | 0 | 43 (10) |
+| launch | WASM engine | 1.152 | 1.069 | 1.339 | 1.588 | +30.3 % | 0 | 22 (1) |
+| launch | generator (float) | 1.152 | 1.069 | 1.339 | 1.588 | +30.3 % | 0 | 22 (1) |
+| sweep | WASM engine | 1.162 | 1.055 | 1.370 | 1.684 | +30.3 % | 0 | 43 (10) |
+| sweep | generator (float) | 1.162 | 1.055 | 1.370 | 1.684 | +30.3 % | 0 | 43 (10) |
 
-Over 1,866 priced points: max |ΔD\*| between the engine and the float model at the same entry 2.4·10⁻⁸; the fixed-point keys never pick another entry than the float ones (0 differences); max |Δratio| 2.6·10⁻⁶; largest summary difference 5·10⁻⁶. No launch point is below a reliable rate; 0 sweep points are flagged; no validation point is up-refused.
+Over 1,866 priced points: max |ΔD\*| between the engine and the float model at the same entry 2.4·10⁻⁸; the fixed-point keys never pick another entry than the float ones (0 differences); max |Δratio| 2.6·10⁻⁶; largest summary difference 9·10⁻⁶ (27 bps table, 2026-12-06). No launch point is below a reliable rate; 0 sweep points are flagged; no validation point is up-refused.
 
 ### V2.10 Regenerate
 ```bash
@@ -273,7 +278,7 @@ python3 -I research/calibration/hardening_v2.py        # V2.12–V2.15 before/af
 A cold review of the implementation found no bugs, but raised three spec-level concerns and some nits, all decided. V2.12–V2.18 below specify the result, and the code, `tables/launch-v2*` and the sections above implement it (V2.1, V2.3, V2.5, V2.6 and V2.8–V2.10 were updated in place; V2.11 item 7 lists the implementation details).
 
 - **Numbers:** `research/calibration/hardening_v2.py` → `out/hardening_v2.json` (the "before" column re-generates the first v2 table with `to_tables.build_table(revision="2.0")`).
-- **Table and golden vectors:** `to_tables.py` (generator 2.1.0) writes `tables/launch-v2.{json,md}` with the anchor grid, the nodes, the 25 bps margin and the m-step rule; `golden_v2.py` writes the 15 cases.
+- **Table and golden vectors:** `to_tables.py` (generator 2.2.0 since V2.19; 2.1.0 had 25 bps) writes `tables/launch-v2.{json,md}` with the anchor grid, the nodes, the 27 bps margin and the m-step rule; `golden_v2.py` writes the 17 cases.
 - **Differential test:** `research/calibration/diff_v2.py` (V2.17), in `scripts/qa.sh` as `tables-diff`.
 
 ### V2.12 The pool anchor: a continuous smile (concern 1)
@@ -349,7 +354,7 @@ Node values differ from the cells' point s by −6 % to +6 % (p10–p90), and m(
 - **`update_tables`:** +52K (rules 6–7 on the second grid, rules 12–16, the 3,264 B decode and write); `activate_tables` / `cancel_tables` +28.5K.
 
 ### V2.13 The buy print window and the k margin (concern 2a–b)
-**The window.** Buys accept a print with `now − buy_max_staleness_s ≤ publish_time ≤ now + max_future_skew_s`: 15 s by default, and the staleness had no upper bound. The bracket's 10 bps was sized for 5 s. The probability that the eligible prints (one every 0.4 s) span more than δ of log-price:
+**The window.** Buys accept a print with `now − buy_max_staleness_s ≤ publish_time ≤ now + max_future_skew_s`: 15 s by default, and the staleness had no upper bound. The bracket's 10 bps was sized for 5 s. (**V2.19 S2:** publish times are whole seconds and both ends are inclusive, so a window "of W s" here spans W + 1 s of prints: the capped window below is 11 s, and the margin is 27 bps.) The probability that the eligible prints (one every 0.4 s) span more than δ of log-price:
 
 | window | σ 0.74 | σ 1.5 | σ 3.0 |
 |---|---|---|---|
@@ -359,10 +364,10 @@ Node values differ from the cells' point s by −6 % to +6 % (p10–p90), and m(
 | **10 s, δ 25 bps (proposed)** | **0** | **0.62 %** | **35 %** |
 | 10 s, δ 30 bps | 0 | 0.07 % | 19 % |
 
-**Decision (a): cap the window at 10 s.**
+**Decision (a): cap the window at 8 s back, 2 s ahead (11 s of prints, V2.19 S2).**
 - `validate_config` requires `buy_max_staleness_s ≤ MAX_BUY_STALENESS_S = 8`.
 - The buy gate, `seed_rung` and `reanchor` use `min(max_future_skew_s, BUY_MAX_FUTURE_SKEW_S = 2)` as their future skew. Touch proofs, samplers and breakers keep `max_future_skew_s`, still bounded by `arm_delay_s`.
-- **What the future skew is for:** a print's `publish_time` is Pythnet wall-clock time, and the program compares it with the chain `Clock`, which can lag. Mainnet reads found Clock = wall clock (keepers/README.md "Live, read-only"), and a print lands 1–4 s after its publish time. So 2 s of skew only matters if the chain clock lags; then buys pause, and nothing unsafe happens.
+- **What the future skew is for:** a print's `publish_time` is Pythnet wall-clock time, and the program compares it with the chain `Clock`, which can lag. Mainnet reads found Clock = wall clock (keepers/README.md "Live, read-only"), and a print lands 1–4 s after its publish time. So 2 s of skew only matters if the chain clock lags. (**Corrected by V2.19 S7:** with a lag L > 2 s buys do not pause; they continue on prints at least L − 2 s stale, and stop only once L − 2 > 8. The window's width is unchanged.)
 - **The staleness:** the tightest that stays live. Model: a print lands 2–4 s after publish, at 1 Hz, so the newest one is 0–1 s older again; the buy lands 2–4 s after signing. The share of buys that land fresh:
 
   | limit | 5 s | 6 s | 7 s | **8 s** | 9 s |
@@ -373,7 +378,7 @@ Node values differ from the cells' point s by −6 % to +6 % (p10–p90), and m(
 
 **Decision (b): the margin is log-price, sized for the capped window at a stress σ.**
 - `k_margin_lp_bps` = **25** in the launch table.
-- Rule 10's floor becomes **25** (`MIN_K_MARGIN_LP_BPS`), a compile-time constant derived from the compile-time caps: W_max = 8 + 2 = 10 s at σ_stress 1.5, which gives P(range > δ) = 0.6 %. Because the config cannot exceed the caps, the floor never has to read the config at `update_tables` time.
+- Rule 10's floor becomes **25** (`MIN_K_MARGIN_LP_BPS`), a compile-time constant derived from the compile-time caps: W_max = 8 + 2 = 10 s at σ_stress 1.5, which gives P(range > δ) = 0.6 %. **V2.19 S2:** W_max is 11 s (inclusive whole seconds), so the floor and the launch margin are **27** (P = 0.51 %). Because the config cannot exceed the caps, the floor never has to read the config at `update_tables` time.
 - **Why not a k-unit margin c·√(W/τ).** It is σ-independent only while σ_inst ≈ σ̂. σ̂ is a 168 h EWMA, so in a vol spike σ_inst/σ̂ reaches 2–4×, exactly when the margin matters. The fixed log-price margin does not depend on σ̂.
 - At σ 3 the margin is exceeded 35 % of the time. V2.14 bounds what a buyer gains then.
 
@@ -419,35 +424,81 @@ The margin costs most at short horizons. A weekend rung with 2 h left now bracke
   - To-Monday's > 8 d horizon bucket becomes reachable only through the 10 % horizon margin (τ 7.2–8 d).
   - `rungClass(endTs, createdAt)` in the SDK and the WASM vectors follow.
 - **Sentinel (rule 3).** `k_bounds_e4[7] == 65_535`.
-- **σ̂ sampling.** The chain samples σ̂ on a 60 s grid (`vol_sample`); the calibration's σ̂ used 5-minute returns. On the Binance caches σ(1 min)/σ(5 min) = 1.006–1.015, so the chain's k runs about 1 % lower than the calibration's for the same distance: a few bps of the 25 bps margin, inside the fitted cells' width.
+- **σ̂ sampling.** The chain samples σ̂ on a 60 s grid (`vol_sample`); the calibration's σ̂ used 5-minute returns. On the Binance caches σ(1 min)/σ(5 min) = 1.006–1.015, so the chain's k runs about 1 % lower than the calibration's for the same distance: a few bps of the 27 bps margin, inside the fitted cells' width.
 
 ### V2.17 Differential test
 `research/calibration/diff_v2.py` draws ≥ 100,000 random points: asset, class, direction, τ (10 min to 400 d, ≤ 8 d for to-Monday), S, B (k 0–3.2) and σ̂ (0.15–1.6).
 - **Engine side:** the SDK + WASM path (`tableKeys`, `rungClass`, `tableEntry`, `gateDstar`).
 - **Model side:** an independent float model (c8's lookup, driftless-GBM D\*).
-- **Required:** the same class, horizon and k ranges, keys and (m, s), and |ΔD\*| ≤ 2·10⁻⁷. Points whose margin end lies within 10⁻⁶ of a bound are excluded and counted.
+- **Required:** the same class, horizon and k ranges, keys and (m, s), and |ΔD\*| ≤ 2·10⁻⁷. (V2.19 C5: nothing is excluded any more; a key whose float value lies within 0.01 (×10⁴) of an integer is recomputed exactly in 60-digit Decimal from the program's I80F48 inputs.)
 - **Also required (implemented):** the class with its window (creation times drawn up to 10 d before `now`, so Monday ends fall on both sides of 8 d), the anchor smile at `k_e4` (the generator's integer port `anchor_v2.interp_s_e4`; within 1 e4 unit only where `k_e4` is within float error of an integer), the anchor D\* (≤ 2·10⁻⁷), and the up refusal (away from its boundary: |v̂·s²·10⁴ − ⌊k_lo⌋| > 10⁻⁹ relative and k_lo ≥ 10⁻⁶ from an integer).
-- **On `launch-v2`:** 100,000 points, 99,994 checked (6 within 10⁻⁶ of a bucket bound), **0 mismatches**; max |ΔD\*| 1.7·10⁻¹², max |ΔD\*_anchor| 1.7·10⁻¹²; 34,530 to-Monday points, 15,691 Monday ends with a window over 8 d, 4,649 up refusals, 0 ambiguous refusals, 0 anchor smiles off by one. About 6 s.
-- **In `scripts/qa.sh`** as `tables-diff`, after `pnpm-build` (it needs `clients/ts/dist`).
+- **On `launch-v2` (27 bps, V2.19):** 110,000 points (100,000 random + 10,000 for S1), 110,000 checked, 0 skipped, 0 ambiguous, **0 mismatches**; 6,456 keys verified exactly; S1: the to-Monday entry considered 23,707 times (2,334 between 8 d and W'), chosen 13,285 times, 1,622 points refused only by the other entry's band; max |ΔD\*| 1.7·10⁻¹². **Before V2.19 (25 bps):** 100,000 points, 99,994 checked (6 within 10⁻⁶ of a bucket bound), 0 mismatches; max |ΔD\*| 1.7·10⁻¹², max |ΔD\*_anchor| 1.7·10⁻¹²; 34,530 to-Monday points, 15,691 Monday ends with a window over 8 d, 4,649 up refusals, 0 ambiguous refusals, 0 anchor smiles off by one. About 6 s.
+- **In `scripts/qa.sh`** as `tables-diff`, after `pnpm-build` (it needs `clients/ts/dist`); since V2.19 also `xcheck` (`tests/xcheck`: the on-chain Rust `rung_class`, `table_keys`, `table_entry`, `premium_alt_class`/`premium_entries`/`premium_entry`, `anchor_smile` and the anchor D\* against the dist SDK and the Python model; 128,444 cases, 0 mismatches; QA run `scripts/.qa/20261207T003351Z`).
 
 ### V2.18 The first tables activation is immediate
 - `update_tables` sets `activates_at = now` when `Config.active_tables_version == 0`. Nothing is live then (no `seed_rung`, no buy without active tables), so the timelock protects nobody. Every later version keeps the full `timelock_s`.
 - **No queued bypass.** A second version staged while none is active also gets an immediate ETA. Once a version is active, `activate_tables` therefore checks `max(activates_at, staged_at + timelock_s)`, so that version still waits the timelock from its staging and cannot replace the live tables at once.
 - **VM test** (`tables_v2.rs` `first_tables_activate_at_once`, the deploy build with its 72 h floor): v1 activates at its staging second; v2, staged before that activation, is refused until `staged_at + 72 h` and accepted then; v3, staged after it, has the ETA `staged_at + 72 h` and is refused before it. Unit test: `logic::tests::first_tables_activate_at_once_later_ones_wait`.
 - **Bootstrap and docs:** `activate_tables` in the bootstrap run after `update_tables(1)` lands (`airbag mainnet bootstrap`'s re-run; `airbag mainnet rehearse` checks the first version active with `activates_at = staged_at`, and a second version refused before `staged_at + 72 h`). This takes 72 h off the mainnet critical path (docs/MAINNET.md "Timeline").
+- **Superseded in part by V2.19 (S3, S4):** the first version now waits `min(timelock_s, 1 h)`, and "cannot replace the live tables at once" holds for a version staged before launch only through `tables_activation_eta`; its stored `activates_at` understates its ETA (V2.19 S4).
+
+### V2.19 Phase-3b hardening (2026-12-06, in the hackathon window)
+Two independent reviews of V2.12–V2.18 found the items below; each was verified against the code and decided. This section is normative and supersedes the sentences it names.
+
+**S1. The class of a Monday-ending rung in its last 8 days (amends V2.3, V2.16).** `rung_class(end_ts, created_at)` is frozen: a rung ending Monday 00:00 that was created more than 8 d before its end is class OTHER for its whole life, although its last ≤ 8 d are a to-Monday window. Measured on the to-Monday reference rows priced with the OTHER entry: 43 points below a reliable touch rate, min 0.52 (BTC up k 1.75–2.0 at h0: m 2.01 to-Monday against 1.09 OTHER).
+- **Rule.** Let `W' = CLASS_WINDOW_MAX_S + ⌈CLASS_WINDOW_MAX_S · bucket_margin_bps / 10⁴⌉` (the horizon axis's own margin around the 8 d boundary: 8.8 d at `launch-v2`'s 10 %). When `end_ts` is Monday 00:00 UTC, τ = `end_ts − now ≤ W'` and the frozen class is OTHER, the **premium** considers two entries: `table_entry` at the frozen class and at `CLASS_TO_MONDAY` (same τ, same k keys). `logic::premium_alt_class(class, end_ts, τ, bucket_margin_bps)` returns the second class or none.
+  - **The premium entry** is the dearer by floor loading: entry b replaces entry a iff `m_b · D*(s_b) > m_a · D*(s_a)`, compared exactly in integers (I80F48 bits × m_e4; a tie keeps the frozen class). The loading is then ≥ both classes' floors whatever p̄ is (π uses max(p̄, D*)·m).
+  - **The up refusal** (V2.15) uses the larger s of the entries considered (it refuses if either entry would).
+  - **The sales band** must hold for the D\* of every entry considered (the band is what keeps each class's m inside the region it was fitted on: with the band on the chosen D\* alone, 1 reference point priced at 0.61 of its reliable rate).
+  - **The anchor keeps the frozen class** (`anchor_smile` at `rung_class`), so the pool anchor, `seed_rung`'s band and `reanchor` stay continuous across W'.
+- **Deviation from the decision as written (documented):** the rule applies only when the frozen class is OTHER. Applied to every Monday-00:00 end, it would price the weekend and weekly cover (frozen to-Monday, already correctly classed) at the dearer of their own entry and a weekday-window entry: on the to-Monday reference rows median 1.22 → 1.41 of the touch rate (p90 1.80 → 2.16); on the launch validation weekend BTC 1.28 → 1.58, SOL 1.17 → 1.41, with one newly in-band point at 0.61 of its rate unless the band also covers both entries.
+- **Effect (the to-Monday reference rows priced as an OTHER-frozen Monday rung; `launch-v2` at 27 bps, 25 bps in brackets):** OTHER only (before S1) median 1.31 (1.29), p90 2.07 (2.06), **37 (43) below a reliable rate**, min 0.52; S1 median 1.46 (1.41), p90 2.24 (2.16), **0** below reliable, 477 of 520 points still sellable (the band on both entries); the premium against the OTHER entry median ×1.00, p90 ×1.40, max ×2.10 (the to-Monday entry is dearer at 43 % of points). The launch validation's points are unchanged (no launch product is OTHER-frozen and Monday-ending).
+- **Implemented** in `airbag_rungs::logic::premium_alt_class` / `premium_entries`, `airbag_guard::pricing::premium_entry`, `buy_claim`, `seed_rung`'s refusal (`oracle_anchor_z`), the WASM op `premium_entry`, the SDK `gateEntry` (`premiumCls`, `alt`, `dstarLo`/`dstarHi`, `entryInSalesBand`), the factory's `seedPlan`, the app quote, `c8.premium_entry` and `diff_v2.py`.
+
+**S2. The buy print window is 11 s, not 10 (amends V2.13 and rule 10).** `publish_time ∈ [now − 8, now + 2]` is inclusive on integer seconds, so the eligible prints were published over 11 s (now − 8.0 to now + 2.999). Re-running V2.13's Monte Carlo (`hardening_v2.window_range_mc`, prints every 0.4 s, 200,000 paths) at W = 11 s, σ 1.5:
+
+| δ (bps) | 25 | 26 | **27** | 28 | 30 |
+|---|---|---|---|---|---|
+| P(range > δ), W 10 s (V2.13) | 0.64 % | 0.43 % | 0.28 % | 0.18 % | 0.06 % |
+| P(range > δ), **W 11 s** | 1.12 % | 0.77 % | **0.51 %** | 0.34 % | 0.15 % |
+
+- **Decision:** the staleness stays 8 s. `MIN_K_MARGIN_LP_BPS` and `launch-v2`'s `k_margin_lp_bps` become **27** (0.51 % ≤ V2.13's 0.62 % target at σ 1.5; σ 3: 34 %). `tablespec.K_MARGIN_LP_BPS`/`MIN_K_MARGIN_LP_BPS` = 27; tables and golden vectors regenerated. Every "10 s window" statement means W = 11 s.
+
+**S3. The first tables version gets a cancel window (amends V2.18).** With no version active, `tables_eta` returned `now` and `activate_tables` is permissionless, so a mistaken first `update_tables` could be activated by anyone in the same slot. Now `tables_eta(0, now, timelock_s) = now + min(timelock_s, FIRST_TABLES_DELAY_S)`, `FIRST_TABLES_DELAY_S = 3,600`: devnet (timelock 0) stays immediate; mainnet gets 1 h in which `cancel_tables` can withdraw it. The bootstraps and `airbag mainnet rehearse` wait (localnet, the rehearsal's warp) or stop and resume (mainnet bootstrap re-run). docs/MAINNET.md's timeline gains the hour.
+
+**S4. The effective ETA (amends V2.18; no on-chain change).** A version staged while none is active stores an `activates_at` (now: staged_at + ≤ 1 h) below the ETA `activate_tables` checks once another version is active: `tables_activation_eta = max(activates_at, staged_at + timelock_s)`. The SDK (`tablesActivationEta`), the indexer (`/v1/tables`: `effectiveActivatesAt`) and the app compute and show that effective ETA. V2.18's "cannot replace the live tables at once" holds through it, not through the stored field.
+
+**S5. The staleness cap at the gate.** `validate_config` caps `buy_max_staleness_s` at 8, but a config queued before an upgrade that lowers the cap would apply uncapped. `buy_claim` and `oracle_anchor_z` now use `min(buy_max_staleness_s, MAX_BUY_STALENESS_S)` (`logic::buy_max_staleness_s`).
+
+**S6. `max_dstar_bps ≤ 5,000`.** V2.15's "down rungs are monotone in s" holds only below D\* 50 %; `validate_config` allowed 10,000. It now requires `max_dstar_bps ≤ MAX_DSTAR_BPS = 5,000` (default 3,500).
+
+**S7. The clock-lag sentence of V2.13 (docs only).** "If the chain clock lags, buys pause" is wrong: with a lag L > 2 s, prints newer than now + 2 are refused but older ones stay eligible, so buys continue on prints at least L − 2 s stale (and stop once L − 2 > 8). The window's width, and so the k margin, is unchanged by a lag.
+
+**Off-chain agreement (C-items).**
+- **C2:** `ticketQuote`'s print carries `conf`; `printFresh` also requires `conf·10⁴ ≤ buy_max_conf_bps·price` (`ConfTooWide`), and the app's preflight refuses a stale or future print (`FuturePrint`) instead of sending it.
+- **C6:** the factory's `seedPlan` and the app's sale state compare D\* with the band exactly as `check_sales_band` (unfloored: `dstar_bits·10⁴` against `bps·2⁴⁸`), not the floored bps.
+- **C1:** the factory never shifts an end that falls on Monday 00:00 on `FixingFeedMismatch` (the shift would change its class); it defers the slot and raises an alarm. Any other shift re-plans the barrier and seed at the shifted end, and `adopt()` accepts the shifted end.
+- **C3, C4, C5 (tests):** `golden_v2.py --check` re-derives D\*, σ_eff and the anchor z of every vector in high precision (mpmath) and asserts the documented LUT bound; `tests/xcheck` cross-checks the on-chain Rust lookups against the dist SDK and the Python model; `diff_v2.py` verifies near-bound points exactly instead of skipping them. All three run in `scripts/qa.sh`.
+
+**Numbers** (`launch-v2` regenerated with S2, generator 2.2.0, Borsh sha256 `8495e231…`):
+- **Validation (float model = WASM engine):** launch median **1.152**, p25 1.069, p75 1.339, **p90 1.588** (25 bps: 1.147 / 1.561); sweep median 1.162, p90 1.684 (1.159 / 1.653); 0 points below a reliable rate; worst after λ +30.3 %. Per product: weekend BTC 1.28, SOL 1.17 (unchanged: S1 does not apply to them); ladders 1.13–1.26; ladder endgame 1.08–1.16.
+- **S1 on the 27 bps table** (to-Monday reference rows priced as an OTHER-frozen Monday rung): see the S1 bullet; the launch products are unaffected.
+- **Golden vectors:** 17 (2 new for S1); `diff_v2.py` 110,000 points and `tests/xcheck` 128,444 cases, 0 mismatches.
+
+**D1. The devnet sampler grid (devnet-feature build only).** The devnet deployment re-posts mainnet Pyth Pro push prints (keepers/archivist-prover `mirror.ts`), published every 5 s at times ≡ 4 (mod 5) with `prev_publish_time = publish_time − 1`, so no print crosses a 60 s grid point and `vol_sample` (P6/O1: the print whose `(prev, publish]` contains t_k) never starts. With the `devnet` feature only, a Full print with `t_k ≤ publish_time ≤ t_k + 10` (`DEVNET_VOL_GRID_TOLERANCE_S`, the checkpoint fixing's tolerance, and never beyond `checkpoint_max_lag_s` for a first sample or re-base) is that grid point's sample (`logic::vol_grid_hit`, `logic::vol_grid_crossing`). In-order sampling, the feed, conf and wide-conf (skip) rules are unchanged. Cost on devnet: up to two prints qualify per grid point (t_k + 4, t_k + 9), so a cranker may choose between them (the P6 cherry-pick, bounded to one of two prints 5 s apart). The deploy build is byte-identical with and without D1 (checked: rungs `7cf52849…` both ways). Not covered: the vault's σ breaker (`trip_breaker` kind 1) still needs exact grid crossings, so it cannot be cranked from mirrored prints on devnet (the conf breaker and the admin pause can); the vault has no devnet feature.
 
 ### V2.12–V2.18: new and changed `validate_tables` rules
 
 | # | Bound | Why |
 |---|---|---|
 | 3 | `k_bounds_e4`: 8 strictly increasing values, the first > 0, **the last = 65,535** | the sentinel (V2.16) |
-| 10 | **25** ≤ `k_margin_lp_bps` ≤ 1,000 | covers the capped 10 s print window at σ 1.5 (V2.13) |
+| 10 | **27** ≤ `k_margin_lp_bps` ≤ 1,000 | covers the capped 11 s print window at σ 1.5 (V2.13, V2.19 S2) |
 | 11 | every `anchor_smile_e4` ≥ 1, and rules 6–7 on the anchor grid | a positive, smooth anchor (V2.12) |
 | 12 | `k_nodes_e4` strictly increasing, node j inside k bucket j (`k_bounds[j−1] < node_j ≤ k_bounds[j]`, `k_bounds[−1] = 0`) | nodes stay where the fit put them |
 | 13 | `h_nodes_s` strictly increasing, node j inside horizon bucket j | the same, on the horizon |
 | 16 | m steps along k ≤ 1.5× | V2.14 |
 
-**Policy (`validate_config`):** `buy_max_staleness_s ≤ 8`. Buys, seeds and re-anchors use a future skew of `min(max_future_skew_s, 2)`.
+**Policy (`validate_config`):** `buy_max_staleness_s ≤ 8`, `max_dstar_bps ≤ 5,000` (V2.19 S6). Buys, seeds and re-anchors use a future skew of `min(max_future_skew_s, 2)` and a staleness of `min(buy_max_staleness_s, 8)` (V2.19 S5).
 
 ## Generator policy (summary)
 `to_tables.py` (constants in `tablespec.py`, fitter in `c8.py`; research/calibration/FORMAT_STUDY.md has the measurements):
@@ -464,7 +515,7 @@ The margin costs most at short horizons. A weekend rung with 2 h left now bracke
 
 ## Roll-out
 The program's table versions are append-only, and every version is format v2:
-- **Stage.** `stage_write` × 6 (≤ 620 B each), then `update_tables(N, params_hash)` with N above the active version. It validates the table (V2.6, V2.12–V2.16) and sets an ETA = now + `timelock_s` (now for the first version, V2.18).
+- **Stage.** `stage_write` × 6 (≤ 620 B each), then `update_tables(N, params_hash)` with N above the active version. It validates the table (V2.6, V2.12–V2.16) and sets an ETA = now + `timelock_s` (now + min(`timelock_s`, 1 h) for the first version, V2.18, V2.19 S3).
 - **Activate.** `activate_tables` (anyone) after the ETA (once a version is active: after `staged_at + timelock_s` too).
 - **Cancel.** `cancel_tables` (admin) withdraws a staged version before activation.
 
@@ -482,13 +533,13 @@ node cli/dist/main.js tables show --tables FILE              # the params hash t
 1. Run `airbag tables validate`, and check the `params_hash` in `tables/launch-v2.md` against `airbag tables show`.
 2. Propose the 6 `stage_write` chunks (each fits a Squads `vault_transaction_create`, docs/CU_TABLE.md §4) and `update_tables(N, params_hash)` as vault transactions.
 3. After execution, verify the `Tables` account at `["tables", N]` (3,292 B): `status` 0 (staged), `activates_at`, and the params bytes hashing to `params_hash`.
-4. Call `activate_tables` (anyone; the keepers can crank it): at once for the first version, after 72 h for every later one.
+4. Call `activate_tables` (anyone; the keepers can crank it): 1 h after staging for the first version (`cancel_tables` can withdraw it in that hour, V2.19 S3), after 72 h for every later one.
 5. Before the first sale, `init_vol` / the sampler must have warmed σ̂. A 168 h half-life needs about a week of samples, or an `init_vol` at the current realised σ̂. σ̂ now also sets the k bucket.
 
 Tables are public for the whole timelock (the first version from its staging, before any sale). `cancel_tables` withdraws a mistake.
 
 ## Limits
-- **Over-pricing that remains.** Median 1.15× the empirical touch rate before λ (p90 1.56) on the launch points; m ≥ 1, the thin-cell loading and (at short horizons) the 25 bps k margin carry most of it. Short rungs pay the margin most: the mainnet canary's 2 h rungs bracket k ± 0.37 (BTC) or ± 0.22 (SOL) at creation (docs/MAINNET.md "Canary").
+- **Over-pricing that remains.** Median 1.15× the empirical touch rate before λ (p90 1.59) on the launch points; m ≥ 1, the thin-cell loading and (at short horizons) the 27 bps k margin carry most of it. Short rungs pay the margin most: the mainnet canary's 2 h rungs bracket k ± 0.37 (BTC) or ± 0.22 (SOL) at creation (docs/MAINNET.md "Canary").
 - **The weekend creation bin (48–52 h, k 1.5–1.75) is thin**, even pooled: BTC's own rate is 4.9 %, the pooled 9.0 %, and the table follows the pooled rate.
 - **Near-boundary combinations.** The dearer entry takes m and s from different cells (horizon and k neighbours). Near a boundary this can price above the touch probability; safe, but less sellable.
 - **Binance is not Pyth; one two-year, down-drifting sample.** Refit each season (research/calibration/REPORT.md §4).

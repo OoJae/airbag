@@ -190,7 +190,7 @@ pub fn vol_step(
         return if fresh_crossing { Ok((VolStep::Start, latest)) } else { Err(RungsError::SampleOutOfOrder) };
     }
     let next = airbag_guard::pyth::next_grid_point(last_grid_ts, interval_s).map_err(|_| RungsError::InvalidParams)?;
-    if prev_publish_time < next && next <= publish_time {
+    if vol_grid_hit(prev_publish_time, next, publish_time) {
         return Ok((VolStep::Sample, latest));
     }
     if fresh_crossing && latest > next && now.saturating_sub(next) > stall_s {
@@ -339,7 +339,8 @@ pub fn validate_config(p: &ConfigParams) -> core::result::Result<(), RungsError>
         // V2.13: the buy print window is capped (the k margin is sized for it)
         && pol.buy_max_staleness_s <= MAX_BUY_STALENESS_S
         && pol.min_dstar_bps <= pol.max_dstar_bps
-        && pol.max_dstar_bps <= 10_000
+        // V2.19 (S6): below D* 50 %, where a larger smile raises a down rung's D* (V2.15)
+        && pol.max_dstar_bps <= MAX_DSTAR_BPS
         && pol.final_lock_s >= 0
         && pol.min_time_to_expiry_s >= pol.final_lock_s
         && pol.vol_min_interval_s > 0
@@ -416,10 +417,11 @@ pub fn validate_tables(t: &TablesParams) -> core::result::Result<(), RungsError>
 
 /// Largest bucket-boundary margin a table may set (50 % of the boundary).
 pub const MAX_BUCKET_MARGIN_BPS: u16 = 5_000;
-/// The k-axis margin bounds, bps of log-price (rule 10, V2.13): at least the eligible
-/// prints' range over the capped 10 s buy window at σ 1.5/yr (P(range > 25 bps) = 0.6 %);
-/// at most 10 % of log-price.
-pub const MIN_K_MARGIN_LP_BPS: u16 = 25;
+/// The k-axis margin bounds, bps of log-price (rule 10, V2.13, V2.19 S2): at least the eligible
+/// prints' range over the capped buy window at σ 1.5/yr. Publish times are whole seconds in
+/// `[now − 8, now + 2]`, so the prints span 11 s: P(range > 27 bps) = 0.51 % (≤ V2.13's 0.62 %
+/// target; 25 bps gave 1.1 %). At most 10 % of log-price.
+pub const MIN_K_MARGIN_LP_BPS: u16 = 27;
 pub const MAX_K_MARGIN_LP_BPS: u16 = 1_000;
 /// Largest smile step between neighbouring k buckets, × 1e4 (≤ 25 %, V2.6 rule 6).
 pub const MAX_SMILE_STEP_K_E4: u32 = 12_500;
@@ -476,12 +478,14 @@ pub fn rung_class(end_ts: i64, created_at: i64) -> u8 {
     }
 }
 
-/// The ETA `update_tables` records (docs/TABLES.md V2.18): `now` while no version is active
-/// (nothing can be seeded or sold before the first activation, so the timelock protects
-/// nobody), else `now + timelock_s`.
+/// The ETA `update_tables` records (docs/TABLES.md V2.18, V2.19 S3): while no version is
+/// active, `now + min(timelock_s, FIRST_TABLES_DELAY_S)` (nothing can be seeded or sold before
+/// the first activation, so the full timelock protects nobody, but `activate_tables` is
+/// permissionless: the hour lets `cancel_tables` withdraw a mistaken first version; a
+/// zero-timelock devnet stays immediate), else `now + timelock_s`.
 pub fn tables_eta(active_version: u16, now: i64, timelock_s: i64) -> airbag_guard::error::GuardResult<i64> {
     if active_version == 0 {
-        Ok(now)
+        airbag_guard::caps::timelock_eta(now, timelock_s.min(FIRST_TABLES_DELAY_S))
     } else {
         airbag_guard::caps::timelock_eta(now, timelock_s)
     }
@@ -501,6 +505,46 @@ pub fn tables_activation_eta(active_version: u16, activates_at: i64, staged_at: 
 /// The future skew a buy, a seed or a re-anchor accepts (V2.13): the config's, capped at 2 s.
 pub fn buy_future_skew_s(p: &PolicyParams) -> i64 {
     p.max_future_skew_s.min(BUY_MAX_FUTURE_SKEW_S)
+}
+
+/// The staleness a buy, a seed or a re-anchor accepts (V2.13, V2.19 S5): the config's, capped at
+/// `MAX_BUY_STALENESS_S` at the gate too, so a config queued before an upgrade that lowers the
+/// cap cannot widen the print window the k margin is sized for.
+pub fn buy_max_staleness_s(p: &PolicyParams) -> i64 {
+    p.buy_max_staleness_s.min(MAX_BUY_STALENESS_S)
+}
+
+/// docs/TABLES.md V2.19 (S1): the second class the PREMIUM of a rung considers. A rung ending
+/// Monday 00:00 UTC whose frozen class is OTHER (created more than 8 d before its end) is, for
+/// its last `CLASS_WINDOW_MAX_S` (+ the horizon axis's `bucket_margin_bps` of it, ceil), in a
+/// to-Monday window: its premium then also prices the to-Monday entry and takes the dearer
+/// (`airbag_guard::pricing::premium_entry`). A to-Monday rung has no second class. The pool
+/// anchor keeps the frozen class.
+pub fn premium_alt_class(class: u8, end_ts: i64, tau_s: i64, bucket_margin_bps: u16) -> Option<u8> {
+    let margin = ((CLASS_WINDOW_MAX_S as u128) * (bucket_margin_bps as u128)).div_ceil(10_000) as i64;
+    (class == CLASS_OTHER && end_ts.rem_euclid(604_800) == 345_600 && tau_s <= CLASS_WINDOW_MAX_S.saturating_add(margin)).then_some(CLASS_TO_MONDAY)
+}
+
+/// The premium's table entries (V2.5, V2.19 S1): `table_entry` at the frozen class and, when
+/// [`premium_alt_class`] applies, at the to-Monday class (same τ and k keys). `None` when the
+/// table has no entry.
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+pub fn premium_entries(
+    t: &TablesParams,
+    asset: u8,
+    class: u8,
+    direction: u8,
+    end_ts: i64,
+    tau_s: i64,
+    k_lo_e4: u64,
+    k_hi_e4: u64,
+) -> Option<((u16, u16), Option<(u16, u16)>)> {
+    let frozen = table_entry(t, asset, class, direction, tau_s, k_lo_e4, k_hi_e4)?;
+    let alt = match premium_alt_class(class, end_ts, tau_s, t.bucket_margin_bps) {
+        Some(c) => Some(table_entry(t, asset, c, direction, tau_s, k_lo_e4, k_hi_e4)?),
+        None => None,
+    };
+    Some((frozen, alt))
 }
 
 /// The pool anchor's smile (docs/TABLES.md V2.12): the anchor grid of (asset, class,
@@ -545,7 +589,7 @@ pub fn anchor_smile(t: &TablesParams, asset: u8, class: u8, direction: u8, tau_s
 /// `anchor_smile` instead (V2.12).
 ///
 /// Buckets are step functions, and the buyer chooses both the second of the
-/// buy (τ) and the print (any Full print in the ≤ 10 s buy window, so k). Next to a boundary,
+/// buy (τ) and the print (any Full print in the 11 s buy window, V2.19 S2, so k). Next to a boundary,
 /// a single-bucket lookup lets them land in the cheaper bucket for an
 /// economically identical claim. The horizon axis takes the neighbour within
 /// `bucket_margin_bps` of a boundary; the k axis takes every bucket between
@@ -877,6 +921,15 @@ mod tests {
         let mut broken = cfg;
         broken.policy.pair_max_sep_s = 0;
         assert_eq!(validate_config(&broken).map_err(|e| e as u32), Err(RungsError::InvalidParams as u32));
+        // V2.19 S6: the band's top stays at or below D* 50 %
+        let band = |max: u64| {
+            let mut c = cfg;
+            c.policy.max_dstar_bps = max;
+            validate_config(&c).is_ok()
+        };
+        assert!(band(MAX_DSTAR_BPS) && band(3_500));
+        assert!(!band(MAX_DSTAR_BPS + 1) && !band(10_000));
+        assert_eq!(MAX_DSTAR_BPS, 5_000);
         // L2: every default pin's ProgramData is the loader PDA of its program
         // (this re-derives the six ProgramData addresses the spikes read from RPC)
         for (i, pin) in cfg.pins.iter().enumerate() {
@@ -966,11 +1019,12 @@ mod tests {
         assert!(ok(&with(&|t| t.bucket_margin_bps = MAX_BUCKET_MARGIN_BPS)));
         assert!(!ok(&with(&|t| t.bucket_margin_bps = MAX_BUCKET_MARGIN_BPS + 1)));
         // 10 25 <= k margin <= 1_000 bps of log-price (V2.13)
-        assert!(ok(&with(&|t| t.k_margin_lp_bps = 25)));
+        assert!(ok(&with(&|t| t.k_margin_lp_bps = 27)));
         assert!(ok(&with(&|t| t.k_margin_lp_bps = 1_000)));
-        assert!(!ok(&with(&|t| t.k_margin_lp_bps = 24)));
+        assert!(!ok(&with(&|t| t.k_margin_lp_bps = 26)));
+        assert!(!ok(&with(&|t| t.k_margin_lp_bps = 25)));
         assert!(!ok(&with(&|t| t.k_margin_lp_bps = 1_001)));
-        assert_eq!((MIN_K_MARGIN_LP_BPS, MAX_K_MARGIN_LP_BPS), (25, 1_000));
+        assert_eq!((MIN_K_MARGIN_LP_BPS, MAX_K_MARGIN_LP_BPS), (27, 1_000));
         // 11 the anchor grid: s >= 1 and the smile smoothness of rules 6 and 7 (V2.12)
         assert!(ok(&with(&|t| *t.anchor_smile_e4 = flat(1))));
         assert!(!ok(&with(&|t| *t.anchor_smile_e4 = flat(0))));
@@ -1092,7 +1146,7 @@ mod tests {
             }
         };
         let cases = doc["cases"].as_array().unwrap();
-        assert_eq!(cases.len(), 15);
+        assert_eq!(cases.len(), 17);
         for c in cases {
             let (i, e) = (&c["inputs"], &c["expected"]);
             let name = c["name"].as_str().unwrap();
@@ -1108,6 +1162,11 @@ mod tests {
             assert_eq!([kr.0 as i64, kr.1 as i64], [num(&e["k_range"][0]), num(&e["k_range"][1])], "{name}: k range");
             let (m, s) = table_entry(&t, asset, class, dir, tau, lo, hi).unwrap();
             assert_eq!((m as i64, s as i64), (num(&e["m_e4"]), num(&e["s_e4"])), "{name}: entry");
+            // V2.19 S1: the to-Monday entry a Monday-ending OTHER rung's premium also considers
+            let (f, alt) = premium_entries(&t, asset, class, dir, end_ts, tau, lo, hi).unwrap();
+            assert_eq!(f, (m, s));
+            assert_eq!(premium_alt_class(class, end_ts, tau, t.bucket_margin_bps).map(|c| c as i64), e["premium_alt_class"].as_i64(), "{name}: alt class");
+            assert_eq!(alt.map(|a| (a.0 as i64, a.1 as i64)), e["alt_m_e4"].as_i64().map(|m| (m, e["alt_s_e4"].as_i64().unwrap())), "{name}: alt entry");
             // V2.12: the anchor's smile at the print's own k
             let sa = anchor_smile(&t, asset, class, dir, tau, num(&e["k_e4"]) as u64).unwrap();
             assert_eq!(sa as i64, num(&e["s_anchor_e4"]), "{name}: anchor smile");
@@ -1146,23 +1205,70 @@ mod tests {
         assert_eq!(rung_class(i64::MAX, 0), CLASS_OTHER);
     }
 
-    /// V2.18: the first tables version activates at once; every later one, and any version
-    /// staged before the first activation but activated after it, waits the timelock.
+    /// V2.18, V2.19 S3: the first tables version waits min(timelock, 1 h) (immediate at a zero
+    /// timelock); every later one, and any version staged before the first activation but
+    /// activated after it, waits the timelock.
     #[test]
     fn first_tables_activate_at_once_later_ones_wait() {
         let (t0, lock) = (1_000_000i64, 72 * 3_600i64);
-        assert_eq!(tables_eta(0, t0, lock).unwrap(), t0);
+        assert_eq!(FIRST_TABLES_DELAY_S, 3_600);
+        assert_eq!(tables_eta(0, t0, lock).unwrap(), t0 + 3_600);
+        assert_eq!(tables_eta(0, t0, 0).unwrap(), t0, "devnet (timelock 0) stays immediate");
+        assert_eq!(tables_eta(0, t0, 600).unwrap(), t0 + 600);
+        assert!(tables_eta(0, t0, -1).is_err());
         assert_eq!(tables_eta(1, t0, lock).unwrap(), t0 + lock);
         assert!(tables_eta(1, t0, -1).is_err());
-        // the first activation: the recorded (immediate) ETA
-        assert_eq!(tables_activation_eta(0, t0, t0, lock).unwrap(), t0);
-        // v2 staged while nothing was active (immediate ETA), activated after v1: staged_at + lock
+        // the first activation: the recorded ETA
+        assert_eq!(tables_activation_eta(0, t0 + 3_600, t0, lock).unwrap(), t0 + 3_600);
+        // v2 staged while nothing was active (short ETA), activated after v1: staged_at + lock (S4)
+        assert_eq!(tables_activation_eta(1, t0 + 3_600, t0, lock).unwrap(), t0 + lock);
         assert_eq!(tables_activation_eta(1, t0, t0, lock).unwrap(), t0 + lock);
         // a normally staged later version: its own ETA (= staged_at + lock)
         assert_eq!(tables_activation_eta(1, t0 + lock, t0, lock).unwrap(), t0 + lock);
         // a later, longer timelock does not shorten a recorded ETA; a shorter one does not lengthen it past it
         assert_eq!(tables_activation_eta(1, t0 + lock, t0, 2 * lock).unwrap(), t0 + 2 * lock);
         assert_eq!(tables_activation_eta(1, t0 + lock, t0, 0).unwrap(), t0 + lock);
+    }
+
+    /// V2.19 S1: a Monday-00:00 rung of class OTHER also prices the to-Monday entry in its
+    /// last 8 d (+ the horizon margin); a to-Monday rung, another end, or an earlier time do not.
+    #[test]
+    fn premium_alt_class_for_monday_ends_in_their_last_days() {
+        let day = 86_400i64;
+        let monday = 1_796_601_600i64; // 2026-12-07 00:00 UTC
+        assert_eq!(monday.rem_euclid(604_800), 345_600);
+        let w = CLASS_WINDOW_MAX_S + CLASS_WINDOW_MAX_S / 10; // 10 % margin, exact here
+        assert_eq!(premium_alt_class(CLASS_OTHER, monday, w, 1_000), Some(CLASS_TO_MONDAY));
+        assert_eq!(premium_alt_class(CLASS_OTHER, monday, w + 1, 1_000), None);
+        assert_eq!(premium_alt_class(CLASS_OTHER, monday, 2 * 3_600, 1_000), Some(CLASS_TO_MONDAY));
+        assert_eq!(premium_alt_class(CLASS_OTHER, monday, CLASS_WINDOW_MAX_S, 0), Some(CLASS_TO_MONDAY));
+        assert_eq!(premium_alt_class(CLASS_OTHER, monday, CLASS_WINDOW_MAX_S + 1, 0), None);
+        // div_ceil: 691,200 × 1 bps = 69.12 → 70 s
+        assert_eq!(premium_alt_class(CLASS_OTHER, monday, CLASS_WINDOW_MAX_S + 70, 1), Some(CLASS_TO_MONDAY));
+        assert_eq!(premium_alt_class(CLASS_OTHER, monday, CLASS_WINDOW_MAX_S + 71, 1), None);
+        assert_eq!(premium_alt_class(CLASS_TO_MONDAY, monday, day, 1_000), None, "already to-Monday");
+        assert_eq!(premium_alt_class(CLASS_OTHER, monday + 1, day, 1_000), None, "not Monday 00:00");
+        assert_eq!(premium_alt_class(CLASS_OTHER, monday - day * 3, day, 1_000), None, "a Friday end");
+        // the entries: the to-Monday one only when the rule applies
+        let mut t = neutral_tables();
+        t.path_mult_e4[1][1][0] = [[20_100; NK]; NH];
+        let (f, alt) = premium_entries(&t, 1, CLASS_OTHER, 0, monday, 2 * 3_600, 11_000, 11_500).unwrap();
+        assert_eq!(f, table_entry(&t, 1, CLASS_OTHER, 0, 2 * 3_600, 11_000, 11_500).unwrap());
+        assert_eq!(alt, Some((20_100, table_entry(&t, 1, CLASS_TO_MONDAY, 0, 2 * 3_600, 11_000, 11_500).unwrap().1)));
+        assert_eq!(premium_entries(&t, 1, CLASS_TO_MONDAY, 0, monday, 2 * 3_600, 11_000, 11_500).unwrap().1, None);
+        assert_eq!(premium_entries(&t, 1, CLASS_OTHER, 0, monday + 1, 2 * 3_600, 11_000, 11_500).unwrap().1, None);
+        assert!(premium_entries(&t, 4, CLASS_OTHER, 0, monday, 2 * 3_600, 11_000, 11_500).is_none());
+    }
+
+    /// V2.19 S5: the gate caps the staleness even when the config does not.
+    #[test]
+    fn buy_staleness_is_capped_at_the_gate() {
+        let mut p = PolicyParams::DEFAULT;
+        assert_eq!(buy_max_staleness_s(&p), 8);
+        p.buy_max_staleness_s = 60;
+        assert_eq!(buy_max_staleness_s(&p), MAX_BUY_STALENESS_S);
+        p.buy_max_staleness_s = 5;
+        assert_eq!(buy_max_staleness_s(&p), 5);
     }
 
     /// V2.12: the anchor smile is bilinear between the nodes, flat beyond them, integer,
@@ -1465,7 +1571,9 @@ mod tests {
         assert_eq!(vs(5, 1_020, 1_079, 1_080, 9_999, false), Ok((VolStep::Sample, 1_080)), "backfill");
         // no other print of that minute, no skipping (that would merge two returns,
         // the look-ahead attack), no repeats
-        assert_eq!(vs(5, 1_020, 1_080, 1_081, 1_085, true), ooo, "a later print of the same minute");
+        // (D1: a devnet build takes a print up to 10 s after the grid point as its sample)
+        let late = if cfg!(feature = "devnet") { Ok((VolStep::Sample, 1_080)) } else { ooo };
+        assert_eq!(vs(5, 1_020, 1_080, 1_081, 1_085, true), late, "a later print of the same minute");
         assert_eq!(vs(5, 1_020, 1_139, 1_140, 1_145, true), ooo, "skipping 1,080");
         assert_eq!(vs(5, 1_020, 1_019, 1_020, 1_025, true), ooo, "1,020 again");
         // a Pythnet gap: the one print that crosses 1,080 (published 25 s late, also
@@ -1901,5 +2009,76 @@ mod account_sizes {
         // P1-H1: the staging buffer holds the larger object (now the tables)
         assert_eq!(STAGE_CAPACITY, 3_264);
         assert_eq!(8 + Stage::SPACE, 3_310);
+    }
+}
+
+// ------------------------------------------------------------------------------------------
+// D1 (docs/DEVNET.md §8, docs/TABLES.md V2.19): the volatility sampler's grid rule. Kept at the
+// end of the file so the deploy build's code and panic locations are those without it.
+
+/// Devnet builds only: how late after a grid point `t_k` a print may be published and still be
+/// that grid point's sample (`t_k ≤ publish_time ≤ t_k + 10`, the checkpoint fixing's tolerance).
+/// The devnet mirror re-posts mainnet Pyth Pro push prints, published every 5 s at times ≡ 4
+/// (mod 5) with `prev_publish_time = publish_time − 1`, so no print crosses a 60 s grid point.
+/// 0 in every other build: the exact crossing rule (P6/O1).
+pub const DEVNET_VOL_GRID_TOLERANCE_S: i64 = if cfg!(feature = "devnet") { 10 } else { 0 };
+
+/// The grid point `t` is sampled by a print over `(prev_publish_time, publish_time]` (the exact
+/// crossing, P6/O1); on a devnet build also by a print published at most
+/// [`DEVNET_VOL_GRID_TOLERANCE_S`] after `t` (D1).
+#[inline(always)]
+pub fn vol_grid_hit(prev_publish_time: i64, t: i64, publish_time: i64) -> bool {
+    (prev_publish_time < t && t <= publish_time) || (DEVNET_VOL_GRID_TOLERANCE_S > 0 && t <= publish_time && publish_time - t <= DEVNET_VOL_GRID_TOLERANCE_S)
+}
+
+/// `airbag_guard::pyth::grid_crossing` for the sampler's first sample and re-base; on a devnet
+/// build a print at most [`DEVNET_VOL_GRID_TOLERANCE_S`] (and `max_lag_s`) after its grid point
+/// counts as that grid point's crossing (D1).
+#[inline(always)]
+pub fn vol_grid_crossing(m: &airbag_guard::pyth::PriceFeedMessage, interval_s: i64, max_lag_s: i64) -> airbag_guard::error::GuardResult<i64> {
+    let r = airbag_guard::pyth::grid_crossing(m, interval_s, max_lag_s);
+    if DEVNET_VOL_GRID_TOLERANCE_S > 0 {
+        if let Err(airbag_guard::error::GuardError::NotGridCrossing { grid_ts, publish_time, .. }) = r {
+            if publish_time - grid_ts <= DEVNET_VOL_GRID_TOLERANCE_S.min(max_lag_s) {
+                return Ok(grid_ts);
+            }
+        }
+    }
+    r
+}
+
+#[cfg(test)]
+mod d1_tests {
+    use super::*;
+    use airbag_guard::pyth::PriceFeedMessage;
+
+    fn msg(prev: i64, publish: i64) -> PriceFeedMessage {
+        PriceFeedMessage { feed_id: [1; 32], price: 1, conf: 0, exponent: -8, publish_time: publish, prev_publish_time: prev, ema_price: 1, ema_conf: 0 }
+    }
+
+    /// D1: a mirrored print at t_k + 4 (prev = t_k + 3) samples t_k on a devnet build only;
+    /// the deploy build keeps the exact crossing.
+    #[test]
+    fn devnet_sampler_accepts_a_print_up_to_10_s_after_the_grid_point() {
+        let (stall, t) = (604_800, 1_200i64);
+        let step = vol_step(1, t - 60, t + 3, t + 4, 60, t + 6, stall, false).map_err(|e| e as u32);
+        let first = vol_grid_crossing(&msg(t + 3, t + 4), 60, 10);
+        // the exact crossing is unchanged in every build
+        assert_eq!(vol_step(1, t - 60, t - 1, t, 60, t + 2, stall, false).map_err(|e| e as u32), Ok((VolStep::Sample, t)));
+        assert_eq!(vol_grid_crossing(&msg(t - 1, t), 60, 10).ok(), Some(t));
+        if cfg!(feature = "devnet") {
+            assert_eq!(DEVNET_VOL_GRID_TOLERANCE_S, 10);
+            assert_eq!(step, Ok((VolStep::Sample, t)));
+            assert_eq!(first.ok(), Some(t));
+            assert!(vol_grid_hit(t + 9, t, t + 10));
+            assert!(!vol_grid_hit(t + 10, t, t + 11), "11 s late");
+            assert!(vol_grid_crossing(&msg(t + 10, t + 11), 60, 10).is_err());
+            assert!(vol_grid_crossing(&msg(t + 3, t + 4), 60, 3).is_err(), "never beyond max_lag");
+        } else {
+            assert_eq!(DEVNET_VOL_GRID_TOLERANCE_S, 0);
+            assert_eq!(step, Err(RungsError::SampleOutOfOrder as u32), "deploy build: exact crossing only");
+            assert!(first.is_err());
+            assert!(!vol_grid_hit(t + 3, t, t + 4));
+        }
     }
 }

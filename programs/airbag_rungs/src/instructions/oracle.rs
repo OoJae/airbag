@@ -72,7 +72,7 @@ pub fn handle_vol_sample(ctx: Context<VolSample>) -> Result<()> {
     let usable = pyth::sample_usable(&m, p.checkpoint_max_conf_bps);
     let max_age = now.saturating_sub(p.vol_max_age_s);
     let fresh_crossing = m.publish_time >= max_age
-        && pyth::grid_crossing(&m, p.vol_min_interval_s, p.checkpoint_max_lag_s).is_ok_and(|g| g >= max_age);
+        && logic::vol_grid_crossing(&m, p.vol_min_interval_s, p.checkpoint_max_lag_s).is_ok_and(|g| g >= max_age);
     let half_life = ctx.accounts.tables.params.ewma_half_life_s;
     let vol = &mut ctx.accounts.vol;
     let (step, grid_ts) = logic::vol_step(

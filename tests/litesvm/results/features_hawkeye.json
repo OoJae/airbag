@@ -423,7 +423,7 @@
     "label": "update_tables (from the stage)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 154349,
+    "tx_cu": 154376,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -442,8 +442,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 154199,
-        "self_cu": 154199
+        "cu": 154226,
+        "self_cu": 154226
       },
       {
         "depth": 2,
@@ -647,7 +647,7 @@
     "label": "create_rung + seed_rung",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 1035502,
+    "tx_cu": 1036229,
     "size": 857,
     "version": "v0",
     "static_keys": 16,
@@ -799,8 +799,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "SeedRung",
-        "cu": 864069,
-        "self_cu": 130155
+        "cu": 864796,
+        "self_cu": 130882
       },
       {
         "depth": 2,
@@ -976,7 +976,7 @@
     "label": "buy_claim attached (Hawkeye view_liquidation_price CPI)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 480405,
+    "tx_cu": 480511,
     "size": 767,
     "version": "v0",
     "static_keys": 16,
@@ -995,8 +995,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 480255,
-        "self_cu": 192432
+        "cu": 480361,
+        "self_cu": 192538
       },
       {
         "depth": 2,
@@ -1144,7 +1144,7 @@
     "label": "buy_claim attached by a wallet that is not the trader's authority",
     "ok": false,
     "custom_code": 7050,
-    "tx_cu": 184582,
+    "tx_cu": 184974,
     "size": 767,
     "version": "v0",
     "static_keys": 16,
@@ -1163,8 +1163,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 184432,
-        "self_cu": 157614
+        "cu": 184824,
+        "self_cu": 158006
       },
       {
         "depth": 2,
@@ -1249,7 +1249,7 @@
     "label": "buy_claim attached after an unpinned Hawkeye redeploy",
     "ok": false,
     "custom_code": 7029,
-    "tx_cu": 154673,
+    "tx_cu": 155062,
     "size": 767,
     "version": "v0",
     "static_keys": 16,
@@ -1268,8 +1268,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 154523,
-        "self_cu": 154523
+        "cu": 154912,
+        "self_cu": 154912
       },
       {
         "depth": 2,

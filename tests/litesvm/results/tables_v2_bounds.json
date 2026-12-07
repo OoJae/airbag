@@ -423,7 +423,7 @@
     "label": "update_tables (from the stage)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 154349,
+    "tx_cu": 154376,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -442,8 +442,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 154199,
-        "self_cu": 154199
+        "cu": 154226,
+        "self_cu": 154226
       },
       {
         "depth": 2,
@@ -787,7 +787,7 @@
     "label": "update_tables (bound 1: half-life 1 s)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 154372,
+    "tx_cu": 154375,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -806,8 +806,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 154222,
-        "self_cu": 154222
+        "cu": 154225,
+        "self_cu": 154225
       },
       {
         "depth": 2,
@@ -1193,7 +1193,7 @@
     "label": "update_tables (bound 2: horizon bounds 1, 2, 3, 4)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 154372,
+    "tx_cu": 154375,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -1212,8 +1212,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 154222,
-        "self_cu": 154222
+        "cu": 154225,
+        "self_cu": 154225
       },
       {
         "depth": 2,
@@ -1802,7 +1802,7 @@
     "label": "update_tables (bound 3: k bounds 1..7, 65,535)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 157372,
+    "tx_cu": 157375,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -1821,8 +1821,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 157222,
-        "self_cu": 157222
+        "cu": 157225,
+        "self_cu": 157225
       },
       {
         "depth": 2,
@@ -2614,7 +2614,7 @@
     "label": "update_tables (bound 4: m = 1 in the unused asset's to-Monday cell)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 157371,
+    "tx_cu": 157374,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -2633,8 +2633,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 157221,
-        "self_cu": 157221
+        "cu": 157224,
+        "self_cu": 157224
       },
       {
         "depth": 2,
@@ -3223,7 +3223,7 @@
     "label": "update_tables (bound 5: s = 0.0001 everywhere)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 152872,
+    "tx_cu": 152875,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -3242,8 +3242,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 152722,
-        "self_cu": 152722
+        "cu": 152725,
+        "self_cu": 152725
       },
       {
         "depth": 2,
@@ -3629,7 +3629,7 @@
     "label": "update_tables (bound 6: k step 1.25)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 154368,
+    "tx_cu": 154371,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -3648,8 +3648,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 154218,
-        "self_cu": 154218
+        "cu": 154221,
+        "self_cu": 154221
       },
       {
         "depth": 2,
@@ -4035,7 +4035,7 @@
     "label": "update_tables (bound 6: k step 1.25 down, last bucket)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 154369,
+    "tx_cu": 154372,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -4054,8 +4054,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 154219,
-        "self_cu": 154219
+        "cu": 154222,
+        "self_cu": 154222
       },
       {
         "depth": 2,
@@ -4441,7 +4441,7 @@
     "label": "update_tables (bound 7: horizon step 2)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 154372,
+    "tx_cu": 154375,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -4460,8 +4460,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 154222,
-        "self_cu": 154222
+        "cu": 154225,
+        "self_cu": 154225
       },
       {
         "depth": 2,
@@ -4847,7 +4847,7 @@
     "label": "update_tables (bound 7: horizon step 2 down)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 152864,
+    "tx_cu": 152867,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -4866,8 +4866,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 152714,
-        "self_cu": 152714
+        "cu": 152717,
+        "self_cu": 152717
       },
       {
         "depth": 2,
@@ -5456,7 +5456,7 @@
     "label": "update_tables (bound 8: max dz 0.0001)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 154372,
+    "tx_cu": 154375,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -5475,8 +5475,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 154222,
-        "self_cu": 154222
+        "cu": 154225,
+        "self_cu": 154225
       },
       {
         "depth": 2,
@@ -5862,7 +5862,7 @@
     "label": "update_tables (bound 9: horizon margin 50 %)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 152872,
+    "tx_cu": 152875,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -5881,8 +5881,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 152722,
-        "self_cu": 152722
+        "cu": 152725,
+        "self_cu": 152725
       },
       {
         "depth": 2,
@@ -6265,10 +6265,10 @@
     ]
   },
   {
-    "label": "update_tables (bound 10: k margin 25 bps)",
+    "label": "update_tables (bound 10: k margin 27 bps)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 152872,
+    "tx_cu": 152875,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -6287,8 +6287,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 152722,
-        "self_cu": 152722
+        "cu": 152725,
+        "self_cu": 152725
       },
       {
         "depth": 2,
@@ -6324,6 +6324,209 @@
         "ix": "StageWrite",
         "cu": 16018,
         "self_cu": 16018
+      }
+    ]
+  },
+  {
+    "label": "stage_write (tables chunk 1)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 16247,
+    "size": 1011,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 16097,
+        "self_cu": 16097
+      }
+    ]
+  },
+  {
+    "label": "stage_write (tables chunk 2)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 16247,
+    "size": 1011,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 16097,
+        "self_cu": 16097
+      }
+    ]
+  },
+  {
+    "label": "stage_write (tables chunk 3)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 16247,
+    "size": 1011,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 16097,
+        "self_cu": 16097
+      }
+    ]
+  },
+  {
+    "label": "stage_write (tables chunk 4)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 16247,
+    "size": 1011,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 16097,
+        "self_cu": 16097
+      }
+    ]
+  },
+  {
+    "label": "stage_write (tables chunk 5)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 16247,
+    "size": 555,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 16097,
+        "self_cu": 16097
+      }
+    ]
+  },
+  {
+    "label": "update_tables (bound 10: k margin 25 bps (V2.19 S2: below the 11 s window's floor))",
+    "ok": false,
+    "custom_code": 6021,
+    "tx_cu": 80957,
+    "size": 417,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "UpdateTables",
+        "cu": 80807,
+        "self_cu": 80807
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "stage_write (tables chunk 0)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 16287,
+    "size": 1011,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 16137,
+        "self_cu": 16137
       }
     ]
   },
@@ -6471,7 +6674,7 @@
     "label": "update_tables (bound 10: k margin 1,000 bps)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 152872,
+    "tx_cu": 152875,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -6490,8 +6693,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 152722,
-        "self_cu": 152722
+        "cu": 152725,
+        "self_cu": 152725
       },
       {
         "depth": 2,
@@ -6671,7 +6874,7 @@
     ]
   },
   {
-    "label": "update_tables (bound 10: k margin 24 bps)",
+    "label": "update_tables (bound 10: k margin 26 bps)",
     "ok": false,
     "custom_code": 6021,
     "tx_cu": 85457,
@@ -7080,7 +7283,7 @@
     "label": "update_tables (bound 11: anchor s = 0.0001 everywhere)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 157372,
+    "tx_cu": 157375,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -7099,8 +7302,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 157222,
-        "self_cu": 157222
+        "cu": 157225,
+        "self_cu": 157225
       },
       {
         "depth": 2,
@@ -7486,7 +7689,7 @@
     "label": "update_tables (bound 11: anchor k step 1.25)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 154367,
+    "tx_cu": 154370,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -7505,8 +7708,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 154217,
-        "self_cu": 154217
+        "cu": 154220,
+        "self_cu": 154220
       },
       {
         "depth": 2,
@@ -8095,7 +8298,7 @@
     "label": "update_tables (bound 12: k node at its bucket's upper bound)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 154372,
+    "tx_cu": 154375,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -8114,8 +8317,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 154222,
-        "self_cu": 154222
+        "cu": 154225,
+        "self_cu": 154225
       },
       {
         "depth": 2,
@@ -8704,7 +8907,7 @@
     "label": "update_tables (bound 13: horizon node at its bucket's upper bound)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 152872,
+    "tx_cu": 152875,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -8723,8 +8926,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 152722,
-        "self_cu": 152722
+        "cu": 152725,
+        "self_cu": 152725
       },
       {
         "depth": 2,
@@ -9110,7 +9313,7 @@
     "label": "update_tables (bound 16: m step 1.5 along k)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 154370,
+    "tx_cu": 154373,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -9129,8 +9332,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 154220,
-        "self_cu": 154220
+        "cu": 154223,
+        "self_cu": 154223
       },
       {
         "depth": 2,
@@ -9516,7 +9719,7 @@
     "label": "update_tables (bound 16: m step 3 along the horizon (no rule))",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 152872,
+    "tx_cu": 152875,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -9535,8 +9738,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 152722,
-        "self_cu": 152722
+        "cu": 152725,
+        "self_cu": 152725
       },
       {
         "depth": 2,

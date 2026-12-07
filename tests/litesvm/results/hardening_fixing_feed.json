@@ -423,7 +423,7 @@
     "label": "update_tables (from the stage)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 154349,
+    "tx_cu": 154376,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -442,8 +442,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 154199,
-        "self_cu": 154199
+        "cu": 154226,
+        "self_cu": 154226
       },
       {
         "depth": 2,
@@ -675,7 +675,7 @@
     "label": "create_rung + seed_rung",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 1043538,
+    "tx_cu": 1044014,
     "size": 857,
     "version": "v0",
     "static_keys": 16,
@@ -827,8 +827,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "SeedRung",
-        "cu": 867605,
-        "self_cu": 126275
+        "cu": 868081,
+        "self_cu": 126751
       },
       {
         "depth": 2,
@@ -1186,7 +1186,7 @@
     "label": "create_rung + seed_rung on a new fixing (new feed)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 1077346,
+    "tx_cu": 1077814,
     "size": 857,
     "version": "v0",
     "static_keys": 16,
@@ -1338,8 +1338,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "SeedRung",
-        "cu": 902913,
-        "self_cu": 140063
+        "cu": 903381,
+        "self_cu": 140531
       },
       {
         "depth": 2,

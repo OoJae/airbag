@@ -1,0 +1,27 @@
+[package]
+name = "airbag-xcheck"
+version = "0.1.0"
+edition = "2021"
+publish = false
+rust-version = "1.96"
+description = "docs/TABLES.md V2.19 C4: the on-chain format-v2 lookups (airbag_rungs::logic, airbag_guard::pricing) over a JSON list of cases, for tests/xcheck/xcheck.py to compare with the dist SDK and the Python model"
+
+# Standalone, like tests/litesvm: its own lock (seeded from tests/litesvm/Cargo.lock, so every
+# dependency resolves from the local registry with --offline) and its own target dir.
+[workspace]
+resolver = "3"
+
+[dependencies]
+# the programs' host library: pure logic, no entrypoint
+airbag_rungs = { path = "../../programs/airbag_rungs", features = ["no-entrypoint"] }
+airbag_guard = { path = "../../crates/airbag_guard" }
+airbag_math = { path = "../../crates/airbag_math" }
+# TablesParams is decoded from the same Borsh bytes update_tables stages
+anchor-lang = "=1.2.2"
+serde_json = "1"
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 2

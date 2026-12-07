@@ -513,6 +513,36 @@ export class AirbagEngine {
     const w = new AbiWriter().u8(direction).i64(price).i32(exponent).i64(barrierE8).u128(varBits).i64(tauSecs).u16(kMarginLpBps).u16(sMaxE4);
     return this.run('up_smile_refused', w).bool();
   }
+  /**
+   * The buy gate's premium entry (docs/TABLES.md V2.19 S1, `airbag_guard::pricing::premium_entry`):
+   * from the frozen class's `table_entry` and, when `premiumAltClass` applies, the to-Monday
+   * one, the dearer by floor loading m·D* (exact; a tie keeps the frozen class), the up refusal
+   * at the larger s, and the D* of each entry (the sales band must hold for both).
+   */
+  premiumEntry(
+    direction: 0 | 1,
+    price: bigint,
+    exponent: number,
+    barrierE8: bigint,
+    varBits: bigint,
+    tauSecs: bigint,
+    kMarginLpBps: number,
+    frozen: { pathMultE4: number; smileE4: number },
+    alt: { pathMultE4: number; smileE4: number } | null,
+  ): { altChosen: boolean; pathMultE4: number; smileE4: number; refused: boolean; dstar: Fx; dstarBps: bigint; dstarFrozen: Fx; dstarAlt: Fx | null } {
+    const w = new AbiWriter().u8(direction).i64(price).i32(exponent).i64(barrierE8).u128(varBits).i64(tauSecs).u16(kMarginLpBps);
+    w.u16(frozen.pathMultE4).u16(frozen.smileE4).u8(alt ? 1 : 0).u16(alt?.pathMultE4 ?? 0).u16(alt?.smileE4 ?? 0);
+    const r = this.run('premium_entry', w);
+    const altChosen = r.bool();
+    const pathMultE4 = r.u16();
+    const smileE4 = r.u16();
+    const refused = r.bool();
+    const dstar = r.i128();
+    const dstarBps = r.u64();
+    const dstarFrozen = r.i128();
+    const dstarAlt = r.i128();
+    return { altChosen, pathMultE4, smileE4, refused, dstar, dstarBps, dstarFrozen, dstarAlt: alt ? dstarAlt : null };
+  }
   /** |B/S − 1| in bps, from a print (pyth::price_e8 + distance_bps); display only (format v2 keys the tables by k). */
   distance(price: bigint, exponent: number, barrierE8: bigint): { spotE8: bigint; distanceBps: bigint } {
     const r = this.run('distance', new AbiWriter().i64(price).i32(exponent).i64(barrierE8));

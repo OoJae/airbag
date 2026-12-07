@@ -423,7 +423,7 @@
     "label": "update_tables (from the stage)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 154349,
+    "tx_cu": 154376,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -442,8 +442,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 154199,
-        "self_cu": 154199
+        "cu": 154226,
+        "self_cu": 154226
       },
       {
         "depth": 2,
@@ -675,7 +675,7 @@
     "label": "create_rung + seed_rung",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 1052907,
+    "tx_cu": 1053333,
     "size": 857,
     "version": "v0",
     "static_keys": 16,
@@ -827,8 +827,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "SeedRung",
-        "cu": 879965,
-        "self_cu": 142404
+        "cu": 880391,
+        "self_cu": 142830
       },
       {
         "depth": 2,
@@ -1172,7 +1172,7 @@
     "label": "create_rung + seed_rung (fresh id after a squat)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 1065180,
+    "tx_cu": 1065549,
     "size": 857,
     "version": "v0",
     "static_keys": 16,
@@ -1317,8 +1317,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "SeedRung",
-        "cu": 888807,
-        "self_cu": 147100
+        "cu": 889176,
+        "self_cu": 147469
       },
       {
         "depth": 2,
@@ -1354,7 +1354,7 @@
     "label": "create_rung + seed_rung on a pre-funded (lamports-only) market PDA",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 1051747,
+    "tx_cu": 1052166,
     "size": 857,
     "version": "v0",
     "static_keys": 16,
@@ -1506,8 +1506,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "SeedRung",
-        "cu": 875500,
-        "self_cu": 139762
+        "cu": 875919,
+        "self_cu": 140181
       },
       {
         "depth": 2,

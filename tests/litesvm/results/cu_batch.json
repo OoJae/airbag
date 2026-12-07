@@ -423,7 +423,7 @@
     "label": "update_tables (from the stage)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 154349,
+    "tx_cu": 154376,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -442,8 +442,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 154199,
-        "self_cu": 154199
+        "cu": 154226,
+        "self_cu": 154226
       },
       {
         "depth": 2,
@@ -675,7 +675,7 @@
     "label": "create_rung + seed_rung",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 1046898,
+    "tx_cu": 1047324,
     "size": 857,
     "version": "v0",
     "static_keys": 16,
@@ -827,8 +827,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "SeedRung",
-        "cu": 879965,
-        "self_cu": 142404
+        "cu": 880391,
+        "self_cu": 142830
       },
       {
         "depth": 2,
@@ -1004,7 +1004,7 @@
     "label": "buy_claim $10 #0",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 926448,
+    "tx_cu": 926966,
     "size": 546,
     "version": "v0",
     "static_keys": 9,
@@ -1030,8 +1030,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 447329,
-        "self_cu": 195783
+        "cu": 447847,
+        "self_cu": 196301
       },
       {
         "depth": 2,
@@ -1172,7 +1172,7 @@
     "label": "buy_claim $10 #1",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 444203,
+    "tx_cu": 444725,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1191,8 +1191,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 444053,
-        "self_cu": 192681
+        "cu": 444575,
+        "self_cu": 193203
       },
       {
         "depth": 2,
@@ -1333,7 +1333,7 @@
     "label": "buy_claim $10 #2",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 445926,
+    "tx_cu": 446437,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1352,8 +1352,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 445776,
-        "self_cu": 197121
+        "cu": 446287,
+        "self_cu": 197632
       },
       {
         "depth": 2,
@@ -1494,7 +1494,7 @@
     "label": "buy_claim $10 #3",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 934924,
+    "tx_cu": 935357,
     "size": 546,
     "version": "v0",
     "static_keys": 9,
@@ -1520,8 +1520,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 455830,
-        "self_cu": 201150
+        "cu": 456263,
+        "self_cu": 201583
       },
       {
         "depth": 2,
@@ -1662,7 +1662,7 @@
     "label": "buy_claim $10 #4",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 445396,
+    "tx_cu": 445951,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1681,8 +1681,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 445246,
-        "self_cu": 193526
+        "cu": 445801,
+        "self_cu": 194081
       },
       {
         "depth": 2,
@@ -1823,7 +1823,7 @@
     "label": "buy_claim $10 #5",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 473111,
+    "tx_cu": 473588,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1842,8 +1842,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 472961,
-        "self_cu": 212710
+        "cu": 473438,
+        "self_cu": 213187
       },
       {
         "depth": 2,
@@ -1984,7 +1984,7 @@
     "label": "buy_claim $10 #6",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 928080,
+    "tx_cu": 928752,
     "size": 546,
     "version": "v0",
     "static_keys": 9,
@@ -2010,8 +2010,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 448978,
-        "self_cu": 195996
+        "cu": 449650,
+        "self_cu": 196668
       },
       {
         "depth": 2,
@@ -2152,7 +2152,7 @@
     "label": "buy_claim $10 #7",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 448795,
+    "tx_cu": 449389,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -2171,8 +2171,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 448645,
-        "self_cu": 196064
+        "cu": 449239,
+        "self_cu": 196658
       },
       {
         "depth": 2,
@@ -2313,7 +2313,7 @@
     "label": "buy_claim $10 #8",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 444780,
+    "tx_cu": 445212,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -2332,8 +2332,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 444630,
-        "self_cu": 192949
+        "cu": 445062,
+        "self_cu": 193381
       },
       {
         "depth": 2,
@@ -2474,7 +2474,7 @@
     "label": "buy_claim $10 #9",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 931178,
+    "tx_cu": 931802,
     "size": 546,
     "version": "v0",
     "static_keys": 9,
@@ -2500,8 +2500,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 452100,
-        "self_cu": 198661
+        "cu": 452724,
+        "self_cu": 199285
       },
       {
         "depth": 2,
@@ -2642,7 +2642,7 @@
     "label": "buy_claim $10 #10",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 444922,
+    "tx_cu": 445418,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -2661,8 +2661,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 444772,
-        "self_cu": 193917
+        "cu": 445268,
+        "self_cu": 194413
       },
       {
         "depth": 2,
@@ -2803,7 +2803,7 @@
     "label": "buy_claim $10 #11",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 454585,
+    "tx_cu": 455130,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -2822,8 +2822,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 454435,
-        "self_cu": 200020
+        "cu": 454980,
+        "self_cu": 200565
       },
       {
         "depth": 2,
@@ -2964,7 +2964,7 @@
     "label": "buy_claim $10 #12",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 927209,
+    "tx_cu": 927755,
     "size": 546,
     "version": "v0",
     "static_keys": 9,
@@ -2990,8 +2990,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 448073,
-        "self_cu": 195839
+        "cu": 448619,
+        "self_cu": 196385
       },
       {
         "depth": 2,
@@ -3132,7 +3132,7 @@
     "label": "buy_claim $10 #13",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 468528,
+    "tx_cu": 469109,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -3151,8 +3151,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 468378,
-        "self_cu": 210953
+        "cu": 468959,
+        "self_cu": 211534
       },
       {
         "depth": 2,
@@ -3293,7 +3293,7 @@
     "label": "buy_claim $10 #14",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 442273,
+    "tx_cu": 442852,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -3312,8 +3312,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 442123,
-        "self_cu": 192747
+        "cu": 442702,
+        "self_cu": 193326
       },
       {
         "depth": 2,
@@ -3454,7 +3454,7 @@
     "label": "buy_claim $10 #15",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 926506,
+    "tx_cu": 927056,
     "size": 546,
     "version": "v0",
     "static_keys": 9,
@@ -3480,8 +3480,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 447407,
-        "self_cu": 195548
+        "cu": 447957,
+        "self_cu": 196098
       },
       {
         "depth": 2,
@@ -3622,7 +3622,7 @@
     "label": "buy_claim $10 #16",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 444776,
+    "tx_cu": 445486,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -3641,8 +3641,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 444626,
-        "self_cu": 193020
+        "cu": 445336,
+        "self_cu": 193730
       },
       {
         "depth": 2,
@@ -3783,7 +3783,7 @@
     "label": "buy_claim $10 #17",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 441878,
+    "tx_cu": 442460,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -3802,8 +3802,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 441728,
-        "self_cu": 191374
+        "cu": 442310,
+        "self_cu": 191956
       },
       {
         "depth": 2,
@@ -3944,7 +3944,7 @@
     "label": "buy_claim $10 #18",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 918790,
+    "tx_cu": 919764,
     "size": 546,
     "version": "v0",
     "static_keys": 9,
@@ -3970,8 +3970,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 439827,
-        "self_cu": 190369
+        "cu": 440801,
+        "self_cu": 191343
       },
       {
         "depth": 2,
@@ -4112,7 +4112,7 @@
     "label": "buy_claim $10 #19",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 446222,
+    "tx_cu": 446797,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -4131,8 +4131,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 446072,
-        "self_cu": 195035
+        "cu": 446647,
+        "self_cu": 195610
       },
       {
         "depth": 2,
@@ -4273,7 +4273,7 @@
     "label": "buy_claim $10 #20",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 453507,
+    "tx_cu": 454447,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -4292,8 +4292,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 453357,
-        "self_cu": 199211
+        "cu": 454297,
+        "self_cu": 200151
       },
       {
         "depth": 2,
@@ -4434,7 +4434,7 @@
     "label": "buy_claim $10 #21",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 936112,
+    "tx_cu": 936662,
     "size": 546,
     "version": "v0",
     "static_keys": 9,
@@ -4460,8 +4460,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 457155,
-        "self_cu": 203758
+        "cu": 457705,
+        "self_cu": 204308
       },
       {
         "depth": 2,
@@ -4602,7 +4602,7 @@
     "label": "buy_claim $10 #22",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 448362,
+    "tx_cu": 449066,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -4621,8 +4621,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 448212,
-        "self_cu": 196405
+        "cu": 448916,
+        "self_cu": 197109
       },
       {
         "depth": 2,
@@ -4763,7 +4763,7 @@
     "label": "buy_claim $10 #23",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 461723,
+    "tx_cu": 462029,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -4782,8 +4782,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 461573,
-        "self_cu": 205740
+        "cu": 461879,
+        "self_cu": 206046
       },
       {
         "depth": 2,
@@ -4924,7 +4924,7 @@
     "label": "buy_claim $10 #24",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 937407,
+    "tx_cu": 937887,
     "size": 546,
     "version": "v0",
     "static_keys": 9,
@@ -4950,8 +4950,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 458410,
-        "self_cu": 202537
+        "cu": 458890,
+        "self_cu": 203017
       },
       {
         "depth": 2,
@@ -5092,7 +5092,7 @@
     "label": "buy_claim $10 #25",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 462070,
+    "tx_cu": 462431,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -5111,8 +5111,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 461920,
-        "self_cu": 205601
+        "cu": 462281,
+        "self_cu": 205962
       },
       {
         "depth": 2,
@@ -5253,7 +5253,7 @@
     "label": "buy_claim $10 #26",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 447984,
+    "tx_cu": 448711,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -5272,8 +5272,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 447834,
-        "self_cu": 196056
+        "cu": 448561,
+        "self_cu": 196783
       },
       {
         "depth": 2,
@@ -5414,7 +5414,7 @@
     "label": "buy_claim $10 #27",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 926331,
+    "tx_cu": 926846,
     "size": 546,
     "version": "v0",
     "static_keys": 9,
@@ -5440,8 +5440,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 447341,
-        "self_cu": 195711
+        "cu": 447856,
+        "self_cu": 196226
       },
       {
         "depth": 2,
@@ -5582,7 +5582,7 @@
     "label": "buy_claim $10 #28",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 442169,
+    "tx_cu": 442442,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -5601,8 +5601,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 442019,
-        "self_cu": 191839
+        "cu": 442292,
+        "self_cu": 192112
       },
       {
         "depth": 2,
@@ -5743,7 +5743,7 @@
     "label": "buy_claim $10 #29",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 440765,
+    "tx_cu": 441032,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -5762,8 +5762,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 440615,
-        "self_cu": 190931
+        "cu": 440882,
+        "self_cu": 191198
       },
       {
         "depth": 2,
@@ -5904,7 +5904,7 @@
     "label": "buy_claim $10 #30",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 919151,
+    "tx_cu": 919682,
     "size": 546,
     "version": "v0",
     "static_keys": 9,
@@ -5930,8 +5930,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 440138,
-        "self_cu": 190315
+        "cu": 440669,
+        "self_cu": 190846
       },
       {
         "depth": 2,
@@ -6072,7 +6072,7 @@
     "label": "buy_claim $10 #31",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 440869,
+    "tx_cu": 441344,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -6091,8 +6091,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 440719,
-        "self_cu": 190502
+        "cu": 441194,
+        "self_cu": 190977
       },
       {
         "depth": 2,
@@ -6233,7 +6233,7 @@
     "label": "buy_claim $10 #32",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 439444,
+    "tx_cu": 439897,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -6252,8 +6252,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 439294,
-        "self_cu": 190146
+        "cu": 439747,
+        "self_cu": 190599
       },
       {
         "depth": 2,
@@ -6394,7 +6394,7 @@
     "label": "buy_claim $10 #33",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 918704,
+    "tx_cu": 919227,
     "size": 546,
     "version": "v0",
     "static_keys": 9,
@@ -6420,8 +6420,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 439691,
-        "self_cu": 189774
+        "cu": 440214,
+        "self_cu": 190297
       },
       {
         "depth": 2,
@@ -6562,7 +6562,7 @@
     "label": "buy_claim $10 #34",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 448086,
+    "tx_cu": 448599,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -6581,8 +6581,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 447936,
-        "self_cu": 195438
+        "cu": 448449,
+        "self_cu": 195951
       },
       {
         "depth": 2,
@@ -6723,7 +6723,7 @@
     "label": "buy_claim $10 #35",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 445648,
+    "tx_cu": 446164,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -6742,8 +6742,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 445498,
-        "self_cu": 194039
+        "cu": 446014,
+        "self_cu": 194555
       },
       {
         "depth": 2,
@@ -6884,7 +6884,7 @@
     "label": "buy_claim $10 #36",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 944371,
+    "tx_cu": 944856,
     "size": 546,
     "version": "v0",
     "static_keys": 9,
@@ -6910,8 +6910,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 465415,
-        "self_cu": 207314
+        "cu": 465900,
+        "self_cu": 207799
       },
       {
         "depth": 2,
@@ -7052,7 +7052,7 @@
     "label": "buy_claim $10 #37",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 443533,
+    "tx_cu": 444016,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -7071,8 +7071,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 443383,
-        "self_cu": 192139
+        "cu": 443866,
+        "self_cu": 192622
       },
       {
         "depth": 2,
@@ -7213,7 +7213,7 @@
     "label": "buy_claim $10 #38",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 443775,
+    "tx_cu": 444249,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -7232,8 +7232,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 443625,
-        "self_cu": 192363
+        "cu": 444099,
+        "self_cu": 192837
       },
       {
         "depth": 2,
@@ -7374,7 +7374,7 @@
     "label": "buy_claim $10 #39",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 926756,
+    "tx_cu": 927136,
     "size": 546,
     "version": "v0",
     "static_keys": 9,
@@ -7400,8 +7400,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 447750,
-        "self_cu": 195894
+        "cu": 448130,
+        "self_cu": 196274
       },
       {
         "depth": 2,

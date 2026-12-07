@@ -25,7 +25,9 @@ import {
   fxFromE4,
   fxToDecimal,
   fxToNumber,
+  entryInSalesBand,
   gateEntry,
+  premiumAltClass,
   kBucket,
   loadAirbagEngine,
   marketAfterInitialize,
@@ -224,7 +226,7 @@ describe('format-v2 golden vectors (tables/launch-v2.golden.json, docs/TABLES.md
     const engine = await loadAirbagEngine();
     const t = launchV2();
     const doc = JSON.parse(read('tables/launch-v2.golden.json'));
-    expect(doc.cases).toHaveLength(15);
+    expect(doc.cases).toHaveLength(17);
     for (const c of doc.cases) {
       const i = c.inputs;
       const e = c.expected;
@@ -234,16 +236,28 @@ describe('format-v2 golden vectors (tables/launch-v2.golden.json, docs/TABLES.md
       const g = gateEntry(engine, t, rung, print, BigInt(i.var_bits), now)!;
       const tau = rung.endTs - now;
       expect(tau, c.name).toBe(BigInt(e.tau_s));
-      expect({ cls: g.cls, k: [g.kE4, g.kLoE4, g.kHiE4], m: g.pathMultE4, s: g.smileE4 }, c.name).toEqual({
+      // the frozen class's entry; V2.19 S1: the premium entry is the dearer of it and the to-Monday one
+      const f = tableEntry(t, rung.asset, g.cls, rung.direction, rung.endTs - now, g.kLoE4, g.kHiE4)!;
+      expect({ cls: g.cls, k: [g.kE4, g.kLoE4, g.kHiE4], m: f.pathMultE4, s: f.smileE4 }, c.name).toEqual({
         cls: e.class,
         k: [BigInt(e.k_e4), BigInt(e.k_lo_e4), BigInt(e.k_hi_e4)],
         m: e.m_e4,
         s: e.s_e4,
       });
+      expect({ cls: g.premiumCls, m: g.pathMultE4, s: g.smileE4, dstar: g.dstar, bps: g.dstarBps }, c.name).toEqual({
+        cls: e.premium_class,
+        m: e.premium_m_e4,
+        s: e.premium_s_e4,
+        dstar: BigInt(e.premium_dstar_bits),
+        bps: BigInt(e.premium_dstar_bps),
+      });
+      expect(g.alt && [g.alt.pathMultE4, g.alt.smileE4, g.alt.dstar], c.name).toEqual(e.alt_m_e4 === null ? null : [e.alt_m_e4, e.alt_s_e4, BigInt(e.dstar_alt_bits)]);
+      expect(premiumAltClass(g.cls, rung.endTs, rung.endTs - now, t.bucketMarginBps), c.name).toBe(e.premium_alt_class);
+      expect(!g.upRefused && entryInSalesBand(g, { minDstarBps: 100n, maxDstarBps: 3_500n }), c.name).toBe(e.sellable);
       expect(bucketRange(tau, t.horizonBoundsS, t.bucketMarginBps), c.name).toEqual(e.horizon_range);
       expect([kBucket(g.kLoE4, t.kBoundsE4), kBucket(g.kHiE4, t.kBoundsE4)], c.name).toEqual(e.k_range);
-      expect(engine.sigmaEff(BigInt(i.var_bits), g.smileE4), c.name).toBe(BigInt(e.sigma_eff_bits));
-      const d = engine.gateDstar(rung.direction, print.price, print.exponent, rung.barrierE8, BigInt(i.var_bits), g.smileE4, tau);
+      expect(engine.sigmaEff(BigInt(i.var_bits), f.smileE4), c.name).toBe(BigInt(e.sigma_eff_bits));
+      const d = engine.gateDstar(rung.direction, print.price, print.exponent, rung.barrierE8, BigInt(i.var_bits), f.smileE4, tau);
       expect({ dstar: d.dstar, bps: d.dstarBps }, c.name).toEqual({ dstar: BigInt(e.dstar_bits), bps: BigInt(e.dstar_bps) });
       // V2.12: the pool anchor prices at the anchor smile of the print's own k
       const da = engine.gateDstar(rung.direction, print.price, print.exponent, rung.barrierE8, BigInt(i.var_bits), g.sAnchorE4, tau);

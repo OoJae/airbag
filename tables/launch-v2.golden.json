@@ -1,5 +1,5 @@
 {
- "$comment": "Format-v2 golden vectors (docs/TABLES.md \"Format v2\", revision V2.12-V2.16). Inputs are what buy_claim / seed_rung / reanchor see: the rung (asset, direction, barrier_e8, end_ts, created_at), the clock, the cited print (price, exponent) and VolState.var_bits. Expected: the class (Monday 00:00 and a window <= 8 d), tau, k_e4 = floor(|ln(B/S)| x 1e4 / v_hat) and the +-k_margin_lp_bps ends, the horizon and k bucket ranges, the premium entry (largest m, largest s over both ranges), the anchor smile interpolated in (tau, k_e4), D* at the premium smile (dstar_*: floor and sales band) and at the anchor smile (dstar_anchor_*), the anchor z from the anchor D*, and the up-rung refusal; *_bits are I80F48 bits. Regenerate with research/calibration/golden_v2.py.",
+ "$comment": "Format-v2 golden vectors (docs/TABLES.md \"Format v2\", revision V2.12-V2.16, V2.19). Inputs are what buy_claim / seed_rung / reanchor see: the rung (asset, direction, barrier_e8, end_ts, created_at), the clock, the cited print (price, exponent) and VolState.var_bits. Expected: the class (Monday 00:00 and a window <= 8 d), tau, k_e4 = floor(|ln(B/S)| x 1e4 / v_hat) and the +-k_margin_lp_bps ends, the horizon and k bucket ranges, the premium entry (largest m, largest s over both ranges), the anchor smile interpolated in (tau, k_e4), D* at the premium smile (dstar_*: floor and sales band) and at the anchor smile (dstar_anchor_*), the anchor z from the anchor D*, and the up-rung refusal; V2.19 S1: for a Monday-00:00 rung of class other in its last 8 d (+ margin), premium_alt_class (1), the to-Monday entry (alt_m_e4, alt_s_e4) and its D* (dstar_alt_bits), the premium's class, entry and D* (premium_*: the dearer by m x D*), the refusal at the larger s and the band on both D*; *_bits are I80F48 bits. Regenerate with research/calibration/golden_v2.py.",
  "cases": [
   {
    "exact": {
@@ -7,8 +7,11 @@
     "min_distance_to_integer": "1.832e-01"
    },
    "expected": {
+    "alt_m_e4": null,
+    "alt_s_e4": null,
     "anchor_z_bits": "-566623127812495",
     "class": 1,
+    "dstar_alt_bits": null,
     "dstar_anchor_bits": "6207845776124",
     "dstar_anchor_bps": 220,
     "dstar_bits": "6227141061995",
@@ -18,13 +21,19 @@
      1
     ],
     "k_e4": 15851,
-    "k_hi_e4": 16623,
-    "k_lo_e4": 15078,
+    "k_hi_e4": 16685,
+    "k_lo_e4": 15016,
     "k_range": [
      5,
      5
     ],
     "m_e4": 22688,
+    "premium_alt_class": null,
+    "premium_class": 1,
+    "premium_dstar_bits": "6227141061995",
+    "premium_dstar_bps": 221,
+    "premium_m_e4": 22688,
+    "premium_s_e4": 7830,
     "s_anchor_e4": 7825,
     "s_e4": 7830,
     "sellable": true,
@@ -50,11 +59,14 @@
   {
    "exact": {
     "k_x1e4": "16060.481633709580",
-    "min_distance_to_integer": "7.333e-03"
+    "min_distance_to_integer": "4.972e-02"
    },
    "expected": {
+    "alt_m_e4": null,
+    "alt_s_e4": null,
     "anchor_z_bits": "-516348962824519",
     "class": 1,
+    "dstar_alt_bits": null,
     "dstar_anchor_bits": "9371526829391",
     "dstar_anchor_bps": 332,
     "dstar_bits": "9280652438056",
@@ -64,13 +76,19 @@
      1
     ],
     "k_e4": 16060,
-    "k_hi_e4": 16498,
-    "k_lo_e4": 15621,
+    "k_hi_e4": 16534,
+    "k_lo_e4": 15586,
     "k_range": [
      5,
      5
     ],
     "m_e4": 14208,
+    "premium_alt_class": null,
+    "premium_class": 1,
+    "premium_dstar_bits": "9280652438056",
+    "premium_dstar_bps": 329,
+    "premium_m_e4": 14208,
+    "premium_s_e4": 8619,
     "s_anchor_e4": 8639,
     "s_e4": 8619,
     "sellable": true,
@@ -99,8 +117,11 @@
     "min_distance_to_integer": "1.408e-01"
    },
    "expected": {
+    "alt_m_e4": null,
+    "alt_s_e4": null,
     "anchor_z_bits": "-429891236894909",
     "class": 0,
+    "dstar_alt_bits": null,
     "dstar_anchor_bits": "17830212799313",
     "dstar_anchor_bps": 633,
     "dstar_bits": "18763654519387",
@@ -110,13 +131,19 @@
      1
     ],
     "k_e4": 15851,
-    "k_hi_e4": 16623,
-    "k_lo_e4": 15078,
+    "k_hi_e4": 16685,
+    "k_lo_e4": 15016,
     "k_range": [
      5,
      5
     ],
     "m_e4": 11488,
+    "premium_alt_class": null,
+    "premium_class": 0,
+    "premium_dstar_bits": "18763654519387",
+    "premium_dstar_bps": 666,
+    "premium_m_e4": 11488,
+    "premium_s_e4": 10442,
     "s_anchor_e4": 10267,
     "s_e4": 10442,
     "sellable": true,
@@ -142,11 +169,14 @@
   {
    "exact": {
     "k_x1e4": "4448.114981418816",
-    "min_distance_to_integer": "1.150e-01"
+    "min_distance_to_integer": "1.249e-03"
    },
    "expected": {
+    "alt_m_e4": null,
+    "alt_s_e4": null,
     "anchor_z_bits": "-153856660866660",
     "class": 0,
+    "dstar_alt_bits": null,
     "dstar_anchor_bits": "82281837011222",
     "dstar_anchor_bps": 2923,
     "dstar_bits": "82148665262622",
@@ -156,13 +186,19 @@
      3
     ],
     "k_e4": 4448,
-    "k_hi_e4": 4642,
-    "k_lo_e4": 4253,
+    "k_hi_e4": 4658,
+    "k_lo_e4": 4237,
     "k_range": [
      0,
      0
     ],
     "m_e4": 11451,
+    "premium_alt_class": null,
+    "premium_class": 0,
+    "premium_dstar_bits": "82148665262622",
+    "premium_dstar_bps": 2918,
+    "premium_m_e4": 11451,
+    "premium_s_e4": 7464,
     "s_anchor_e4": 7480,
     "s_e4": 7464,
     "sellable": true,
@@ -188,11 +224,14 @@
   {
    "exact": {
     "k_x1e4": "8973.585329394802",
-    "min_distance_to_integer": "3.326e-02"
+    "min_distance_to_integer": "2.984e-01"
    },
    "expected": {
+    "alt_m_e4": null,
+    "alt_s_e4": null,
     "anchor_z_bits": "-280316233214358",
     "class": 0,
+    "dstar_alt_bits": null,
     "dstar_anchor_bits": "44938443029115",
     "dstar_anchor_bps": 1596,
     "dstar_bits": "41302950939565",
@@ -202,13 +241,19 @@
      3
     ],
     "k_e4": 8973,
-    "k_hi_e4": 9168,
-    "k_lo_e4": 8779,
+    "k_hi_e4": 9183,
+    "k_lo_e4": 8763,
     "k_range": [
      2,
      2
     ],
     "m_e4": 10737,
+    "premium_alt_class": null,
+    "premium_class": 0,
+    "premium_dstar_bits": "41302950939565",
+    "premium_dstar_bps": 1467,
+    "premium_m_e4": 10737,
+    "premium_s_e4": 9042,
     "s_anchor_e4": 9606,
     "s_e4": 9042,
     "sellable": true,
@@ -237,8 +282,11 @@
     "min_distance_to_integer": "4.379e-06"
    },
    "expected": {
+    "alt_m_e4": null,
+    "alt_s_e4": null,
     "anchor_z_bits": "-252040742137284",
     "class": 0,
+    "dstar_alt_bits": null,
     "dstar_anchor_bits": "52151405301169",
     "dstar_anchor_bps": 1852,
     "dstar_bits": "50706231921431",
@@ -248,13 +296,19 @@
      3
     ],
     "k_e4": 10005,
-    "k_hi_e4": 10142,
-    "k_lo_e4": 9867,
+    "k_hi_e4": 10153,
+    "k_lo_e4": 9856,
     "k_range": [
      2,
      3
     ],
     "m_e4": 10524,
+    "premium_alt_class": null,
+    "premium_class": 0,
+    "premium_dstar_bits": "50706231921431",
+    "premium_dstar_bps": 1801,
+    "premium_m_e4": 10524,
+    "premium_s_e4": 9953,
     "s_anchor_e4": 10132,
     "s_e4": 9953,
     "sellable": true,
@@ -280,32 +334,41 @@
   {
    "exact": {
     "k_x1e4": "12000.178919336871",
-    "min_distance_to_integer": "1.438e-01"
+    "min_distance_to_integer": "1.789e-01"
    },
    "expected": {
+    "alt_m_e4": null,
+    "alt_s_e4": null,
     "anchor_z_bits": "-336664632648691",
     "class": 0,
+    "dstar_alt_bits": null,
     "dstar_anchor_bits": "32604380218202",
     "dstar_anchor_bps": 1158,
-    "dstar_bits": "33672974204266",
-    "dstar_bps": 1196,
+    "dstar_bits": "36711803026216",
+    "dstar_bps": 1304,
     "horizon_range": [
      1,
      2
     ],
     "k_e4": 12000,
-    "k_hi_e4": 12472,
-    "k_lo_e4": 11527,
+    "k_hi_e4": 12510,
+    "k_lo_e4": 11489,
     "k_range": [
      3,
-     3
+     4
     ],
-    "m_e4": 12955,
+    "m_e4": 13721,
+    "premium_alt_class": null,
+    "premium_class": 0,
+    "premium_dstar_bits": "36711803026216",
+    "premium_dstar_bps": 1304,
+    "premium_m_e4": 13721,
+    "premium_s_e4": 10955,
     "s_anchor_e4": 10266,
-    "s_e4": 10442,
+    "s_e4": 10955,
     "sellable": true,
     "sigma_anchor_bits": "187825437209251",
-    "sigma_eff_bits": "191045510942821",
+    "sigma_eff_bits": "200431294041238",
     "tau_s": 208800,
     "up_smile_refused": false
    },
@@ -329,8 +392,11 @@
     "min_distance_to_integer": "7.164e-02"
    },
    "expected": {
+    "alt_m_e4": null,
+    "alt_s_e4": null,
     "anchor_z_bits": "-405962584486335",
     "class": 1,
+    "dstar_alt_bits": null,
     "dstar_anchor_bits": "21001769938250",
     "dstar_anchor_bps": 746,
     "dstar_bits": "26094942681298",
@@ -340,13 +406,19 @@
      0
     ],
     "k_e4": 11999,
-    "k_hi_e4": 15939,
-    "k_lo_e4": 8060,
+    "k_hi_e4": 16254,
+    "k_lo_e4": 7745,
     "k_range": [
      2,
      5
     ],
     "m_e4": 22641,
+    "premium_alt_class": null,
+    "premium_class": 1,
+    "premium_dstar_bits": "26094942681298",
+    "premium_dstar_bps": 927,
+    "premium_m_e4": 22641,
+    "premium_s_e4": 9042,
     "s_anchor_e4": 8305,
     "s_e4": 9042,
     "sellable": true,
@@ -372,11 +444,14 @@
   {
    "exact": {
     "k_x1e4": "5508.268153654048",
-    "min_distance_to_integer": "2.940e-02"
+    "min_distance_to_integer": "2.132e-01"
    },
    "expected": {
+    "alt_m_e4": null,
+    "alt_s_e4": null,
     "anchor_z_bits": "-160215677290218",
     "class": 0,
+    "dstar_alt_bits": null,
     "dstar_anchor_bits": "80110611426389",
     "dstar_anchor_bps": 2846,
     "dstar_bits": "83712224688389",
@@ -386,13 +461,19 @@
      1
     ],
     "k_e4": 5508,
-    "k_hi_e4": 6085,
-    "k_lo_e4": 4930,
+    "k_hi_e4": 6131,
+    "k_lo_e4": 4884,
     "k_range": [
      0,
      1
     ],
     "m_e4": 10511,
+    "premium_alt_class": null,
+    "premium_class": 0,
+    "premium_dstar_bits": "83712224688389",
+    "premium_dstar_bps": 2974,
+    "premium_m_e4": 10511,
+    "premium_s_e4": 9953,
     "s_anchor_e4": 9345,
     "s_e4": 9953,
     "sellable": true,
@@ -418,11 +499,14 @@
   {
    "exact": {
     "k_x1e4": "26000.069644338138",
-    "min_distance_to_integer": "6.964e-02"
+    "min_distance_to_integer": "2.521e-02"
    },
    "expected": {
+    "alt_m_e4": null,
+    "alt_s_e4": null,
     "anchor_z_bits": "-584193190550918",
     "class": 0,
+    "dstar_alt_bits": null,
     "dstar_anchor_bits": "5339987178979",
     "dstar_anchor_bps": 189,
     "dstar_bits": "6601810726550",
@@ -432,13 +516,19 @@
      3
     ],
     "k_e4": 26000,
-    "k_hi_e4": 26232,
-    "k_lo_e4": 25767,
+    "k_hi_e4": 26251,
+    "k_lo_e4": 25749,
     "k_range": [
      7,
      7
     ],
     "m_e4": 13318,
+    "premium_alt_class": null,
+    "premium_class": 0,
+    "premium_dstar_bits": "6601810726550",
+    "premium_dstar_bps": 234,
+    "premium_m_e4": 13318,
+    "premium_s_e4": 12651,
     "s_anchor_e4": 12145,
     "s_e4": 12651,
     "sellable": true,
@@ -467,8 +557,11 @@
     "min_distance_to_integer": "6.214e-03"
    },
    "expected": {
+    "alt_m_e4": null,
+    "alt_s_e4": null,
     "anchor_z_bits": "-455479487370713",
     "class": 1,
+    "dstar_alt_bits": null,
     "dstar_anchor_bits": "14864981181542",
     "dstar_anchor_bps": 528,
     "dstar_bits": "14108544364142",
@@ -478,13 +571,19 @@
      2
     ],
     "k_e4": 13999,
-    "k_hi_e4": 14557,
-    "k_lo_e4": 13442,
+    "k_hi_e4": 14601,
+    "k_lo_e4": 13398,
     "k_range": [
      4,
      4
     ],
     "m_e4": 12260,
+    "premium_alt_class": null,
+    "premium_class": 1,
+    "premium_dstar_bits": "14108544364142",
+    "premium_dstar_bps": 501,
+    "premium_m_e4": 12260,
+    "premium_s_e4": 8619,
     "s_anchor_e4": 8758,
     "s_e4": 8619,
     "sellable": true,
@@ -510,11 +609,14 @@
   {
    "exact": {
     "k_x1e4": "497264.096327531734",
-    "min_distance_to_integer": "2.699e-02"
+    "min_distance_to_integer": "9.049e-02"
    },
    "expected": {
+    "alt_m_e4": null,
+    "alt_s_e4": null,
     "anchor_z_bits": "-1046810078630349",
     "class": 0,
+    "dstar_alt_bits": null,
     "dstar_anchor_bits": "0",
     "dstar_anchor_bps": 0,
     "dstar_bits": "0",
@@ -524,13 +626,19 @@
      0
     ],
     "k_e4": 497264,
-    "k_hi_e4": 502835,
-    "k_lo_e4": 491692,
+    "k_hi_e4": 503280,
+    "k_lo_e4": 491247,
     "k_range": [
      7,
      7
     ],
     "m_e4": 16478,
+    "premium_alt_class": null,
+    "premium_class": 0,
+    "premium_dstar_bits": "0",
+    "premium_dstar_bps": 0,
+    "premium_m_e4": 16478,
+    "premium_s_e4": 11494,
     "s_anchor_e4": 11539,
     "s_e4": 11494,
     "sellable": false,
@@ -556,11 +664,14 @@
   {
    "exact": {
     "k_x1e4": "8922.225339437744",
-    "min_distance_to_integer": "3.257e-02"
+    "min_distance_to_integer": "3.353e-02"
    },
    "expected": {
+    "alt_m_e4": null,
+    "alt_s_e4": null,
     "anchor_z_bits": "-266114728296805",
     "class": 0,
+    "dstar_alt_bits": null,
     "dstar_anchor_bits": "48475575514869",
     "dstar_anchor_bps": 1722,
     "dstar_bits": "46363146261312",
@@ -570,13 +681,19 @@
      3
     ],
     "k_e4": 8922,
-    "k_hi_e4": 9102,
-    "k_lo_e4": 8742,
+    "k_hi_e4": 9116,
+    "k_lo_e4": 8728,
     "k_range": [
      2,
      2
     ],
     "m_e4": 11707,
+    "premium_alt_class": null,
+    "premium_class": 0,
+    "premium_dstar_bits": "46363146261312",
+    "premium_dstar_bps": 1647,
+    "premium_m_e4": 11707,
+    "premium_s_e4": 8619,
     "s_anchor_e4": 8860,
     "s_e4": 8619,
     "sellable": true,
@@ -602,11 +719,14 @@
   {
    "exact": {
     "k_x1e4": "5000.031213521651",
-    "min_distance_to_integer": "3.121e-02"
+    "min_distance_to_integer": "4.557e-03"
    },
    "expected": {
+    "alt_m_e4": null,
+    "alt_s_e4": null,
     "anchor_z_bits": "-259155676322189",
     "class": 0,
+    "dstar_alt_bits": null,
     "dstar_anchor_bits": "50271991897620",
     "dstar_anchor_bps": 1786,
     "dstar_bits": "50141858467258",
@@ -616,13 +736,19 @@
      3
     ],
     "k_e4": 5000,
-    "k_hi_e4": 5030,
-    "k_lo_e4": 4969,
+    "k_hi_e4": 5033,
+    "k_lo_e4": 4966,
     "k_range": [
      0,
      1
     ],
     "m_e4": 11061,
+    "premium_alt_class": null,
+    "premium_class": 0,
+    "premium_dstar_bits": "50141858467258",
+    "premium_dstar_bps": 1781,
+    "premium_m_e4": 11061,
+    "premium_s_e4": 9042,
     "s_anchor_e4": 9132,
     "s_e4": 9042,
     "sellable": false,
@@ -651,8 +777,11 @@
     "min_distance_to_integer": "1.087e-02"
    },
    "expected": {
+    "alt_m_e4": null,
+    "alt_s_e4": null,
     "anchor_z_bits": "-358654131910751",
     "class": 0,
+    "dstar_alt_bits": null,
     "dstar_anchor_bits": "28512593337688",
     "dstar_anchor_bps": 1012,
     "dstar_bits": "30064484185837",
@@ -662,13 +791,19 @@
      1
     ],
     "k_e4": 12499,
-    "k_hi_e4": 13517,
-    "k_lo_e4": 11482,
+    "k_hi_e4": 13598,
+    "k_lo_e4": 11401,
     "k_range": [
      3,
      4
     ],
     "m_e4": 11160,
+    "premium_alt_class": null,
+    "premium_class": 0,
+    "premium_dstar_bits": "30064484185837",
+    "premium_dstar_bps": 1068,
+    "premium_m_e4": 11160,
+    "premium_s_e4": 9953,
     "s_anchor_e4": 9719,
     "s_e4": 9953,
     "sellable": true,
@@ -690,10 +825,135 @@
     "var_bits": "49652185891759"
    },
    "name": "BTC down 30 h, k between the anchor nodes in both axes (k 1.25, tau between 8.5 h and 43 h)"
+  },
+  {
+   "exact": {
+    "k_x1e4": "18500.019242476534",
+    "min_distance_to_integer": "1.924e-02"
+   },
+   "expected": {
+    "alt_m_e4": 20102,
+    "alt_s_e4": 10442,
+    "anchor_z_bits": "-487793993974993",
+    "class": 0,
+    "dstar_alt_bits": "10516100022792",
+    "dstar_anchor_bits": "11694865960784",
+    "dstar_anchor_bps": 415,
+    "dstar_bits": "10516100022792",
+    "dstar_bps": 373,
+    "horizon_range": [
+     0,
+     0
+    ],
+    "k_e4": 18500,
+    "k_hi_e4": 19845,
+    "k_lo_e4": 17154,
+    "k_range": [
+     5,
+     6
+    ],
+    "m_e4": 11178,
+    "premium_alt_class": 1,
+    "premium_class": 1,
+    "premium_dstar_bits": "10516100022792",
+    "premium_dstar_bps": 373,
+    "premium_m_e4": 20102,
+    "premium_s_e4": 10442,
+    "s_anchor_e4": 10742,
+    "s_e4": 10442,
+    "sellable": true,
+    "sigma_anchor_bits": "126991376392684",
+    "sigma_eff_bits": "123444791686130",
+    "tau_s": 72000,
+    "up_smile_refused": false
+   },
+   "inputs": {
+    "asset": 1,
+    "barrier_e8": "9340419000000",
+    "created_at": 1795824000,
+    "direction": 1,
+    "end_ts": 1798416000,
+    "exponent": -8,
+    "now": 1798344000,
+    "price": "9000000000000",
+    "sigma_bps": 4200,
+    "var_bits": "49652185891759"
+   },
+   "name": "BTC up ending Monday 2026-12-28 00:00, created 30 d before, 20 h left, k 1.85: class other, the to-Monday entry is dearer (S1)"
+  },
+  {
+   "exact": {
+    "k_x1e4": "9000.328379631444",
+    "min_distance_to_integer": "2.342e-01"
+   },
+   "expected": {
+    "alt_m_e4": 12500,
+    "alt_s_e4": 9487,
+    "anchor_z_bits": "-262519893783577",
+    "class": 0,
+    "dstar_alt_bits": "52173512988875",
+    "dstar_anchor_bits": "49398375342933",
+    "dstar_anchor_bps": 1754,
+    "dstar_bits": "52173512988875",
+    "dstar_bps": 1853,
+    "horizon_range": [
+     2,
+     3
+    ],
+    "k_e4": 9000,
+    "k_hi_e4": 9239,
+    "k_lo_e4": 8761,
+    "k_range": [
+     2,
+     2
+    ],
+    "m_e4": 11433,
+    "premium_alt_class": 1,
+    "premium_class": 1,
+    "premium_dstar_bits": "52173512988875",
+    "premium_dstar_bps": 1853,
+    "premium_m_e4": 12500,
+    "premium_s_e4": 9487,
+    "s_anchor_e4": 9144,
+    "s_e4": 9487,
+    "sellable": true,
+    "sigma_anchor_bits": "190461731841123",
+    "sigma_eff_bits": "197606129699993",
+    "tau_s": 734400,
+    "up_smile_refused": false
+   },
+   "inputs": {
+    "asset": 0,
+    "barrier_e8": "12647000000",
+    "created_at": 1795824000,
+    "direction": 0,
+    "end_ts": 1798416000,
+    "exponent": -8,
+    "now": 1797681600,
+    "price": "14000000000",
+    "sigma_bps": 7400,
+    "var_bits": "154135697246754"
+   },
+   "name": "SOL down ending Monday 2026-12-28 00:00, created 30 d before, 8.5 d left (inside the 8.8 d margin), k 0.9: class other, S1 considers both"
   }
  ],
  "engine": "clients/ts/dist (the WASM quote engine: gateDstar with a given smile)",
  "generator": "research/calibration/golden_v2.py",
+ "reference": {
+  "bounds": {
+   "anchor_z": "1e-12",
+   "dstar": "2e-11 (|d| < 6)",
+   "dstar_clamped": "9.9e-10 + 2e-11",
+   "sigma_eff_ulp": 4
+  },
+  "method": "60-digit Decimal from the I80F48 inputs (golden_v2.reference_check)",
+  "worst": {
+   "anchor_z": "5.883e-13",
+   "dstar": "1.549e-12",
+   "dstar_clamped": "0.000e+00",
+   "sigma_eff_ulp": "1.960e+00"
+  }
+ },
  "tables": "launch-v2.json",
- "tables_params_borsh_sha256": "18498b7ada74ff7aa85d582a27ee74f9eb073eca4c62ae6445ba9f82bf6336f1"
+ "tables_params_borsh_sha256": "8495e2315c4f52386de3aa379ffc3da52da9a3aa06a575813f219dee73e64c05"
 }

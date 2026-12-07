@@ -3,7 +3,8 @@
 entry and D*, which the Rust program, the WASM engine and the TS SDK must all reproduce bit-exactly.
 
     python3 -I golden_v2.py            # writes tables/launch-v2.golden.json (needs node + clients/ts/dist built)
-    python3 -I golden_v2.py --check    # recompute and compare
+    python3 -I golden_v2.py --check    # recompute and compare, and check D*, sigma_eff and the anchor z
+                                       # against an independent 60-digit reference (docs/TABLES.md V2.19 C3)
 
 The spec quantities (class, tau, k_e4 / k_lo_e4 / k_hi_e4, the bucket ranges, the entry, the anchor smile, the up-rung refusal) are
 computed here in exact arithmetic (60-digit decimal) from the I80F48 inputs the program sees;
@@ -11,6 +12,14 @@ every case is chosen so that k x 1e4 (and its margin ends) lies at least 1e-6 fr
 far beyond any fixed-point error (< 1e-9), so `floor` is unambiguous.  var_bits and D* (bits,
 bps, anchor z) come from the CURRENT quote engine (clients/ts/dist, the WASM build): D* is
 computed exactly as today in format v2, so a correct implementation reproduces these bits.
+
+Because those bits come from the engine itself, every run also re-derives sigma_eff, D* (premium,
+anchor and the V2.19 alternative) and the anchor z of every vector independently, in 60-digit
+Decimal arithmetic from the program's I80F48 inputs (Phi by its everywhere-convergent series,
+Phi^-1 by Newton on it), and asserts the documented bounds (crates/airbag_math README): sigma_eff
+within 4 ulp (2^-48), each LUT D* within 2e-11 of Phi while |d| < 6 (Phi(-6) = 9.9e-10 beyond,
+where the LUT clamps), the anchor z within 1e-12 of Phi^-1 of the clamped anchor D*.  A D*
+regression in the engine therefore fails here instead of being re-recorded.
 """
 
 import argparse
@@ -90,9 +99,97 @@ EXTRA = [
     ("BTC down 30 h, k between the anchor nodes in both axes (k 1.25, tau between 8.5 h and 43 h)", "BTC", "down", 9_000_000_000_000, 4_200,
      "2026-12-01T18:00:00Z", "2026-12-03T00:00:00Z", 1.25, 1_000_000, "2026-12-01T18:00:00Z"),
 ]
+# V2.19 S1: Monday-00:00 rungs of class OTHER (created more than 8 d before their end) in their last
+# 8 d (+ the horizon margin): the premium also prices the to-Monday entry and takes the dearer.
+EXTRA += [
+    ("BTC up ending Monday 2026-12-28 00:00, created 30 d before, 20 h left, k 1.85: class other, the to-Monday entry is dearer (S1)", "BTC", "up",
+     9_000_000_000_000, 4_200, "2026-12-27T04:00:00Z", "2026-12-28T00:00:00Z", 1.85, 1_000_000, "2026-11-28T00:00:00Z"),
+    ("SOL down ending Monday 2026-12-28 00:00, created 30 d before, 8.5 d left (inside the 8.8 d margin), k 0.9: class other, S1 considers both", "SOL", "down",
+     14_000_000_000, 7_400, "2026-12-19T12:00:00Z", "2026-12-28T00:00:00Z", 0.9, 1_000_000, "2026-11-28T00:00:00Z"),
+]
 # created_at of the CASES (default: now): the 2 h-left to-Monday rung was created at the weekend open
 CREATED = {CASES[7][0]: "2026-11-27T20:00:00Z"}
 UP_SAFETY = 2
+
+
+def premium_alt_class(cls, end_ts, tau, bucket_margin_bps):
+    """docs/TABLES.md V2.19 S1 (programs/airbag_rungs logic::premium_alt_class)."""
+    w = T.CLASS_WINDOW_MAX_S + -(-(T.CLASS_WINDOW_MAX_S * bucket_margin_bps) // 10_000)
+    return T.CLASS_TO_MONDAY if cls == T.CLASS_OTHER and end_ts % T.WEEK_S == T.MONDAY_OFFSET_S and tau <= w else None
+
+
+# ------------------------------------------------------------- the independent reference (C3)
+def phi_dec(x):
+    """Phi(x) in Decimal: 1/2 + phi(x) (x + x^3/3 + x^5/15 + ...), every term of one sign, converging for all x;
+    the lower tail by 1 - Phi(-x) (60 digits leave > 40 significant digits at |x| <= 8)."""
+    x = D(x)
+    if x < 0:
+        return 1 - phi_dec(-x)
+    if x > 40:
+        return D(1)
+    pdf = (-(x * x) / 2).exp() / (2 * PI).sqrt()
+    term, total, n = x, x, 1
+    while term > D("1e-70"):
+        term = term * x * x / (2 * n + 1)
+        total += term
+        n += 1
+    return D("0.5") + pdf * total
+
+
+def phi_inv_dec(p):
+    import statistics
+    z = D(repr(statistics.NormalDist().inv_cdf(float(p))))
+    for _ in range(8):
+        pdf = (-(z * z) / 2).exp() / (2 * PI).sqrt()
+        z -= (phi_dec(z) - p) / pdf
+    return z
+
+
+PI = D("3.14159265358979323846264338327950288419716939937510582097494459")
+ULP = D(1) / TWO48
+ANCHOR_CLAMP = (D(1) / 10_000, D(9_999) / 10_000)
+
+
+def ref_dstar(direction, price_e8, barrier_e8, var_bits, s_e4, tau):
+    """sigma_eff = sqrt(var) s and D* = Phi(-x/v +- v/2) (down: +, up: -), x = |ln(S/B)| and v = sigma_eff sqrt(tau/year),
+    from the program's I80F48 spot, barrier and variance; returns (sigma_eff, D*, |d|)."""
+    s_fx, b_fx = fx_from_e8(price_e8), fx_from_e8(barrier_e8)
+    x = abs((s_fx / b_fx).ln())
+    sig = (D(var_bits) / TWO48).sqrt() * D(s_e4) / 10_000
+    v = sig * (D(tau) / YEAR).sqrt()
+    d = -x / v + (v / 2 if direction == 0 else -v / 2)
+    return sig, phi_dec(d), abs(d)
+
+
+def reference_check(rows):
+    """Assert the documented error bounds on every vector; returns the worst errors seen."""
+    worst = {"sigma_eff_ulp": D(0), "dstar": D(0), "dstar_clamped": D(0), "anchor_z": D(0)}
+    bad = []
+    for r in rows:
+        i, e = r["inputs"], r["expected"]
+        smiles = [("dstar_bits", "sigma_eff_bits", e["s_e4"]), ("dstar_anchor_bits", "sigma_anchor_bits", e["s_anchor_e4"])]
+        if e.get("alt_s_e4") is not None:
+            smiles.append(("dstar_alt_bits", None, e["alt_s_e4"]))
+        for dk, sk, s_e4 in smiles:
+            sig, dref, dabs = ref_dstar(i["direction"], int(i["price"]), int(i["barrier_e8"]), int(i["var_bits"]), s_e4, e["tau_s"])
+            if sk:
+                err_ulp = abs(D(int(e[sk])) / TWO48 - sig) / ULP
+                worst["sigma_eff_ulp"] = max(worst["sigma_eff_ulp"], err_ulp)
+                if err_ulp > 4:
+                    bad.append("%s: %s off by %s ulp" % (r["name"], sk, err_ulp))
+            err = abs(D(int(e[dk])) / TWO48 - dref)
+            bound, key = (D("2e-11"), "dstar") if dabs < 6 else (D("9.9e-10") + D("2e-11"), "dstar_clamped")
+            worst[key] = max(worst[key], err)
+            if err > bound:
+                bad.append("%s: %s off by %.3e (bound %.1e, |d| %.2f)" % (r["name"], dk, err, bound, dabs))
+        da = min(max(D(int(e["dstar_anchor_bits"])) / TWO48, ANCHOR_CLAMP[0]), ANCHOR_CLAMP[1])
+        zerr = abs(D(int(e["anchor_z_bits"])) / TWO48 - phi_inv_dec(da))
+        worst["anchor_z"] = max(worst["anchor_z"], zerr)
+        if zerr > D("1e-12"):
+            bad.append("%s: anchor_z off by %.3e" % (r["name"], zerr))
+    if bad:
+        raise SystemExit("golden vectors fail the independent reference:\n  " + "\n  ".join(bad))
+    return {k: "%.3e" % v for k, v in worst.items()}
 
 
 def anchor_s(p, ai, ci, di, tau, k_e4):
@@ -132,30 +229,50 @@ def build():
         ai, di = T.ASSET_INDEX[a], T.DIRS.index(d)
         hr, kr, m_e4, s_e4 = G.table_entry(p, ai, cls, di, tau, ks["lo"], ks["hi"])
         sa = anchor_s(p, ai, cls, di, tau, ks["k"])
-        # V2.15: refuse an up rung when v_hat s_max^2 x F >= 2 k_lo (F = 2), exact arithmetic on the inputs
+        alt_cls = premium_alt_class(cls, end, tau, p["bucketMarginBps"])
+        alt = G.table_entry(p, ai, alt_cls, di, tau, ks["lo"], ks["hi"])[2:] if alt_cls is not None else None
+        # V2.15: refuse an up rung when v_hat s_max^2 x F >= 2 k_lo (F = 2), exact arithmetic on the inputs;
+        # V2.19 S1: s_max is the larger smile of the entries the premium considers
         vhat = (D(var_bits) / TWO48).sqrt() * (D(tau) / YEAR).sqrt()
-        smax = D(s_e4) / 10_000
+        smax = D(max(s_e4, alt[1]) if alt else s_e4) / 10_000
         refused = d == "up" and vhat * smax * smax * UP_SAFETY >= 2 * D(ks["lo"]) / 10_000
         rows.append({"name": name,
                      "inputs": {"asset": ai, "direction": di, "price": str(price), "exponent": -8, "barrier_e8": str(barrier),
                                 "var_bits": str(var_bits), "sigma_bps": sbps, "now": now, "end_ts": end, "created_at": created_at},
                      "expected": {"class": cls, "tau_s": tau, "k_e4": ks["k"], "k_lo_e4": ks["lo"], "k_hi_e4": ks["hi"],
                                   "horizon_range": list(hr), "k_range": list(kr), "m_e4": m_e4, "s_e4": s_e4, "s_anchor_e4": sa,
+                                  "premium_alt_class": alt_cls, "alt_m_e4": alt[0] if alt else None, "alt_s_e4": alt[1] if alt else None,
                                   "up_smile_refused": bool(refused)},
                      "exact": {"k_x1e4": "%.12f" % exact["k"], "min_distance_to_integer": "%.3e" % close}})
     req = []
     for r in rows:
-        for s in (r["expected"]["s_e4"], r["expected"]["s_anchor_e4"]):
+        alt_s = r["expected"]["alt_s_e4"]
+        for s in (r["expected"]["s_e4"], r["expected"]["s_anchor_e4"], alt_s if alt_s is not None else r["expected"]["s_e4"]):
             req.append({"direction": r["inputs"]["direction"], "price": r["inputs"]["price"], "exponent": -8, "barrierE8": r["inputs"]["barrier_e8"],
                         "varBits": r["inputs"]["var_bits"], "smileE4": s, "tau": r["expected"]["tau_s"]})
     dst = engine({"op": "dstar", "cases": req})
+
+    def in_band(bits):   # pricing::check_sales_band, exact: D* x 1e4 against [100, 3,500] x 2^48
+        return 100 * (1 << 48) <= int(bits) * 10_000 <= 3_500 * (1 << 48)
+
     for i, r in enumerate(rows):
-        g, ga = dst[2 * i], dst[2 * i + 1]
-        r["expected"].update({"sigma_eff_bits": g["sigmaEffBits"], "dstar_bits": g["dstarBits"], "dstar_bps": int(g["dstarBps"]),
-                              "sigma_anchor_bits": ga["sigmaEffBits"], "dstar_anchor_bits": ga["dstarBits"], "dstar_anchor_bps": int(ga["dstarBps"]),
-                              "anchor_z_bits": ga["anchorZBits"],
-                              "sellable": 100 <= int(g["dstarBps"]) <= 3_500 and not r["expected"]["up_smile_refused"]})
-    return {"$comment": "Format-v2 golden vectors (docs/TABLES.md \"Format v2\", revision V2.12-V2.16). Inputs are what buy_claim / seed_rung / reanchor see: the rung (asset, direction, barrier_e8, end_ts, created_at), the clock, the cited print (price, exponent) and VolState.var_bits. Expected: the class (Monday 00:00 and a window <= 8 d), tau, k_e4 = floor(|ln(B/S)| x 1e4 / v_hat) and the +-k_margin_lp_bps ends, the horizon and k bucket ranges, the premium entry (largest m, largest s over both ranges), the anchor smile interpolated in (tau, k_e4), D* at the premium smile (dstar_*: floor and sales band) and at the anchor smile (dstar_anchor_*), the anchor z from the anchor D*, and the up-rung refusal; *_bits are I80F48 bits. Regenerate with research/calibration/golden_v2.py.",
+        g, ga, gx = dst[3 * i], dst[3 * i + 1], dst[3 * i + 2]
+        e = r["expected"]
+        has_alt = e["alt_s_e4"] is not None
+        # V2.19 S1: the dearer by floor loading m x D* (bits x m_e4, exact; a tie keeps the frozen class)
+        alt_chosen = has_alt and int(gx["dstarBits"]) * e["alt_m_e4"] > int(g["dstarBits"]) * e["m_e4"]
+        prem = gx if alt_chosen else g
+        e.update({"sigma_eff_bits": g["sigmaEffBits"], "dstar_bits": g["dstarBits"], "dstar_bps": int(g["dstarBps"]),
+                  "sigma_anchor_bits": ga["sigmaEffBits"], "dstar_anchor_bits": ga["dstarBits"], "dstar_anchor_bps": int(ga["dstarBps"]),
+                  "anchor_z_bits": ga["anchorZBits"],
+                  "dstar_alt_bits": gx["dstarBits"] if has_alt else None,
+                  "premium_class": e["premium_alt_class"] if alt_chosen else e["class"],
+                  "premium_m_e4": e["alt_m_e4"] if alt_chosen else e["m_e4"], "premium_s_e4": e["alt_s_e4"] if alt_chosen else e["s_e4"],
+                  "premium_dstar_bits": prem["dstarBits"], "premium_dstar_bps": int(prem["dstarBps"]),
+                  "sellable": in_band(g["dstarBits"]) and (not has_alt or in_band(gx["dstarBits"])) and not e["up_smile_refused"]})
+    ref = reference_check(rows)
+    return {"$comment": "Format-v2 golden vectors (docs/TABLES.md \"Format v2\", revision V2.12-V2.16, V2.19). Inputs are what buy_claim / seed_rung / reanchor see: the rung (asset, direction, barrier_e8, end_ts, created_at), the clock, the cited print (price, exponent) and VolState.var_bits. Expected: the class (Monday 00:00 and a window <= 8 d), tau, k_e4 = floor(|ln(B/S)| x 1e4 / v_hat) and the +-k_margin_lp_bps ends, the horizon and k bucket ranges, the premium entry (largest m, largest s over both ranges), the anchor smile interpolated in (tau, k_e4), D* at the premium smile (dstar_*: floor and sales band) and at the anchor smile (dstar_anchor_*), the anchor z from the anchor D*, and the up-rung refusal; V2.19 S1: for a Monday-00:00 rung of class other in its last 8 d (+ margin), premium_alt_class (1), the to-Monday entry (alt_m_e4, alt_s_e4) and its D* (dstar_alt_bits), the premium's class, entry and D* (premium_*: the dearer by m x D*), the refusal at the larger s and the band on both D*; *_bits are I80F48 bits. Regenerate with research/calibration/golden_v2.py.",
+            "reference": {"method": "60-digit Decimal from the I80F48 inputs (golden_v2.reference_check)", "bounds": {"sigma_eff_ulp": 4, "dstar": "2e-11 (|d| < 6)", "dstar_clamped": "9.9e-10 + 2e-11", "anchor_z": "1e-12"}, "worst": ref},
             "tables": G.JSON_OUT, "tables_params_borsh_sha256": tables["provenance"]["params_borsh_sha256"],
             "generator": "research/calibration/golden_v2.py", "engine": "clients/ts/dist (the WASM quote engine: gateDstar with a given smile)",
             "cases": rows}

@@ -423,7 +423,7 @@
     "label": "update_tables (from the stage)",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 154349,
+    "tx_cu": 154376,
     "size": 417,
     "version": "legacy",
     "static_keys": 8,
@@ -442,8 +442,8 @@
         "depth": 1,
         "program": "airbag_rungs",
         "ix": "UpdateTables",
-        "cu": 154199,
-        "self_cu": 154199
+        "cu": 154226,
+        "self_cu": 154226
       },
       {
         "depth": 2,
@@ -675,7 +675,7 @@
     "label": "create_rung + seed_rung",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 1055898,
+    "tx_cu": 1056324,
     "size": 857,
     "version": "v0",
     "static_keys": 16,
@@ -827,8 +827,8 @@
         "depth": 1,
         "program": "airbag_vault",
         "ix": "SeedRung",
-        "cu": 876965,
-        "self_cu": 140904
+        "cu": 877391,
+        "self_cu": 141330
       },
       {
         "depth": 2,
@@ -1004,7 +1004,7 @@
     "label": "buy_claim with a 10 s old print",
     "ok": false,
     "custom_code": 7008,
-    "tx_cu": 93775,
+    "tx_cu": 93777,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1023,8 +1023,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 93625,
-        "self_cu": 66807
+        "cu": 93627,
+        "self_cu": 66809
       },
       {
         "depth": 2,
@@ -1109,7 +1109,7 @@
     "label": "buy_claim with a SOL print on a BTC rung",
     "ok": false,
     "custom_code": 7003,
-    "tx_cu": 92472,
+    "tx_cu": 92474,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1128,8 +1128,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 92322,
-        "self_cu": 65504
+        "cu": 92324,
+        "self_cu": 65506
       },
       {
         "depth": 2,
@@ -1214,7 +1214,7 @@
     "label": "buy_claim with conf 30 bps",
     "ok": false,
     "custom_code": 7011,
-    "tx_cu": 93927,
+    "tx_cu": 93929,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1233,8 +1233,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 93777,
-        "self_cu": 66959
+        "cu": 93779,
+        "self_cu": 66961
       },
       {
         "depth": 2,
@@ -1319,7 +1319,7 @@
     "label": "buy_claim with D* above 35 %",
     "ok": false,
     "custom_code": 7041,
-    "tx_cu": 148212,
+    "tx_cu": 148767,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1338,8 +1338,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 148062,
-        "self_cu": 121244
+        "cu": 148617,
+        "self_cu": 121799
       },
       {
         "depth": 2,
@@ -1424,7 +1424,7 @@
     "label": "buy_claim with the pool off the anchor (stale pool)",
     "ok": false,
     "custom_code": 7042,
-    "tx_cu": 195343,
+    "tx_cu": 195875,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1443,8 +1443,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 195193,
-        "self_cu": 168375
+        "cu": 195725,
+        "self_cu": 168907
       },
       {
         "depth": 2,
@@ -1529,7 +1529,7 @@
     "label": "buy_claim with a 30 min old sampler",
     "ok": false,
     "custom_code": 6022,
-    "tx_cu": 92866,
+    "tx_cu": 92868,
     "size": 503,
     "version": "v0",
     "static_keys": 8,
@@ -1548,8 +1548,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 92716,
-        "self_cu": 65898
+        "cu": 92718,
+        "self_cu": 65900
       },
       {
         "depth": 2,

@@ -1,20 +1,21 @@
 //! Format-v2 tables on the VM (docs/TABLES.md "Format v2"), on the SBF build:
 //!
 //! - `validate_tables_bounds_on_chain`: every `validate_tables` bound of V2.6 and
-//!   V2.12–V2.16 (the k sentinel, the anchor grid, the nodes, the m step, the 25 bps
+//!   V2.12–V2.16 (the k sentinel, the anchor grid, the nodes, the m step, the 27 bps
 //!   margin floor) through `update_tables`, accepted at the bound and refused one past it.
 //! - `tables_stage_in_six_chunks`: the 3,264-byte `TablesParams` stage in six
 //!   `stage_write` chunks (V2.1, V2.12), each inside a packet; the stage and the
 //!   `Tables` account sizes; a partial stage does not hash.
 //! - `first_tables_activate_at_once`: on the deploy build (72 h timelock floor) the
-//!   first tables version activates at its staging second; a later version waits the
-//!   timelock, and so does a version staged before the first activation (V2.18).
+//!   first tables version activates 1 h after its staging (V2.19 S3: a cancel window); a
+//!   later version waits the timelock, and so does a version staged before the first
+//!   activation (V2.18, S4).
 //! - `class_flips_at_monday_midnight`: rungs ending Monday 00:00 UTC − 1 s,
 //!   at it, and + 1 s (V2.3), and one ending the next Monday 00:00 created 10 d
 //!   before (V2.16). Only the second prices from the to-Monday cells, in the buy
 //!   gate and in `seed_rung`'s anchor.
 //! - `k_boundary_takes_the_dearer_entry`: a print whose k sits just past a
-//!   bucket boundary, inside the ±25 bps log-price margin, pays the dearer
+//!   bucket boundary, inside the ±27 bps log-price margin, pays the dearer
 //!   bucket's m (V2.5); a print past the margin pays its own bucket's m.
 //! - `up_smile_regime_is_refused`: an up rung at v̂·s² ≥ k with D* inside the sales
 //!   band is not seeded and not sold (`SmileNotMonotone`, V2.15); the same rung
@@ -79,9 +80,10 @@ fn validate_tables_bounds_on_chain() {
         ("8: max dz 0", Box::new(|t| t.max_dz_e4 = 0), false),
         ("9: horizon margin 50 %", Box::new(|t| t.bucket_margin_bps = 5_000), true),
         ("9: horizon margin 50.01 %", Box::new(|t| t.bucket_margin_bps = 5_001), false),
-        ("10: k margin 25 bps", Box::new(|t| t.k_margin_lp_bps = 25), true),
+        ("10: k margin 27 bps", Box::new(|t| t.k_margin_lp_bps = 27), true),
+        ("10: k margin 25 bps (V2.19 S2: below the 11 s window's floor)", Box::new(|t| t.k_margin_lp_bps = 25), false),
         ("10: k margin 1,000 bps", Box::new(|t| t.k_margin_lp_bps = 1_000), true),
-        ("10: k margin 24 bps", Box::new(|t| t.k_margin_lp_bps = 24), false),
+        ("10: k margin 26 bps", Box::new(|t| t.k_margin_lp_bps = 26), false),
         ("10: k margin 1,001 bps", Box::new(|t| t.k_margin_lp_bps = 1_001), false),
         ("11: anchor s = 0.0001 everywhere", Box::new(|t| *t.anchor_smile_e4 = [[[[[1; NK]; 4]; 2]; 2]; 4]), true),
         ("11: anchor s = 0 in one cell", Box::new(|t| t.anchor_smile_e4[1][0][0][2][3] = 0), false),
@@ -119,7 +121,7 @@ fn validate_tables_bounds_on_chain() {
             refused += 1;
         }
     }
-    assert_eq!((accepted, refused), (19, 25));
+    assert_eq!((accepted, refused), (19, 26));
     report::write(&w.env, "tables_v2_bounds");
 }
 
@@ -320,10 +322,10 @@ fn k_boundary_takes_the_dearer_entry() {
     report::write(&w.env, "tables_v2_kboundary");
 }
 
-/// V2.18 on the deploy build (72 h timelock floor): before any tables version is active the
-/// staged version's ETA is its staging second, so it activates at once; once a version is
-/// active, a new one waits the timelock, and a version staged before the first activation
-/// waits it too, from its staging (no queued bypass).
+/// V2.18 and V2.19 S3 on the deploy build (72 h timelock floor): before any tables version is
+/// active the staged version's ETA is its staging second + 1 h (a cancel window), not the full
+/// timelock; once a version is active, a new one waits the timelock, and a version staged before
+/// the first activation waits it too, from its staging (no queued bypass, S4).
 #[test]
 fn first_tables_activate_at_once() {
     let start = P_BTC - 4 * 86_400 - 3_600;
@@ -339,18 +341,26 @@ fn first_tables_activate_at_once() {
     assert_eq!(cfg.active_tables_version, 0);
     assert!(cfg.params.timelock_s >= lock, "the deploy build's floor");
     let t1: airbag_rungs::Tables = w.read(&Keys::tables(TABLES_V));
-    assert_eq!(t1.activates_at, t1.staged_at, "the first version: an immediate ETA");
-    // a second version staged while none is active: also an immediate ETA
+    // V2.19 S3: the first version waits min(timelock, 1 h), a window for cancel_tables
+    assert_eq!(t1.activates_at, t1.staged_at + 3_600, "the first version: a 1 h ETA");
+    // a second version staged while none is active: also the 1 h ETA (its effective ETA once
+    // v1 is active is staged_at + timelock, V2.19 S4)
     let mut p2 = suite_tables();
     p2.margin_bps = 3_100;
     w.stage_tables_and_update(TABLES_V + 1, &p2).expect_ok();
     let t2: airbag_rungs::Tables = w.read(&Keys::tables(TABLES_V + 1));
-    assert_eq!(t2.activates_at, t2.staged_at);
+    assert_eq!(t2.activates_at, t2.staged_at + 3_600);
     let c = w.actors.cranker.insecure_clone();
-    // v1 activates at the second it was staged in (no wait)
+    // v1 cannot be activated in its first hour (cancel_tables can still withdraw it), then can
     assert_eq!(w.env.now(), t1.staged_at);
     let i = w.ix().activate_tables(TABLES_V);
-    w.env.send("activate_tables (v1, the first: at once)", &[i], &c, &[]).expect_ok();
+    w.env.send("activate_tables (v1, at its staging)", &[i], &c, &[]).expect(guard_err(GuardCode::TimelockNotElapsed));
+    w.env.set_time(t1.staged_at + 3_599);
+    let i = w.ix().activate_tables(TABLES_V);
+    w.env.send("activate_tables (v1, 1 s early)", &[i], &c, &[]).expect(guard_err(GuardCode::TimelockNotElapsed));
+    w.env.set_time(t1.staged_at + 3_600);
+    let i = w.ix().activate_tables(TABLES_V);
+    w.env.send("activate_tables (v1, after its hour)", &[i], &c, &[]).expect_ok();
     let cfg: airbag_rungs::Config = w.read(&w.k.config);
     assert_eq!(cfg.active_tables_version, TABLES_V);
     // v2 was staged before v1 activated: it now waits the timelock from its staging

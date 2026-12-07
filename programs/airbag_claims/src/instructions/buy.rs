@@ -229,7 +229,9 @@ fn gates(a: &BuyClaim, args: &BuyArgs, now: i64) -> Result<Gate> {
     let u = with_view(&a.price_update, |v| {
         // V2.13: the print window is capped at 8 s back and 2 s ahead of the chain clock
         let skew = airbag_rungs::logic::buy_future_skew_s(&p);
-        check_fresh_print(v, &receivers, &feed, now, p.buy_max_staleness_s, skew, p.buy_max_conf_bps)
+        // V2.19 S5: the staleness cap holds at the gate too, whatever config is queued
+        let stale = airbag_rungs::logic::buy_max_staleness_s(&p);
+        check_fresh_print(v, &receivers, &feed, now, stale, skew, p.buy_max_conf_bps)
     })?;
     let m = u.price_message;
     let tau = a.rung.end_ts - now;
@@ -241,17 +243,19 @@ fn gates(a: &BuyClaim, args: &BuyArgs, now: i64) -> Result<Gate> {
     let (parts, keys, sigma_hat) = pricing::table_keys(spot, barrier, a.vol.var_bits, tau, t.k_margin_lp_bps)?;
     // V2.16: the class from the frozen end and creation times
     let class = airbag_rungs::logic::rung_class(a.rung.end_ts, a.rung.created_at);
-    let (path_mult_e4, smile_e4) =
-        airbag_rungs::logic::table_entry(t, a.rung.asset, class, a.rung.direction, tau, keys.k_lo_e4, keys.k_hi_e4)
+    // the premium entry: the bracket's largest m and s (V2.5) at the frozen class and, for a
+    // Monday-00:00 rung of class OTHER in its last 8 d, at the to-Monday class too (V2.19 S1)
+    let (frozen, alt) =
+        airbag_rungs::logic::premium_entries(t, a.rung.asset, class, a.rung.direction, a.rung.end_ts, tau, keys.k_lo_e4, keys.k_hi_e4)
             .ok_or(ClaimsError::AssetNotEnabled)?;
     let dir = BarrierDirection::from_u8(a.rung.direction).ok_or(ClaimsError::InvalidMode)?;
+    let e = pricing::premium_entry(dir, &parts, a.vol.var_bits, sigma_hat, keys.k_lo_e4, frozen, alt)?;
     // V2.15: fail closed near where a larger smile lowers an up rung's D* (v̂·s² > 2k):
-    // refuse at v̂·s_max² ≥ k_lo, a safety factor of 2
-    require!(!pricing::up_smile_refused(dir, &parts, sigma_hat, smile_e4, keys.k_lo_e4)?, ClaimsError::SmileNotMonotone);
-    // the premium: the bracket's largest smile (V2.5)
-    let sigma = pricing::sigma_eff(a.vol.var_bits, smile_e4)?;
-    let dstar = pricing::dstar_parts(dir, &parts, sigma)?;
-    pricing::check_sales_band(dstar, p.min_dstar_bps, p.max_dstar_bps)?;
+    // refuse at v̂·s_max² ≥ k_lo, a safety factor of 2 (the larger s of the entries, S1)
+    require!(!e.refused, ClaimsError::SmileNotMonotone);
+    // the sales band on every entry considered; the premium prices the dearer (S1)
+    pricing::check_sales_band_entry(&e, p.min_dstar_bps, p.max_dstar_bps)?;
+    let (dstar, path_mult_e4) = (e.dstar, e.path_mult_e4);
 
     // stale-pool guard: the pool must sit within max_dz (z units) of the anchor, whose
     // smile is the continuous anchor grid at the print's own k (V2.12)

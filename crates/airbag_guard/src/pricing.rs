@@ -128,6 +128,66 @@ pub fn check_sales_band(dstar: I80F48, min_bps: u64, max_bps: u64) -> GuardResul
     Ok(())
 }
 
+/// The premium entry of a buy (docs/TABLES.md V2.5, V2.15, V2.19 S1).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PremiumEntry {
+    /// The entry that prices the premium: its path multiplier, smile and D*.
+    pub path_mult_e4: u16,
+    pub smile_e4: u16,
+    pub dstar: I80F48,
+    /// The alternative (to-Monday) entry priced the premium.
+    pub alt_chosen: bool,
+    /// V2.15 refusal, at the larger smile of the entries considered.
+    pub refused: bool,
+    /// D* of the frozen class's entry and of the alternative entry, if any: the sales band
+    /// must hold for each ([`check_sales_band_entry`]).
+    pub dstar_frozen: I80F48,
+    pub dstar_alt: Option<I80F48>,
+}
+
+/// The premium entry from the frozen class's `(m, s)` and, for a Monday-00:00 rung of class
+/// OTHER in its last 8 d (`airbag_rungs::logic::premium_alt_class`), the to-Monday `(m, s)`:
+/// the dearer by floor loading `m·D*(s)`, compared exactly in integers (the D* bits times
+/// `m_e4`); a tie keeps the frozen class. The up refusal takes the larger s (it refuses if
+/// either entry would). With no alternative this is exactly the V2.5 path: refusal at s, D*(s).
+pub fn premium_entry(
+    direction: BarrierDirection,
+    parts: &DigitalParts,
+    var_bits: u128,
+    sigma_hat: I80F48,
+    k_lo_e4: u64,
+    frozen: (u16, u16),
+    alt: Option<(u16, u16)>,
+) -> GuardResult<PremiumEntry> {
+    let s_ref = alt.map_or(frozen.1, |a| a.1.max(frozen.1));
+    let refused = up_smile_refused(direction, parts, sigma_hat, s_ref, k_lo_e4)?;
+    let d_f = dstar_parts(direction, parts, sigma_eff(var_bits, frozen.1)?)?;
+    let mut e = PremiumEntry { path_mult_e4: frozen.0, smile_e4: frozen.1, dstar: d_f, alt_chosen: false, refused, dstar_frozen: d_f, dstar_alt: None };
+    if let Some((m_a, s_a)) = alt {
+        let d_a = dstar_parts(direction, parts, sigma_eff(var_bits, s_a)?)?;
+        e.dstar_alt = Some(d_a);
+        if floor_loading_bits(m_a, d_a) > floor_loading_bits(frozen.0, d_f) {
+            (e.path_mult_e4, e.smile_e4, e.dstar, e.alt_chosen) = (m_a, s_a, d_a, true);
+        }
+    }
+    Ok(e)
+}
+
+/// `m_e4 · D*` in I80F48 bits × 1e4 (exact: D* ≤ 1 is at most 2^48 bits).
+fn floor_loading_bits(m_e4: u16, dstar: I80F48) -> i128 {
+    dstar.to_bits() * m_e4 as i128
+}
+
+/// The sales band (V2.19 S1) on every entry the premium considered: the frozen class's D* and
+/// the alternative's. Each class's m covers only the points its D* put in the band.
+pub fn check_sales_band_entry(e: &PremiumEntry, min_bps: u64, max_bps: u64) -> GuardResult<()> {
+    check_sales_band(e.dstar_frozen, min_bps, max_bps)?;
+    if let Some(d) = e.dstar_alt {
+        check_sales_band(d, min_bps, max_bps)?;
+    }
+    Ok(())
+}
+
 /// The pool's Gaussian score `z = (y − x)/L_eff(last_accrual_ts)` from stored
 /// reserves. Accrual rescales reserves and `L_eff` together, so no replay is
 /// needed (README finding 6: within 1.5e-12 of the exact replay on 104 states).
@@ -444,7 +504,7 @@ mod tests {
             }
         };
         let cases = doc["cases"].as_array().unwrap();
-        assert_eq!(cases.len(), 15);
+        assert_eq!(cases.len(), 17);
         for c in cases {
             let (i, e) = (&c["inputs"], &c["expected"]);
             let name = c["name"].as_str().unwrap();
@@ -473,9 +533,60 @@ mod tests {
             let da = dstar_parts(dir, &parts, siga).unwrap();
             assert_eq!(da.to_bits(), num(&e["dstar_anchor_bits"]), "{name}: anchor dstar");
             assert_eq!(anchor_z(da).unwrap().to_bits(), num(&e["anchor_z_bits"]), "{name}: anchor z");
-            let refused = up_smile_refused(dir, &parts, sigma_hat, s_e4, keys.k_lo_e4).unwrap();
-            assert_eq!(refused, e["up_smile_refused"].as_bool().unwrap(), "{name}: up smile");
+            // V2.19 S1: the premium entry (the dearer of the frozen and the to-Monday entries),
+            // the refusal at the larger s, and the band on both D*s
+            let m_e4 = num(&e["m_e4"]) as u16;
+            let alt = e["alt_m_e4"].as_i64().map(|m| (m as u16, num(&e["alt_s_e4"]) as u16));
+            let p = premium_entry(dir, &parts, var_bits, sigma_hat, keys.k_lo_e4, (m_e4, s_e4), alt).unwrap();
+            assert_eq!(p.refused, e["up_smile_refused"].as_bool().unwrap(), "{name}: up smile");
+            if alt.is_none() {
+                assert_eq!(up_smile_refused(dir, &parts, sigma_hat, s_e4, keys.k_lo_e4).unwrap(), p.refused, "{name}: refusal unchanged without S1");
+            }
+            assert_eq!(p.dstar_frozen, d, "{name}: frozen D*");
+            assert_eq!(p.dstar_alt.map(|x| x.to_bits()), e["dstar_alt_bits"].as_str().map(|x| x.parse::<i128>().unwrap()), "{name}: alt D*");
+            assert_eq!((p.path_mult_e4 as i128, p.smile_e4 as i128), (num(&e["premium_m_e4"]), num(&e["premium_s_e4"])), "{name}: premium entry");
+            assert_eq!(p.alt_chosen, num(&e["premium_class"]) != num(&e["class"]), "{name}: premium class");
+            assert_eq!(p.dstar.to_bits(), num(&e["premium_dstar_bits"]), "{name}: premium D*");
+            let sellable = !p.refused && check_sales_band_entry(&p, 100, 3_500).is_ok();
+            assert_eq!(sellable, e["sellable"].as_bool().unwrap(), "{name}: sellable");
         }
+    }
+
+    /// V2.19 S1: the dearer entry by m·D*, a tie keeps the frozen class, the refusal takes the
+    /// larger s, and the band holds on each entry.
+    #[test]
+    fn premium_entry_takes_the_dearer_class() {
+        let (spot, barrier) = (I80F48::from_num(100), I80F48::from_num(96));
+        let var_bits = (fx(0.6) * fx(0.6)).to_bits() as u128;
+        let (parts, keys, sigma_hat) = table_keys(spot, barrier, var_bits, 20 * 3_600, 27).unwrap();
+        let dir = BarrierDirection::Down;
+        let base = premium_entry(dir, &parts, var_bits, sigma_hat, keys.k_lo_e4, (11_000, 10_000), None).unwrap();
+        assert!(!base.alt_chosen && base.dstar_alt.is_none() && base.dstar == base.dstar_frozen);
+        // a larger m at a smaller s: dearer iff m·D* is larger
+        let d_lo = premium_entry(dir, &parts, var_bits, sigma_hat, keys.k_lo_e4, (11_000, 10_000), Some((20_000, 8_000))).unwrap();
+        let d8 = d_lo.dstar_alt.unwrap();
+        assert_eq!(d_lo.alt_chosen, d8.to_bits() * 20_000 > base.dstar.to_bits() * 11_000);
+        // the same entry twice: a tie keeps the frozen class
+        let tie = premium_entry(dir, &parts, var_bits, sigma_hat, keys.k_lo_e4, (11_000, 10_000), Some((11_000, 10_000))).unwrap();
+        assert!(!tie.alt_chosen);
+        // a clearly dearer alternative is chosen, and the band covers both entries
+        let dear = premium_entry(dir, &parts, var_bits, sigma_hat, keys.k_lo_e4, (11_000, 10_000), Some((20_000, 10_000))).unwrap();
+        assert!(dear.alt_chosen && dear.path_mult_e4 == 20_000 && dear.dstar == base.dstar);
+        let wide = premium_entry(dir, &parts, var_bits, sigma_hat, keys.k_lo_e4, (11_000, 10_000), Some((11_000, 3_000))).unwrap();
+        assert!(!wide.alt_chosen);
+        let (lo, hi) = (to_bps(wide.dstar_alt.unwrap()), to_bps(wide.dstar_frozen));
+        assert!(lo < hi);
+        assert!(check_sales_band_entry(&wide, lo + 1, 5_000).is_err(), "the alternative's D* is below the band");
+        assert!(check_sales_band_entry(&wide, lo, 5_000).is_ok());
+        // an up rung: the refusal at the larger s of the two
+        let (pu, ku, su) = table_keys(spot, I80F48::from_num(120), var_bits, 300 * 86_400, 27).unwrap();
+        let up = BarrierDirection::Up;
+        assert!(!premium_entry(up, &pu, var_bits, su, ku.k_lo_e4, (11_000, 2_000), None).unwrap().refused);
+        assert!(premium_entry(up, &pu, var_bits, su, ku.k_lo_e4, (11_000, 2_000), Some((11_000, 20_000))).unwrap().refused);
+        assert_eq!(
+            premium_entry(up, &pu, var_bits, su, ku.k_lo_e4, (11_000, 20_000), None).unwrap().refused,
+            up_smile_refused(up, &pu, su, 20_000, ku.k_lo_e4).unwrap()
+        );
     }
 
     #[test]
