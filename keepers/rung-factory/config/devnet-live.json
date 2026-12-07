@@ -125,7 +125,7 @@
   },
   "minRemainingS": 3600,
   "seedBandFrac": 0.5,
-  "freshPrintS": 3,
+  "freshPrintS": 5,
   "reanchor": {
     "innerBand": 0.5,
     "outerBand": 1,
