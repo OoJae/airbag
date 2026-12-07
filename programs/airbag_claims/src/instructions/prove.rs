@@ -125,7 +125,7 @@ pub fn handle_prove_touch<'info>(ctx: Context<'info, ProveTouch<'info>>, rule: u
     let (threshold, arm_delay) = (terms.size_threshold, terms.arm_delay_s);
     let usdc = ctx.accounts.config.usdc_mint;
 
-    let rem = ctx.remaining_accounts;
+    let rem = ctx.remaining_accounts; #[cfg(feature = "phoenix")] let (rem, mut catch) = phoenix_catch::Catch::split(ctx.accounts, rem)?;
     require!(rem.len().is_multiple_of(2), ClaimsError::RemainingAccountsMalformed);
     require!(rem.len() / 2 <= logic::MAX_PROVE_BATCH, ClaimsError::BatchTooLarge);
     let mut pay_cpi = PayCpi::new(ctx.accounts);
@@ -150,14 +150,14 @@ pub fn handle_prove_touch<'info>(ctx: Context<'info, ProveTouch<'info>>, rule: u
         claim.proof_price_e18 = evidence.price_e18;
         claim.proof_posted_slot = evidence.posted_slot;
         claim.proof_source = source;
-        claim.exit(&crate::ID)?;
-        pay_cpi.pay(ctx.accounts, ctx.bumps.claims_authority, &pair[1], claim.cover)?;
+        claim.exit(&crate::ID)?; #[cfg(not(feature = "phoenix"))]
+        pay_cpi.pay(ctx.accounts, ctx.bumps.claims_authority, &pair[1], claim.cover)?; #[cfg(feature = "phoenix")] let paid_to = catch.pay(&mut pay_cpi, ctx.accounts, ctx.bumps.claims_authority, &claim, &pair[1], now)?;
         paid += 1;
         cover_paid = cover_paid.saturating_add(claim.cover);
         log_event(&ClaimPaid {
             claim: pair[0].key(),
-            owner: claim.owner,
-            destination: pair[1].key(),
+            owner: claim.owner, #[cfg(not(feature = "phoenix"))]
+            destination: pair[1].key(), #[cfg(feature = "phoenix")] destination: paid_to,
             cover: claim.cover,
             rule: rule as u8,
             publish_time: evidence.earliest_publish_time,
@@ -463,3 +463,10 @@ mod tests {
         assert!(n <= 192);
     }
 }
+
+// Native Catch (feature `phoenix`): `prove/phoenix_catch.rs`. Its hooks above are
+// appended at the ends of lines 128, 153-154 and 159-160, so that every line of the
+// deploy build keeps its number: Anchor's error macros and panic locations embed
+// line numbers, and the deploy ELF must stay byte-identical (docs/SBF_BUILD.md).
+#[cfg(feature = "phoenix")]
+mod phoenix_catch;

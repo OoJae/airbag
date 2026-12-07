@@ -214,7 +214,7 @@ fn gates(a: &BuyClaim, args: &BuyArgs, now: i64) -> Result<Gate> {
         ClaimsError::CreatorFeeAccountMismatch
     );
     let mode = ClaimMode::from_u8(args.mode).ok_or(ClaimsError::InvalidMode)?;
-    // TODO(phoenix-catch): in-transaction Catch deposit is not implemented; payouts go to the wallet.
+    #[cfg(feature = "phoenix")] require!(mode != ClaimMode::CatchDeposit || args.attached, ClaimsError::FeatureDisabled); #[cfg(not(feature = "phoenix"))]
     require!(mode != ClaimMode::CatchDeposit, ClaimsError::FeatureDisabled);
     let t = &a.tables.params;
     let event_locked = airbag_rungs::logic::event_lock_active(t, a.rung.asset, now, p.event_lock_s);
@@ -391,3 +391,7 @@ fn lock(a: &BuyClaim, bump: u8, cover: u64, loading: u64) -> Result<()> {
         loading,
     )
 }
+
+// The `phoenix` hooks above (line 217, the Catch-mode rule; line 304, the exposure cap)
+// replace comment lines in place, so the deploy build keeps every line number (Anchor's
+// error macros embed them; the deploy ELF must stay byte-identical, docs/SBF_BUILD.md).
