@@ -113,7 +113,7 @@ function signed(publishTime: bigint, price: bigint): SignedPrint {
 }
 
 /** A BTC rung whose pool the oracle has left behind (out of band); the mock chain never moves it back. */
-async function volatileRung(budget: Record<string, number>, onReanchor?: () => Record<string, unknown> | undefined) {
+async function volatileRung(budget: Record<string, number>, onReanchor?: () => Record<string, unknown> | undefined, o: { seedBps?: number; events?: { iso: string; assets: 'BTC'[]; label: string }[] } = {}) {
   const chain = new MockChain(SAT);
   const dep = await mockDeployment(chain);
   const factory = await generateKeyPairSigner();
@@ -126,11 +126,11 @@ async function volatileRung(budget: Record<string, number>, onReanchor?: () => R
   for (const a of [0, 1]) dep.setVol(a, { samples: 50n, varBits, lastPublishTime: SAT - 20n, lastGridTs: SAT - 20n - ((SAT - 20n) % 60n), lastPrice: BTC, lastExponent: -8 });
   const endTs = SAT + 30n * 86_400n;
   const { rk } = await dep.addRung({ asset: 1, direction: 0, barrierE8: 5_000_000_000_000n, endTs });
-  const seeded = engine.deposit(encodeMarketState(marketAfterInitialize(rk.marketId, SAT - 600n, endTs, 200)), null, SAT - 600n, 1_000n * USD);
+  const seeded = engine.deposit(encodeMarketState(marketAfterInitialize(rk.marketId, SAT - 600n, endTs, o.seedBps ?? 200)), null, SAT - 600n, 1_000n * USD);
   dep.chain.set(rk.market, PM_AMM_PROGRAM, seeded.market);
   dep.setTokenBalance(rk.vaultNo, dep.ctx.keys.vaultAuthority, rk.noMint, seeded.excessNo);
   const rt = testRuntime(chain, factory, FACTORY_MIGRATIONS, { dryRun: false, assets: ['BTC'], cluster: 'localnet' }, 'rung-factory');
-  const f = new RungFactory(rt, keeper, engine, factoryOptions({ preset: 'recoverable-first', products: [], vol: { enabled: false }, breakers: false, reanchorBudget: budget }));
+  const f = new RungFactory(rt, keeper, engine, factoryOptions({ preset: 'recoverable-first', products: [], vol: { enabled: false }, breakers: false, reanchorBudget: budget, events: o.events }));
   chain.onSend = () => (rt.sender.history.at(-1)?.kind === 'reanchor' ? (onReanchor?.() as never) : undefined);
   const step = async (dt: bigint) => {
     chain.nowTs += dt;
@@ -157,6 +157,29 @@ describe('the factory under the budget', () => {
     expect(m).toMatch(/airbag_factory_reanchor_cu_total\{kind="reanchor"\} \d+/);
     // one page per window, not one per tick
     expect(rt.sink.lines.filter((l) => l.alarm === 'reanchor_budget')).toHaveLength(1);
+  });
+
+  it('event-aware: opportunistic steps wait before a scheduled print, nothing moves in the lock, and just after it the step is budgeted as a crash', async () => {
+    const at = (dt: bigint) => new Date(Number(SAT + dt) * 1000).toISOString();
+    const run = async (seedBps: number, events?: { iso: string; assets: 'BTC'[]; label: string }[]) => {
+      const { step, rt } = await volatileRung({ maxTxPerRung: 2, minIntervalS: 0 }, undefined, { seedBps, events });
+      const out: string[] = [];
+      for (let i = 0; i < 3; i++) out.push((await step(30n)).reanchors.map((x) => `${x.urgency}:${x.status}`).join(','));
+      return { out, m: rt.reg.render() };
+    };
+    // out of band (urgency 2): a post + a re-anchor fill the cap of 2
+    expect((await run(800)).out).toEqual(['2:confirmed', '2:budget: tx', '2:budget: tx']);
+    // the print was 400 s ago: the ±300 s lock has closed, so the rung re-prices on the crash allowance (2 × the cap)
+    expect((await run(800, [{ iso: at(-400n), assets: ['BTC'], label: 'FOMC' }])).out).toEqual(['2:confirmed', '2:confirmed', '2:budget: tx']);
+    // inside the lock: no re-anchoring at all
+    expect((await run(800, [{ iso: at(60n), assets: ['BTC'], label: 'FOMC' }])).out).toEqual(['', '', '']);
+    // a drift inside the band (urgency 1) 800 s before the print: held, so the budget is whole when it lands
+    expect((await run(1_000)).out[0]).toBe('1:confirmed');
+    const held = await run(1_000, [{ iso: at(830n), assets: ['BTC'], label: 'FOMC' }]);
+    expect(held.out).toEqual(['1:event: hold before the print', '1:event: hold before the print', '1:event: hold before the print']);
+    expect(held.m).toMatch(/airbag_factory_reanchor_skipped_total\{reason="event_hold",urgency="1"\} 3/);
+    // an urgency-2 rung is still re-priced in the hold: its sales are blocked until it is
+    expect((await run(800, [{ iso: at(830n), assets: ['BTC'], label: 'FOMC' }])).out[0]).toBe('2:confirmed');
   });
 
   it('backs off after lost re-pricing races (landed failures pay their fee)', async () => {

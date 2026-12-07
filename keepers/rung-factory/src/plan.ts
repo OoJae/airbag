@@ -56,7 +56,7 @@ export function windowAt(p: ProductSpec, now: bigint): Window | undefined {
       if (!p.endIso) throw new Error(`product ${p.id}: window "fixed" needs endIso`);
       const end = BigInt(Date.parse(p.endIso) / 1000);
       if (now >= end) return undefined;
-      return { opensAt: 0n, endTs: end, tag: `F${mmdd(end)}` };
+      return { opensAt: 0n, endTs: end, tag: `${p.tag ?? 'F'}${mmdd(end)}` };
     }
     case 'rolling': {
       const d = BigInt(p.durationS ?? 3_600);
@@ -271,6 +271,27 @@ export function rungName(asset: AssetSymbol, direction: 0 | 1, barrierE8: bigint
   const frac = barrierE8 % 100_000_000n;
   const price = frac === 0n ? whole.toString() : `${whole}.${frac.toString().padStart(8, '0').replace(/0+$/, '')}`;
   return `AIRBAG ${asset}${direction === 0 ? '<=' : '>='}${price} ${tag}`.slice(0, 64);
+}
+
+/**
+ * Where `now` sits around the scheduled prints that apply to `asset`, for event-aware
+ * re-anchoring: `lock` within ±`lockS` (sales are locked on chain; the keeper waits too),
+ * `hold` in the `holdS` before the lock opens (opportunistic steps wait, so the per-rung
+ * budget is intact when the print lands), `after` in the `afterS` after the lock closes
+ * (re-price first: the pools are stale, and an outsider who re-prices one takes the move
+ * from the vault's liquidity). A `hold` for one event outranks an `after` for another.
+ */
+export type EventPhase = 'hold' | 'lock' | 'after';
+export function eventPhase(events: { ts: bigint; assetMask: number }[], asset: number, now: bigint, lockS: bigint, holdS: bigint, afterS: bigint): EventPhase | undefined {
+  let out: EventPhase | undefined;
+  for (const e of events) {
+    if (e.ts === 0n || asset >= 8 || (e.assetMask & (1 << asset)) === 0) continue;
+    const d = now - e.ts;
+    if (d >= -lockS && d <= lockS) return 'lock';
+    if (d < -lockS && d >= -lockS - holdS) out = 'hold';
+    else if (d > lockS && d <= lockS + afterS) out ??= 'after';
+  }
+  return out;
 }
 
 /** Is `now` within `lockS` of an event that applies to `asset` (rungs logic::event_lock_active)? */

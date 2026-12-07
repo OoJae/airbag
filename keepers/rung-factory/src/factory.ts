@@ -68,7 +68,7 @@ import {
 
 import { confBreakerPair, drawdownBreached, pmAmmBreaker, programDataSlot, sigmaBreakerPair } from './breakers.js';
 import { BUDGET_MIGRATIONS, DEFAULT_REANCHOR_BUDGET, ReanchorBudget, type ReanchorBudgetPolicy, type SpendEstimate } from './budget.js';
-import { DEFAULT_ROUND_E8, type SeedPlan, type Slot, desiredSlots, eventLocked, placeSellable, rungName, sigmaOf } from './plan.js';
+import { DEFAULT_ROUND_E8, type SeedPlan, type Slot, desiredSlots, eventLocked, eventPhase, placeSellable, rungName, sigmaOf } from './plan.js';
 import type { Preset } from './presets.js';
 import { DEFAULT_REANCHOR, type ReanchorPlan, type ReanchorPolicy, planReanchor } from './reanchor.js';
 
@@ -376,10 +376,21 @@ export class RungFactory {
     }
   }
 
-  private locked(s: Snapshot, assetId: number): boolean {
+  private eventsFor(s: Snapshot, assetId: number): { ts: bigint; assetMask: number }[] {
     const asset = ASSET_SYMBOL[assetId];
     const extra = this.o.events.filter((e) => e.assets.includes(asset)).map((e) => ({ ts: e.ts, assetMask: 1 << assetId }));
-    return eventLocked([...s.tables.params.events, ...extra], assetId, s.now, s.config.params.policy.eventLockS);
+    return [...s.tables.params.events, ...extra];
+  }
+
+  private locked(s: Snapshot, assetId: number): boolean {
+    return eventLocked(this.eventsFor(s, assetId), assetId, s.now, s.config.params.policy.eventLockS);
+  }
+
+  /** The rung's place around a scheduled print (`reanchor.eventHoldS` / `eventAfterS`). */
+  private eventPhaseOf(s: Snapshot, assetId: number) {
+    const holdS = BigInt(this.o.reanchor.eventHoldS ?? DEFAULT_REANCHOR.eventHoldS!);
+    const afterS = BigInt(this.o.reanchor.eventAfterS ?? DEFAULT_REANCHOR.eventAfterS!);
+    return eventPhase(this.eventsFor(s, assetId), assetId, s.now, s.config.params.policy.eventLockS, holdS, afterS);
   }
 
   // ------------------------------------------------------------ 1. breakers
@@ -560,13 +571,14 @@ export class RungFactory {
     const out: FactoryReport['reanchors'] = [];
     if (s.config.reanchorPaused || outageActive(s.config)) return out;
     const p = s.config.params.policy;
-    const plans: { r: RungInfo; plan: ReanchorPlan; print: Print; anchorZ: Fx }[] = [];
+    const plans: { r: RungInfo; plan: ReanchorPlan; print: Print; anchorZ: Fx; after: boolean }[] = [];
     for (const r of s.rungs.values()) {
       if (r.rung.status !== RUNG_LIVE || r.inventory?.status !== INV_SEEDED || !r.marketData || r.rung.endTs - s.now <= p.finalLockS) continue;
       const asset = ASSET_SYMBOL[r.rung.asset];
       const vol = s.vol[r.rung.asset];
       if (!asset || !vol || vol.samples === 0n || s.now - vol.lastPublishTime > p.volMaxStalenessS) continue;
-      if (this.locked(s, r.rung.asset)) continue;
+      const phase = this.eventPhaseOf(s, r.rung.asset);
+      if (phase === 'lock') continue;
       const print = this.freshPrint(asset, s.now, p);
       if (!print) continue;
       const tau = r.rung.endTs - s.now;
@@ -578,17 +590,23 @@ export class RungFactory {
       const [yes, no] = await this.balances([r.rk.vaultYes, r.rk.vaultNo]);
       const plan = planReanchor({ engine: this.engine, market: r.marketData, guards: r.guards, now: s.now, anchorZ, maxDzE4: s.tables.params.maxDzE4, inventory: { yes, no }, policy: this.o.reanchor });
       this.m.dz.set({ rung: r.address }, Math.abs(plan.dz) / (s.tables.params.maxDzE4 / 10_000));
-      if (plan.urgency > 0) plans.push({ r, plan, print, anchorZ });
+      // before a scheduled print, opportunistic steps wait: the budget is for the print
+      if (phase === 'hold' && plan.urgency === 1) {
+        this.m.skipped.inc({ reason: 'event_hold', urgency: '1' });
+        out.push({ rung: r.address, urgency: plan.urgency, dz: plan.dz, amountIn: 0n, status: 'event: hold before the print' });
+        continue;
+      }
+      if (plan.urgency > 0) plans.push({ r, plan, print, anchorZ, after: phase === 'after' });
     }
-    // crashed rungs first, then out-of-band, then the rest; the largest drift first within each
-    plans.sort((a, b) => b.plan.urgency - a.plan.urgency || Math.abs(b.plan.dz) - Math.abs(a.plan.dz));
+    // just after a print first, then crashed, out-of-band and the rest; the largest drift first within each
+    plans.sort((a, b) => Number(b.after) - Number(a.after) || b.plan.urgency - a.plan.urgency || Math.abs(b.plan.dz) - Math.abs(a.plan.dz));
     const nowS = Number(s.now);
     const keeperSigners = this.keeper.address === this.rt.payer.address ? 1 : 2;
     const estReanchor = this.spendEstimate(CU.reanchor + CU.pythPost, keeperSigners);
     const estResiduals = this.spendEstimate(700_000, 1);
     const alarmed = new Set<string>();
     const residualsEveryS = this.o.reanchor.residualsEveryS ?? DEFAULT_REANCHOR.residualsEveryS!;
-    for (const { r, plan: planned, print, anchorZ } of plans) {
+    for (const { r, plan: planned, print, anchorZ, after } of plans) {
       const asset = ASSET_SYMBOL[r.rung.asset];
       let plan = planned;
       let market = r.marketData!;
@@ -596,7 +614,8 @@ export class RungFactory {
         // residuals accrue with the pool's liquidity decay: pull them for a short rung at most every `residualsEveryS`
         const claimDue = plan.shortfall && nowS - (this.residualsAt.get(r.address) ?? -Infinity) >= residualsEveryS;
         // the per-rung budget: a volatile rung must not drain the wallet or keep losing re-pricing races
-        const gate = this.budget.check(r.address, nowS, plan.urgency, claimDue ? { cu: estReanchor.cu + estResiduals.cu, fee: estReanchor.fee + estResiduals.fee } : estReanchor);
+        // just after a scheduled print the step is budgeted as a crash: re-price before an outsider does
+        const gate = this.budget.check(r.address, nowS, after ? 3 : plan.urgency, claimDue ? { cu: estReanchor.cu + estResiduals.cu, fee: estReanchor.fee + estResiduals.fee } : estReanchor);
         if (!gate.ok) {
           this.m.skipped.inc({ reason: gate.reason, urgency: String(plan.urgency) });
           out.push({ rung: r.address, urgency: plan.urgency, dz: plan.dz, amountIn: 0n, status: `budget: ${gate.reason}` });

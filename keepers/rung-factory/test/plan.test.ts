@@ -8,8 +8,8 @@ import { PrintBook } from '@airbag/archivist-prover/kit';
 import { POLICY_DEFAULT, blank } from '../../archivist-prover/test/support/world.js';
 import { breakerGridLag, confBreakerPair, drawdownBreached, pmAmmBreaker, programDataSlot, sigmaBreakerPair } from '../src/breakers.js';
 import { factoryOptions } from '../src/config.js';
-import { DEFAULT_ROUND_E8, SECONDS_PER_YEAR, desiredSlots, eventLocked, placeBarrier, placeSellable, rungName, seedPlan, windowAt } from '../src/plan.js';
-import { PRESETS, peakSeedUsd } from '../src/presets.js';
+import { DEFAULT_ROUND_E8, SECONDS_PER_YEAR, desiredSlots, eventLocked, eventPhase, placeBarrier, placeSellable, rungName, seedPlan, windowAt } from '../src/plan.js';
+import { PRESETS, type ProductSpec, peakSeedUsd } from '../src/presets.js';
 import { DEFAULT_REANCHOR, planReanchor, reanchorAccepted } from '../src/reanchor.js';
 import { rungs as rungsGen, vault as vaultGen } from '@airbag/sdk';
 
@@ -236,6 +236,32 @@ describe('barrier placement and the seed price', () => {
     const placed = placeSellable(engine, tables, POLICY_DEFAULT, { asset: 1, direction: 1, endTs }, { price: S, exponent: -8 }, varBits, now, 0.3, 0.5, DEFAULT_ROUND_E8.BTC)!;
     expect(placed.plan).toMatchObject({ ok: true, upRefused: false });
     expect(placed.barrierE8).toBeGreaterThan(near);
+  });
+
+  it('fixed windows: an event window is named by its tag and closes at its end', () => {
+    const fomc: ProductSpec = { id: 'fomc-btc-down', class: 'cover', window: 'fixed', endIso: '2026-12-09T21:00:00Z', tag: 'FOMC', asset: 'BTC', direction: 'down', k: [1], seedUsd: 250, claimCapUsd: 25 };
+    const now = BigInt(Date.parse('2026-12-07T21:00:00Z') / 1000);
+    expect(windowAt(fomc, now)).toEqual({ opensAt: 0n, endTs: BigInt(Date.parse('2026-12-09T21:00:00Z') / 1000), tag: 'FOMC1209' });
+    expect(windowAt({ ...fomc, tag: undefined }, now)?.tag).toBe('F1209');
+    expect(windowAt(fomc, BigInt(Date.parse('2026-12-09T21:00:00Z') / 1000))).toBeUndefined();
+    expect(rungName('BTC', 0, 8_825_000_000_000n, 'FOMC1209')).toBe('AIRBAG BTC<=88250 FOMC1209');
+  });
+
+  it('event phases: hold before the lock, lock within ±event_lock_s, after once it closes; per asset', () => {
+    const ev = [{ ts: 10_000n, assetMask: 0b10 }];
+    const ph = (now: bigint, asset = 1) => eventPhase(ev, asset, now, 300n, 900n, 900n);
+    expect(ph(10_000n - 1_201n)).toBeUndefined();
+    expect(ph(10_000n - 1_200n)).toBe('hold');
+    expect(ph(10_000n - 301n)).toBe('hold');
+    expect(ph(10_000n - 300n)).toBe('lock');
+    expect(ph(10_000n + 300n)).toBe('lock');
+    expect(ph(10_000n + 301n)).toBe('after');
+    expect(ph(10_000n + 1_200n)).toBe('after');
+    expect(ph(10_000n + 1_201n)).toBeUndefined();
+    expect(ph(10_000n, 0)).toBeUndefined(); // SOL is not in the mask
+    expect(eventPhase([{ ts: 0n, assetMask: 0xff }], 1, 0n, 300n, 900n, 900n)).toBeUndefined(); // an empty slot
+    // a hold for the next print outranks the after of the last one
+    expect(eventPhase([{ ts: 10_000n, assetMask: 0b10 }, { ts: 11_500n, assetMask: 0b10 }], 1, 10_400n, 300n, 900n, 900n)).toBe('hold');
   });
 
   it('applies event locks within ±event_lock_s', () => {

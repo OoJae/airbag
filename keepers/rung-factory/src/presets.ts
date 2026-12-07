@@ -40,6 +40,8 @@ export interface ProductSpec {
   claimCapUsd: number;
   /** `fixed`: the end time (ISO). `year-end` defaults to the next 1 Jan 00:00 UTC. */
   endIso?: string;
+  /** `fixed`: the rung-name tag before the end date (default `F`; e.g. `FOMC` names an event window `FOMC1209`). */
+  tag?: string;
   /** `rolling`: rung length in seconds (≥ the policy's min_rung_duration_s, 1 h by default); for localnet demos. */
   durationS?: number;
   /** Create the rung up to this many seconds before its window opens (default 0). */

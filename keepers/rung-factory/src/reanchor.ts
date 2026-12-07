@@ -41,9 +41,18 @@ export interface ReanchorPolicy {
    * re-anchor, sales blocked). After a claim the step is planned again on the new balances.
    */
   residualsEveryS?: number;
+  /**
+   * Event-aware re-anchoring around the scheduled prints in the tables (FOMC, CPI):
+   * opportunistic steps (urgency 1) wait during the `eventHoldS` before the sales lock,
+   * so the per-rung budget is intact when the print lands; during the `eventAfterS` after
+   * the lock the rung's steps are budgeted as crashed (`crashMult`, no opportunistic
+   * spacing), so the vault re-prices its own pools before an outsider does.
+   */
+  eventHoldS?: number;
+  eventAfterS?: number;
 }
 
-export const DEFAULT_REANCHOR: ReanchorPolicy = { innerBand: 0.5, outerBand: 1.0, aimFrac: 0.9, holdBack: 0.25, crashBands: 3, slippageBps: 30, minStepFrac: 0.02, residualsEveryS: 600 };
+export const DEFAULT_REANCHOR: ReanchorPolicy = { innerBand: 0.5, outerBand: 1.0, aimFrac: 0.9, holdBack: 0.25, crashBands: 3, slippageBps: 30, minStepFrac: 0.02, residualsEveryS: 600, eventHoldS: 900, eventAfterS: 900 };
 
 /** airbag_guard::pricing::check_reanchor on I80F48 bits. */
 export function reanchorAccepted(zBefore: Fx, zAfter: Fx, anchorZ: Fx, maxDz: Fx): boolean {

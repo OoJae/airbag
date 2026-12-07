@@ -1,5 +1,5 @@
 {
-  "$comment": "Devnet (hosted, judging period): the Recoverable-first launch grid unchanged (weekend cover BTC+SOL down k 1.6; 8 year-end Hit Board rungs) plus three daily rolling demo rungs (00:00-24:00 UTC, k 0.8, $250 seeds, $25 claim cap) so touches and payouts happen during judging. Rolling windows are a demo product, not part of the launch setup (FINDINGS_v2). Cost ~0.07 SOL per new rung (docs/DEVNET.md section 1). Dry powder (test dUSDC, $600 a rung, $2,400 in all) also re-prices an out-of-band rung the vault inventory cannot (minUrgency 2), so a far rung whose pool the price has left behind reopens for sale; the launch setup keeps it for crashed rungs only.",
+  "$comment": "Devnet (hosted, judging period): the Recoverable-first launch grid unchanged (weekend cover BTC+SOL down k 1.6; 8 year-end Hit Board rungs) plus three daily rolling demo rungs (00:00-24:00 UTC, k 0.8, $250 seeds, $25 claim cap) so touches and payouts happen during judging. Rolling windows are a demo product, not part of the launch setup (FINDINGS_v2). Cost ~0.07 SOL per new rung (docs/DEVNET.md section 1). Dry powder (test dUSDC, $600 a rung, $2,400 in all) also re-prices an out-of-band rung the vault inventory cannot (minUrgency 2), so a far rung whose pool the price has left behind reopens for sale; the launch setup keeps it for crashed rungs only. Game-day event windows (8 Dec 2026): BTC and SOL rungs ending 2 h after the FOMC statement (9 Dec 19:00 UTC) and the CPI print (10 Dec 13:30 UTC), k 1.0, $250 seeds, $25 claims; the active tables carry both prints, so their premiums include the event add-on and sales lock for 5 min either side. Around each print the factory holds opportunistic re-anchors for 15 min before the lock and re-prices first, on the crash allowance, for 15 min after it (reanchor.eventHoldS / eventAfterS).",
   "preset": "recoverable-first",
   "products": [
     {
@@ -116,6 +116,76 @@
       ],
       "seedUsd": 250,
       "claimCapUsd": 25
+    },
+    {
+      "id": "fomc-btc-down",
+      "class": "cover",
+      "window": "fixed",
+      "endIso": "2026-12-09T21:00:00Z",
+      "tag": "FOMC",
+      "asset": "BTC",
+      "direction": "down",
+      "k": [
+        1.0
+      ],
+      "seedUsd": 250,
+      "claimCapUsd": 25
+    },
+    {
+      "id": "fomc-btc-up",
+      "class": "ladder",
+      "window": "fixed",
+      "endIso": "2026-12-09T21:00:00Z",
+      "tag": "FOMC",
+      "asset": "BTC",
+      "direction": "up",
+      "k": [
+        1.0
+      ],
+      "seedUsd": 250,
+      "claimCapUsd": 25
+    },
+    {
+      "id": "fomc-sol-down",
+      "class": "cover",
+      "window": "fixed",
+      "endIso": "2026-12-09T21:00:00Z",
+      "tag": "FOMC",
+      "asset": "SOL",
+      "direction": "down",
+      "k": [
+        1.0
+      ],
+      "seedUsd": 250,
+      "claimCapUsd": 25
+    },
+    {
+      "id": "cpi-btc-down",
+      "class": "cover",
+      "window": "fixed",
+      "endIso": "2026-12-10T15:30:00Z",
+      "tag": "CPI",
+      "asset": "BTC",
+      "direction": "down",
+      "k": [
+        1.0
+      ],
+      "seedUsd": 250,
+      "claimCapUsd": 25
+    },
+    {
+      "id": "cpi-sol-down",
+      "class": "cover",
+      "window": "fixed",
+      "endIso": "2026-12-10T15:30:00Z",
+      "tag": "CPI",
+      "asset": "SOL",
+      "direction": "down",
+      "k": [
+        1.0
+      ],
+      "seedUsd": 250,
+      "claimCapUsd": 25
     }
   ],
   "roundUsd": {
@@ -132,7 +202,9 @@
     "aimFrac": 0.9,
     "holdBack": 0.25,
     "crashBands": 3,
-    "slippageBps": 30
+    "slippageBps": 30,
+    "eventHoldS": 900,
+    "eventAfterS": 900
   },
   "reanchorBudget": {
     "enabled": true,
