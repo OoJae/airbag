@@ -134,6 +134,17 @@ function methodOf(payload: unknown): string {
   return typeof m === 'string' ? m : 'unknown';
 }
 
+/** 429s seen per method since the last warning; one stderr line at most every 30 s (a budget set too loose shows up here). */
+const seen429 = new Map<string, number>();
+let lastWarn = 0;
+function note429(method: string): void {
+  seen429.set(method, (seen429.get(method) ?? 0) + 1);
+  if (Date.now() - lastWarn < 30_000) return;
+  lastWarn = Date.now();
+  process.stderr.write(`[rpc-budget] HTTP 429 (paused and retried): ${[...seen429].map(([m, n]) => `${m}×${n}`).join(', ')}\n`);
+  seen429.clear();
+}
+
 /** Kit's default HTTP transport behind the URL's budget, with pause-and-retry on 429. */
 export function budgetedTransport(url: string, budget: RpcBudget): ReturnType<typeof createDefaultRpcTransport> {
   const base = createDefaultRpcTransport({ url });
@@ -146,6 +157,7 @@ export function budgetedTransport(url: string, budget: RpcBudget): ReturnType<ty
         return await base(config);
       } catch (e) {
         if (!is429(e) || attempt >= budget.retries429) throw e;
+        note429(method);
         b.pause(Math.min(budget.maxBackoffMs, budget.backoffMs * 2 ** attempt));
       }
     }
