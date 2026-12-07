@@ -1725,7 +1725,7 @@
     "label": "prove_touch + Catch: 2 claims paid into the owners' Phoenix accounts",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 187632,
+    "tx_cu": 190682,
     "size": 388,
     "version": "v0",
     "static_keys": 4,
@@ -1744,8 +1744,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "ProveTouch",
-        "cu": 187482,
-        "self_cu": 81854
+        "cu": 190532,
+        "self_cu": 84904
       },
       {
         "depth": 2,
@@ -1921,7 +1921,7 @@
     "label": "prove_touch + Catch: 1 claim paid into the owner's Phoenix account",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 130934,
+    "tx_cu": 133987,
     "size": 380,
     "version": "v0",
     "static_keys": 4,
@@ -1940,8 +1940,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "ProveTouch",
-        "cu": 130784,
-        "self_cu": 71158
+        "cu": 133837,
+        "self_cu": 74211
       },
       {
         "depth": 2,
@@ -2054,7 +2054,7 @@
     "label": "prove_touch + Catch block, no grant: wallet payout",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 105500,
+    "tx_cu": 108553,
     "size": 380,
     "version": "v0",
     "static_keys": 4,
@@ -2073,8 +2073,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "ProveTouch",
-        "cu": 105350,
-        "self_cu": 67053
+        "cu": 108403,
+        "self_cu": 70106
       },
       {
         "depth": 2,
@@ -2138,7 +2138,7 @@
     "label": "prove_touch + Catch block, grant revoked: wallet payout",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 105585,
+    "tx_cu": 108638,
     "size": 380,
     "version": "v0",
     "static_keys": 4,
@@ -2157,8 +2157,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "ProveTouch",
-        "cu": 105435,
-        "self_cu": 67138
+        "cu": 108488,
+        "self_cu": 70191
       },
       {
         "depth": 2,
@@ -2222,7 +2222,7 @@
     "label": "prove_touch + Catch block, grant expired: wallet payout",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 105589,
+    "tx_cu": 108642,
     "size": 380,
     "version": "v0",
     "static_keys": 4,
@@ -2241,8 +2241,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "ProveTouch",
-        "cu": 105439,
-        "self_cu": 67142
+        "cu": 108492,
+        "self_cu": 70195
       },
       {
         "depth": 2,
@@ -2306,7 +2306,7 @@
     "label": "prove_touch + Catch block, grant without the deposit bit: wallet payout",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 105585,
+    "tx_cu": 108638,
     "size": 380,
     "version": "v0",
     "static_keys": 4,
@@ -2325,8 +2325,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "ProveTouch",
-        "cu": 105435,
-        "self_cu": 67138
+        "cu": 108488,
+        "self_cu": 70191
       },
       {
         "depth": 2,
@@ -2390,7 +2390,7 @@
     "label": "prove_touch + Catch block, Phoenix redeployed: wallet payout",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 105027,
+    "tx_cu": 108080,
     "size": 380,
     "version": "v0",
     "static_keys": 4,
@@ -2409,8 +2409,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "ProveTouch",
-        "cu": 104877,
-        "self_cu": 66580
+        "cu": 107930,
+        "self_cu": 69633
       },
       {
         "depth": 2,
@@ -2474,7 +2474,7 @@
     "label": "prove_touch + Catch block, Ember redeployed: wallet payout",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 105134,
+    "tx_cu": 108187,
     "size": 380,
     "version": "v0",
     "static_keys": 4,
@@ -2493,8 +2493,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "ProveTouch",
-        "cu": 104984,
-        "self_cu": 66687
+        "cu": 108037,
+        "self_cu": 69740
       },
       {
         "depth": 2,
@@ -2558,7 +2558,7 @@
     "label": "prove_touch + Catch block with another trader's account and grant: wallet payout",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 105227,
+    "tx_cu": 108280,
     "size": 380,
     "version": "v0",
     "static_keys": 4,
@@ -2577,8 +2577,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "ProveTouch",
-        "cu": 105077,
-        "self_cu": 66780
+        "cu": 108130,
+        "self_cu": 69833
       },
       {
         "depth": 2,
@@ -2642,7 +2642,7 @@
     "label": "prove_touch + Catch block, owner's account with another owner's grant: wallet payout",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 105560,
+    "tx_cu": 108613,
     "size": 380,
     "version": "v0",
     "static_keys": 4,
@@ -2661,8 +2661,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "ProveTouch",
-        "cu": 105410,
-        "self_cu": 67113
+        "cu": 108463,
+        "self_cu": 70166
       },
       {
         "depth": 2,
@@ -2726,7 +2726,7 @@
     "label": "prove_touch without the Catch block: wallet payout",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 96638,
+    "tx_cu": 95116,
     "size": 344,
     "version": "v0",
     "static_keys": 4,
@@ -2745,8 +2745,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "ProveTouch",
-        "cu": 96488,
-        "self_cu": 58191
+        "cu": 94966,
+        "self_cu": 56669
       },
       {
         "depth": 2,
@@ -2810,7 +2810,7 @@
     "label": "prove_touch with a Catch block whose Phoenix-token account is not the catcher's (refused)",
     "ok": false,
     "custom_code": 6012,
-    "tx_cu": 70827,
+    "tx_cu": 73847,
     "size": 411,
     "version": "v0",
     "static_keys": 5,
@@ -2829,8 +2829,134 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "ProveTouch",
-        "cu": 70677,
-        "self_cu": 57167
+        "cu": 73697,
+        "self_cu": 60187
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13510,
+        "self_cu": 13061
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      }
+    ]
+  },
+  {
+    "label": "prove_touch with a Catch block whose Ember vault is another token account (refused)",
+    "ok": false,
+    "custom_code": 6012,
+    "tx_cu": 73974,
+    "size": 411,
+    "version": "v0",
+    "static_keys": 5,
+    "alt_keys": 38,
+    "total_keys": 43,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "ProveTouch",
+        "cu": 73824,
+        "self_cu": 60314
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13510,
+        "self_cu": 13061
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      }
+    ]
+  },
+  {
+    "label": "prove_touch with a Catch block whose Phoenix vault is another token account (refused)",
+    "ok": false,
+    "custom_code": 6012,
+    "tx_cu": 73992,
+    "size": 411,
+    "version": "v0",
+    "static_keys": 5,
+    "alt_keys": 38,
+    "total_keys": 43,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_claims",
+        "ix": "ProveTouch",
+        "cu": 73842,
+        "self_cu": 60332
       },
       {
         "depth": 2,

@@ -495,6 +495,15 @@ fn catch_pays_into_the_owners_phoenix_account_or_falls_back_to_the_wallet() {
     rep.expect(claims_err(airbag_claims::errors::ClaimsError::RemainingAccountsMalformed));
     assert!(!paid(&f, &t, 0));
     reports.push(rep);
+    //    the Ember vault or Phoenix's vault swapped for another token account: refused
+    for (slot, what) in [(8usize, "Ember vault"), (13, "Phoenix vault")] {
+        let mut bad = catch_block(&p, &[tr0], &[perm0]);
+        bad[slot] = solana_instruction::AccountMeta::new(p.actor_addr("taker1", "phoenix_token_account"), false);
+        let rep = prove(&mut f, &t, &[0], Some(bad), &format!("prove_touch with a Catch block whose {what} is another token account (refused)"));
+        rep.expect(claims_err(airbag_claims::errors::ClaimsError::RemainingAccountsMalformed));
+        assert!(!paid(&f, &t, 0));
+        reports.push(rep);
+    }
 
     for r in &reports {
         let px = frame_cu(r, &PHOENIX, 2);

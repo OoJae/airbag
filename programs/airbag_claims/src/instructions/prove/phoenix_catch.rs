@@ -22,7 +22,10 @@
 //! claim owner as authority, portfolio 0 and the recorded subaccount; and a
 //! permission account granted by the owner to the catcher has the deposit bit,
 //! is not expired and has uses left (`deposit_grant_ok`). A CPI failure cannot
-//! be caught, so these are checked before any money moves. After the deposit,
+//! be caught, so these are checked before any money moves. The money path is
+//! pinned to the protocols' own accounts (Ember's state and vault PDAs,
+//! Phoenix's vault PDA for its collateral mint); a block naming any other is
+//! refused as malformed. After the deposit,
 //! the catcher's USDC and Phoenix-token balances must be back where they were
 //! and Phoenix's vault must hold exactly the cover more, or the instruction
 //! fails.
@@ -47,6 +50,10 @@ use airbag_guard::phoenix as px;
 
 /// Seed of the catcher PDA, the delegate users grant `DEPOSIT_PERMISSION` to.
 pub const CATCHER: &[u8] = b"catcher";
+/// The catcher PDA `["catcher"]` of this program and its bump, as constants so a
+/// proof without a Catch block pays no derivation (`catcher_constants_match`).
+pub const CATCHER_KEY: Pubkey = Pubkey::from_str_const("7MpKAUbWssFqFv1ZTMpiAN2wkVzw4LbkYHR671CWG8eL");
+pub const CATCHER_BUMP: u8 = 255;
 /// Accounts of the Catch block before the trader, permission and index accounts.
 const FIXED: usize = 14;
 const C_CATCHER: usize = 0;
@@ -92,7 +99,7 @@ impl<'info> Catch<'info> {
     /// Catch block, and build the two Catch CPIs once for the batch (the payout
     /// loop then allocates nothing, like `PayCpi`).
     pub(super) fn split(a: &ProveTouch<'info>, rem: &'info [AccountInfo<'info>]) -> Result<(&'info [AccountInfo<'info>], Catch<'info>)> {
-        let (catcher, bump) = Pubkey::find_program_address(&[CATCHER], &crate::ID);
+        let (catcher, bump) = (CATCHER_KEY, CATCHER_BUMP);
         let none = |rem: &'info [AccountInfo<'info>]| Catch {
             block: &rem[rem.len()..],
             catcher,
@@ -111,12 +118,19 @@ impl<'info> Catch<'info> {
         let held_by_catcher = |x: &AccountInfo, mint: &Pubkey| -> Result<bool> {
             Ok(x.owner == &token::ID && token::accessor::authority(x)? == catcher && token::accessor::mint(x)? == *mint)
         };
+        // the money path is pinned to the protocols' own accounts: Ember's state and vault
+        // PDAs, and Phoenix's vault PDA for the Phoenix collateral mint (rise constants.rs)
+        let phx_mint = block[C_PHX_MINT].key();
+        let (global_vault, _) = Pubkey::find_program_address(&[b"vault", phx_mint.as_ref()], &block[C_PHOENIX].key());
         require!(
             held_by_catcher(&block[C_USDC], &usdc)?
-                && held_by_catcher(&block[C_PHX_TOKEN], &block[C_PHX_MINT].key())?
+                && held_by_catcher(&block[C_PHX_TOKEN], &phx_mint)?
                 && block[C_USDC_MINT].key() == usdc
                 && block[C_EMBER].key.to_bytes() == ids::EMBER_PROGRAM_ID
-                && block[C_PHOENIX].key.to_bytes() == ids::PHOENIX_PROGRAM_ID,
+                && block[C_PHOENIX].key.to_bytes() == ids::PHOENIX_PROGRAM_ID
+                && block[C_EMBER_STATE].key.to_bytes() == px::EMBER_STATE
+                && block[C_EMBER_VAULT].key.to_bytes() == px::EMBER_VAULT
+                && block[C_GLOBAL_VAULT].key() == global_vault,
             ClaimsError::RemainingAccountsMalformed
         );
         // Phoenix's trader index accounts: every Phoenix account of the tail that is not
@@ -254,5 +268,15 @@ impl<'info> Catch<'info> {
             return Err(GuardError::ReserveDelta { before: vault0, after: vault1 }.into());
         }
         Ok(trader.key())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn catcher_constants_match() {
+        assert_eq!(Pubkey::find_program_address(&[CATCHER], &crate::ID), (CATCHER_KEY, CATCHER_BUMP));
     }
 }

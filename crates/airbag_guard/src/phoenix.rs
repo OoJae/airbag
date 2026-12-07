@@ -82,6 +82,10 @@ pub const PHOENIX_PIN: ProgramPin = ProgramPin {
     program_data: ids::b58("B5ayDaz9HegiNZqYeBtcFqfZBVSGwjB2CJgHshoSfMQg"),
     slot: 471_017_960,
 };
+/// Ember's state and vault PDAs, `[PHOENIX_ID, "state" | "vault"]` under Ember
+/// (rise `rust/ix/src/constants.rs`): the same address on every cluster.
+pub const EMBER_STATE: Key = ids::b58("6ur7v6AXNpnHeEb6xuk7PyezvZ1i5GrgYyWZkNCpzbRz");
+pub const EMBER_VAULT: Key = ids::b58("FKcEb4TdPDTRuMnQDpSEPQBcrm15S73xiUD6Qf8ZLUkq");
 pub const EMBER_PIN: ProgramPin = ProgramPin {
     program: ids::EMBER_PROGRAM_ID,
     program_data: ids::b58("FMQDVS8VXVWiDDpLce8XBC7UyUqye4x6nFABARvoKkjS"),
@@ -492,6 +496,16 @@ mod tests {
         d[88..96].copy_from_slice(&expires_at.to_le_bytes());
         d[96..104].copy_from_slice(&left.to_le_bytes());
         d
+    }
+
+    #[cfg(feature = "onchain")]
+    #[test]
+    fn ember_pdas() {
+        use anchor_lang::prelude::Pubkey;
+        let ember = Pubkey::new_from_array(ids::EMBER_PROGRAM_ID);
+        let phoenix = ids::PHOENIX_PROGRAM_ID;
+        assert_eq!(Pubkey::find_program_address(&[&phoenix, b"state"], &ember).0.to_bytes(), EMBER_STATE);
+        assert_eq!(Pubkey::find_program_address(&[&phoenix, b"vault"], &ember).0.to_bytes(), EMBER_VAULT);
     }
 
     #[test]
