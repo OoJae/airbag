@@ -55,7 +55,7 @@ export function Dashboard({ m }: { m: DashboardMetrics }) {
           <div className="mt-1 text-xs text-ink-2">
             Pricing tables: <span className="num font-semibold">v{m.tables.activeVersion}</span> active
             {m.tables.pendingVersion !== null
-              ? ` · v${m.tables.pendingVersion} staged${m.tables.pendingActivatesAt ? `, activates after ${new Date(m.tables.pendingActivatesAt * 1000).toISOString().slice(0, 16).replace("T", " ")} UTC` : ""}`
+              ? ` · v${m.tables.pendingVersion} staged${m.tables.pendingActivatesAt ? `, can be activated from ${new Date(m.tables.pendingActivatesAt * 1000).toISOString().slice(0, 16).replace("T", " ")} UTC (timelock)` : ""}`
               : ""}
           </div>
         ) : null}

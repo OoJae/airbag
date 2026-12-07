@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { BLOCKED_COUNTRIES, BLOCKED_REGIONS, DISCLAIMER, EEA, REVIEW_COUNTRIES, evaluateGeo } from "@/lib/geofence";
+import { BLOCKED_COUNTRIES, BLOCKED_REGIONS, DEVNET_GEO_BANNER, DISCLAIMER, EEA, REVIEW_COUNTRIES, evaluateGeo, evaluateGeoForCluster, geoModeFor } from "@/lib/geofence";
 
 const POLICY = readFileSync(
   path.resolve(__dirname, "..", "..", "docs", "compliance", "geofence-policy.md"),
@@ -56,5 +56,35 @@ describe("the table stays in sync with docs/compliance/geofence-policy.md", () =
 
   it("the footer disclaimer is the policy's §6 text, verbatim", () => {
     expect(POLICY).toContain(DISCLAIMER);
+  });
+});
+
+describe("geofence mode by cluster (devnet advisory, mainnet unchanged)", () => {
+  const inputs = [{ country: "US" }, { country: "DE" }, { country: null }, { country: "AR", anonymizer: true }, { country: "UA", region: "UA-43" }, { country: "IN" }, { country: "AR" }];
+
+  it("mainnet (and localnet, mock) enforce exactly as before", () => {
+    expect(geoModeFor("mainnet")).toBe("enforce");
+    expect(geoModeFor("localnet")).toBe("enforce");
+    expect(geoModeFor(null)).toBe("enforce");
+    for (const i of inputs) {
+      expect(evaluateGeoForCluster(i, "mainnet")).toEqual(evaluateGeo(i));
+      expect(evaluateGeoForCluster(i, null)).toEqual(evaluateGeo(i));
+    }
+    expect(evaluateGeoForCluster({ country: "US" }, "mainnet").allowed).toBe(false);
+    expect(evaluateGeoForCluster({ country: null }, "mainnet").reason).toBe("GEO_UNKNOWN");
+  });
+
+  it("devnet never blocks (no real money) and keeps what mainnet would decide for the banner", () => {
+    expect(geoModeFor("devnet")).toBe("advisory");
+    for (const i of inputs) {
+      const d = evaluateGeoForCluster(i, "devnet");
+      expect(d.allowed, JSON.stringify(i)).toBe(true);
+      expect(d.reason).toBe("DEVNET_ADVISORY");
+      expect(d.advisory).toEqual({ allowed: evaluateGeo(i).allowed, reason: evaluateGeo(i).reason, label: evaluateGeo(i).label });
+    }
+    // NEXT_PUBLIC_GEO_URL unset: the location is unknown, still not blocked on devnet
+    expect(evaluateGeoForCluster({ country: null }, "devnet").advisory?.reason).toBe("GEO_UNKNOWN");
+    expect(DEVNET_GEO_BANNER).toMatch(/^Devnet test deployment: no real money\. The mainnet app is geofenced/);
+    for (const name of ["the US", "Canada", "the UK", "the EEA"]) expect(DEVNET_GEO_BANNER).toContain(name);
   });
 });

@@ -12,6 +12,12 @@
  *   `backfill.minSlot`) is exhausted.
  * The fetch queue is drained oldest slot first; a null or failed getTransaction is
  * retried with exponential backoff and parked after `maxAttempts`.
+ *
+ * Shutdown: `run(signal)` passes the signal down, and every loop checks it between RPC
+ * calls (between addresses, tail and backfill pages, fetches, enrichments), so SIGTERM
+ * stops the work within one RPC call even deep in a fetch backlog. Nothing is lost: every
+ * fetched transaction and every backfill page is committed on its own, and an interrupted
+ * tail listing commits nothing (its cursor head does not move, so the range is re-listed).
  */
 import type { IndexerConfig } from './config.js';
 import { pollAddresses } from './config.js';
@@ -57,6 +63,22 @@ export class Indexer {
     this.log = o.log ?? (() => undefined);
   }
 
+  /**
+   * The lowest slot the backfill reaches (config.ts `backfill`): the configured floor, else the
+   * one fixed at the first cycle (chain slot − `recentSlots`, kept in meta `backfill_min_slot`
+   * so restarts do not move it); null until a chain slot is known.
+   */
+  backfillFloor(chainSlot?: number | null): number | null {
+    if (this.cfg.backfill.minSlot !== null) return this.cfg.backfill.minSlot;
+    const m = this.store.meta('backfill_min_slot');
+    if (m !== undefined && m !== '') return Number(m);
+    if (chainSlot === null || chainSlot === undefined) return null;
+    const floor = Math.max(0, chainSlot - this.cfg.backfill.recentSlots);
+    this.store.setMeta('backfill_min_slot', String(floor));
+    this.log('backfill floor fixed', { minSlot: floor, chainSlot, recentSlots: this.cfg.backfill.recentSlots, override: 'AIRBAG_INDEXER_BACKFILL_MIN_SLOT' });
+    return floor;
+  }
+
   private enqueue(sigs: SignatureInfo[], source: string): number {
     let n = 0;
     for (const s of sigs) {
@@ -70,17 +92,19 @@ export class Indexer {
   }
 
   /** Lists new signatures of one address (tail), then backfill pages. Returns how many were enqueued. */
-  async listAddress(address: string): Promise<number> {
+  async listAddress(address: string, signal?: AbortSignal): Promise<number> {
     const limit = this.cfg.pageLimit;
     type Cursor = { newest_signature: string | null; newest_slot: number | null; oldest_signature: string | null; backfill_done: number; pages: number };
     const read = () =>
       this.store.get<Cursor>('SELECT newest_signature, newest_slot, oldest_signature, backfill_done, pages FROM cursors WHERE address = ?', address);
     let c = read();
     let n = 0;
+    const minSlot = this.backfillFloor();
+    if (minSlot === null) throw new Error('the backfill floor is not fixed yet (no chain slot read)');
     if (!c || !c.newest_signature) {
       // first contact: the newest page is both the tail head and the first backfill page
       const page = await this.rpc.getSignaturesForAddress(address, { limit });
-      const keep = page.filter((s) => s.slot >= this.cfg.backfill.minSlot);
+      const keep = page.filter((s) => s.slot >= minSlot);
       this.store.tx(() => {
         n += this.enqueue(keep, address);
         this.store.insert('cursors', {
@@ -100,6 +124,8 @@ export class Indexer {
       const fresh: SignatureInfo[] = [];
       let before: string | undefined;
       for (;;) {
+        // aborted mid-tail: commit nothing, so the head stays and the whole range is re-listed next run
+        if (signal?.aborted) return n;
         const page = await this.rpc.getSignaturesForAddress(address, { limit, until: c.newest_signature, before });
         // a head dropped by a fork never matches `until`: stop once the pages are older than the head's slot
         const headSlot = c.newest_slot;
@@ -118,9 +144,9 @@ export class Indexer {
     // backfill
     if (this.cfg.backfill.enabled && !c.backfill_done) {
       let oldest = c.oldest_signature;
-      for (let p = 0; p < this.cfg.backfill.maxPagesPerCycle && oldest; p++) {
+      for (let p = 0; p < this.cfg.backfill.maxPagesPerCycle && oldest && !signal?.aborted; p++) {
         const page = await this.rpc.getSignaturesForAddress(address, { limit, before: oldest });
-        const keep = page.filter((s) => s.slot >= this.cfg.backfill.minSlot);
+        const keep = page.filter((s) => s.slot >= minSlot);
         const done = page.length < limit || keep.length < page.length;
         this.store.tx(() => {
           n += this.enqueue(keep, address);
@@ -141,7 +167,7 @@ export class Indexer {
   }
 
   /** Fetches due queued signatures (oldest slot first). */
-  async fetchQueued(max = this.cfg.fetchBatch): Promise<number> {
+  async fetchQueued(max = this.cfg.fetchBatch, signal?: AbortSignal): Promise<number> {
     const due = this.store.all<{ signature: string; attempts: number }>(
       'SELECT signature, attempts FROM sig_queue WHERE gave_up = 0 AND next_try_at <= ? ORDER BY slot, signature LIMIT ?',
       this.clock(),
@@ -149,6 +175,7 @@ export class Indexer {
     );
     let n = 0;
     for (const q of due) {
+      if (signal?.aborted) break; // each fetched transaction is already committed
       let tx: RpcTransaction | null = null;
       let error: string | null = null;
       try {
@@ -198,7 +225,7 @@ export class Indexer {
    * lists the price account's history just before the proof and fetches posts until
    * one carries the proven publish time (stored in aux_txs, then processed).
    */
-  async enrichProofs(max = this.cfg.enrichBatch): Promise<number> {
+  async enrichProofs(max = this.cfg.enrichBatch, signal?: AbortSignal): Promise<number> {
     const rows = this.store.all<{ source: string; publish_time: number; signature: string }>(
       `SELECT p.source, p.publish_time, p.signature FROM proofs p
         WHERE p.source IS NOT NULL
@@ -210,6 +237,7 @@ export class Indexer {
     );
     let found = 0;
     for (const r of rows) {
+      if (signal?.aborted) break;
       let ok = false;
       try {
         const sigs = await this.rpc.getSignaturesForAddress(r.source, { before: r.signature, limit: 10 });
@@ -247,27 +275,33 @@ export class Indexer {
     return found;
   }
 
-  /** One full pass. Errors in one stage are recorded and the next stages still run. */
-  async cycle(o: { forceAccounts?: boolean } = {}): Promise<CycleStats> {
+  /**
+   * One full pass. Errors in one stage are recorded and the next stages still run. With
+   * `signal` aborted the pass stops between RPC calls (see the header) and returns.
+   */
+  async cycle(o: { forceAccounts?: boolean; signal?: AbortSignal } = {}): Promise<CycleStats> {
     const st: CycleStats = { listed: 0, fetched: 0, processed: 0, enriched: 0, accounts: 0, errors: [], chainSlot: null };
+    const signal = o.signal;
     try {
       st.chainSlot = await this.rpc.getSlot();
       this.store.setMeta('chain_slot', String(st.chainSlot));
     } catch (e) {
       st.errors.push(`getSlot: ${(e as Error).message}`);
     }
+    this.backfillFloor(st.chainSlot);
     for (const a of pollAddresses(this.cfg)) {
+      if (signal?.aborted) break;
       try {
-        st.listed += await this.listAddress(a);
+        st.listed += await this.listAddress(a, signal);
       } catch (e) {
         st.errors.push(`list ${a}: ${(e as Error).message}`);
       }
     }
     // drain what is due, processing as we go so the API sees progress
-    for (let i = 0; i < 1_000; i++) {
+    for (let i = 0; i < 1_000 && !signal?.aborted; i++) {
       let k = 0;
       try {
-        k = await this.fetchQueued();
+        k = await this.fetchQueued(undefined, signal);
       } catch (e) {
         st.errors.push(`fetch: ${(e as Error).message}`);
       }
@@ -280,13 +314,13 @@ export class Indexer {
       if (k < this.cfg.fetchBatch) break;
     }
     try {
-      st.enriched = await this.enrichProofs();
+      st.enriched = signal?.aborted ? 0 : await this.enrichProofs(undefined, signal);
       if (st.enriched) st.processed += this.processor.processPending();
     } catch (e) {
       st.errors.push(`enrich: ${(e as Error).message}`);
     }
     const now = this.clock();
-    if (this.poller && (o.forceAccounts || now * 1000 - this.lastAccountsAt >= this.cfg.accountsIntervalMs)) {
+    if (this.poller && !signal?.aborted && (o.forceAccounts || now * 1000 - this.lastAccountsAt >= this.cfg.accountsIntervalMs)) {
       try {
         st.accounts = (await this.poller.poll(now)).changed;
         this.lastAccountsAt = now * 1000;
@@ -307,11 +341,13 @@ export class Indexer {
     while (!signal.aborted) {
       const t0 = Date.now();
       try {
-        const st = await this.cycle();
+        const st = await this.cycle({ signal });
         if (st.listed || st.fetched || st.accounts) this.log('cycle', { ...st });
       } catch (e) {
         this.log('cycle failed', { error: (e as Error).message });
       }
+      // an abort during the cycle has already fired: a listener added now would never run
+      if (signal.aborted) break;
       const wait = Math.max(0, this.cfg.pollIntervalMs - (Date.now() - t0));
       await new Promise<void>((resolve) => {
         const t = setTimeout(resolve, wait);

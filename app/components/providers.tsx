@@ -6,7 +6,7 @@ import type { TxSigner } from "@/lib/chain/tx";
 import type { WalletAccount, WalletAdapter } from "@/lib/data/adapters";
 import { getDataSources, type DataSources } from "@/lib/data";
 import type { HubStatus, LiveHub } from "@/lib/data/live/hub";
-import { evaluateGeo, type GeoDecision } from "@/lib/geofence";
+import { evaluateGeoForCluster, type GeoDecision } from "@/lib/geofence";
 import { DemoWalletAdapter, LocalnetBurnerAdapter, watchStandardWallets } from "@/lib/wallets";
 
 /* ---------- data sources ---------- */
@@ -106,13 +106,17 @@ export function Providers({ compliance, children }: { compliance: ComplianceVers
     let alive = true;
     data.geo.locate().then((g) => {
       if (!alive) return;
-      const decision = evaluateGeo({
-        country: g.country,
-        region: g.region,
-        anonymizer: g.anonymizer,
-        // the mock locator's "demo region" is allowed only for mock data or a local validator
-        demo: g.source === "mock" && (data.kind === "mock" || data.env.cluster === "localnet"),
-      });
+      // devnet (no real money): advisory, never blocks; mainnet and the rest enforce (lib/geofence.ts `geoModeFor`)
+      const decision = evaluateGeoForCluster(
+        {
+          country: g.country,
+          region: g.region,
+          anonymizer: g.anonymizer,
+          // the mock locator's "demo region" is allowed only for mock data or a local validator
+          demo: g.source === "mock" && (data.kind === "mock" || data.env.cluster === "localnet"),
+        },
+        data.kind === "live" ? data.env.cluster : null,
+      );
       setGeo({ status: "ready", decision, country: g.country, source: g.source });
     });
     return () => {

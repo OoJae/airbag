@@ -38,13 +38,20 @@ database server.
 | `AIRBAG_DEPLOYMENT` | — | the deployment manifest (`app/public/deployments/<cluster>.json`, `@airbag/sdk` `parseDeploymentManifest`): program ids, the collateral mint and the cluster. An `AIRBAG_PROGRAM_IDS`, `AIRBAG_USDC_MINT` or `AIRBAG_CLUSTER` that contradicts it is refused |
 | `AIRBAG_CLUSTER` | the manifest's, else `localnet` | `devnet` enables the devnet faucet route (below) when a faucet key is set |
 | `AIRBAG_USDC_MINT` | the manifest's, else mainnet USDC | the collateral mint (devnet: the team's test token dUSDC) |
-| `AIRBAG_FAUCET_KEYPAIR` / `_AMOUNT` / `_TRUST_PROXY` | — / `250` / off | devnet only: the dUSDC mint authority's keypair (keys/devnet/admin.json), the grant in whole dUSDC (≤ 1,000), and whether to take the client IP from `X-Forwarded-For` (only behind your own proxy) |
+| `AIRBAG_FAUCET_KEYPAIR` / `_AMOUNT` / `_TRUST_PROXY` | — / `250` / off | devnet only: the dUSDC mint authority's keypair (keys/devnet/admin.json), the grant in whole dUSDC (≤ 1,000), and whether to take the client IP from the proxy's headers (only behind your own proxy: `X-Real-IP`, else the last `X-Forwarded-For` hop, never the client-set first entry; `api.ts` `clientIp`) |
 | `AIRBAG_TEAM_WALLETS` | — | comma list. These wallets count as team, not outside: keepers, factory, admin, team test buyers. Changing the list needs no reindex |
 | `AIRBAG_FLIGHT_BUILDERS` | — | our Flight builder authorities. Their proxied orders are flagged `ours`, and the address is polled |
 | `AIRBAG_INDEXER_EXTRA_ADDRESSES` | — | further addresses to list |
 | `AIRBAG_INDEXER_POLL_MS` / `_ACCOUNTS_MS` | `5000` / `15000` | transaction poll period / account sweep period |
 | `AIRBAG_INDEXER_PAGE_LIMIT` | `100` | signatures per `getSignaturesForAddress` page |
-| `AIRBAG_INDEXER_BACKFILL` / `_BACKFILL_PAGES` / `_BACKFILL_MIN_SLOT` | `1` / `2` / `0` | history backfill: on or off, pages per cycle, lowest slot |
+| `AIRBAG_INDEXER_BACKFILL` / `_BACKFILL_PAGES` / `_BACKFILL_MIN_SLOT` / `_BACKFILL_RECENT_SLOTS` | `1` / `2` / see below / `216000` | history backfill: on or off, pages per cycle, lowest slot, and the window behind the chain head used when no lowest slot is known |
+
+**The backfill floor.** Back-filling the pm-AMM's whole devnet history costs about 150 MB a day, almost all of it other teams' markets, so the default is never "everything". The lowest slot is the first of these that is set:
+1. `AIRBAG_INDEXER_BACKFILL_MIN_SLOT` (`0` back-fills all history on purpose);
+2. the deployment manifest's `deploySlot` or `bootstrapSlot` (`AIRBAG_DEPLOYMENT`), when it records one. Nothing of ours is older than that;
+3. otherwise the chain slot at the first cycle minus `AIRBAG_INDEXER_BACKFILL_RECENT_SLOTS` (≈ 1 day). It is stored in the database (meta `backfill_min_slot`), so restarts do not move it.
+
+The tail (everything new since the head) is never limited.
 | `AIRBAG_INDEXER_HOST` / `_PORT` / `_CORS` | `127.0.0.1` / `8787` / `*` | API |
 | `AIRBAG_INDEXER_CONFIG` | — | a JSON file with any `IndexerConfig` fields (`src/config.ts`), applied under the env |
 

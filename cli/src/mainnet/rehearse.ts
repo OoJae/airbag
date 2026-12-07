@@ -13,12 +13,23 @@
  *   "executes" each proposal by signing the exported instructions with the stand-in key,
  *   which proves the files carry the right instructions. The guardian is a local key.
  * Then: keys → pins --write → bootstrap (dry run with simulation, send, proposals
- * executed) → re-run with --sigma: the first tables version activates at once
- * (docs/TABLES.md V2.18) and init_vol is proposed → proposals executed → re-run (nothing
- * left) → the checks (72 h / 24 h, mainnet pins, USDC, sales paused, Tables v1 active with
- * activates_at = staged_at) → a second tables version staged by the admin stand-in: its
- * ETA is staged_at + 72 h and activate_tables is refused before it → `sales open --canary`
- * planned as a Squads proposal (preconditions met; not executed, sales stay paused) →
+ * executed) → re-run with --sigma: the first tables version is staged with its 1 h cancel
+ * window (docs/TABLES.md V2.19 S3: activates_at = staged_at + 3,600), so the re-run reports
+ * the ETA and sends nothing; activate_tables is refused before it (simulated) and
+ * cancel_tables by the admin stand-in would be accepted (simulated, not sent).
+ *
+ * By default the activation stays PENDING its 1 h ETA: solana-test-validator has no clock
+ * warp (--warp-slot keeps the parent's unix_timestamp; the clock follows the vote
+ * timestamps, i.e. wall time), and the post-ETA activation is covered by the LiteSVM test
+ * `tables_v2.rs` (set_time). The steps that need active tables (the activation re-run,
+ * init_vol, the second-version timelock, `sales open --canary`) are skipped and reported so.
+ * With `--wait-eta` the rehearsal waits for the validator clock to pass the ETA (≈ 1 h) and
+ * runs them: re-run → activate_tables sent, init_vol proposed → proposals executed → re-run
+ * (nothing left) → a second tables version staged by the admin stand-in: its ETA is
+ * staged_at + 72 h and activate_tables is refused before it → `sales open --canary`
+ * planned as a Squads proposal (preconditions met; not executed, sales stay paused).
+ * Both modes check the chain (72 h / 24 h, mainnet pins, USDC, sales paused, Tables v1 with
+ * activates_at = staged_at + 1 h, active only with --wait-eta), then
  * `deposit` → withdraw request / execute refused before the ETA / cancel by the guardian →
  * upgrade authority moved to the Squads upgrade-vault stand-in with `solana program
  * set-upgrade-authority` → status → canary checklist and report. Everything stays in
@@ -29,10 +40,10 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { AccountRole, type Instruction, type KeyPairSigner } from '@solana/kit';
-import { USDC_MINT, rungs as rungsGen, vault as vaultGen } from '@airbag/sdk';
-import { type CliArgs, RpcChain, persistentKeypair } from '@airbag/archivist-prover/kit';
+import { FIRST_TABLES_DELAY_S, SYSVAR_INSTRUCTIONS, USDC_MINT, rungs as rungsGen, vault as vaultGen } from '@airbag/sdk';
+import { type CliArgs, RpcChain, persistentKeypair, sleep } from '@airbag/archivist-prover/kit';
 
-import { sendIxs } from '../localnet/bootstrap.js';
+import { planIxs, sendIxs } from '../localnet/bootstrap.js';
 import { LOCAL_GUARDIANS, guardianKeysFromSeed, writeGenesis } from '../localnet/genesis.js';
 import { agavePath, rpcAlive, startValidator, stopValidator } from '../localnet/validator.js';
 import { repo } from '../util/paths.js';
@@ -155,22 +166,74 @@ export async function mainnetRehearse(base: MainnetOptions, f: CliArgs['flags'])
     const executed = await execute(files);
     say('Squads proposals executed in order (6 tables chunks, update_tables, team_deposit)', { executed }, executed.length === files.length && executed.every((x) => x.endsWith(': ok')));
 
-    // 6. re-run with --sigma: the first tables version activates at once (V2.18), init_vol is proposed
+    // 6. re-run with --sigma: v1 is staged with its 1 h cancel window (V2.19 S3): the re-run reports the ETA and stops
     const sigma = { deposit: '500', sigma: 'BTC=45,SOL=75' };
+    type RunOut = { txs?: { label: string; mode: string; file?: string }[]; state?: { pending: string[]; activationEta?: string } };
     const run2 = await quiet(() => mainnetBootstrapCmd(sendO, sigma));
-    const out2 = JSON.parse(run2.out || '{}') as { txs?: { label: string; mode: string; file?: string }[]; state?: { pending: string[] } };
+    const out2 = JSON.parse(run2.out || '{}') as RunOut;
     const sent2 = (out2.txs ?? []).filter((x) => x.mode === 'sent').map((x) => x.label);
     const files2 = (out2.txs ?? []).filter((x) => x.mode === 'squads').map((x) => x.file!);
-    say('bootstrap re-run: activate_tables sent at once (the first version), init_vol BTC/SOL proposed', { exit: run2.value, error: run2.error, sent: sent2, proposals: files2.length }, run2.value === 0 && sent2.some((l) => l.startsWith('activate_tables')) && files2.length === 2);
-    const executed2 = await execute(files2);
-    say('Squads proposals executed (init_vol BTC, SOL)', { executed: executed2 }, executed2.length === 2 && executed2.every((x) => x.endsWith(': ok')));
-    const run3 = await quiet(() => mainnetBootstrapCmd(sendO, sigma));
-    const out3 = JSON.parse(run3.out || '{}') as { txs?: { label: string; mode: string }[]; state?: { pending: string[] } };
-    // only SOL top-ups may remain (the admin stand-in paid the stage, Tables and VolState rent while executing)
-    const left = (out3.txs ?? []).filter((x) => !x.label.startsWith('fund '));
-    say('bootstrap re-run: nothing left but SOL top-ups; nothing pending', { exit: run3.value, txs: out3.txs?.map((x) => `${x.mode}: ${x.label}`), pending: out3.state?.pending }, run3.value === 0 && left.length === 0 && (out3.state?.pending.length ?? 1) === 0);
+    const [cfgS, tabS] = await chain.getAccounts([ctx.keys.config, ctx.tables]);
+    const cfgStaged = rungsGen.getConfigDecoder().decode(cfgS.data);
+    const tabStaged = rungsGen.getTablesDecoder().decode(tabS.data);
+    const eta = tabStaged.stagedAt + FIRST_TABLES_DELAY_S;
+    say(
+      'bootstrap re-run: v1 staged with activates_at = staged_at + 1 h (the first version\'s cancel window, V2.19 S3); nothing activated, init_vol waits, activate_tables reported pending at the ETA',
+      { exit: run2.value, error: run2.error, sent: sent2, proposals: files2.length, stagedAt: new Date(Number(tabStaged.stagedAt) * 1000).toISOString(), activatesAt: new Date(Number(tabStaged.activatesAt) * 1000).toISOString(), pending: out2.state?.pending },
+      run2.value === 0 &&
+        !sent2.some((l) => l.startsWith('activate_tables')) &&
+        files2.length === 0 &&
+        cfgStaged.activeTablesVersion === 0 &&
+        tabStaged.status === 0 &&
+        tabStaged.activatesAt === eta &&
+        (out2.state?.pending ?? []).some((x) => x.startsWith(`activate_tables at ${new Date(Number(eta) * 1000).toISOString()}`)),
+    );
+    {
+      // before the ETA: activate_tables refused (TimelockNotElapsed); cancel_tables by the admin accepted (simulated only, never sent)
+      const act = await rungsGen.getActivateTablesInstructionAsync({ config: ctx.keys.config, tables: ctx.tables }, { programAddress: ctx.ids.rungs });
+      const early = await planIxs(chain, deployer, [act], 'activate_tables (v1, inside its cancel window)', 150_000, { simulate: true });
+      say('activate_tables (v1) before staged_at + 1 h: refused by the program (TimelockNotElapsed)', { err: early.err }, !early.ok);
+      const cancel = await rungsGen.getCancelTablesInstructionAsync({ admin: adminVault, config: ctx.keys.config, tables: ctx.tables, instructions: SYSVAR_INSTRUCTIONS }, { programAddress: ctx.ids.rungs });
+      const c = await planIxs(chain, adminVault, [cancel], 'cancel_tables (v1, simulated)', 100_000, { simulate: true });
+      const still = rungsGen.getTablesDecoder().decode((await chain.getAccounts([ctx.tables]))[0].data).status;
+      say('cancel_tables (v1) by the admin inside the window: accepted in simulation, not sent (v1 stays staged)', { ok: c.ok, err: c.err, cu: c.cu, status: still }, c.ok && still === 0);
+    }
+    const waitEta = f['wait-eta'] === true;
+    if (!waitEta) {
+      say('activation pending the 1 h ETA: the post-ETA activation is covered by the LiteSVM tables_v2 test (set_time); `airbag mainnet rehearse --wait-eta` waits it out (≈ 1 h) and finishes the bootstrap', { eta: new Date(Number(eta) * 1000).toISOString(), skipped: ['activation re-run', 'init_vol proposals', 'nothing-left re-run', 'tables v2 timelock', 'sales open --canary'] });
+    } else {
+      // the validator clock follows wall time (no warp): wait it out
+      const start = await chain.now();
+      const limitMs = (Number(eta - start) + 600) * 1000;
+      const t1 = Date.now();
+      let lastLog = 0;
+      let nowC = start;
+      while (nowC < eta && Date.now() - t1 < limitMs) {
+        if (Date.now() - lastLog >= 300_000) {
+          base.log(`rehearsal: waiting for the first tables ETA (validator clock ${new Date(Number(nowC) * 1000).toISOString()}, ETA ${new Date(Number(eta) * 1000).toISOString()}, ${Math.ceil(Number(eta - nowC) / 60)} min left)`);
+          lastLog = Date.now();
+        }
+        await sleep(Math.min(15_000, Math.max(1_000, Number(eta - nowC) * 1000)));
+        nowC = await chain.now();
+      }
+      say('waited for the validator clock to pass staged_at + 1 h (real time: the test validator has no clock warp)', { waitedS: Math.round((Date.now() - t1) / 1000), clock: new Date(Number(nowC) * 1000).toISOString() }, nowC >= eta);
 
-    // 7. what the chain shows
+      // 7. re-run after the ETA: activate_tables sent, init_vol BTC/SOL proposed
+      const run3 = await quiet(() => mainnetBootstrapCmd(sendO, sigma));
+      const out3 = JSON.parse(run3.out || '{}') as RunOut;
+      const sent3 = (out3.txs ?? []).filter((x) => x.mode === 'sent').map((x) => x.label);
+      const files3 = (out3.txs ?? []).filter((x) => x.mode === 'squads').map((x) => x.file!);
+      say('bootstrap re-run after the ETA: activate_tables sent (the first version), init_vol BTC/SOL proposed', { exit: run3.value, error: run3.error, sent: sent3, proposals: files3.length }, run3.value === 0 && sent3.some((l) => l.startsWith('activate_tables')) && files3.length === 2);
+      const executed3 = await execute(files3);
+      say('Squads proposals executed (init_vol BTC, SOL)', { executed: executed3 }, executed3.length === 2 && executed3.every((x) => x.endsWith(': ok')));
+      const run4 = await quiet(() => mainnetBootstrapCmd(sendO, sigma));
+      const out4 = JSON.parse(run4.out || '{}') as RunOut;
+      // only SOL top-ups may remain (the admin stand-in paid the stage, Tables and VolState rent while executing)
+      const left = (out4.txs ?? []).filter((x) => !x.label.startsWith('fund '));
+      say('bootstrap re-run: nothing left but SOL top-ups; nothing pending', { exit: run4.value, txs: out4.txs?.map((x) => `${x.mode}: ${x.label}`), pending: out4.state?.pending }, run4.value === 0 && left.length === 0 && (out4.state?.pending.length ?? 1) === 0);
+    }
+
+    // 8. what the chain shows
     const [cfgI, tabI, vaultI] = await chain.getAccounts([ctx.keys.config, ctx.tables, ctx.keys.vault]);
     const cfg = rungsGen.getConfigDecoder().decode(cfgI.data);
     const tab = rungsGen.getTablesDecoder().decode(tabI.data);
@@ -185,18 +248,18 @@ export async function mainnetRehearse(base: MainnetOptions, f: CliArgs['flags'])
       admin: cfg.admin === adminVault.address && vault.admin === adminVault.address,
       guardian: cfg.params.guardian === guardian.address,
       salesPaused: cfg.salesPaused === true,
-      tablesActive: tab.status === 1 && cfg.activeTablesVersion === 1,
-      etaImmediate: tab.activatesAt === tab.stagedAt,
+      // --wait-eta: v1 active; by default still staged inside (or just past) its window
+      tables: waitEta ? tab.status === 1 && cfg.activeTablesVersion === 1 : tab.status === 0 && cfg.activeTablesVersion === 0,
+      firstTablesWindow: tab.activatesAt === tab.stagedAt + FIRST_TABLES_DELAY_S,
       vaultTimelock: vault.params.timelockS === MAINNET_TIMELOCK_S,
       deposit: vault.teamDeposits === 500_000_000n,
     };
-    say('on chain: 72 h / 24 h, mainnet pins, USDC, Squads admin, sales paused, Tables v1 active (ETA = its staging second), $500 deposited', { checks, stagedAt: new Date(Number(tab.stagedAt) * 1000).toISOString() }, Object.values(checks).every(Boolean));
+    say(`on chain: 72 h / 24 h, mainnet pins, USDC, Squads admin, sales paused, Tables v1 ${waitEta ? 'active' : 'staged'} (ETA = its staging second + 1 h), $500 deposited`, { checks, stagedAt: new Date(Number(tab.stagedAt) * 1000).toISOString() }, Object.values(checks).every(Boolean));
 
-    // 8. a second tables version waits the 72 h timelock: staged by the admin stand-in, refused before its ETA
-    {
-      const { planIxs } = await import('../localnet/bootstrap.js');
+    // 9. a second tables version waits the 72 h timelock: staged by the admin stand-in, refused before its ETA
+    if (waitEta) {
       const { resolveTables } = await import('../tables/tables.js');
-      const { STAGE_KIND_TABLES, SYSVAR_INSTRUCTIONS, airbagContext, stageWriteIxs } = await import('@airbag/sdk');
+      const { STAGE_KIND_TABLES, airbagContext, stageWriteIxs } = await import('@airbag/sdk');
       const ctx2 = await airbagContext({ ids: ctx.ids, usdcMint: USDC_MINT, tablesVersion: 2 });
       const params = resolveTables('calibrated', 'calibrated').params;
       const bytes = rungsGen.getTablesParamsEncoder().encode(params) as Uint8Array;
@@ -215,11 +278,13 @@ export async function mainnetRehearse(base: MainnetOptions, f: CliArgs['flags'])
       say('activate_tables (v2) before its ETA: refused by the program (TimelockNotElapsed)', { err: r.err }, !r.ok);
     }
 
-    // 9. sales open --canary: preconditions met now; planned as a Squads proposal, not executed (sales stay paused)
-    const open = await quiet(() => mainnetAdminCmd(sendO, 'sales', { command: 'mainnet', positional: ['sales', 'open'], flags: { canary: true } }));
-    const openTxs = (JSON.parse(open.out || '{}') as { txs?: { mode: string; label: string }[] }).txs ?? [];
-    const pausedStill = rungsGen.getConfigDecoder().decode((await chain.getAccounts([ctx.keys.config]))[0].data).salesPaused;
-    say('sales open --canary: preconditions met (tables active at once, samplers, deposit); written as a Squads proposal, not executed', { exit: open.value, error: open.error, txs: openTxs.map((x) => `${x.mode}: ${x.label}`) }, open.value === 0 && openTxs.length === 1 && openTxs[0].mode === 'squads' && pausedStill === true);
+    // 10. sales open --canary: preconditions met now; planned as a Squads proposal, not executed (sales stay paused)
+    if (waitEta) {
+      const open = await quiet(() => mainnetAdminCmd(sendO, 'sales', { command: 'mainnet', positional: ['sales', 'open'], flags: { canary: true } }));
+      const openTxs = (JSON.parse(open.out || '{}') as { txs?: { mode: string; label: string }[] }).txs ?? [];
+      const pausedStill = rungsGen.getConfigDecoder().decode((await chain.getAccounts([ctx.keys.config]))[0].data).salesPaused;
+      say('sales open --canary: preconditions met (tables active, samplers, deposit); written as a Squads proposal, not executed', { exit: open.value, error: open.error, txs: openTxs.map((x) => `${x.mode}: ${x.label}`) }, open.value === 0 && openTxs.length === 1 && openTxs[0].mode === 'squads' && pausedStill === true);
+    }
     const dep = await quiet(() => mainnetAdminCmd(sendO, 'deposit', { command: 'mainnet', positional: ['deposit'], flags: { usd: '100' } }));
     const depFile = (JSON.parse(dep.out || '{}') as { txs?: { file?: string }[] }).txs?.[0]?.file;
     if (depFile) {
@@ -248,7 +313,7 @@ export async function mainnetRehearse(base: MainnetOptions, f: CliArgs['flags'])
     const cleared = vaultGen.getVaultDecoder().decode((await chain.getAccounts([ctx.keys.vault]))[0].data).withdrawalEta === 0n;
     say('withdraw --cancel by the local guardian key (sent directly)', { exit: cancel.value, error: cancel.error }, cancel.value === 0 && cleared);
 
-    // 10. upgrade authority → the Squads upgrade vault stand-in (docs/MAINNET.md "Keys and custody")
+    // 11. upgrade authority → the Squads upgrade vault stand-in (docs/MAINNET.md "Keys and custody")
     const moved: string[] = [];
     for (const id of [ctx.ids.rungs, ctx.ids.vault, ctx.ids.claims]) {
       const r = spawnSync('solana', ['--url', rpcUrl, '--keypair', join(o.keysDir, 'deployer.json'), 'program', 'set-upgrade-authority', id, '--upgrade-authority', join(o.keysDir, 'deployer.json'), '--new-upgrade-authority', upgradeVault.address, '--skip-new-upgrade-authority-signer-check'], { encoding: 'utf8', env: { ...process.env, PATH: agavePath() } });
@@ -258,7 +323,7 @@ export async function mainnetRehearse(base: MainnetOptions, f: CliArgs['flags'])
     const progs = (JSON.parse(st2.out || '{}') as { programs?: { authorityIs?: string; matchesLocal?: boolean; isDeployBuild?: boolean; name: string }[] }).programs ?? [];
     say('upgrade authority moved to the Squads upgrade vault stand-in; status reads it', { moved, programs: progs.map((p) => `${p.name}: ${p.authorityIs}, matches ${p.matchesLocal}`) }, progs.length === 3 && progs.every((p) => p.authorityIs === 'Squads upgrade vault' && p.matchesLocal));
 
-    // 11. canary: the checklist reads the chain; the report has nothing to pass yet
+    // 12. canary: the checklist reads the chain; the report has nothing to pass yet
     const cl = await quiet(() => mainnetCanaryCmd(o, 'checklist', {}));
     const rp = await quiet(() => mainnetCanaryCmd(o, 'report', { 'no-tx': true }));
     const rpOut = JSON.parse(rp.out || '{}') as { passed?: boolean; vault?: { reconcile?: { withinCent: boolean } } };

@@ -6,7 +6,7 @@ import { useClientValue } from "@/components/useClientValue";
 import { useGeo } from "@/components/providers";
 import { Badge, Button, Card, Skeleton } from "@/components/ui";
 import { ATTESTATION_STATEMENTS } from "@/lib/attestation";
-import { BLOCKED_COUNTRIES, REVIEW_COUNTRIES } from "@/lib/geofence";
+import { BLOCKED_COUNTRIES, DEVNET_GEO_BANNER, type GeoDecision, REVIEW_COUNTRIES } from "@/lib/geofence";
 
 const ENTRY_KEY = "airbag.entry.v1";
 
@@ -40,9 +40,31 @@ export function GeoGate({ children, feature }: { children: ReactNode; feature: s
       </div>
     );
   }
+  // devnet: advisory only (no real money), never blocks; the banner says what mainnet enforces
+  if (geo.decision?.reason === "DEVNET_ADVISORY")
+    return (
+      <>
+        <DevnetGeoBanner decision={geo.decision} />
+        {children}
+      </>
+    );
   if (!geo.decision?.allowed) return <BlockedNotice label={geo.decision?.label ?? "Unknown"} reason={geo.decision?.reason ?? "GEO_UNKNOWN"} />;
   if (!entered) return <EntryCheck feature={feature} onDone={() => setJustEntered(true)} demo={geo.decision.reason === "DEMO_REGION"} />;
   return <>{children}</>;
+}
+
+/** The devnet advisory banner (lib/geofence.ts `geoModeFor`): shown, never blocking. */
+export function DevnetGeoBanner({ decision }: { decision: GeoDecision }) {
+  const a = decision.advisory;
+  return (
+    <div role="note" className="mb-4 rounded-xl border border-line bg-surface-2 px-4 py-3 text-sm text-ink-2">
+      <Badge tone="warn">Devnet</Badge> <span className="font-semibold text-ink">{DEVNET_GEO_BANNER}</span>{" "}
+      <Link className="text-info underline" href="/terms/#geofence-policy">
+        Geofence policy
+      </Link>
+      {a && !a.allowed ? <span className="mt-1 block text-xs text-muted">On mainnet this location would be blocked: {a.label} ({a.reason}).</span> : null}
+    </div>
+  );
 }
 
 function EntryCheck({ feature, onDone, demo }: { feature: string; onDone: () => void; demo: boolean }) {

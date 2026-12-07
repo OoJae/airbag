@@ -35,8 +35,9 @@ async function main(): Promise<number> {
   }
   // the real-funds guard first: before any key is read or any RPC is touched
   assertMayAct({ cluster: cfg.cluster, envCluster: cfg.envCluster, realFundsFlag: cfg.realFundsFlag, dryRun: cfg.dryRun || ['plan', 'status', 'archive'].includes(cmd) });
-  // Hermes is required on devnet and mainnet (kit/cluster.ts assertHermesKey), checked before any key or RPC
-  assertHermesKey(cfg.cluster, cfg.prices.hermesApiKey, cmd);
+  // Hermes is required on devnet and mainnet (kit/cluster.ts assertHermesKey), checked before any key or RPC;
+  // devnet may run on the Hermes-free mirror instead (AIRBAG_PRINT_SOURCE=mirror)
+  assertHermesKey(cfg.cluster, cfg.prices.hermesApiKey, cmd, cfg.prices.source);
   const s = cfg.section as Partial<typeof DEFAULT_ARCHIVIST>;
   const payer = await operatorKey(cfg.keys.payer, 'prover (AIRBAG_KEYPAIR)', cfg.dryRun || cmd === 'status' || cmd === 'archive');
   const rt = makeRuntime(cfg, { svc: 'archivist-prover', migrations: ARCHIVIST_MIGRATIONS, payer, printPlans: true });
@@ -53,7 +54,7 @@ async function main(): Promise<number> {
       process.stdout.write(stringify(a.status()) + '\n');
       return 0;
     }
-    rt.log.info('archivist-prover starting', { cmd, cluster: cfg.cluster, rpc: cfg.rpcUrl, dryRun: cfg.dryRun, payer: payer.address, usdcMint: cfg.usdcMint, deployment: cfg.deploymentPath, hermes: Boolean(cfg.prices.hermesApiKey), assets: cfg.assets });
+    rt.log.info('archivist-prover starting', { cmd, cluster: cfg.cluster, rpc: cfg.rpcUrl, dryRun: cfg.dryRun, payer: payer.address, usdcMint: cfg.usdcMint, deployment: cfg.deploymentPath, hermes: Boolean(cfg.prices.hermesApiKey), printSource: cfg.prices.source, assets: cfg.assets });
     if (cmd === 'once') {
       await rt.intake.poll(true);
       const r = await a.tick();

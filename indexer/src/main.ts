@@ -41,9 +41,24 @@ async function main() {
   });
   const app = await createApp(cfg, { log });
   const ac = new AbortController();
-  const stop = () => ac.abort();
-  process.once('SIGINT', stop);
-  process.once('SIGTERM', stop);
+  // the ingest loop stops between RPC calls (src/ingest.ts); if one call hangs (30 s RPC
+  // timeout), exit after a grace period anyway: every write is already a committed SQLite
+  // transaction, so only the in-flight response is dropped (and re-fetched next start)
+  const graceMs = Number(process.env.AIRBAG_INDEXER_SHUTDOWN_GRACE_MS ?? 5_000);
+  const stop = (sig: string) => {
+    log('stopping', { signal: sig, graceMs });
+    ac.abort();
+    setTimeout(() => {
+      log('shutdown grace period over: closing the database and exiting');
+      try {
+        app.close();
+      } finally {
+        process.exit(0);
+      }
+    }, graceMs).unref();
+  };
+  process.once('SIGINT', () => stop('SIGINT'));
+  process.once('SIGTERM', () => stop('SIGTERM'));
 
   switch (cmd) {
     case 'status':

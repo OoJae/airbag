@@ -27,7 +27,7 @@ function cfgFor(db: string, over: Partial<IndexerConfig> = {}): IndexerConfig {
       usdcMint: f.usdcMint,
       teamWallets: f.team,
       accountsIntervalMs: 0,
-      backfill: { enabled: true, maxPagesPerCycle: 1, minSlot: 0 },
+      backfill: { enabled: true, maxPagesPerCycle: 1, minSlot: 0, recentSlots: 216_000 },
       ...over,
     },
   );
@@ -222,6 +222,59 @@ describe('tail when the stored head was dropped by a fork', () => {
     const pages = (chain.calls.getSignaturesForAddress ?? 0) - before;
     expect(pages).toBeLessThan(60);
     expect(derived(app.store)).toEqual(oneShot);
+    app.close();
+  });
+});
+
+describe('shutdown (SIGTERM) inside a fetch backlog', () => {
+  it('an aborted cycle stops between RPC calls, keeps what it fetched, and a restart completes with nothing lost', async () => {
+    const db = tmpDb();
+    const chain = FixtureChain.fromFixture(f);
+    let app = await createApp(cfgFor(db, { pageLimit: 1000, fetchBatch: 5 }), { rpc: chain, engine, now: () => f.head.time });
+    const ac = new AbortController();
+    const real = chain.getTransaction.bind(chain);
+    let calls = 0;
+    chain.getTransaction = async (sig: string) => {
+      calls++;
+      if (calls === 7) ac.abort(); // SIGTERM arrives while the 7th fetch is in flight
+      return real(sig);
+    };
+    const t0 = Date.now();
+    const st = await app.indexer.cycle({ signal: ac.signal });
+    expect(Date.now() - t0).toBeLessThan(5_000);
+    expect(calls).toBe(7); // no fetch after the abort
+    expect(st.fetched).toBe(7);
+    expect(app.store.get<{ n: number }>('SELECT COUNT(*) AS n FROM raw_txs')!.n).toBe(7); // the in-flight one is committed too
+    expect(app.store.get<{ n: number }>('SELECT COUNT(*) AS n FROM sig_queue')!.n).toBe(f.transactions.length - 7);
+    expect(st.accounts).toBe(0); // the account sweep was skipped
+    // an abort mid-listing commits nothing for that address: its head does not move
+    const ac2 = new AbortController();
+    ac2.abort();
+    expect(await app.indexer.listAddress(f.ids.rungs, ac2.signal)).toBe(0);
+    app.close();
+    chain.getTransaction = real;
+    app = await createApp(cfgFor(db, { pageLimit: 1000, fetchBatch: 5 }), { rpc: chain, engine, now: () => f.head.time });
+    await drain(app, chain, f.head.slot);
+    expect(derived(app.store)).toEqual(oneShot);
+    expect(app.store.get<{ n: number }>('SELECT COUNT(*) AS n FROM raw_txs')!.n).toBe(f.transactions.length);
+    app.close();
+  });
+
+  it('run(signal) returns promptly when aborted during the backlog', async () => {
+    const chain = FixtureChain.fromFixture(f);
+    const app = await createApp(cfgFor(':memory:', { pageLimit: 1000, fetchBatch: 2, pollIntervalMs: 60_000 }), { rpc: chain, engine, now: () => f.head.time });
+    const ac = new AbortController();
+    const real = chain.getTransaction.bind(chain);
+    chain.getTransaction = async (sig: string) => {
+      await new Promise((r) => setTimeout(r, 20)); // a slow node
+      return real(sig);
+    };
+    const t0 = Date.now();
+    const done = app.indexer.run(ac.signal);
+    setTimeout(() => ac.abort(), 100);
+    await done;
+    expect(Date.now() - t0).toBeLessThan(2_000);
+    expect(app.store.get<{ n: number }>('SELECT COUNT(*) AS n FROM sig_queue')!.n).toBeGreaterThan(0); // stopped inside the backlog
     app.close();
   });
 });

@@ -36,11 +36,18 @@ async function main(): Promise<number> {
   }
   // the real-funds guard first: before any key is read or any RPC is touched
   assertMayAct({ cluster: cfg.cluster, envCluster: cfg.envCluster, realFundsFlag: cfg.realFundsFlag, dryRun: cfg.dryRun || ['plan', 'status', 'archive'].includes(cmd) });
-  // Hermes is required on devnet and mainnet (kit/cluster.ts assertHermesKey), checked before any key or RPC
-  assertHermesKey(cfg.cluster, cfg.prices.hermesApiKey, cmd);
+  // Hermes is required on devnet and mainnet (kit/cluster.ts assertHermesKey), checked before any key or RPC;
+  // devnet may run on the Hermes-free mirror instead (AIRBAG_PRINT_SOURCE=mirror)
+  assertHermesKey(cfg.cluster, cfg.prices.hermesApiKey, cmd, cfg.prices.source);
   const schedPath = (args.flags.schedule as string | undefined) ?? process.env.AIRBAG_SCHEDULE;
   const sched: ScheduleFile = schedPath ? readSchedule(schedPath) : (cfg.section as ScheduleFile);
   const o = factoryOptions(sched, (args.flags.preset as string | undefined) ?? process.env.AIRBAG_PRESET);
+  // mirrored prints are ~3–4 s old on arrival (kit/mirror.ts): send seeds and re-anchors on prints ≤ 5 s old
+  // (instead of 3 s) so they still execute inside the program's 8 s window
+  if (cfg.prices.source === 'mirror' && sched.freshPrintS === undefined) o.freshPrintS = 5n;
+  // D1 (docs/DEVNET.md §8.2): devnet runs the devnet-feature rungs build, whose sampler takes a print
+  // up to 10 s after its grid point (mirrored prints never cross one); mainnet keeps exact crossings
+  if (cfg.cluster === 'devnet' && o.vol.gridToleranceS === undefined) o.vol = { ...o.vol, gridToleranceS: 10n };
   const readOnly = cfg.dryRun || cmd === 'plan' || cmd === 'status';
   const factory = await operatorKey(cfg.keys.factory ?? cfg.keys.payer, 'rung factory (AIRBAG_FACTORY_KEYPAIR)', readOnly);
   const keeper = cfg.keys.keeper ? await operatorKey(cfg.keys.keeper, 'vault keeper (AIRBAG_KEEPER_KEYPAIR)', readOnly) : factory;
@@ -59,7 +66,7 @@ async function main(): Promise<number> {
       process.stdout.write(stringify(f.status()) + '\n');
       return 0;
     }
-    rt.log.info('rung-factory starting', { cmd, cluster: cfg.cluster, preset: o.preset.name, rpc: cfg.rpcUrl, dryRun: cfg.dryRun, usdcMint: cfg.usdcMint, deployment: cfg.deploymentPath, factory: factory.address, keeper: keeper.address, hermes: Boolean(cfg.prices.hermesApiKey), assets: cfg.assets });
+    rt.log.info('rung-factory starting', { cmd, cluster: cfg.cluster, preset: o.preset.name, rpc: cfg.rpcUrl, dryRun: cfg.dryRun, usdcMint: cfg.usdcMint, deployment: cfg.deploymentPath, factory: factory.address, keeper: keeper.address, hermes: Boolean(cfg.prices.hermesApiKey), printSource: cfg.prices.source, freshPrintS: o.freshPrintS, assets: cfg.assets });
     if (cmd === 'once') {
       await rt.intake.poll(true);
       const r = await f.tick();

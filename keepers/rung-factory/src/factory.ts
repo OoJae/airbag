@@ -66,7 +66,7 @@ import {
 
 import { confBreakerPair, drawdownBreached, pmAmmBreaker, programDataSlot, sigmaBreakerPair } from './breakers.js';
 import { BUDGET_MIGRATIONS, DEFAULT_REANCHOR_BUDGET, ReanchorBudget, type ReanchorBudgetPolicy, type SpendEstimate } from './budget.js';
-import { DEFAULT_ROUND_E8, type Slot, desiredSlots, eventLocked, placeSellable, rungName, sigmaOf } from './plan.js';
+import { DEFAULT_ROUND_E8, type SeedPlan, type Slot, desiredSlots, eventLocked, placeSellable, rungName, sigmaOf } from './plan.js';
 import type { Preset } from './presets.js';
 import { DEFAULT_REANCHOR, type ReanchorPlan, type ReanchorPolicy, planReanchor } from './reanchor.js';
 
@@ -103,6 +103,39 @@ export const FACTORY_MIGRATIONS: Migration[] = [
 export const ASSET_SYMBOL: Record<number, AssetSymbol> = { 0: 'SOL', 1: 'BTC', 2: 'ETH' };
 const USD = 1_000_000n;
 
+/** `create_rung` attempts per slot and tick (a squatted market id or a fixing on other feeds retries). */
+export const CREATE_ATTEMPTS = 3;
+/**
+ * The largest end shift `FixingFeedMismatch` (6038, P1-L7) may cause: each retry moves the
+ * end 1 s later so the rung opens its own fixing, so a slot's rung ends in
+ * [window end, window end + MAX_END_SHIFT_S] (`adopt` accepts that range).
+ */
+export const MAX_END_SHIFT_S = BigInt(CREATE_ATTEMPTS - 1);
+const RUNGS_FIXING_FEED_MISMATCH = 6038;
+const RUNGS_MARKET_ID_IN_USE = 6009;
+/** The slot status of a slot the factory will not retry on its own (an operator clears it). */
+export const SLOT_BLOCKED = 'blocked';
+
+/**
+ * Monday 00:00 UTC (rungs `logic::rung_class`, docs/TABLES.md V2.3/V2.16): a rung ending
+ * then is to-Monday when created ≤ 8 d before its end, OTHER otherwise. Shifting such an
+ * end by a second changes its class, so the factory never does (V2.19 C1).
+ */
+export function isMondayMidnight(endTs: bigint): boolean {
+  const w = 604_800n;
+  return ((endTs % w) + w) % w === 345_600n;
+}
+
+/** May a rung of a slot ending at `windowEnd` end at `endTs` (an exact end, or a 6038 shift that keeps the class)? */
+export function endMatchesSlot(windowEnd: bigint, endTs: bigint): boolean {
+  if (endTs === windowEnd) return true;
+  if (endTs < windowEnd || endTs > windowEnd + MAX_END_SHIFT_S) return false;
+  return !isMondayMidnight(windowEnd) && !isMondayMidnight(endTs);
+}
+
+/** A rung plan for one end time: the barrier and the seed price (createRungs' `placeSellable`). */
+export type EndPlan = (endTs: bigint) => { barrierE8: bigint; plan: SeedPlan; steps: number } | undefined;
+
 export interface FactoryOptions {
   preset: Preset;
   roundE8: Record<AssetSymbol, bigint>;
@@ -112,7 +145,7 @@ export interface FactoryOptions {
   minRemainingS: bigint;
   /** Off-chain seed check: |Φ⁻¹(seed) − z_anchor| ≤ bandFrac · max_dz. */
   seedBandFrac: number;
-  /** A print used for seed/re-anchor must be at most this old when we send (the program allows 5 s). */
+  /** A print used for seed/re-anchor must be at most this old when we send (the program allows `buy_max_staleness_s`, ≤ 8 s). */
   freshPrintS: bigint;
   reanchor: ReanchorPolicy;
   /** Per-rung caps on re-anchoring transactions, CU and fees per window (budget.ts). */
@@ -123,7 +156,7 @@ export interface FactoryOptions {
   events: { ts: bigint; assets: AssetSymbol[]; label: string }[];
   sweep: { everyS: number; minUsd: number };
   breakers: boolean;
-  vol: { enabled: boolean; maxPerTick: number };
+  vol: { enabled: boolean; maxPerTick: number; /** D1 (docs/DEVNET.md §8.2): a devnet-feature build takes a print ≤ this many s after its grid point as the sample; 0 = exact crossings (mainnet) */ gridToleranceS?: bigint };
   create: boolean;
   tickMs: number;
 }
@@ -387,6 +420,7 @@ export class RungFactory {
         continue;
       }
       const latestGrid = (s.now / iv) * iv;
+      const tol = this.o.vol.gridToleranceS ?? 0n;
       let lastGrid = vol.lastGridTs;
       let samples = vol.samples;
       this.m.volLag.set({ asset }, Number(s.now - (samples ? lastGrid : 0n)));
@@ -396,19 +430,19 @@ export class RungFactory {
         if (samples === 0n) {
           // Start: a fresh crossing of the latest grid point (≤ max lag late, ≤ vol_max_age old)
           await this.rt.intake.atOrAfter(asset, latestGrid, p.checkpointMaxLagS);
-          const c = this.rt.intake.book.crossing(asset, latestGrid);
+          const c = this.rt.intake.book.crossing(asset, latestGrid, tol);
           if (c && c.publishTime - latestGrid <= p.checkpointMaxLagS && c.publishTime >= s.now - p.volMaxAgeS) pick = c;
           why = 'start';
         } else {
           const next = (lastGrid / iv + 1n) * iv;
           if (next > s.now) break;
-          await this.rt.intake.atOrAfter(asset, next, 0n);
-          pick = this.rt.intake.book.crossing(asset, next);
+          await this.rt.intake.atOrAfter(asset, next, tol);
+          pick = this.rt.intake.book.crossing(asset, next, tol);
           why = 'sample';
           if (!pick && s.now - next > halfLife) {
             // Rebase after a stall longer than the half-life: a fresh crossing of the latest grid point
             await this.rt.intake.atOrAfter(asset, latestGrid, p.checkpointMaxLagS);
-            const c = this.rt.intake.book.crossing(asset, latestGrid);
+            const c = this.rt.intake.book.crossing(asset, latestGrid, tol);
             if (c && c.publishTime - latestGrid <= p.checkpointMaxLagS && c.publishTime >= s.now - p.volMaxAgeS) {
               pick = c;
               why = 'rebase';
@@ -691,10 +725,14 @@ export class RungFactory {
     );
   }
 
-  /** A live rung on chain that already fills this slot (restart without the store, or another factory instance). */
+  /**
+   * A live rung on chain that already fills this slot (restart without the store, or another
+   * factory instance): its end is the window's or, after `FixingFeedMismatch`, up to
+   * `MAX_END_SHIFT_S` later (never across or onto Monday 00:00, `endMatchesSlot`).
+   */
   private adopt(s: Snapshot, sl: Slot, taken: Set<string>): RungInfo | undefined {
     const same = [...s.rungs.values()]
-      .filter((r) => r.rung.asset === sl.assetId && r.rung.direction === sl.direction && r.rung.endTs === sl.window.endTs && r.rung.class === sl.productClass && !taken.has(r.address))
+      .filter((r) => r.rung.asset === sl.assetId && r.rung.direction === sl.direction && endMatchesSlot(sl.window.endTs, r.rung.endTs) && r.rung.class === sl.productClass && !taken.has(r.address))
       .sort((a, b) => (sl.direction === 0 ? Number(b.rung.barrierE8 - a.rung.barrierE8) : Number(a.rung.barrierE8 - b.rung.barrierE8)));
     // nearest barrier = smallest k
     const sorted = [...sl.product.k].sort((a, b) => a - b);
@@ -711,8 +749,16 @@ export class RungFactory {
     const slots = desiredSlots(this.o.preset, s.now, minRemaining, this.assets);
     const taken = new Set<string>(this.rt.store.all<{ rung: string }>("SELECT rung FROM slots WHERE rung IS NOT NULL AND status = 'created'").map((r) => r.rung));
     let free = (s.reserveBalance ?? 0n) - s.vault.lockedTotal;
+    const blockedAssets = new Set<AssetSymbol>();
     for (const sl of slots) {
       const row = this.slotRow(sl.key);
+      // a slot the factory must not retry on its own (FixingFeedMismatch on a Monday 00:00 end):
+      // the alarm holds until an operator resolves it (docs/TABLES.md V2.19 C1)
+      if (row?.status === SLOT_BLOCKED) {
+        deferred.push({ key: sl.key, reason: row.note ?? 'blocked' });
+        blockedAssets.add(sl.asset);
+        continue;
+      }
       // a slot that became a rung is never re-created (an RPC that lags behind must not cause a twin)
       if (row?.status === 'created') {
         if (row.rung && !s.rungs.has(row.rung as Address) && !this.rt.sender.dryRun && Date.now() - row.updated_at > 300_000) this.warnOnce(`missing-${row.rung}`, 'a created rung is not visible on chain', { key: sl.key, rung: row.rung });
@@ -766,7 +812,9 @@ export class RungFactory {
         defer('σ̂ is zero');
         continue;
       }
-      const placed = placeSellable(this.engine, s.tables.params, p, { asset: sl.assetId, direction: sl.direction, endTs: sl.window.endTs }, print, vol.varBits, s.now, sl.k, sigma, this.o.roundE8[sl.asset], this.o.seedBandFrac);
+      // the plan at an end time: the window's, or a shifted one after FixingFeedMismatch (createOne)
+      const planAt: EndPlan = (endTs) => placeSellable(this.engine, s.tables.params, p, { asset: sl.assetId, direction: sl.direction, endTs }, print, vol.varBits, s.now, sl.k, sigma, this.o.roundE8[sl.asset], this.o.seedBandFrac);
+      const placed = planAt(sl.window.endTs);
       if (!placed) {
         defer('no barrier near k σ̂ prices inside the sales band');
         continue;
@@ -779,19 +827,41 @@ export class RungFactory {
         defer('deployment lookup table warming up');
         continue;
       }
-      const r = await this.createOne(s, sl, barrierE8, plan.seedPriceBps, seed, print, { [depAlt.address]: depAlt.addresses });
-      if (r) {
-        created.push(`${sl.key} → ${r}`);
-        taken.add(r);
+      const r = await this.createOne(s, sl, barrierE8, plan.seedPriceBps, seed, print, { [depAlt.address]: depAlt.addresses }, planAt);
+      if (r.rung) {
+        created.push(`${sl.key} → ${r.rung}`);
+        taken.add(r.rung);
         free -= seed;
-      } else deferred.push({ key: sl.key, reason: 'create + seed failed' });
+      } else {
+        deferred.push({ key: sl.key, reason: r.reason });
+        if (r.blocked) blockedAssets.add(sl.asset);
+      }
     }
+    for (const a of this.assets) this.m.alarm.set({ kind: 'fixing_feed_mismatch', asset: a }, blockedAssets.has(a) ? 1 : 0);
     return { created, deferred };
   }
 
-  private async createOne(s: Snapshot, sl: Slot, barrierE8: bigint, seedPriceBps: number, seed: bigint, print: Print, deploymentAlt: Record<Address, Address[]>): Promise<Address | undefined> {
+  /**
+   * `create_rung` + `seed_rung` for a slot, at most `CREATE_ATTEMPTS` sends. A squatted market
+   * id (6009) retries with a fresh one. `FixingFeedMismatch` (6038: the asset's feeds changed
+   * since the (asset, end) fixing was opened, P1-L7) retries 1 s later, which opens a new
+   * fixing, with the barrier and seed re-planned at that end (`planAt`), unless the end (or the
+   * shifted one) is Monday 00:00 UTC: there a shift changes the tables class (V2.3/V2.16), so
+   * the slot is blocked with an alarm instead (docs/TABLES.md V2.19 C1).
+   */
+  private async createOne(
+    s: Snapshot,
+    sl: Slot,
+    barrierE8: bigint,
+    seedPriceBps: number,
+    seed: bigint,
+    print: Print,
+    deploymentAlt: Record<Address, Address[]>,
+    planAt: EndPlan,
+  ): Promise<{ rung?: Address; reason: string; blocked?: boolean }> {
     let endTs = sl.window.endTs;
-    for (let attempt = 0; attempt < 3; attempt++) {
+    let last = 'create + seed failed';
+    for (let attempt = 0; attempt < CREATE_ATTEMPTS; attempt++) {
       const rk: RungKeys = await rungKeys(s.ctx.ids, { asset: sl.assetId, direction: sl.direction, barrierE8, endTs, marketId: randomMarketId() }, s.ctx.keys.usdcMint);
       const name = rungName(sl.asset, sl.direction, barrierE8, sl.window.tag);
       this.putSlot(sl, { rung: rk.rung, marketId: rk.marketId, barrierE8, seed, status: 'creating' });
@@ -806,25 +876,46 @@ export class RungFactory {
         return this.rt.sender.send({ ref: `create:${sl.key}:${rk.marketId}`, kind: 'create', label: `create_rung + seed_rung ${name} (seed ${Number(seed) / 1e6} USDC @ ${seedPriceBps} bps)`, msg, retryAfterS: 0 });
       });
       if (r.status === 'confirmed' || r.status === 'dry') {
-        this.putSlot(sl, { rung: rk.rung, status: 'created', note: r.status === 'dry' ? 'dry run' : undefined });
+        this.putSlot(sl, { rung: rk.rung, status: 'created', note: r.status === 'dry' ? 'dry run' : endTs !== sl.window.endTs ? `end shifted to ${endTs} (FixingFeedMismatch at the window end)` : undefined });
         if (r.status === 'confirmed') {
           this.m.created.inc({ asset: sl.asset, class: sl.product.class });
           this.m.seeded.inc({ asset: sl.asset }, Number(seed) / 1e6);
         }
         this.rt.log.info('rung created', { key: sl.key, rung: rk.rung, barrierE8, endTs, seedPriceBps, seed, k: sl.k });
         await this.afterCreate(s, rk);
-        return rk.rung;
+        return { rung: rk.rung, reason: 'created' };
       }
       const code = r.result?.customCode;
-      if (code === 6009) continue; // MarketIdInUse: a squatted id, retry with a fresh one (ARCHITECTURE §4.1)
-      if (code === 6038) {
-        endTs += 1n; // FixingFeedMismatch (P1-L7): another end time, so the rung gets its own fixing
+      last = r.result?.err ?? r.reason ?? 'failed';
+      if (code === RUNGS_MARKET_ID_IN_USE) continue; // a squatted id, retry with a fresh one (ARCHITECTURE §4.1)
+      if (code === RUNGS_FIXING_FEED_MISMATCH) {
+        // another end time gives the rung its own fixing on the current feeds (P1-L7), but never
+        // from or onto Monday 00:00: that would change the rung's tables class
+        const next = endTs + 1n;
+        if (isMondayMidnight(endTs) || isMondayMidnight(next)) {
+          const note = `FixingFeedMismatch (6038) at end ${endTs}${isMondayMidnight(endTs) ? ' (Monday 00:00 UTC)' : ''}: the (asset, end) fixing froze other feeds, and shifting the end ${isMondayMidnight(endTs) ? 'off' : 'onto'} Monday 00:00 would change the rung's tables class; not retried until an operator clears the slot`;
+          this.putSlot(sl, { status: SLOT_BLOCKED, note });
+          this.rt.log.alarm('fixing_feed_mismatch', 'a Monday 00:00 slot cannot be created on its fixing and is not shifted (docs/TABLES.md V2.19 C1)', { key: sl.key, asset: sl.asset, endTs });
+          this.m.alarm.set({ kind: 'fixing_feed_mismatch', asset: sl.asset }, 1);
+          return { reason: note, blocked: true };
+        }
+        const re = planAt(next);
+        if (!re) {
+          const note = `FixingFeedMismatch at end ${endTs}; no barrier near k σ̂ prices inside the sales band at the shifted end ${next}`;
+          this.putSlot(sl, { status: 'deferred', note });
+          return { reason: note };
+        }
+        this.rt.log.warn('FixingFeedMismatch: end shifted by 1 s, barrier and seed re-planned', { key: sl.key, from: endTs, to: next, barrierE8: re.barrierE8, seedPriceBps: re.plan.seedPriceBps, was: { barrierE8, seedPriceBps } });
+        endTs = next;
+        barrierE8 = re.barrierE8;
+        seedPriceBps = re.plan.seedPriceBps;
         continue;
       }
-      this.putSlot(sl, { status: 'failed', note: r.result?.err ?? r.reason ?? 'failed' });
-      return undefined;
+      this.putSlot(sl, { status: 'failed', note: last });
+      return { reason: 'create + seed failed' };
     }
-    return undefined;
+    this.putSlot(sl, { status: 'failed', note: `${CREATE_ATTEMPTS} attempts: ${last}` });
+    return { reason: 'create + seed failed' };
   }
 
   /** The rung's escrow (anyone) and the rung lookup table buyers and provers use. */

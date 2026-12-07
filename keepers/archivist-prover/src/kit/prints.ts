@@ -12,6 +12,9 @@
  *     (no post); elsewhere they only feed prices.
  *  4. Chainlink Data Streams, when configured (rule c and voided checkpoints; the
  *     programs' feature build only).
+ *  5. The mirror (`AIRBAG_PRINT_SOURCE=mirror`, devnet without a Hermes key, kit/mirror.ts):
+ *     the signed payload of every ~5 s mainnet Pro push update, ready to re-post Full
+ *     ~3 s after its publish time; read from mainnet or from a local relay.
  * An alarm fires when no Full print of an asset is younger than `alarmGapS` (15 s).
  *
  * Only signed bytes are trusted: a print is usable on-chain only as a signed
@@ -45,8 +48,10 @@ import {
 import type { Chain } from './chain.js';
 import { type Logger, errorMessage } from './log.js';
 import type { Registry } from './metrics.js';
+import { type MirrorSource, PrintMirror } from './mirror.js';
+import { RelayMirror } from './mirror-relay.js';
 
-export type PrintSource = 'hermes' | 'ledger' | 'push' | 'post' | 'inject';
+export type PrintSource = 'hermes' | 'ledger' | 'push' | 'post' | 'inject' | 'mirror';
 
 export interface OnchainPrint {
   /** The PriceUpdateV2 account. */
@@ -142,12 +147,19 @@ export class PrintBook {
     return this.by.get(asset)?.get(publishTime);
   }
 
-  /** The print that crosses grid point `g`: `prev_publish_time < g ≤ publish_time` (pyth::grid_crossing). */
-  crossing(asset: AssetSymbol, g: bigint): Print | undefined {
+  /**
+   * The print that crosses grid point `g`: `prev_publish_time < g ≤ publish_time` (pyth::grid_crossing).
+   * With `toleranceS` > 0 (the devnet-feature build's sampler, docs/DEVNET.md §8.2 "D1": mirrored
+   * prints never cross a grid point) and no crossing print, the earliest print published in
+   * `[g, g + toleranceS]`, which that build accepts as g's sample.
+   */
+  crossing(asset: AssetSymbol, g: bigint, toleranceS = 0n): Print | undefined {
     const m = this.by.get(asset);
     if (!m) return undefined;
     let best: Print | undefined;
     for (const p of m.values()) if (p.prevPublishTime < g && g <= p.publishTime && (!best || p.publishTime < best.publishTime)) best = p;
+    if (best || toleranceS <= 0n) return best;
+    for (const p of m.values()) if (g <= p.publishTime && p.publishTime - g <= toleranceS && (!best || p.publishTime < best.publishTime)) best = p;
     return best;
   }
 
@@ -239,6 +251,8 @@ export interface IntakeOptions {
   pushCitable: boolean;
   push: { enabled: boolean; everyS: number };
   chainlink?: ChainlinkSource;
+  /** The Hermes-free mirror of mainnet's Pro push prints (kit/mirror.ts), or its local relay. */
+  mirror?: MirrorSource;
   alarmGapS: number;
   /** Seconds of history to keep (default 3 h: proofs are accepted until T + 1 h). */
   keepS?: number;
@@ -253,6 +267,7 @@ export class PrintIntake {
   private readonly m;
   private lastScrapeMs = 0;
   private lastPushMs = 0;
+  private mirrorRunning = false;
 
   constructor(
     private readonly o: IntakeOptions,
@@ -265,9 +280,15 @@ export class PrintIntake {
       age: reg.gauge('airbag_print_age_seconds', 'Age of the newest print of each asset (cluster clock)'),
       alarm: reg.gauge('airbag_alarm', 'Active alarms (1 = firing), by kind and asset'),
       errors: reg.counter('airbag_intake_errors_total', 'Price-source errors, by source'),
+      mirrorLatency: reg.gauge('airbag_mirror_latency_seconds', 'Mirror: mainnet publish_time to postable, newest print of each asset'),
     };
     this.book.onPrint((p, isNew) => {
       if (isNew) this.m.prints.inc({ asset: p.asset, source: p.sources[0] });
+    });
+    this.o.mirror?.onPrint((p) => {
+      if (!this.o.assets.includes(p.asset)) return;
+      this.addSigned(p.asset, { vaa: p.vaa, message: p.message, proof: p.proof, parsed: p.parsed }, 'mirror', { signature: p.signature, slot: p.slot });
+      this.m.mirrorLatency.set({ asset: p.asset }, p.postableMs / 1000 - Number(p.parsed.publishTime));
     });
   }
 
@@ -372,7 +393,18 @@ export class PrintIntake {
   async poll(force = false): Promise<void> {
     const now = Date.now();
     const jobs: Promise<unknown>[] = [];
-    if (this.hermesActive && !this.o.hermesStream) jobs.push(this.hermesLatest());
+    // with the mirror, Hermes (if a key is set at all) serves only `at(t)`: the exact seconds the sampler
+    // and the fixing need, ~2 requests a minute, while the mirror carries every other print
+    if (this.hermesActive && !this.o.hermesStream && !this.o.mirror) jobs.push(this.hermesLatest());
+    // the mirror watches on its own inside `run`; a one-off round (`once`, tests) reads it here
+    if (this.o.mirror && (force || !this.mirrorRunning)) {
+      jobs.push(
+        this.o.mirror.pollOnce().catch((e) => {
+          this.m.errors.inc({ source: 'mirror' });
+          this.log.warn('mirror read failed', { error: errorMessage(e) });
+        }),
+      );
+    }
     if (force || now - this.lastPushMs >= this.o.push.everyS * 1000) {
       this.lastPushMs = now;
       jobs.push(
@@ -421,7 +453,11 @@ export class PrintIntake {
   /** Long-running loops until `signal` aborts: Hermes SSE (with reconnects) and the polls. */
   async run(signal: AbortSignal, tickMs = 1000): Promise<void> {
     const loops: Promise<void>[] = [];
-    if (this.hermesActive && this.o.hermesStream && this.o.hermes) loops.push(this.streamLoop(signal));
+    if (this.hermesActive && this.o.hermesStream && this.o.hermes && !this.o.mirror) loops.push(this.streamLoop(signal));
+    if (this.o.mirror) {
+      this.mirrorRunning = true;
+      loops.push(this.o.mirror.run(signal).finally(() => (this.mirrorRunning = false)));
+    }
     loops.push(
       (async () => {
         while (!signal.aborted) {
@@ -474,6 +510,13 @@ export function sleep(ms: number, signal?: AbortSignal): Promise<void> {
 }
 
 /** Builds the intake from config: Hermes only with a key; scrape + push against the print RPC. */
+/** The mirror from config: a local relay when `AIRBAG_MIRROR_URL` is set, else mainnet directly. */
+export function makeMirror(assets: AssetSymbol[], m: import('./config.js').MirrorConfig, log: Logger): MirrorSource {
+  const l = (level: 'debug' | 'info' | 'warn', msg: string, extra?: Record<string, unknown>) => log[level](msg, extra);
+  if (m.relayUrl) return new RelayMirror(m.relayUrl.replace(/\/+$/, ''), assets, l);
+  return new PrintMirror({ assets, rpcUrl: m.rpcUrl, wsUrl: m.wsUrl, pollMs: m.pollMs, maxRps: m.maxRps }, l);
+}
+
 export function makeIntake(
   cfg: { assets: AssetSymbol[]; cluster: string; prices: import('./config.js').PriceSourceConfig },
   pushChain: Chain | undefined,
@@ -495,6 +538,7 @@ export function makeIntake(
       pushCitable: cfg.cluster === 'mainnet',
       push: p.push,
       chainlink: p.chainlink.enabled && p.chainlink.reportCmd ? new CommandChainlinkSource(p.chainlink.reportCmd) : undefined,
+      mirror: p.source === 'mirror' ? makeMirror(cfg.assets, p.mirror, log) : undefined,
       alarmGapS: p.alarmGapS,
     },
     log,

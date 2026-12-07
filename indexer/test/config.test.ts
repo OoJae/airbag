@@ -42,3 +42,36 @@ describe('AIRBAG_DEPLOYMENT (the shared deployment manifest)', () => {
     expect(() => loadConfig({ AIRBAG_CLUSTER: 'moonnet' })).toThrow(/AIRBAG_CLUSTER/);
   });
 });
+
+describe('the backfill floor (default: never the whole pm-AMM history)', () => {
+  const TEST_MINT = '462PL8K77RC7wYp3ehkNeDF7qxkGVp59uVfxJXCipqkj';
+  const dir = mkdtempSync(join(tmpdir(), 'airbag-floor-'));
+  const plain = join(dir, 'devnet.json');
+  const withSlot = join(dir, 'devnet-slot.json');
+  const base = { schema: 1, cluster: 'devnet', status: 'deployed', programs: PLACEHOLDER_IDS, usdcMint: TEST_MINT, printAccounts: {}, features: {} };
+  writeFileSync(plain, JSON.stringify(base));
+  writeFileSync(withSlot, JSON.stringify({ ...base, bootstrapSlot: 431_000_123 }));
+
+  it('AIRBAG_INDEXER_BACKFILL_MIN_SLOT, else the manifest deploy/bootstrap slot, else null (the recent window)', () => {
+    expect(loadConfig({}).backfill).toMatchObject({ enabled: true, minSlot: null, recentSlots: 216_000 });
+    expect(loadConfig({ AIRBAG_DEPLOYMENT: plain }).backfill.minSlot).toBeNull();
+    expect(loadConfig({ AIRBAG_DEPLOYMENT: withSlot }).backfill.minSlot).toBe(431_000_123);
+    expect(loadConfig({ AIRBAG_DEPLOYMENT: withSlot, AIRBAG_INDEXER_BACKFILL_MIN_SLOT: '0' }).backfill.minSlot).toBe(0); // all history, on purpose
+    expect(loadConfig({ AIRBAG_INDEXER_BACKFILL_MIN_SLOT: '400000000', AIRBAG_INDEXER_BACKFILL_RECENT_SLOTS: '9000' }).backfill).toMatchObject({ minSlot: 400_000_000, recentSlots: 9_000 });
+  });
+
+  it('with no floor configured, the first cycle fixes chain slot − recentSlots and keeps it across restarts', async () => {
+    const { Store } = await import('../src/db.js');
+    const { Indexer } = await import('../src/ingest.js');
+    const store = new Store(':memory:');
+    const cfg = loadConfig({}, { backfill: { enabled: true, maxPagesPerCycle: 2, minSlot: null, recentSlots: 1_000 } });
+    const mk = () => new Indexer({ store, rpc: {} as never, cfg, processor: {} as never });
+    expect(mk().backfillFloor(null)).toBeNull(); // no chain slot yet: nothing is listed
+    expect(mk().backfillFloor(50_000)).toBe(49_000);
+    expect(mk().backfillFloor(90_000)).toBe(49_000); // fixed: a restart later does not move it
+    expect(store.meta('backfill_min_slot')).toBe('49000');
+    const pinned = new Indexer({ store, rpc: {} as never, cfg: loadConfig({ AIRBAG_INDEXER_BACKFILL_MIN_SLOT: '7' }), processor: {} as never });
+    expect(pinned.backfillFloor(90_000)).toBe(7); // the env wins over the stored floor
+    store.close();
+  });
+});

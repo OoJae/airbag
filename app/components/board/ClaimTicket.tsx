@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react";
 import type { AttachedAccounts, BuyInput } from "@airbag/sdk";
 import { AttestationDialog, useAttestation } from "@/components/geo/AttestationDialog";
 import { useNow, usePrice, useQuoter } from "@/components/hooks";
-import { useData, useLive, useTxSigner, useWallet } from "@/components/providers";
+import { useData, useGeo, useLive, useTxSigner, useWallet } from "@/components/providers";
 import { Badge, Button, DirectionTag, InfoNote, Segmented, Sheet, cx } from "@/components/ui";
 import { explorerUrl } from "@/lib/chain/env";
 import { buyClaim, type BuyResult } from "@/lib/chain/trade";
@@ -112,8 +112,10 @@ export function TicketBody({
   const quoter = useQuoter();
   const signer = useTxSigner();
   const stored = useAttestation();
+  const geo = useGeo();
   const [signedNow, setSignedNow] = useState(false);
-  const attested = stored !== null || signedNow;
+  // devnet (geofence advisory, no real money): the jurisdiction attestation is not asked for, never blocking
+  const attested = stored !== null || signedNow || geo.decision?.reason === "DEVNET_ADVISORY";
   const [attestOpen, setAttestOpen] = useState(false);
   const [cover, setCover] = useState(() =>
     Math.max(POLICY.minFillUsd, Math.floor(Math.min(initialCover, extras?.coverCap ?? Infinity))),
@@ -174,7 +176,10 @@ export function TicketBody({
         attached: extras?.attached,
         open: extras?.open,
         onStage: setStage,
+        // a stale/future print refusal is retried once (a second wallet approval): say why
+        onRetry: setErr,
       });
+      setErr(null);
       setResult(r);
       onBought?.(r);
       void data.market.refresh?.();

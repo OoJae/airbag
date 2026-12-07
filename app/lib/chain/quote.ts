@@ -20,6 +20,8 @@ import {
   SwapDirection,
   type Ticket,
   WasmError,
+  entryInSalesBand,
+  inSalesBandFx,
   ticketQuote,
 } from "@airbag/sdk";
 import { POLICY } from "../constants";
@@ -70,7 +72,11 @@ export interface ExactQuote {
   depthCap: bigint;
   /** Off-chain-checkable reasons the program would refuse this buy now. */
   blockers: string[];
-  /** The cited print is older than the buy staleness limit: the buy flow waits for the next one. */
+  /**
+   * The cited print would not pass the buy gate at `now` (older than the staleness limit, more
+   * than 2 s ahead of the clock, or its confidence too wide): the buy flow waits for the next
+   * one, and the preflight refuses to send on it (docs/TABLES.md V2.19 C2).
+   */
   printStale: boolean;
 }
 
@@ -153,7 +159,7 @@ export function exactQuote(
     tables: d.tables.params,
     policy: d.config.params.policy,
     vol,
-    print: { price: print.price, exponent: print.exponent, publishTime: print.publishTime },
+    print: { price: print.price, exponent: print.exponent, publishTime: print.publishTime, conf: print.conf },
     cover,
     now,
   });
@@ -186,7 +192,8 @@ export function exactQuote(
   if (ticket.saleWindow === "event-lock") blockers.push("Sales pause around a scheduled event.");
   if (!ticket.volFresh) blockers.push("The volatility sampler is stale; sales resume after the next sample.");
   if (ticket.upRefused) blockers.push("This up level is too close to spot for its horizon: the gate refuses it while a larger volatility smile could lower its odds.");
-  if (!ticket.inSalesBand) blockers.push("Anchored odds are outside the 1–35% sales band.");
+  // the band on every entry the premium considers (docs/TABLES.md V2.19 S1), unfloored (C6)
+  if (!ticket.inSalesBand || !entryInSalesBand(ticket, cfg.params.policy)) blockers.push("Anchored odds are outside the 1–35% sales band.");
   if (!ticket.inPoolBand) blockers.push("The pool is away from the oracle anchor; sales resume after the keeper re-anchors.");
   if (cover < MIN_COVER) blockers.push("The minimum cover is 1 USDC.");
   if (cover > capacity.available) blockers.push(`Above ${capacity.binding}: at most ${usdcToNumber(capacity.available).toFixed(2)} USDC now.`);
@@ -226,12 +233,13 @@ export function saleStateOf(r: LiveRung, q: ExactQuote | null, now: bigint, touc
   if (r.warmup && !r.warmup.ready) return "warming-up";
   if (!q) return "final-lock";
   if (q.ticket.saleWindow !== "open") return "final-lock";
-  const dBps = Number(q.ticket.dstarBps);
   const pol = r.deployment.config.params.policy;
-  if (dBps < Number(pol.minDstarBps)) return "gate-low";
+  // the sales band exactly as `check_sales_band` (unfloored), on every entry the premium
+  // considers (docs/TABLES.md V2.19 S1, C6); above the band on any entry reads "high"
+  if (!entryInSalesBand(q.ticket, pol)) return inSalesBandFx(q.ticket.dstarHi, 0n, pol.maxDstarBps) ? "gate-low" : "gate-high";
   // an up level the gate refuses for the smile regime (docs/TABLES.md V2.15) is too close to
   // spot for its horizon: shown as "Too close"; sales resume if the price moves away
-  if (dBps > Number(pol.maxDstarBps) || q.ticket.upRefused) return "gate-high";
+  if (q.ticket.upRefused) return "gate-high";
   return "open";
 }
 

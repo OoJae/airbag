@@ -28,6 +28,34 @@ export interface PriceSourceConfig {
   chainlink: { enabled: boolean; reportCmd?: string };
   /** Alarm when no Full print for an asset is younger than this (PLAN: 15 s). */
   alarmGapS: number;
+  /**
+   * `AIRBAG_PRINT_SOURCE`: `hermes` (default) or `mirror`, the Hermes-free source that re-posts
+   * mainnet's Pro push-feed prints (kit/mirror.ts; devnet only, docs/DEVNET.md §8).
+   */
+  source: PrintSourceMode;
+  mirror: MirrorConfig;
+}
+
+export type PrintSourceMode = 'hermes' | 'mirror';
+
+export interface MirrorConfig {
+  /** `MAINNET_RPC_URL`: where the push feeds are read (default the public mainnet RPC, used gently). */
+  rpcUrl: string;
+  /** `MAINNET_WS_URL`: optional websocket for push-account changes (polls then drop to every 5 s). */
+  wsUrl?: string;
+  /** `AIRBAG_MIRROR_URL`: subscribe to a local relay (`airbag devnet pusher --source mirror` serves one) instead of reading mainnet. */
+  relayUrl?: string;
+  /** `AIRBAG_MIRROR_POLL_MS`: account poll interval without a websocket (default 1,000). */
+  pollMs: number;
+  /** `AIRBAG_MIRROR_MAX_RPS`: average mainnet requests per second (default 3). */
+  maxRps: number;
+}
+
+export function parsePrintSource(v: string | undefined): PrintSourceMode {
+  const s = (v ?? '').trim().toLowerCase();
+  if (s === '' || s === 'hermes') return 'hermes';
+  if (s === 'mirror') return 'mirror';
+  throw new Error(`unknown AIRBAG_PRINT_SOURCE "${v}" (expected hermes or mirror)`);
 }
 
 export interface KitConfig {
@@ -200,6 +228,10 @@ export function loadConfig(o: LoadOptions): { cfg: KitConfig; args: CliArgs } {
   const scrape = (prices.scrape ?? {}) as Record<string, unknown>;
   const push = (prices.push ?? {}) as Record<string, unknown>;
   const chainlink = (prices.chainlink ?? {}) as Record<string, unknown>;
+  const mirrorJ = (prices.mirror ?? {}) as Record<string, unknown>;
+  const printSource = parsePrintSource(env.AIRBAG_PRINT_SOURCE ?? (prices.source as string | undefined));
+  // mainnet keepers cite the push accounts directly and need Hermes for exact seconds: unchanged
+  if (printSource === 'mirror' && cluster === 'mainnet') throw new Error('AIRBAG_PRINT_SOURCE=mirror is for devnet only: on mainnet the keepers use Hermes and cite the push accounts directly (docs/DEVNET.md §8)');
   const closeoutJ = (j('closeout') ?? {}) as Record<string, unknown>;
   const keysJ = (j('keys') ?? {}) as Record<string, string | undefined>;
   const stateDir = resolve((f['state-dir'] as string | undefined) ?? env.AIRBAG_STATE_DIR ?? (j('stateDir') as string | undefined) ?? o.defaultStateDir);
@@ -234,7 +266,8 @@ export function loadConfig(o: LoadOptions): { cfg: KitConfig; args: CliArgs } {
       hermesStream: bool(env.AIRBAG_HERMES_STREAM ?? prices.hermesStream, true),
       printRpcUrl: env.AIRBAG_PRINT_RPC_URL ?? (prices.printRpcUrl as string | undefined) ?? DEFAULT_RPC.mainnet,
       scrape: {
-        enabled: bool(env.AIRBAG_SCRAPE ?? scrape.enabled, true),
+        // the mirror reads the same public mainnet RPC: the scrape stays off unless asked for
+        enabled: bool(env.AIRBAG_SCRAPE ?? scrape.enabled, printSource !== 'mirror'),
         everyS: num(env.AIRBAG_SCRAPE_EVERY_S ?? scrape.everyS, 20),
         limitPerProgram: num(scrape.limitPerProgram, 8),
         delayMs: num(scrape.delayMs, 250),
@@ -245,6 +278,14 @@ export function loadConfig(o: LoadOptions): { cfg: KitConfig; args: CliArgs } {
         reportCmd: env.AIRBAG_CHAINLINK_REPORT_CMD ?? (chainlink.reportCmd as string | undefined),
       },
       alarmGapS: num(prices.alarmGapS, 15),
+      source: printSource,
+      mirror: {
+        rpcUrl: env.MAINNET_RPC_URL || (mirrorJ.rpcUrl as string | undefined) || DEFAULT_RPC.mainnet,
+        wsUrl: env.MAINNET_WS_URL || (mirrorJ.wsUrl as string | undefined) || undefined,
+        relayUrl: env.AIRBAG_MIRROR_URL || (mirrorJ.relayUrl as string | undefined) || undefined,
+        pollMs: num(env.AIRBAG_MIRROR_POLL_MS ?? mirrorJ.pollMs, 1_000),
+        maxRps: num(env.AIRBAG_MIRROR_MAX_RPS ?? mirrorJ.maxRps, 3),
+      },
     },
     closeout: {
       enabled: bool(env.AIRBAG_ALT_CLOSEOUT ?? closeoutJ.enabled, DEFAULT_CLOSEOUT.enabled),

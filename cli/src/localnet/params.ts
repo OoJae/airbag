@@ -159,7 +159,7 @@ export function suiteTables() {
     maxDzE4: 1_000,
     events: fill(8, () => ({ ts: 0n, assetMask: 0, addonBps: 0 })),
     bucketMarginBps: 1_000,
-    kMarginLpBps: 25,
+    kMarginLpBps: 27,
     // the anchor grid (docs/TABLES.md V2.12): flat s = 1 at the launch k nodes and a node
     // inside each horizon bucket (logic.rs `neutral_tables`)
     kNodesE4: [3_600, 6_170, 8_690, 11_200, 13_710, 16_220, 18_730, 21_670],

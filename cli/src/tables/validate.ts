@@ -326,16 +326,18 @@ export function checkGolden(engine: AirbagEngine, params: rungsGen.TablesParams,
     const varBits = BigInt(i.var_bits);
     const g = gateEntry(engine, params, rung, { price: BigInt(i.price), exponent: Number(i.exponent) }, varBits, now);
     const tau = rung.endTs - now;
-    const d = g ? engine.gateDstar(rung.direction as 0 | 1, BigInt(i.price), Number(i.exponent), rung.barrierE8, varBits, g.smileE4, tau) : undefined;
+    // the frozen class's entry (the premium may be the to-Monday one, docs/TABLES.md V2.19 S1)
+    const f = g ? tableEntry(params, rung.asset, g.cls, rung.direction, tau, g.kLoE4, g.kHiE4) : null;
+    const d = g && f ? engine.gateDstar(rung.direction as 0 | 1, BigInt(i.price), Number(i.exponent), rung.barrierE8, varBits, f.smileE4, tau) : undefined;
     const da = g ? engine.gateDstar(rung.direction as 0 | 1, BigInt(i.price), Number(i.exponent), rung.barrierE8, varBits, g.sAnchorE4, tau) : undefined;
-    const got = g && d && da && {
+    const got = g && f && d && da && {
       class: g.cls,
       k: [g.kE4, g.kLoE4, g.kHiE4].map(String),
       horizon_range: bucketRange(tau, params.horizonBoundsS, params.bucketMarginBps),
       k_range: [kBucket(g.kLoE4, params.kBoundsE4), kBucket(g.kHiE4, params.kBoundsE4)],
-      m_e4: g.pathMultE4,
-      s_e4: g.smileE4,
-      sigma_eff_bits: engine.sigmaEff(varBits, g.smileE4).toString(),
+      m_e4: f.pathMultE4,
+      s_e4: f.smileE4,
+      sigma_eff_bits: engine.sigmaEff(varBits, f.smileE4).toString(),
       dstar_bits: d.dstar.toString(),
       dstar_bps: Number(d.dstarBps),
       s_anchor_e4: g.sAnchorE4,
@@ -343,6 +345,8 @@ export function checkGolden(engine: AirbagEngine, params: rungsGen.TablesParams,
       dstar_anchor_bps: Number(da.dstarBps),
       anchor_z_bits: da.anchorZ.toString(),
       up_smile_refused: g.upRefused,
+      alt: g.alt ? [g.alt.pathMultE4, g.alt.smileE4, g.alt.dstar.toString()] : null,
+      premium: [g.premiumCls, g.pathMultE4, g.smileE4, g.dstar.toString()],
     };
     const want = {
       class: e.class,
@@ -359,6 +363,8 @@ export function checkGolden(engine: AirbagEngine, params: rungsGen.TablesParams,
       dstar_anchor_bps: e.dstar_anchor_bps,
       anchor_z_bits: e.anchor_z_bits,
       up_smile_refused: e.up_smile_refused,
+      alt: e.alt_m_e4 === null || e.alt_m_e4 === undefined ? null : [e.alt_m_e4, e.alt_s_e4, e.dstar_alt_bits],
+      premium: [e.premium_class, e.premium_m_e4, e.premium_s_e4, e.premium_dstar_bits],
     };
     if (got && JSON.stringify(got) === JSON.stringify(want)) matched++;
     else mismatches.push(`${c.name}: got ${JSON.stringify(got)} want ${JSON.stringify(want)}`);

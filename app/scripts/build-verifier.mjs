@@ -5,15 +5,20 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../verifier/', import.meta.url));
 const out = fileURLToPath(new URL('../public/wasm/', import.meta.url));
 execFileSync('cargo', ['test', '--release', '--quiet'], { cwd: root, stdio: 'inherit', env: { ...process.env, CARGO_TARGET_DIR: `${root}target` } });
+// Panic-location strings embed source paths: map the checkout and the cargo registry to
+// neutral prefixes so the published module carries no local path (only strings change).
+const repo = fileURLToPath(new URL('../../', import.meta.url)).replace(/\/$/, '');
+const remap = `--remap-path-prefix=${homedir()}/.cargo/registry/src=/cargo --remap-path-prefix=${repo}=/airbag`;
 execFileSync('cargo', ['build', '--release', '--target', 'wasm32-unknown-unknown'], {
   cwd: root,
   stdio: 'inherit',
-  env: { ...process.env, CARGO_TARGET_DIR: `${root}target` },
+  env: { ...process.env, CARGO_TARGET_DIR: `${root}target`, RUSTFLAGS: [process.env.RUSTFLAGS, remap].filter(Boolean).join(' ') },
 });
 const built = `${root}target/wasm32-unknown-unknown/release/airbag_print_verifier.wasm`;
 const bytes = readFileSync(built);

@@ -79,11 +79,11 @@ export async function buyOnce(args: CliArgs): Promise<BuyResult> {
     tables: snap.tables.params,
     policy: snap.config.params.policy,
     vol,
-    print: { price: print.update.message.price, exponent: print.update.message.exponent, publishTime: print.update.message.publishTime },
+    print: { price: print.update.message.price, exponent: print.update.message.exponent, publishTime: print.update.message.publishTime, conf: print.update.message.conf },
     cover,
     now,
   });
-  if (!t.sellable) throw new Error(`not sellable now: ${stringify({ saleWindow: t.saleWindow, volFresh: t.volFresh, printFresh: t.printFresh, inSalesBand: t.inSalesBand, inPoolBand: t.inPoolBand, dstar: t.dstar })}`);
+  if (!t.sellable) throw new Error(`not sellable now: ${stringify({ saleWindow: t.saleWindow, volFresh: t.volFresh, printFresh: t.printFresh, printTimeOk: t.printTimeOk, printConfOk: t.printConfOk, inSalesBand: t.inSalesBand, inPoolBand: t.inPoolBand, dstar: t.dstar })}`);
   const amountIn = slippageBps > 0 ? ceilBps(t.quote.amountIn, slippageBps) : t.quote.amountIn;
   const swapped = engine.swap(info.marketData, now, SwapDirection.UsdcToYes, amountIn, 2n * cover, info.guards);
   const params = engine.premiumParams(t.pathMultE4, snap.tables.params.marginBps, t.eventBps, snap.tables.params.gasUsdc);

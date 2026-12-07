@@ -137,7 +137,28 @@ describe('pricing tables follow Config.active_tables_version', () => {
     expect(r.pending).toHaveLength(1);
     expect(r.pending[0]).toMatchObject({ version: 2, address: pda[2], status: 'staged', activatesAt: T + 3_605, stagedAt: T + 5 });
     expect(r.history).toEqual([expect.objectContaining({ event: 'TablesStaged', version: 2, activatesAt: T + 3_605, slot: H + 10 })]);
-    expect(Q.status(app.q).tables).toEqual({ activeVersion: 1, activeAddress: pda[1], pendingVersion: 2, pendingActivatesAt: T + 3_605 });
+    // the effective ETA (V2.19 S4): v1 is active, so at least staged_at + the Config's timelock
+    const tl = Number(config1.params.timelockS);
+    const eff = Math.max(T + 3_605, T + 5 + tl);
+    expect(r.timelockS).toBe(String(tl));
+    expect(r.pending[0].effectiveActivatesAt).toBe(eff);
+    expect(Q.status(app.q).tables).toEqual({ activeVersion: 1, activeAddress: pda[1], pendingVersion: 2, pendingActivatesAt: T + 3_605, pendingEffectiveActivatesAt: eff });
+  });
+
+  it('a version staged before the first activation shows its effective ETA, not the stored one (V2.19 S4)', async () => {
+    // a 72 h timelock (the deploy build's floor): v2 stored activates_at = staged_at + 1 h (staged while none was active)
+    const H72 = 72 * 3_600;
+    const cfg72 = img(new Uint8Array(rungsGen.getConfigEncoder().encode({ ...config1, activeTablesVersion: 1, params: { ...config1.params, timelockS: BigInt(H72) } })));
+    await step(H + 15, { [cfgAddr]: cfg72 });
+    const r = Q.tablesReport(app.q);
+    expect(r.timelockS).toBe(String(H72));
+    expect(r.pending[0]).toMatchObject({ version: 2, activatesAt: T + 3_605, stagedAt: T + 5, effectiveActivatesAt: T + 5 + H72 });
+    expect(r.versions.find((v) => v.version === 1)?.effectiveActivatesAt).toBeNull(); // active: no ETA
+    expect(Q.status(app.q).tables).toMatchObject({ pendingActivatesAt: T + 3_605, pendingEffectiveActivatesAt: T + 5 + H72 });
+    expect(Q.effectiveActivatesAt(0, T + 5, T + 3_605, BigInt(H72))).toBe(T + 3_605); // none active: the stored ETA
+    expect(Q.effectiveActivatesAt(1, null, T + 3_605, BigInt(H72))).toBeNull();
+    // back to the fixture's Config for the rest of the roll
+    await step(H + 16, { [cfgAddr]: configImage(1) });
   });
 
   it('after activate_tables the poller reads v2 (and probes v3), not v1', async () => {

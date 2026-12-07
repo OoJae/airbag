@@ -31,7 +31,7 @@ describe('tables file (format v2)', () => {
     expect(bytes.length).toBe(TABLES_PARAMS_LEN);
     expect(TABLES_PARAMS_LEN).toBe(3_264);
     expect(sha256).toBe(f.provenance.params_borsh_sha256);
-    expect(sha256).toBe('18498b7ada74ff7aa85d582a27ee74f9eb073eca4c62ae6445ba9f82bf6336f1');
+    expect(sha256).toBe('8495e2315c4f52386de3aa379ffc3da52da9a3aa06a575813f219dee73e64c05');
     // the JSON params use exactly the encoder's field names
     expect(Object.keys(f.params).sort()).toEqual(Object.keys(rungsGen.getTablesParamsDecoder().decode(bytes)).sort());
     expect(rungsGen.getTablesParamsDecoder().decode(bytes)).toEqual(t);
@@ -41,7 +41,7 @@ describe('tables file (format v2)', () => {
     // V2.12: the k nodes at 2,208, the horizon nodes at 2,224, the anchor grid at 2,240
     expect([u16(2_208), u16(2_240), u16(3_262)]).toEqual([t.kNodesE4[0], t.anchorSmileE4[0][0][0][0][0], t.anchorSmileE4[3][1][1][3][7]]);
     expect(bytes[2_224] | (bytes[2_225] << 8) | (bytes[2_226] << 16)).toBe(t.hNodesS[0]);
-    expect(t.kMarginLpBps).toBe(25);
+    expect(t.kMarginLpBps).toBe(27);
     // the calibrated table is not the suite table
     expect(t.ewmaHalfLifeS).toBe(168n * 3_600n);
     expect(new Set(t.pathMultE4.flat(4)).size).toBeGreaterThan(10);
@@ -79,7 +79,7 @@ describe('tables file (format v2)', () => {
     refuses((b) => (b.smileE4[0][0][0][0] = b.smileE4[0][0][0][0].map((s) => s * 3)), /horizon step/);
     refuses((b) => (b.maxDzE4 = 0), /max_dz/);
     refuses((b) => (b.bucketMarginBps = 5_001), /bucket_margin/);
-    refuses((b) => (b.kMarginLpBps = 24), /k_margin_lp/);
+    refuses((b) => (b.kMarginLpBps = 26), /k_margin_lp/);
     refuses((b) => (b.kMarginLpBps = 1_001), /k_margin_lp/);
     refuses((b) => (b.kBoundsE4[7] = 40_000), /sentinel/);
     refuses((b) => (b.kNodesE4[2] = b.kBoundsE4[2] + 1), /k_nodes_e4/);
@@ -117,7 +117,7 @@ describe('WASM validation (format v2)', () => {
     expect(r.failures).toEqual([]);
     expect(r.ok).toBe(true);
     expect(r.onchain).toEqual({ errors: [], bytes: TABLES_PARAMS_LEN, hashMatchesProvenance: true });
-    expect(r.golden).toEqual({ cases: 15, matched: 15, mismatches: [] });
+    expect(r.golden).toEqual({ cases: 17, matched: 17, mismatches: [] });
     expect(r.engineAgreement.maxAbsDstarDiff).toBeLessThan(1e-6);
     const products = readTablesFile(LAUNCH_TABLES).launch.products;
     for (const p of products) {

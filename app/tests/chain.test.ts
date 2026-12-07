@@ -391,6 +391,19 @@ describe("indexer client (routes and shapes of indexer/src/api.ts, queries.ts)",
       null,
     );
     expect(rolled.tables).toEqual({ activeVersion: 2, pendingVersion: 3, pendingActivatesAt: 1_800_000_000 });
+    // an indexer with the effective ETA (docs/TABLES.md V2.19 S4): the dashboard shows that one, not the stored activates_at
+    const effective = dashboardFromIndexer(
+      {
+        claims: { total: 0, byStatus: { open: 0, paid: 0, expired: 0, sold: 0 }, coverSold: 0, paidCover: 0, outsideBuyers: 0, teamBuyers: 0 },
+        vault: { reserveUsdc: 0, lockedTotal: 0 },
+        pmAmm: { fee_paying_usdc: 0, fee_free_tokens: 0, fees: {} },
+        latency: { n: 0, seconds: { p50: null, p90: null }, histogram: [] },
+        calibration: { resolved: 0, meanPredicted: null, realizedRate: null },
+        tables: { activeVersion: 1, activeAddress: USDC_MINT, pendingVersion: 2, pendingActivatesAt: 1_800_003_600, pendingEffectiveActivatesAt: 1_800_259_200 },
+      } as never,
+      null,
+    );
+    expect(effective.tables).toEqual({ activeVersion: 1, pendingVersion: 2, pendingActivatesAt: 1_800_259_200 });
   });
 
   it("takes rung addresses from the indexer and lookup tables from the manifest", async () => {

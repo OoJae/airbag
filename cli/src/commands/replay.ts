@@ -167,7 +167,7 @@ export async function replay(args: CliArgs): Promise<number> {
     const spot = spotForAnchorZ(engine, st.tables.params, { ...rk, createdAt: st.rung.createdAt }, st.vol.varBits, now, engine.poolState(st.marketData).poolZ);
     const buyPrint = await inject('replay/buy', spot, now - 2n);
     const cover = 25n * USD;
-    const ticket = ticketQuote({ engine, market: st.marketData, guards: st.guards, rung: { ...rk, createdAt: st.rung.createdAt }, tables: st.tables.params, policy: st.config.params.policy, vol: st.vol, print: { price: spot, exponent: -8, publishTime: now - 2n }, cover, now });
+    const ticket = ticketQuote({ engine, market: st.marketData, guards: st.guards, rung: { ...rk, createdAt: st.rung.createdAt }, tables: st.tables.params, policy: st.config.params.policy, vol: st.vol, print: { price: spot, exponent: -8, publishTime: now - 2n, conf: (spot * 5n) / 10_000n /* the bridge's default 5 bps */ }, cover, now });
     if (!ticket.sellable) throw new Error(`the replay buy is not sellable: ${stringify({ window: ticket.saleWindow, vol: ticket.volFresh, print: ticket.printFresh, band: ticket.inSalesBand, pool: ticket.inPoolBand }, 0)}`);
     const claim = await claimPda(ctx.ids, rk.rung, trader.address, 1n);
     await send('buy_claim ($25 cover)', await buyClaimTx({ ctx, buyer: trader, rk, claim, args: { cover, nonce: 1n, amountIn: ticket.quote.amountIn, maxPremium: ticket.maxPremium }, print: { priceUpdate: buyPrint }, rungAlt, lifetime: await lifetime() }));

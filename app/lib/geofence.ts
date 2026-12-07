@@ -14,7 +14,8 @@ export type GeoReason =
   | "ANONYMIZER"
   | "BLOCKED_COUNTRY"
   | "BLOCKED_REGION"
-  | "REVIEW_PENDING";
+  | "REVIEW_PENDING"
+  | "DEVNET_ADVISORY";
 
 export interface GeoInput {
   /** ISO 3166-1 alpha-2, upper case. */
@@ -31,6 +32,31 @@ export interface GeoDecision {
   allowed: boolean;
   reason: GeoReason;
   label: string;
+  /** Advisory mode (devnet): what the mainnet geofence would have decided; never enforced. */
+  advisory?: { allowed: boolean; reason: GeoReason; label: string };
+}
+
+/**
+ * `enforce` everywhere real money can move (mainnet, and localnet/mock builds, unchanged);
+ * `advisory` on devnet: a test deployment with a test token moves no real money, so the
+ * geofence never blocks there. It shows `DEVNET_GEO_BANNER` instead (with what the mainnet
+ * geofence would decide), so testers and reviewers in restricted regions can try the flow.
+ */
+export type GeoMode = "enforce" | "advisory";
+
+export function geoModeFor(cluster: string | null | undefined): GeoMode {
+  return cluster === "devnet" ? "advisory" : "enforce";
+}
+
+/** The devnet banner (advisory mode), with the mainnet restricted list. */
+export const DEVNET_GEO_BANNER =
+  "Devnet test deployment: no real money. The mainnet app is geofenced (not available in the US, Canada, the UK, the EEA, Australia, South Korea, sanctioned regions, or, until counsel clears them, the review list).";
+
+/** `evaluateGeo` under the cluster's mode: on devnet the decision is always allowed, the real one kept as `advisory`. */
+export function evaluateGeoForCluster(input: GeoInput, cluster: string | null | undefined): GeoDecision {
+  const d = evaluateGeo(input);
+  if (geoModeFor(cluster) === "enforce") return d;
+  return { allowed: true, reason: "DEVNET_ADVISORY", label: "Devnet test deployment (geofence advisory)", advisory: { allowed: d.allowed, reason: d.reason, label: d.label } };
 }
 
 /** EU-27 plus Iceland, Liechtenstein and Norway (policy §2 row 4). */

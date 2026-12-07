@@ -3,7 +3,8 @@ import path from "node:path";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { HitBoard } from "@/components/board/HitBoard";
-import { GeoGate } from "@/components/geo/GeoGate";
+import { DevnetGeoBanner, GeoGate } from "@/components/geo/GeoGate";
+import { evaluateGeoForCluster } from "@/lib/geofence";
 import { Providers } from "@/components/providers";
 import { ChecksTable } from "@/components/verify/ChecksTable";
 import { PrintChecker } from "@/components/verify/PrintChecker";
@@ -55,6 +56,15 @@ describe("GeoGate", () => {
     expect((go as HTMLButtonElement).disabled).toBe(false);
     fireEvent.click(go);
     expect(await screen.findByText("secret odds")).toBeTruthy();
+  });
+});
+
+describe("devnet geofence banner (advisory)", () => {
+  it("says it is a no-real-money devnet deployment, links the policy, and names what mainnet would block", () => {
+    render(<DevnetGeoBanner decision={evaluateGeoForCluster({ country: "US" }, "devnet")} />);
+    expect(screen.getByRole("note").textContent).toMatch(/Devnet test deployment: no real money\. The mainnet app is geofenced/);
+    expect(screen.getByRole("link", { name: "Geofence policy" }).getAttribute("href")).toMatch(/^\/terms\/?#geofence-policy$/);
+    expect(screen.getByText(/On mainnet this location would be blocked: United States/)).toBeTruthy();
   });
 });
 

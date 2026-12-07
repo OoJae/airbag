@@ -61,9 +61,15 @@ export interface IndexerTablesSummary {
   /** `Config.active_tables_version` as the indexer's last account sweep read it. */
   activeVersion: number | null;
   activeAddress: string | null;
-  /** The lowest staged version above the active one, and its timelock ETA (unix seconds). */
+  /** The lowest staged version above the active one, and its stored `activates_at` (unix seconds). */
   pendingVersion: number | null;
   pendingActivatesAt: number | null;
+  /**
+   * When `activate_tables` will accept it: `max(activates_at, staged_at + timelock_s)` once a
+   * version is active (SDK `tablesActivationEta`, docs/TABLES.md V2.19 S4). What the app shows.
+   * Absent from indexers built before 2026-12-06.
+   */
+  pendingEffectiveActivatesAt?: number | null;
 }
 
 export interface IndexerTablesVersion {
@@ -71,7 +77,10 @@ export interface IndexerTablesVersion {
   address: string;
   status: "staged" | "active" | "superseded" | "cancelled" | null;
   stagedAt: number | null;
+  /** The stored `Tables.activates_at`; a version staged before the first activation stores less than its real ETA. */
   activatesAt: number | null;
+  /** Staged versions: the ETA `activate_tables` checks under the current Config (V2.19 S4); absent from older indexers. */
+  effectiveActivatesAt?: number | null;
   slot: number | null;
   /** Decoded `TablesParams` (wide integers as decimal strings); only on `active` and `pending`. */
   params?: Record<string, unknown> | null;
@@ -80,6 +89,8 @@ export interface IndexerTablesVersion {
 /** `/v1/tables` (indexer/src/queries.ts `tablesReport`). */
 export interface IndexerTables {
   activeVersion: number | null;
+  /** `Config.params.timelock_s` (decimal string) the effective ETAs use; absent from older indexers. */
+  timelockS?: string | null;
   active: IndexerTablesVersion | null;
   pending: IndexerTablesVersion[];
   versions: IndexerTablesVersion[];
@@ -167,6 +178,7 @@ export class IndexerClient {
     const v = r.activeVersion;
     return {
       activeVersion: typeof v === "number" ? v : null,
+      timelockS: typeof r.timelockS === "string" ? r.timelockS : null,
       active: r.active && typeof r.active.version === "number" ? r.active : null,
       pending: Array.isArray(r.pending) ? r.pending : [],
       versions: Array.isArray(r.versions) ? r.versions : [],
@@ -231,7 +243,8 @@ export function dashboardFromIndexer(d: IndexerDashboard, chain: DashboardMetric
         ? {
             activeVersion: chain?.tables?.activeVersion ?? d.tables!.activeVersion!,
             pendingVersion: d.tables?.pendingVersion ?? null,
-            pendingActivatesAt: d.tables?.pendingActivatesAt ?? null,
+            // the effective ETA (V2.19 S4); an indexer that predates it reports only the stored one
+            pendingActivatesAt: d.tables?.pendingEffectiveActivatesAt ?? d.tables?.pendingActivatesAt ?? null,
           }
         : undefined,
   };

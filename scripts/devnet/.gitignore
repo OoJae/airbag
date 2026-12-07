@@ -1,2 +1,3 @@
 # the example is committed; the generated .env.devnet never is (root .gitignore: .env.*)
 !.env.devnet.example
+.mirror/

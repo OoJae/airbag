@@ -163,8 +163,17 @@ describe('print book and the 15 s alarm', () => {
     expect(b.crossing('BTC', 119n)).toBeUndefined(); // prev = 119 is not < 119
     b.add({ ...base, publishTime: 185n, prevPublishTime: 170n, source: 'ledger' }); // a feed gap spans 180
     expect(b.crossing('BTC', 180n)?.publishTime).toBe(185n);
+    // D1 (docs/DEVNET.md §8.2): mirrored prints at t_k + 4 / t_k + 9 (prev = publish − 1) never
+    // cross t_k; a devnet tolerance of 10 s takes the earliest of them, never one 11 s late
+    b.add({ ...base, publishTime: 244n, prevPublishTime: 243n, source: 'push' });
+    b.add({ ...base, publishTime: 249n, prevPublishTime: 248n, source: 'push' });
+    expect(b.crossing('BTC', 240n)).toBeUndefined();
+    expect(b.crossing('BTC', 240n, 10n)?.publishTime).toBe(244n);
+    expect(b.crossing('BTC', 238n, 10n)?.publishTime).toBe(244n);
+    expect(b.crossing('BTC', 233n, 10n)).toBeUndefined();
+    expect(b.crossing('BTC', 180n, 10n)?.publishTime).toBe(185n); // an exact crossing first
     b.prune(150n);
-    expect(b.size('BTC')).toBe(1);
+    expect(b.size('BTC')).toBe(3);
   });
 
   it('fires once when no Full print is younger than 15 s and clears when prints resume', async () => {

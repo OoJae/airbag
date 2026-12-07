@@ -168,6 +168,57 @@ describe('barrier placement and the seed price', () => {
     expect(Math.abs(sp.seedPriceBps - Number(sp.dstarAnchorBps))).toBeLessThanOrEqual(1);
   });
 
+  it('band-checks D* unfloored, exactly as check_sales_band (docs/TABLES.md V2.19 C6)', () => {
+    const now = ts('2026-11-28T12:00:00Z');
+    const S = 6_000_000_000_000n;
+    const varBits = engine.varBitsFromSigmaBps(5_000n);
+    const endTs = ts('2027-01-01T00:00:00Z');
+    const tau = endTs - now;
+    const tables = neutralTables();
+    // the barrier (1e-8 USD steps) whose D* is the smallest above 35 %: floored to 3,500 bps, refused on chain
+    const max = POLICY_DEFAULT.maxDstarBps;
+    const above = (b: bigint) => engine.gateDstar(0, S, -8, b, varBits, 10_000, tau).dstar * 10_000n > max << 48n;
+    let [lo, hi] = [S / 2n, S - 1n]; // down: D* rises with the barrier
+    for (let i = 0; i < 90 && hi - lo > 1n; i++) {
+      const mid = (lo + hi) / 2n;
+      if (above(mid)) hi = mid;
+      else lo = mid;
+    }
+    const g = engine.gateDstar(0, S, -8, hi, varBits, 10_000, tau);
+    expect(g.dstarBps).toBe(max); // floored: looks in band
+    const sp = seedPlan(engine, tables, POLICY_DEFAULT, { asset: 1, direction: 0, barrierE8: hi, endTs }, { price: S, exponent: -8 }, varBits, now);
+    expect(sp).toMatchObject({ ok: false, inSalesBand: false, dstarBps: max });
+    expect(sp.reason).toMatch(/outside the sales band/);
+    // one step closer to the band edge: in band
+    expect(seedPlan(engine, tables, POLICY_DEFAULT, { asset: 1, direction: 0, barrierE8: lo, endTs }, { price: S, exponent: -8 }, varBits, now).inSalesBand).toBe(true);
+  });
+
+  it('a Monday end in its last 8.8 d, frozen OTHER: priced at the dearer of both classes, band on both (V2.19 S1)', () => {
+    const endTs = ts('2026-12-14T00:00:00Z'); // a Monday
+    const now = endTs - 7n * 86_400n; // inside W' = 8.8 d (bucket margin 10 %)
+    const createdAt = endTs - 30n * 86_400n; // frozen class OTHER (window > 8 d)
+    const S = 6_000_000_000_000n;
+    const varBits = engine.varBitsFromSigmaBps(5_000n);
+    const tables = neutralTables();
+    tables.smileE4[1][1][0] = tables.smileE4[1][1][0].map((h) => h.map(() => 20_000)); // BTC to-Monday down: s 2.0
+    const tau = endTs - now;
+    // a barrier whose OTHER D* (s 1.0) is ≈ 30 %, so its to-Monday D* (s 2.0) is above 35 %
+    let b = S - 25_000_000_000n;
+    while (engine.gateDstar(0, S, -8, b, varBits, 10_000, tau).dstarBps > 3_000n) b -= 25_000_000_000n;
+    const other = engine.gateDstar(0, S, -8, b, varBits, 10_000, tau);
+    const toMonday = engine.gateDstar(0, S, -8, b, varBits, 20_000, tau);
+    expect(toMonday.dstarBps).toBeGreaterThan(3_500n);
+    const sp = seedPlan(engine, tables, POLICY_DEFAULT, { asset: 1, direction: 0, barrierE8: b, endTs, createdAt }, { price: S, exponent: -8 }, varBits, now);
+    expect(sp).toMatchObject({ ok: false, inSalesBand: false, cls: 0, premiumCls: 1, smileE4: 20_000 });
+    expect([sp.dstar, sp.dstarLo, sp.dstarHi]).toEqual([toMonday.dstar, other.dstar, toMonday.dstar]);
+    // the anchor keeps the frozen class (OTHER's anchor smile, 1.0)
+    expect(sp.dstarAnchor).toBe(other.dstar);
+    // created inside 8 d the rung is to-Monday itself: one entry, the same premium D*
+    const own = seedPlan(engine, tables, POLICY_DEFAULT, { asset: 1, direction: 0, barrierE8: b, endTs, createdAt: now }, { price: S, exponent: -8 }, varBits, now);
+    expect(own).toMatchObject({ cls: 1, premiumCls: 1 });
+    expect([own.dstarLo, own.dstarHi]).toEqual([toMonday.dstar, toMonday.dstar]);
+  });
+
   it('refuses an up rung in the smile regime seed_rung refuses (v̂·s² ≥ k, V2.15) and places it farther out', () => {
     const now = ts('2026-03-01T00:00:00Z');
     const S = 6_000_000_000_000n;

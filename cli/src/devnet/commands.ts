@@ -1,5 +1,5 @@
 /**
- * `airbag devnet <keys|pins|fund|mint|bootstrap|tables|faucet|status|pusher|env|rehearse>`
+ * `airbag devnet <keys|pins|fund|mint|bootstrap|tables|faucet|status|pusher|env|rehearse|mirror-measure>`
  * (docs/DEVNET.md). Shared flags: --rpc URL (default https://api.devnet.solana.com,
  * or AIRBAG_DEVNET_RPC_URL), --keys-dir DIR (default keys/devnet), --manifest FILE
  * (default app/public/deployments/devnet.json), --json, --dry-run (build, sign and
@@ -10,7 +10,7 @@
  */
 import { type Address, address } from '@solana/kit';
 import { type AssetSymbol, HermesClient, PLACEHOLDER_IDS, PM_AMM_PROTOCOL_DAO, airbagContext, ata, rungs as rungsGen, vault as vaultGen } from '@airbag/sdk';
-import type { CliArgs } from '@airbag/archivist-prover/kit';
+import { type CliArgs, PrintMirror, serveMirror } from '@airbag/archivist-prover/kit';
 
 import { bootstrap, type TxRecord } from '../localnet/bootstrap.js';
 import { stageTables, tablesSummary } from '../tables/commands.js';
@@ -20,7 +20,7 @@ import { type DevnetOptions, devnetChain, devnetOptions, print, readManifestFile
 import { CREATABLE, DEVNET_ROLES, type DevnetRole, ensureDevnetKeys, loadDevnetKeys } from './keys.js';
 import { readDevnetPins } from './pins.js';
 import { deployBudget, programStates } from './programs.js';
-import { runPusher } from './pusher.js';
+import { mirrorEnv, runMirrorPusher, runPusher } from './pusher.js';
 import { FAUCET_MAX_USD, SOL, SOL_TARGETS, TEST_MINT, USD, ensureTestMint, faucetMint, fundPlan, fundRoles, mintStatus, parseFaucetAmount, tokenBalance } from './setup.js';
 
 export const DEVNET_HELP = `airbag devnet <command> [--rpc URL] [--keys-dir DIR] [--manifest FILE] [--json]   (docs/DEVNET.md)
@@ -46,6 +46,11 @@ export const DEVNET_HELP = `airbag devnet <command> [--rpc URL] [--keys-dir DIR]
   budget                    the SOL to fund, from the local .so sizes and the fund targets (no RPC)
   pusher [--every 3] [--assets BTC,SOL] [--rounds N] [--dry-run]
                             keep the manifest's print accounts fresh from Hermes (HERMES_API_KEY required)
+  pusher --source mirror [--assets BTC,SOL] [--rounds N] [--serve 127.0.0.1:8789|off] [--dry-run]
+                            no Hermes key: re-post mainnet's ~5 s Pyth Pro push prints as they land (MAINNET_RPC_URL,
+                            MAINNET_WS_URL; or AIRBAG_PRINT_SOURCE=mirror) and serve them to the keepers (AIRBAG_MIRROR_URL)
+  mirror-measure [--minutes 10] [--assets BTC,SOL] [--rpc-port 18899] [--out FILE]
+                            the mirror's latency into a throwaway local validator (real rec2HHDD + router set): nothing public
   env                       (re)write scripts/devnet/.env.devnet (keeps a HERMES_API_KEY value already there)
   rehearse [--keep] [--grid-s 240]
                             the whole flow on a local devnet-shaped validator (devnet slots, no USDC): nothing public`;
@@ -225,7 +230,7 @@ export async function devnetTables(o: DevnetOptions, f: CliArgs['flags']): Promi
   const k = await loadDevnetKeys(o.keysDir, ['admin', 'usdc-mint']);
   const ctx = await devnetContext(k['usdc-mint'].address);
   const r = await stageTables({ chain, ctx, admin: k.admin, tables, version: f.version !== undefined ? Number(f.version) : undefined, activate: f.activate === true, dryRun: o.dryRun, simulate: o.simulate, log: o.log });
-  print(o, { dryRun: o.dryRun, tables: tablesSummary(tables), version: r.version, account: r.tables, activeBefore: r.activeBefore, activeAfter: r.activeAfter, activatesAt: r.activatesAt, status: r.status, txs: r.txs });
+  print(o, { dryRun: o.dryRun, tables: tablesSummary(tables), version: r.version, account: r.tables, activeBefore: r.activeBefore, activeAfter: r.activeAfter, activatesAt: r.activatesAt, effectiveActivatesAt: r.effectiveActivatesAt, status: r.status, txs: r.txs });
   return 0;
 }
 
@@ -294,10 +299,14 @@ export async function devnetStatus(o: DevnetOptions): Promise<number> {
 }
 
 export async function devnetPusher(o: DevnetOptions, f: CliArgs['flags']): Promise<number> {
+  const source = String(f.source ?? process.env.AIRBAG_PRINT_SOURCE ?? 'hermes').trim().toLowerCase();
+  if (source === 'mirror') return devnetMirrorPusher(o, f);
+  if (source !== 'hermes' && source !== '') throw new Error(`unknown print source "${source}" (hermes or mirror)`);
   const hermesKey = process.env.HERMES_API_KEY?.trim();
   const hermesUrl = (f.hermes as string | undefined) ?? process.env.HERMES_URL;
   const { chain, local } = await devnetChain(o);
-  if (!local && (!hermesKey || hermesKey === 'localnet')) throw new Error('refusing to start the devnet pusher without HERMES_API_KEY (devnet push feeds are stale; docs/DEVNET.md "Hermes")');
+  if (!local && (!hermesKey || hermesKey === 'localnet'))
+    throw new Error('refusing to start the devnet pusher without HERMES_API_KEY (devnet push feeds are stale; docs/DEVNET.md "Hermes"). Without a key, `--source mirror` (or AIRBAG_PRINT_SOURCE=mirror) re-posts mainnet\'s ~5 s Pyth Pro push prints instead (docs/DEVNET.md §8)');
   const assets = String(f.assets ?? 'BTC,SOL').split(',').map((s) => s.trim().toUpperCase()) as AssetSymbol[];
   const k = await loadDevnetKeys(o.keysDir, ['pusher', ...assets.map((a) => `print-${a}` as DevnetRole)]);
   const accounts = Object.fromEntries(assets.map((a) => [a, k[`print-${a}` as DevnetRole]]));
@@ -309,6 +318,34 @@ export async function devnetPusher(o: DevnetOptions, f: CliArgs['flags']): Promi
   const recs = await runPusher({ chain, hermes: new HermesClient({ baseUrl: hermesUrl, apiKey: hermesKey }), payer: k.pusher, accounts, everyS, dryRun: o.dryRun, rounds: f.rounds ? Number(f.rounds) : undefined, signal: ac.signal, log: o.log });
   if (f.rounds) print(o, { posts: recs });
   return recs.some((r) => !r.ok) && f.rounds ? 1 : 0;
+}
+
+/** `devnet pusher --source mirror`: the Hermes-free pusher, and the relay the keepers subscribe to. */
+async function devnetMirrorPusher(o: DevnetOptions, f: CliArgs['flags']): Promise<number> {
+  const { chain } = await devnetChain(o);
+  const assets = String(f.assets ?? 'BTC,SOL').split(',').map((s) => s.trim().toUpperCase()) as AssetSymbol[];
+  const k = await loadDevnetKeys(o.keysDir, ['pusher', ...assets.map((a) => `print-${a}` as DevnetRole)]);
+  const accounts = Object.fromEntries(assets.map((a) => [a, k[`print-${a}` as DevnetRole]]));
+  const ac = new AbortController();
+  for (const sig of ['SIGINT', 'SIGTERM'] as const) process.on(sig, () => ac.abort());
+  const m = mirrorEnv();
+  const mirror = new PrintMirror({ assets, ...m }, (level, msg, extra) => level !== 'debug' && o.log(msg, extra));
+  // the relay the keepers subscribe to (AIRBAG_MIRROR_URL); `[::]:8789` for a private network between containers
+  const serve = f.serve === undefined || f.serve === true ? (process.env.AIRBAG_MIRROR_SERVE ?? '127.0.0.1:8789') : String(f.serve);
+  let server: Awaited<ReturnType<typeof serveMirror>> | undefined;
+  if (serve !== 'off' && serve !== 'false') {
+    const i = serve.lastIndexOf(':');
+    const host = serve.slice(0, i).replace(/^\[(.*)\]$/, '$1') || '127.0.0.1';
+    server = await serveMirror(mirror, { host, port: Number(serve.slice(i + 1)), assets }, (_l, msg, extra) => o.log(msg, extra));
+  }
+  o.log('pusher starting (mirror)', { rpc: rpcLabel(o.rpcUrl), mainnet: rpcLabel(m.rpcUrl), websocket: Boolean(m.wsUrl), relay: server ? `http://${serve}` : 'off', assets, payer: k.pusher.address, accounts: Object.fromEntries(assets.map((a) => [a, accounts[a].address])), estSolPerDay: (assets.length * 5_000 * (86_400 / 5)) / 1e9 });
+  try {
+    const recs = await runMirrorPusher({ chain, mirror, payer: k.pusher, accounts, dryRun: o.dryRun, posts: f.rounds ? Number(f.rounds) : undefined, signal: ac.signal, log: o.log });
+    if (f.rounds) print(o, { posts: recs, mirror: mirror.stats() });
+    return recs.some((r) => !r.ok) && f.rounds ? 1 : 0;
+  } finally {
+    server?.close();
+  }
 }
 
 export async function devnetEnv(o: DevnetOptions): Promise<number> {
@@ -350,6 +387,10 @@ export async function devnetMain(args: CliArgs): Promise<number> {
     case 'rehearse': {
       const { rehearse } = await import('./rehearse.js');
       return rehearse(o, f);
+    }
+    case 'mirror-measure': {
+      const { mirrorMeasure } = await import('./mirror-measure.js');
+      return mirrorMeasure(o, f);
     }
     case 'help':
       process.stdout.write(DEVNET_HELP + '\n');

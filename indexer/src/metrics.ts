@@ -119,7 +119,9 @@ export function renderMetrics(q: QueryContext, extra: { rpc?: RpcStats | null; c
   // pricing tables: the version every gate reads now, and a staged roll (0 = none)
   o.metric('airbag_tables_active_version', 'gauge', 'Config.active_tables_version as read by the last account sweep.', [[{}, d.tables.activeVersion]]);
   o.metric('airbag_tables_pending_version', 'gauge', 'Lowest staged Tables version above the active one (0 when none).', [[{}, d.tables.activeVersion === null ? null : (d.tables.pendingVersion ?? 0)]]);
-  if (d.tables.pendingActivatesAt !== null) o.metric('airbag_tables_pending_activates_at_seconds', 'gauge', 'Unix time the staged version may be activated (its timelock ETA).', [[{}, d.tables.pendingActivatesAt]]);
+  // the effective ETA (docs/TABLES.md V2.19 S4): a version staged before the first activation stores an earlier one
+  const eta = d.tables.pendingEffectiveActivatesAt ?? d.tables.pendingActivatesAt;
+  if (eta !== null) o.metric('airbag_tables_pending_activates_at_seconds', 'gauge', 'Unix time the staged version may be activated: max(activates_at, staged_at + timelock_s) once a version is active (the effective ETA).', [[{}, eta]]);
   o.metric('airbag_calibration_brier', 'gauge', 'Brier score of 2·D*·m against realized touches (resolved claims).', [[{}, d.calibration.brier]]);
   o.metric('airbag_calibration_resolved_claims', 'gauge', 'Claims with a realized touch outcome.', [[{}, d.calibration.resolved]]);
   return o.text();

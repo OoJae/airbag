@@ -12,11 +12,13 @@
  * (`stage_write` chunks), queue them as version N (`update_tables(N, sha256)`), then
  * `activate_tables` once the config timelock has passed (0 on the devnet-feature build;
  * 72 h on a mainnet build, where the admin is the Squads vault and these instructions go
- * through a vault transaction instead of this key).
+ * through a vault transaction instead of this key; the first version waits min(timelock,
+ * 1 h), docs/TABLES.md V2.19 S3). The ETA it reports is the effective one `activate_tables`
+ * checks (SDK `tablesActivationEta`, S4), not the stored `activates_at`.
  */
 import { createHash } from 'node:crypto';
 import type { Address, Instruction, KeyPairSigner } from '@solana/kit';
-import { STAGE_KIND_TABLES, SYSVAR_INSTRUCTIONS, type AirbagContext, airbagContext, rungs as rungsGen, stageWriteIxs } from '@airbag/sdk';
+import { STAGE_KIND_TABLES, SYSVAR_INSTRUCTIONS, type AirbagContext, airbagContext, rungs as rungsGen, stageWriteIxs, tablesActivationEta, tablesEta } from '@airbag/sdk';
 import type { CliArgs, RpcChain } from '@airbag/archivist-prover/kit';
 
 import { type TxRecord, planIxs, sendIxs } from '../localnet/bootstrap.js';
@@ -124,7 +126,10 @@ export interface StageTablesResult {
   paramsSha256: string;
   activeBefore: number;
   activeAfter: number;
+  /** The stored `Tables.activates_at`. */
   activatesAt?: bigint;
+  /** When `activate_tables` accepts it under the current Config (`tablesActivationEta`, V2.19 S4). */
+  effectiveActivatesAt?: bigint;
   status: 'staged' | 'active' | 'planned';
   txs: TxRecord[];
 }
@@ -165,9 +170,10 @@ export async function stageTables(o: StageTablesOptions): Promise<StageTablesRes
   }
   let activeAfter = cfg.activeTablesVersion;
   let status: StageTablesResult['status'] = o.dryRun ? 'planned' : 'staged';
+  const now = await chain.now();
+  // the ETA activate_tables checks: the effective one for a staged version (V2.19 S4), else what update_tables would set (S3)
+  const eta = staged ? tablesActivationEta(cfg.activeTablesVersion, staged.activatesAt, staged.stagedAt, cfg.params.timelockS) : tablesEta(cfg.activeTablesVersion, now, cfg.params.timelockS);
   if (o.activate) {
-    const now = BigInt(Math.floor(Date.now() / 1000));
-    const eta = staged?.activatesAt ?? now + cfg.params.timelockS;
     // timelock 0 (devnet-feature build): the ETA is the staging slot's own clock, activate at once
     if (o.dryRun || cfg.params.timelockS === 0n || eta <= now) {
       const ix = await rungsGen.getActivateTablesInstructionAsync({ config: ctx.keys.config, tables: ctx.tables }, { programAddress: ctx.ids.rungs });
@@ -177,7 +183,7 @@ export async function stageTables(o: StageTablesOptions): Promise<StageTablesRes
         activeAfter = rungsGen.getConfigDecoder().decode(c2.data).activeTablesVersion;
         status = activeAfter === version ? 'active' : 'staged';
       }
-    } else o.log(`tables v${version} activate at ${new Date(Number(eta) * 1000).toISOString()} (timelock ${cfg.params.timelockS} s): re-run with --activate then`);
+    } else o.log(`tables v${version} can be activated from ${new Date(Number(eta) * 1000).toISOString()} (${cfg.activeTablesVersion === 0 ? `the first version waits min(timelock ${cfg.params.timelockS} s, 1 h)` : `timelock ${cfg.params.timelockS} s from its staging`}): re-run with --activate then`);
   }
-  return { version, tables: ctx.tables, paramsSha256: hex, activeBefore: cfg.activeTablesVersion, activeAfter, activatesAt: staged?.activatesAt, status, txs };
+  return { version, tables: ctx.tables, paramsSha256: hex, activeBefore: cfg.activeTablesVersion, activeAfter, activatesAt: staged?.activatesAt, effectiveActivatesAt: status === 'active' ? undefined : eta, status, txs };
 }

@@ -17,6 +17,7 @@ import {
   type AirbagContext,
   type AirbagEngine,
   type AttachedAccounts,
+  BUY_MAX_FUTURE_SKEW_S,
   type BuyInput,
   CU,
   HAWKEYE_PROGRAM,
@@ -49,7 +50,7 @@ import { type ExactQuote, exactQuote, warmupText } from "./quote";
 import type { ChainClock } from "./clock";
 import type { KoraClient } from "./kora";
 import type { ChainRpc } from "./rpc";
-import { type SentTx, type TxSigner, type TxStage, TxError, signAndSend } from "./tx";
+import { type SentTx, type TxSigner, type TxStage, TxError, describeTxError, signAndSend } from "./tx";
 import { ASSET_BY_INDEX, base64ToBytes, randomNonce } from "./units";
 
 export interface TradeEnv {
@@ -102,6 +103,25 @@ export async function refreshRung(rpc: ChainRpc, r: LiveRung): Promise<LiveRung>
 }
 
 /**
+ * Why `buy_claim` would refuse the re-quote's print at the landing clock `at`, in words, or null:
+ * older than `buy_max_staleness_s` (StalePrint), more than 2 s ahead of the clock (FuturePrint),
+ * or its confidence wider than `buy_max_conf_bps` of the price (ConfTooWide).
+ */
+export function printRefusal(re: Pick<ExactQuote, "ticket" | "print">, pol: { buyMaxStalenessS: bigint; buyMaxConfBps: bigint; maxFutureSkewS: bigint }, at: bigint): string | null {
+  const t = re.ticket;
+  if (t.printFresh) return null;
+  if (!t.printConfOk) {
+    const bps = re.print.price > 0n ? Number((re.print.conf * 10_000n) / re.print.price) : Infinity;
+    return `The oracle's confidence band is too wide for a buy right now (±${Number.isFinite(bps) ? `${bps / 100}%` : "?"} of the price, the limit is ${Number(pol.buyMaxConfBps) / 100}%). Nothing was sent; try again in a few seconds.`;
+  }
+  if (re.print.publishTime > at) {
+    const skew = pol.maxFutureSkewS < BUY_MAX_FUTURE_SKEW_S ? pol.maxFutureSkewS : BUY_MAX_FUTURE_SKEW_S;
+    return `The price print is ${re.print.publishTime - at} s ahead of the network clock (a buy accepts at most ${skew} s), so the program would refuse it. Nothing was sent; try again in a few seconds.`;
+  }
+  return `No fresh enough price print arrived: a buy needs one at most ${pol.buyMaxStalenessS} s old, the latest is ${at - re.print.publishTime} s old when the buy lands. Nothing was sent; try again.`;
+}
+
+/**
  * Checks, against a fresh print and the latest pool, that the signed bounds still cover the buy.
  * Returns the print the transaction will meet, or throws (nothing sent).
  */
@@ -119,6 +139,9 @@ export async function preflightBuy(env: TradeEnv, q: ExactQuote, signed: { amoun
   const rung = await refreshRung(env.rpc, q.rung);
   const re = exactQuote(env.engine, rung, p, q.cover, at, { slippageBps: 0, depthCap: q.cover });
   if (re.blockers.length) throw new TxError(re.blockers[0]!);
+  // the program refuses a print that is stale, ahead of its clock or too uncertain (docs/TABLES.md V2.19 C2)
+  const printProblem = printRefusal(re, pol, at);
+  if (printProblem) throw new TxError(printProblem);
   if (re.ticket.quote.amountIn > signed.amountIn) {
     throw new TxError("The pool moved beyond your slippage band since you signed. Nothing was sent; re-quote and try again.");
   }
@@ -140,6 +163,55 @@ export interface BuyOptions {
   nonce?: bigint;
   /** Skip the fresh-print wait and re-price (tests that control the clock). */
   skipPreflight?: boolean;
+  /**
+   * Called before the one automatic retry after a StalePrint / FuturePrint refusal (the wallet
+   * is asked to sign again: a fresh blockhash is a new transaction).
+   */
+  onRetry?: (why: string) => void;
+}
+
+/**
+ * `buy_claim` refused the cited print for its timing: older than `buy_max_staleness_s`
+ * (StalePrint, guard code 7008) or more than 2 s ahead of the clock (FuturePrint, 7007).
+ * On devnet without Hermes the print account is a mirror of mainnet's ~5 s push feed and
+ * is occasionally past 8 s old when the buy executes (docs/DEVNET.md §8).
+ */
+export function printTimingRefusal(e: unknown): "stale" | "future" | null {
+  const err = e instanceof TxError ? e : describeTxError(e);
+  const text = [err.message, ...err.logs].join("\n");
+  if (/Error Code: StalePrint|Error Number: 7008|"Custom":7008|custom program error: 0x1b60|print is stale/i.test(text)) return "stale";
+  if (/Error Code: FuturePrint|Error Number: 7007|"Custom":7007|custom program error: 0x1b5f|print is from the future/i.test(text)) return "future";
+  return null;
+}
+
+/** The message after the retry was refused too. */
+export function printRetryFailedText(kind: "stale" | "future"): string {
+  return kind === "stale"
+    ? "The price print was too old when your buy executed, twice in a row (a buy needs one at most 8 s old; on devnet the price account is refreshed every ~5 s from mainnet). Nothing was charged; try again in a few seconds."
+    : "The price print was ahead of the network clock when your buy executed, twice in a row. Nothing was charged; try again in a few seconds.";
+}
+
+/**
+ * Runs `attempt`; if the program refused the print's timing (StalePrint / FuturePrint: the
+ * transaction changed nothing), runs it once more (a fresh blockhash, a fresh print wait), and
+ * if that is refused for the same reason too, throws a plain explanation.
+ */
+export async function withPrintRetry<T>(attempt: () => Promise<T>, onRetry?: (why: string) => void): Promise<T> {
+  try {
+    return await attempt();
+  } catch (e) {
+    const kind = printTimingRefusal(e);
+    if (!kind) throw e;
+    onRetry?.(kind === "stale" ? "The price print went stale before your buy executed; please approve the buy once more." : "The price print was ahead of the network clock; please approve the buy once more.");
+    try {
+      return await attempt();
+    } catch (e2) {
+      const again = printTimingRefusal(e2);
+      if (!again) throw e2;
+      const t = e2 instanceof TxError ? e2 : describeTxError(e2);
+      throw new TxError(printRetryFailedText(again), t.logs, t.signature);
+    }
+  }
 }
 
 export interface BuyResult {
@@ -158,30 +230,37 @@ export async function buyClaim(env: TradeEnv, q: ExactQuote, user: TxSigner, o: 
   if (o.mode === 2 && !env.manifest.features.nativeCatch) throw new TxError("Native Catch is not enabled in this deployment");
   const nonce = o.nonce ?? randomNonce();
   const claim = await claimPda(env.ctx.ids, q.rung.address, user.address, nonce);
-  const msg = await buyClaimTx({
-    ctx: env.ctx,
-    buyer: createNoopSigner(user.address),
-    rk: q.rung.keys,
-    claim,
-    args: { cover: q.cover, nonce, amountIn: q.amountIn, maxPremium: q.maxPremium, mode: o.mode ?? 0 },
-    print: { priceUpdate: q.print.account, receiver: q.print.owner },
-    rungAlt: { [q.rung.alt.address]: q.rung.alt.addresses },
-    accrue: q.rung.market.lastAccrualTs < q.now,
-    attached: o.attached,
-    open: o.open,
-    lifetime: await lifetime(env.rpc),
-    extraFeePayer: await feePayer(env),
-  });
+  const rungAlt = q.rung.alt;
   let met = q.print;
-  const [sent] = await signAndSend([msg], user, {
-    rpc: env.rpc,
-    kora: env.kora,
-    onStage: o.onStage,
-    beforeSend: o.skipPreflight ? undefined : async () => void (met = await preflightBuy(env, q, { amountIn: q.amountIn, maxPremium: q.maxPremium })),
-  });
+  // one buy = build with a fresh blockhash, sign, wait for a fresh print, send
+  const attempt = async (): Promise<SentTx> => {
+    const msg = await buyClaimTx({
+      ctx: env.ctx,
+      buyer: createNoopSigner(user.address),
+      rk: q.rung.keys,
+      claim,
+      args: { cover: q.cover, nonce, amountIn: q.amountIn, maxPremium: q.maxPremium, mode: o.mode ?? 0 },
+      print: { priceUpdate: q.print.account, receiver: q.print.owner },
+      rungAlt: { [rungAlt.address]: rungAlt.addresses },
+      accrue: q.rung.market.lastAccrualTs < q.now,
+      attached: o.attached,
+      open: o.open,
+      lifetime: await lifetime(env.rpc),
+      extraFeePayer: await feePayer(env),
+    });
+    const [sent] = await signAndSend([msg], user, {
+      rpc: env.rpc,
+      kora: env.kora,
+      onStage: o.onStage,
+      beforeSend: o.skipPreflight ? undefined : async () => void (met = await preflightBuy(env, q, { amountIn: q.amountIn, maxPremium: q.maxPremium })),
+    });
+    return sent!;
+  };
+  // same nonce on the retry: the claim PDA is the same, so a retry can never buy twice
+  const sent = await withPrintRetry(attempt, o.onRetry);
   const acc = await env.rpc.getAccountInfo(claim, { encoding: "base64", commitment: "confirmed" }).send();
-  if (!acc.value) throw new TxError("The buy confirmed but the claim account is missing", [], sent!.signature);
-  return { claim, account: claimsGen.getClaimDecoder().decode(base64ToBytes(acc.value.data[0])), sent: sent!, print: met };
+  if (!acc.value) throw new TxError("The buy confirmed but the claim account is missing", [], sent.signature);
+  return { claim, account: claimsGen.getClaimDecoder().decode(base64ToBytes(acc.value.data[0])), sent, print: met };
 }
 
 /** USDC a sell-back returns now (replica of the escrow's 2X YES → USDC swap). */

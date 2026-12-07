@@ -278,7 +278,11 @@ export interface DashboardMetrics {
   provenance: Provenance;
   provenanceNote: string;
   periodLabel: string;
-  /** Live only: the pricing-tables version the gates read now, and a staged one waiting for its timelock. */
+  /**
+   * Live only: the pricing-tables version the gates read now, and a staged one waiting for its
+   * timelock. `pendingActivatesAt` is the effective ETA `activate_tables` checks
+   * (`tablesActivationEta`, docs/TABLES.md V2.19 S4), not the stored `activates_at`.
+   */
   tables?: { activeVersion: number; pendingVersion: number | null; pendingActivatesAt: number | null };
   wallets: { outside: number; team: number; promo: number };
   claims: { total: number; open: number; paid: number; expired: number; sold: number; avgCoverUsd: number };

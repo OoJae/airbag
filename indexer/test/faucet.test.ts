@@ -77,3 +77,39 @@ describe('faucet limits', () => {
     expect(checkLimits(l, c, 'w3', 'ip3', 1_000 + 3_600 + 1_000)).toBeNull();
   });
 });
+
+describe('the faucet client IP (spoof-resistant behind the proxy)', () => {
+  it('trusts X-Real-IP first, then the last X-Forwarded-For hop, then the socket; ignores headers without trustProxy', async () => {
+    const { clientIp } = await import('../src/api.js');
+    // behind Railway's edge: X-Real-IP is the address the edge saw, a client-set XFF prefix is ignored
+    expect(clientIp({ 'x-real-ip': '203.0.113.7', 'x-forwarded-for': '1.1.1.1, 203.0.113.7' }, '10.0.0.2', true)).toBe('203.0.113.7');
+    // no X-Real-IP: the last hop (appended by our proxy), never the client-supplied first entry
+    expect(clientIp({ 'x-forwarded-for': '1.1.1.1, 2.2.2.2, 198.51.100.9' }, '10.0.0.2', true)).toBe('198.51.100.9');
+    expect(clientIp({ 'x-forwarded-for': ['1.1.1.1', '198.51.100.9 '] }, '10.0.0.2', true)).toBe('198.51.100.9');
+    expect(clientIp({ 'x-forwarded-for': ' , ' }, '10.0.0.2', true)).toBe('10.0.0.2');
+    expect(clientIp({}, '10.0.0.2', true)).toBe('10.0.0.2');
+    // without trustProxy any header is client-controlled: the socket address only
+    expect(clientIp({ 'x-real-ip': '203.0.113.7', 'x-forwarded-for': '1.1.1.1' }, '10.0.0.2', false)).toBe('10.0.0.2');
+    expect(clientIp({}, undefined, false)).toBe('unknown');
+  });
+
+  it('a client-set X-Forwarded-For prefix does not change the IP the faucet limits by', async () => {
+    const store = new Store(':memory:');
+    const ips: string[] = [];
+    const api = createApi({ q: { store, keys: {} as never, now: () => 0 } as unknown as QueryContext, faucet: { grant: async (_w: string, ip: string) => (ips.push(ip), { ok: true }) as never }, trustProxy: true });
+    await new Promise<void>((r) => api.server.listen(0, '127.0.0.1', r));
+    const base = `http://127.0.0.1:${(api.server.address() as AddressInfo).port}`;
+    try {
+      const body = JSON.stringify({ wallet: '7EmxcMsuCSg5NHBVu2Cwz2Zo8uJeyYbGuLyv62SHiXY7' });
+      for (const spoof of ['1.1.1.1', '2.2.2.2']) {
+        const r = await fetch(`${base}/v1/devnet/faucet`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': `${spoof}, 198.51.100.9` }, body });
+        expect(r.status).toBe(200);
+      }
+      const r = await fetch(`${base}/v1/devnet/faucet`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': '1.1.1.1, 198.51.100.9', 'x-real-ip': '203.0.113.7' }, body });
+      expect(r.status).toBe(200);
+      expect(ips).toEqual(['198.51.100.9', '198.51.100.9', '203.0.113.7']);
+    } finally {
+      await new Promise<void>((r) => api.server.close(() => (store.close(), r())));
+    }
+  });
+});

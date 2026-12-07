@@ -3,7 +3,7 @@
  * barriers go, what they are seeded at, and whether a seed would pass the
  * program's oracle-anchor band (P1-M2). No I/O here; everything is tested.
  */
-import { ASSET, type AirbagEngine, type AssetSymbol, fxFromNumber, fxToNumber, gateEntry, type rungs as rungsGen } from '@airbag/sdk';
+import { ASSET, type AirbagEngine, type AssetSymbol, entryInSalesBand, fxFromNumber, fxToNumber, gateEntry, type rungs as rungsGen } from '@airbag/sdk';
 
 import type { Preset, ProductSpec } from './presets.js';
 
@@ -132,9 +132,14 @@ export const DEFAULT_ROUND_E8: Record<AssetSymbol, bigint> = { BTC: 25_000_000_0
 export interface SeedPlan {
   ok: boolean;
   reason?: string;
-  /** The premium D* (the entry's s, `buy_claim`'s sales band and floor). */
+  /** The premium D* (the premium entry's s, `buy_claim`'s floor; docs/TABLES.md V2.19 S1). */
   dstar: bigint;
   dstarBps: bigint;
+  /** The lowest and highest D* (I80F48 bits) over the entries `buy_claim` considers: the sales band must hold on both (S1). */
+  dstarLo: bigint;
+  dstarHi: bigint;
+  /** `buy_claim`'s sales band (`check_sales_band`, unfloored) holds on every considered entry. */
+  inSalesBand: boolean;
   /** The anchor D* (the anchor smile at the print's own k, docs/TABLES.md V2.12): the seed price and `seed_rung`'s band centre. */
   dstarAnchor: bigint;
   dstarAnchorBps: bigint;
@@ -144,6 +149,8 @@ export interface SeedPlan {
   /** The format-v2 key of the seed print (k × 1e4) and the rung's tables class (docs/TABLES.md V2.3–V2.4, V2.16). */
   kE4: bigint;
   cls: 0 | 1;
+  /** The class whose entry prices the premium (the frozen class, or to-Monday in a Monday end's last 8.8 d, S1). */
+  premiumCls: 0 | 1;
   smileE4: number;
   sAnchorE4: number;
   /** `seed_rung` and `buy_claim` refuse this up rung (`SmileNotMonotone`, V2.15). */
@@ -156,10 +163,12 @@ export interface SeedPlan {
  * cite, s_anchor the anchor grid interpolated at the print's own k and τ (SDK `gateEntry`;
  * engine `tableKeys` and `gateDstar`, bit-exact with the program); the seed price = the
  * anchor D* in bps (100–9,900), and the seeded pool's score Φ⁻¹(seed) within `bandFrac` of
- * the table's `max_dz` of the anchor. A rung whose premium D* (the entry's s, what
- * `buy_claim` band-checks) is outside the sales band (policy min/max D*, 1–35 %) would be
- * unsellable and is refused, as is an up rung in the refused smile regime (V2.15), which
- * `seed_rung` refuses on chain. `createdAt` defaults to `now` (create + seed in one transaction).
+ * the table's `max_dz` of the anchor. A rung whose premium D* is outside the sales band
+ * (policy min/max D*, 1–35 %) on any entry `buy_claim` considers (the frozen class and, in a
+ * Monday end's last 8.8 d, the to-Monday one: docs/TABLES.md V2.19 S1), compared unfloored
+ * exactly as `check_sales_band` (C6, SDK `entryInSalesBand`), would be unsellable and is
+ * refused, as is an up rung in the refused smile regime (V2.15), which `seed_rung` refuses on
+ * chain. `createdAt` defaults to `now` (create + seed in one transaction).
  */
 export function seedPlan(
   engine: AirbagEngine,
@@ -174,15 +183,18 @@ export function seedPlan(
   const tau = r.endTs - now;
   const e = gateEntry(engine, tables, { ...r, createdAt: r.createdAt ?? now }, print, varBits, now);
   if (!e)
-    return { ok: false, reason: 'no table entry', dstar: 0n, dstarBps: 0n, dstarAnchor: 0n, dstarAnchorBps: 0n, seedPriceBps: 0, anchorZ: 0n, seedZ: 0n, kE4: 0n, cls: 0, smileE4: 0, sAnchorE4: 0, upRefused: false };
-  const g = engine.gateDstar(r.direction, print.price, print.exponent, r.barrierE8, varBits, e.smileE4, tau);
+    return { ok: false, reason: 'no table entry', dstar: 0n, dstarBps: 0n, dstarLo: 0n, dstarHi: 0n, inSalesBand: false, dstarAnchor: 0n, dstarAnchorBps: 0n, seedPriceBps: 0, anchorZ: 0n, seedZ: 0n, kE4: 0n, cls: 0, premiumCls: 0, smileE4: 0, sAnchorE4: 0, upRefused: false };
   const ga = engine.gateDstar(r.direction, print.price, print.exponent, r.barrierE8, varBits, e.sAnchorE4, tau);
   const seedPriceBps = Math.min(9_900, Math.max(100, Math.round(fxToNumber(ga.dstar) * 10_000)));
   const seedZ = engine.normal('invCdf', fxFromNumber(seedPriceBps / 10_000));
   const dz = Math.abs(fxToNumber(seedZ - ga.anchorZ));
+  const inSalesBand = entryInSalesBand(e, policy);
   const base = {
-    dstar: g.dstar,
-    dstarBps: g.dstarBps,
+    dstar: e.dstar,
+    dstarBps: e.dstarBps,
+    dstarLo: e.dstarLo,
+    dstarHi: e.dstarHi,
+    inSalesBand,
     dstarAnchor: ga.dstar,
     dstarAnchorBps: ga.dstarBps,
     seedPriceBps,
@@ -190,22 +202,32 @@ export function seedPlan(
     seedZ,
     kE4: e.kE4,
     cls: e.cls,
+    premiumCls: e.premiumCls,
     smileE4: e.smileE4,
     sAnchorE4: e.sAnchorE4,
     upRefused: e.upRefused,
   };
   if (e.upRefused) return { ...base, ok: false, reason: 'up rung in the refused smile regime (v̂·s² ≥ k, SmileNotMonotone)' };
-  if (g.dstarBps < policy.minDstarBps || g.dstarBps > policy.maxDstarBps) return { ...base, ok: false, reason: `D* ${g.dstarBps} bps outside the sales band ${policy.minDstarBps}–${policy.maxDstarBps}` };
+  if (!inSalesBand) {
+    const lo = fxBps(e.dstarLo);
+    const hi = fxBps(e.dstarHi);
+    return { ...base, ok: false, reason: `D* ${lo === hi ? `${e.dstarBps}` : `${lo}–${hi}`} bps outside the sales band ${policy.minDstarBps}–${policy.maxDstarBps}` };
+  }
   if (dz > (tables.maxDzE4 / 10_000) * bandFrac) return { ...base, ok: false, reason: `seed score ${dz.toFixed(4)} from the anchor (band ${tables.maxDzE4 / 10_000})` };
   return { ...base, ok: true };
 }
 
+/** D* (I80F48 bits) in bps, floored: for display and the planning margin only (the chain compares unfloored, `entryInSalesBand`). */
+export function fxBps(dstarFx: bigint): bigint {
+  return (dstarFx * 10_000n) >> 48n;
+}
+
 /**
  * Places the barrier at k σ̂ and, when the rounded level prices outside the sales
- * band (policy D* 1–35 %, less `marginBps`), steps it one rounding unit at a time
- * (away from spot when D* is too high or the up rung is in the refused smile regime,
- * toward it when too low) until the rung is sellable at creation. Returns undefined if
- * no level within `maxSteps` works.
+ * band (policy D* 1–35 %, less `marginBps`) on any entry `buy_claim` considers (V2.19 S1),
+ * steps it one rounding unit at a time (away from spot when D* is too high or the up rung is
+ * in the refused smile regime, toward it when too low) until the rung is sellable at creation.
+ * Returns undefined if no level within `maxSteps` works.
  */
 export function placeSellable(
   engine: AirbagEngine,
@@ -228,10 +250,11 @@ export function placeSellable(
   const hi = policy.maxDstarBps - marginBps;
   for (let step = 0; step <= maxSteps; step++) {
     const plan = seedPlan(engine, tables, policy, { ...r, barrierE8: b }, print, varBits, now, bandFrac);
-    const inBand = plan.dstarBps >= lo && plan.dstarBps <= hi;
+    const [loBps, hiBps] = [fxBps(plan.dstarLo), fxBps(plan.dstarHi)];
+    const inBand = loBps >= lo && hiBps <= hi;
     if (plan.ok && inBand) return { barrierE8: b, plan, steps: step };
     if (!plan.dstarBps && !plan.ok) return undefined;
-    const away = plan.dstarBps > hi || plan.upRefused;
+    const away = hiBps > hi || plan.upRefused;
     // down rung: away from spot = lower; up rung: away = higher
     const next = (r.direction === 0) === away ? b - roundE8 : b + roundE8;
     if (next <= 0n || (r.direction === 0 && next >= spotE8) || (r.direction === 1 && next <= spotE8)) return undefined;

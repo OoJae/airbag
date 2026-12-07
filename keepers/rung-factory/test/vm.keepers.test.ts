@@ -170,7 +170,7 @@ describe.skipIf(!bridgeAvailable())('rung-factory + archivist-prover on the VM d
     const pu = await print('buy', price, t - 1n);
     const acc = await chain.getAccounts([ctx.keys.config, ctx.tables, ctx.vol[ASSET.BTC], rk.rung, ctx.keys.vault, rk.inventory, rk.escrow, rk.market, rk.yesMint, rk.noMint, rk.pmVault]);
     const s = decodeRungState(acc as never);
-    const q = ticketQuote({ engine, market: s.marketData, guards: s.guards, rung: { ...rk, createdAt: s.rung.createdAt }, tables: s.tables.params, policy: s.config.params.policy, vol: s.vol, print: { price, exponent: -8, publishTime: t - 1n }, cover: 50n * USD, now: t });
+    const q = ticketQuote({ engine, market: s.marketData, guards: s.guards, rung: { ...rk, createdAt: s.rung.createdAt }, tables: s.tables.params, policy: s.config.params.policy, vol: s.vol, print: { price, exponent: -8, publishTime: t - 1n, conf: (price * 5n) / 10_000n /* the bridge's default 5 bps */ }, cover: 50n * USD, now: t });
     expect(q.sellable, JSON.stringify({ w: q.saleWindow, v: q.volFresh, p: q.printFresh, s: q.inSalesBand, b: q.inPoolBand })).toBe(true);
     const claim = await claimPda(ctx.ids, rk.rung, buyer.address, 1n);
     const alt = frt.alts.containing([rk.rung, rk.escrow])!;

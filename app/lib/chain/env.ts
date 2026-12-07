@@ -10,7 +10,7 @@
  * | NEXT_PUBLIC_AIRBAG_MANIFEST_URL | `/deployments/<cluster>.json` | deployment manifest (program ids, print accounts, rungs, ALTs) |
  * | NEXT_PUBLIC_INDEXER_URL | none | indexer API (lib/chain/indexer.ts); without it the app reads the chain directly |
  * | NEXT_PUBLIC_PERP_API_URL | `https://perp-api.phoenix.trade` | Phoenix public API (mainnet) |
- * | NEXT_PUBLIC_GEO_URL | none | edge geolocation endpoint (geofence L1); live mode fails closed without it except on localnet |
+ * | NEXT_PUBLIC_GEO_URL | none | edge geolocation endpoint (geofence L1); mainnet fails closed without it; devnet is advisory (banner, never blocks: lib/geofence.ts `geoModeFor`); localnet uses the demo region |
  * | NEXT_PUBLIC_PRIVY_APP_ID | none | Privy embedded wallets (lib/wallets.ts) |
  * | NEXT_PUBLIC_KORA_URL | none | Kora fee payer (lib/chain/kora.ts) |
  * | NEXT_PUBLIC_PRICE_POLL_MS | 1000 localnet / 2000 otherwise | print-account polling interval |

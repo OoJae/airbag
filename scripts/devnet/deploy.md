@@ -15,9 +15,9 @@ solana address -k keys/programs/AirVE1A5tkzCBy4RqznqPXvVQW47um1w79mMRFXhqsB6.jso
 solana address -k keys/programs/AirC5y2kifutGfwgeuz9i1G7unUDG1EvNZ4NLT3dbBxe.json   # must print AirC5y2kifutGfwgeuz9i1G7unUDG1EvNZ4NLT3dbBxe
 solana --url devnet balance keys/devnet/deployer.json                          # ≥ 18 SOL recommended
 shasum -a 256 scripts/localnet/.build/sbf/airbag_rungs.so target/deploy/airbag_vault.so target/deploy/airbag_claims.so
-#   0827e446…  airbag_rungs.so   (the `devnet`-feature build: timelock / re-pin floors 0)
-#   e1191826…  airbag_vault.so   (deploy build)
-#   14367fbc…  airbag_claims.so  (deploy build)
+#   96f627ad…  airbag_rungs.so   (the `devnet`-feature build: timelock / re-pin floors 0, the D1 sampler grid tolerance)
+#   b01cbbbb…  airbag_vault.so   (deploy build)
+#   cf04d58a…  airbag_claims.so  (deploy build)
 node cli/dist/main.js devnet pins          # must print "ok": true (exit 0) before you deploy
 ```
 

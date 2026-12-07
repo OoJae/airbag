@@ -80,8 +80,8 @@ export const POLICY = {
   singleRuleBudgetUsd: 1000,
   /** Sales only while 1 % ≤ D* ≤ 35 % and T − now ≥ 10 min (ARCHITECTURE §4.2). */
   salesGate: { minDStar: 0.01, maxDStar: 0.35, minSecondsLeft: 600, finalLockSeconds: 300 },
-  /** Buy freshness: a Full print ≤ 5 s old (P0_STATUS §4 row 8). */
-  buyFreshnessSeconds: 5,
+  /** Buy freshness: a Full print ≤ 8 s old (PolicyParams.buy_max_staleness_s, capped at MAX_BUY_STALENESS_S = 8) and ≤ 2 s ahead of the clock. */
+  buyFreshnessSeconds: 8,
   /** Published underwriting margin (FINDINGS_v2 recommendation). */
   lambda: 0.3,
   /** pm-AMM fee per unit of curve input: f/(1−f) with f = 2 % (ARCHITECTURE §4.2, FINDINGS_v2 §1.6). */

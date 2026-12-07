@@ -90,7 +90,7 @@ describe.skipIf(!bridgeAvailable())('archivist-prover on the VM deployment (Lite
     const s = decodeRungState(acc as never);
     const spot = spotForAnchorZ(engine, s.tables.params, { ...rk, createdAt: s.rung.createdAt }, s.vol.varBits, t, engine.poolState(s.marketData).poolZ);
     const pu = await inject(`keeper/buy/${claims.length}`, spot, t - 2n);
-    const q = ticketQuote({ engine, market: s.marketData, guards: s.guards, rung: { ...rk, createdAt: s.rung.createdAt }, tables: s.tables.params, policy: s.config.params.policy, vol: s.vol, print: { price: spot, exponent: -8, publishTime: t - 2n }, cover, now: t });
+    const q = ticketQuote({ engine, market: s.marketData, guards: s.guards, rung: { ...rk, createdAt: s.rung.createdAt }, tables: s.tables.params, policy: s.config.params.policy, vol: s.vol, print: { price: spot, exponent: -8, publishTime: t - 2n, conf: (spot * 5n) / 10_000n /* the bridge's default 5 bps */ }, cover, now: t });
     expect(q.sellable).toBe(true);
     const nonce = BigInt(claims.length + 1);
     const claim = await claimPda(ctx.ids, rk.rung, owner.address, nonce);

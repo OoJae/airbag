@@ -38,7 +38,13 @@ export interface IndexerConfig {
   rps: number;
   /** Signatures per getSignaturesForAddress page (≤ 1000). */
   pageLimit: number;
-  backfill: { enabled: boolean; maxPagesPerCycle: number; minSlot: number };
+  /**
+   * History backfill. `minSlot` is the lowest slot it goes back to: `AIRBAG_INDEXER_BACKFILL_MIN_SLOT`,
+   * else the deployment manifest's `deploySlot` / `bootstrapSlot` when it has one, else null = the
+   * chain slot at the first cycle minus `recentSlots` (≈ 1 day), fixed in the database then
+   * (`backfill_min_slot`). The pm-AMM's whole devnet history is ≈ 150 MB a day; 0 back-fills all of it.
+   */
+  backfill: { enabled: boolean; maxPagesPerCycle: number; minSlot: number | null; recentSlots: number };
   /** Transactions fetched per cycle. */
   fetchBatch: number;
   /** getTransaction attempts before a signature is parked as gave_up (null results, errors). */
@@ -66,7 +72,7 @@ export const DEFAULT_CONFIG: IndexerConfig = {
   accountsIntervalMs: 15_000,
   rps: 4,
   pageLimit: 100,
-  backfill: { enabled: true, maxPagesPerCycle: 2, minSlot: 0 },
+  backfill: { enabled: true, maxPagesPerCycle: 2, minSlot: null, recentSlots: 216_000 },
   fetchBatch: 40,
   maxAttempts: 8,
   enrichBatch: 4,
@@ -119,12 +125,20 @@ export function readDeployment(path: string): DeploymentManifest {
 
 const CLUSTERS = ['localnet', 'devnet', 'mainnet'] as const;
 
+/** The manifest's deploy or bootstrap slot (optional fields `deploySlot`, `bootstrapSlot`): the backfill floor. */
+export function manifestStartSlot(raw: unknown): number | undefined {
+  const o = (raw ?? {}) as Record<string, unknown>;
+  const v = [o.deploySlot, o.bootstrapSlot].map((x) => (typeof x === 'number' || (typeof x === 'string' && /^\d+$/.test(x)) ? Number(x) : NaN)).find((x) => Number.isSafeInteger(x) && x > 0);
+  return v;
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env, overrides: Partial<IndexerConfig> = {}): IndexerConfig {
   let c = DEFAULT_CONFIG;
   if (env.AIRBAG_INDEXER_CONFIG) c = merge(c, JSON.parse(readFileSync(env.AIRBAG_INDEXER_CONFIG, 'utf8')) as Partial<IndexerConfig>);
   const n = (v: string | undefined) => (v === undefined || v === '' ? undefined : Number(v));
   // the deployment manifest supplies program ids and the collateral mint; an env value that contradicts it is refused
   const dep = env.AIRBAG_DEPLOYMENT ? readDeployment(env.AIRBAG_DEPLOYMENT) : undefined;
+  const depSlot = env.AIRBAG_DEPLOYMENT ? manifestStartSlot(JSON.parse(readFileSync(env.AIRBAG_DEPLOYMENT, 'utf8'))) : undefined;
   const envCluster = env.AIRBAG_CLUSTER ? (env.AIRBAG_CLUSTER.toLowerCase() === 'mainnet-beta' ? 'mainnet' : env.AIRBAG_CLUSTER.toLowerCase()) : undefined;
   if (envCluster && !(CLUSTERS as readonly string[]).includes(envCluster)) throw new Error(`AIRBAG_CLUSTER=${env.AIRBAG_CLUSTER}: expected localnet, devnet or mainnet`);
   if (dep && envCluster && dep.cluster !== envCluster) throw new Error(`AIRBAG_DEPLOYMENT is the ${dep.cluster} manifest but AIRBAG_CLUSTER=${envCluster}`);
@@ -153,11 +167,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env, overrides: Part
     pageLimit: n(env.AIRBAG_INDEXER_PAGE_LIMIT),
     fetchBatch: n(env.AIRBAG_INDEXER_FETCH_BATCH),
     backfill:
-      env.AIRBAG_INDEXER_BACKFILL !== undefined || env.AIRBAG_INDEXER_BACKFILL_MIN_SLOT || env.AIRBAG_INDEXER_BACKFILL_PAGES
+      env.AIRBAG_INDEXER_BACKFILL !== undefined || env.AIRBAG_INDEXER_BACKFILL_MIN_SLOT || env.AIRBAG_INDEXER_BACKFILL_PAGES || env.AIRBAG_INDEXER_BACKFILL_RECENT_SLOTS || depSlot !== undefined
         ? {
             enabled: env.AIRBAG_INDEXER_BACKFILL !== undefined ? env.AIRBAG_INDEXER_BACKFILL !== '0' : c.backfill.enabled,
-            minSlot: n(env.AIRBAG_INDEXER_BACKFILL_MIN_SLOT) ?? c.backfill.minSlot,
+            // the floor: the env, else the manifest's deploy/bootstrap slot, else the config's (null = recent window)
+            minSlot: n(env.AIRBAG_INDEXER_BACKFILL_MIN_SLOT) ?? depSlot ?? c.backfill.minSlot,
             maxPagesPerCycle: n(env.AIRBAG_INDEXER_BACKFILL_PAGES) ?? c.backfill.maxPagesPerCycle,
+            recentSlots: n(env.AIRBAG_INDEXER_BACKFILL_RECENT_SLOTS) ?? c.backfill.recentSlots,
           }
         : undefined,
     faucet:

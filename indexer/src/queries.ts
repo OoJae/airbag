@@ -2,7 +2,7 @@
  * Read models for the API and /metrics. Amounts are USDC (or outcome-token) base
  * units, 6 decimals; i128 values and fixed-point bits are decimal strings.
  */
-import { ASSET, type DeploymentKeys, FEED_IDS } from '@airbag/sdk';
+import { ASSET, type DeploymentKeys, FEED_IDS, tablesActivationEta } from '@airbag/sdk';
 
 import { type PendingTables, TABLES_META, TABLES_STATUS } from './accounts.js';
 import { calibrationReport } from './calibration.js';
@@ -72,15 +72,49 @@ function metaJson<T>(q: QueryContext, key: string, fallback: T): T {
   }
 }
 
+/** `Config.params.timelock_s` as the account poller last decoded it, or null (no Config read yet, or undecodable). */
+export function configTimelockS(q: QueryContext): bigint | null {
+  const row = q.store.get<{ decoded: string | null }>("SELECT decoded FROM accounts_latest WHERE kind = 'config' ORDER BY slot DESC LIMIT 1");
+  try {
+    const d = row?.decoded ? (JSON.parse(row.decoded) as { params?: { timelockS?: unknown } }) : null;
+    const t = d?.params?.timelockS;
+    return typeof t === 'string' || typeof t === 'number' || typeof t === 'bigint' ? BigInt(t) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The ETA `activate_tables` checks for a staged version (SDK `tablesActivationEta`, docs/TABLES.md
+ * V2.19 S4): its stored `activates_at` while no version is active, else at least `staged_at +
+ * timelock_s` (a version staged before the first activation stores an ETA below that). Null when
+ * an input is unknown.
+ */
+export function effectiveActivatesAt(activeVersion: number | null, stagedAt: number | null, activatesAt: number | null, timelockS: bigint | null): number | null {
+  if (activeVersion === null || stagedAt === null || activatesAt === null || timelockS === null) return null;
+  return Number(tablesActivationEta(activeVersion, BigInt(activatesAt), BigInt(stagedAt), timelockS));
+}
+
 /** The pricing-tables roll in one line (status, dashboard, metrics): what the account poller read from Config. */
-export function tablesSummary(q: QueryContext): { activeVersion: number | null; activeAddress: string | null; pendingVersion: number | null; pendingActivatesAt: number | null } {
+export function tablesSummary(q: QueryContext): {
+  activeVersion: number | null;
+  activeAddress: string | null;
+  pendingVersion: number | null;
+  /** The staged version's stored `activates_at`. */
+  pendingActivatesAt: number | null;
+  /** When `activate_tables` will accept it (`effectiveActivatesAt`); what displays show. */
+  pendingEffectiveActivatesAt: number | null;
+} {
   const a = q.store.meta(TABLES_META.active);
   const pending = metaJson<PendingTables[]>(q, TABLES_META.pending, []);
+  const activeVersion = a === undefined || a === '' ? null : Number(a);
+  const p = pending[0];
   return {
-    activeVersion: a === undefined || a === '' ? null : Number(a),
+    activeVersion,
     activeAddress: q.store.meta(TABLES_META.activeAddress) || null,
-    pendingVersion: pending[0]?.version ?? null,
-    pendingActivatesAt: pending[0]?.activatesAt ?? null,
+    pendingVersion: p?.version ?? null,
+    pendingActivatesAt: p?.activatesAt ?? null,
+    pendingEffectiveActivatesAt: p ? effectiveActivatesAt(activeVersion, p.stagedAt, p.activatesAt, configTimelockS(q)) : null,
   };
 }
 
@@ -90,7 +124,14 @@ export interface TablesVersionView {
   /** From the account; `superseded` = an active version below `Config.active_tables_version`; null = did not decode. */
   status: 'staged' | 'active' | 'superseded' | 'cancelled' | null;
   stagedAt: number | null;
+  /** The stored `Tables.activates_at`. */
   activatesAt: number | null;
+  /**
+   * For a staged version, when `activate_tables` will accept it given the current Config (active
+   * version, timelock): `tablesActivationEta` (docs/TABLES.md V2.19 S4). Displays show this, not
+   * `activatesAt`. Null for other statuses or when an input is unknown.
+   */
+  effectiveActivatesAt: number | null;
   /** Slot of the account sweep that last saw it change. */
   slot: number | null;
   /** The decoded `TablesParams` as stored (decimal strings for wide integers), or null. */
@@ -122,6 +163,7 @@ export function tablesReport(q: QueryContext) {
   // what the last tables event said of each version: the status when the account itself does not decode
   const byEvent = new Map<number, TablesVersionView['status']>();
   for (const h of history) byEvent.set(h.version, h.event === 'TablesStaged' ? 'staged' : h.event === 'TablesCancelled' ? 'cancelled' : 'active');
+  const timelockS = configTimelockS(q);
   const view = (version: number, address: string): TablesVersionView => {
     const row = s.get<{ decoded: string | null; slot: number }>("SELECT decoded, slot FROM accounts_latest WHERE address = ? AND kind = 'tables'", address);
     let d: Record<string, unknown> | null = null;
@@ -140,6 +182,7 @@ export function tablesReport(q: QueryContext) {
       status,
       stagedAt: n('stagedAt'),
       activatesAt: n('activatesAt'),
+      effectiveActivatesAt: status === 'staged' ? effectiveActivatesAt(sum.activeVersion, n('stagedAt'), n('activatesAt'), timelockS) : null,
       slot: row?.slot ?? null,
       params: ok ? ((d!.params as Record<string, unknown>) ?? null) : null,
       ...(d && typeof d.error === 'string' ? { decodeError: d.error } : {}),
@@ -151,6 +194,8 @@ export function tablesReport(q: QueryContext) {
   const pendingVersions = new Set(metaJson<PendingTables[]>(q, TABLES_META.pending, []).map((p) => p.version));
   return {
     activeVersion: sum.activeVersion,
+    /** Config.params.timelock_s (decimal string) the effective ETAs use; null before the first Config read. */
+    timelockS: timelockS === null ? null : timelockS.toString(),
     active: sum.activeVersion === null ? null : (all.find((x) => x.version === sum.activeVersion) ?? null),
     pending: all.filter((x) => pendingVersions.has(x.version)),
     versions: all.map(({ params: _p, ...rest }) => rest),

@@ -1,6 +1,6 @@
 # Airbag on mainnet: the launch runbook
 
-Status 2026-11-25 (14:00 UTC), **[pre-launch]**. **Nothing has been deployed or sent to mainnet.** The only network access so far is read-only:
+Status 2026-11-25 (14:00 UTC), **[pre-launch]**. **Nothing has been deployed or sent to mainnet.** (Note 2026-12-06: the 2026-12-01 mainnet launch planned below did not happen; the hackathon deployment is devnet only, docs/DEVNET.md. The facts below are kept current: builds, the 1 h first-tables delay, the budget.) The only network access so far is read-only:
 - `airbag mainnet pins`, `status` and `bootstrap` (a dry run, with throwaway keys) against `https://api.mainnet-beta.solana.com`;
 - `solana feature status`;
 - `airbag mainnet sigma`, which reads public Binance candles.
@@ -76,7 +76,7 @@ Every command checks the RPC's genesis first: devnet and testnet are refused (ex
 | ☐ 6 | **Geofence service URL** (`NEXT_PUBLIC_GEO_URL`): the live app fails closed without it | owner | the public app build, so public sales | Mon 30 Nov 18:00 |
 | ☐ 7 | **Outreach**: the organizers (confirm the deadline and that a pre-Dec-1 team canary is fine) and Spark (ask for pm-AMM upgrade notice, THREAT_MODEL T13) | owner | nothing on chain; Spark's answer is wanted before seeds go into the pm-AMM (the canary) | Sat 28 Nov |
 | ☐ 8 | **Flight builder registration** (P2) | owner | Open + Airbag only, which is off at launch | not on the critical path |
-| ☐ 9 | **Source freeze**: the program review's fixes merged (the tables hardening with the immediate first tables activation is in the tree, docs/TABLES.md V2.12–V2.18; an independent re-review comes before the freeze) | engineering | the verified build | Sun 29 Nov 16:00 |
+| ☐ 9 | **Source freeze**: the program review's fixes merged (the tables hardening with the first tables activation after a 1 h cancel window is in the tree, docs/TABLES.md V2.12–V2.19; an independent re-review comes before the freeze) | engineering | the verified build | Sun 29 Nov 16:00 |
 | ☐ 10 | **Verified build** (`solana-verify`, scripts/mainnet/deploy.md §1) | engineering | the deploy | Sun 29 Nov 20:00 |
 | ☐ 11 | **SBPF acceptance check**: read-only, done 2026-11-25 (§3.2); re-check right before the deploy | engineering | the deploy | at the deploy |
 | ☐ 12 | **Paid RPC** for 29 Nov → 1 Dec and 8 Dec → early January (the OrbitFlare free RPC covers 1 → 8 Dec only) | owner | a reliable deploy and keepers | Sun 29 Nov 20:00 |
@@ -191,7 +191,7 @@ From `airbag mainnet budget` (the current build's sizes, with the tables hardeni
 
 | item | SOL |
 |---|---:|
-| program rent: rungs 5.3820, vault 6.0438, claims 4.5459 (`max-len` = the ELF) | 15.97 |
+| program rent: rungs 5.3820, vault 6.0499, claims 4.5789 (`max-len` = the ELF; the deploy rungs is 772,968 B, phase-3b builds of 2026-12-06) | 16.01 |
 | role top-ups by `bootstrap`: factory 1.5, prover 0.5, keeper 0.3, admin vault 0.1, guardian 0.02 | 2.42 |
 | PDA top-ups by `bootstrap`: MarketAuthority 0.6 (≈ 15 markets; re-run `bootstrap` to top up), VaultAuthority 0.03 | 0.63 |
 | deployer set-up (Config, Vault, pools, stage, USDC accounts) 0.07 + deploy fees ≈ 0.15 | 0.22 |
@@ -204,7 +204,7 @@ From `airbag mainnet budget` (the current build's sizes, with the tables hardeni
 |---|---:|---|
 | **sunk: rent** | ≈ 1.24 | per rung: the pm-AMM market 0.0392, which is locked forever, + our rung accounts 0.0144 (no close instruction) + the LpPosition 0.0019 (refunded to the VaultAuthority PDA, where it stays). Per fixing 0.0059. Deployment accounts 0.07. SOL on the PDAs can never be moved out: no instruction does it |
 | **sunk: fees** | ≈ 1.33 | deploy ≈ 0.15; Squads ≈ 0.1, paid by the members who create the multisigs; keepers ≈ 0.03/day × 36 days (sampler posts and `vol_sample` ≈ 0.02/day, proofs, checkpoints, re-anchors; the re-anchor budget caps the worst case at 0.48/day) |
-| **recoverable** | ≈ 17.77 | program rent 15.97 at wind-down (`solana program close`, permanent, §11); rung lookup tables ≈ 0.18 (the keepers' close-out); the unspent hot-key balances and the margin (`solana transfer`) |
+| **recoverable** | ≈ 17.81 | program rent 16.01 at wind-down (`solana program close`, permanent, §11); rung lookup tables ≈ 0.18 (the keepers' close-out); the unspent hot-key balances and the margin (`solana transfer`) |
 
 **USDC** (team deposit **$8,000**: $500 before the canary, $7,500 after its go/no-go)
 
@@ -228,7 +228,7 @@ FINDINGS_v2 budgeted Hermes + RPC together at $1,400. Its expected all-in for Re
 
 Back-computed from **public sales open Tue 2026-12-01 00:00 UTC**. Today is Wed 2026-11-25. Durations include slack; each "last safe" time is the latest a step can **finish** and still hold the open.
 
-**The implemented timeline is variant B:** the very first tables version activates as soon as `update_tables(1)` lands, because no version is active then (docs/TABLES.md V2.18; implemented, VM-tested on the deploy build, and rehearsed in §6.4). Every later version waits the 72 h timelock.
+**The implemented timeline is variant B with a 1 h cancel window:** the very first tables version can be activated **1 h** after `update_tables(1)` lands (`activates_at = staged_at + min(timelock_s, 1 h)`, docs/TABLES.md V2.19 S3, which amends V2.18's "at once"). In that hour the admin (Squads) can withdraw a mistaken v1 with `cancel_tables`; after it, `activate_tables` is permissionless. Every later version waits the 72 h timelock from its staging (`tables_activation_eta`, V2.19 S4: a version staged before the first activation still waits `staged_at + 72 h` once v1 is active). `airbag mainnet status` shows the effective ETA (`tablesV1.effectiveActivatesAt`), and the bootstrap re-run before it reports the ETA and stops.
 
 *Historical note, variant A:* the code before V2.18 made the first version wait the config timelock as well (the first rehearsal showed `activates_at − staged_at` = 259,200 s and an early `activate_tables` refused with 7038, `TimelockNotElapsed`), which put the tables proposals on Fri 27 Nov 04:00 and the source freeze on Thu 26 Nov. It no longer applies.
 
@@ -243,10 +243,11 @@ Nothing can be seeded or sold before activation: `seed_rung` and `vol_sample` re
 | deploy the three programs + checks (scripts/mainnet/deploy.md §2–4) | Sun 29 Nov 23:30 (start by 21:30) | 1–2 h |
 | gates 2–3 (Squads admin and upgrade multisigs, guardian); `mainnet keys`; `pins` re-run; approval `bootstrap` | Sun 29 Nov 23:30 | — |
 | `bootstrap --yes-mainnet` run 1: Config, Vault, accounts, SOL; proposals 1–8 written; $500 USDC in the admin vault | Mon 30 Nov 01:00 | 15 min |
-| gate 13; **proposals executed in order: 6 tables chunks, `update_tables(1)`, `team_deposit`** | **Mon 30 Nov 04:00** | 1–3 h of signatures |
+| gate 13; **proposals executed in order: 6 tables chunks, `update_tables(1)`, `team_deposit`** | **Mon 30 Nov 03:00** | 1–3 h of signatures |
+| **first-tables cancel window** (V2.19 S3): `airbag mainnet status` shows `tablesV1.effectiveActivatesAt` = staged + 1 h; check the staged params hash; `cancel_tables` (Squads) only if v1 is wrong | Mon 30 Nov 04:00 | 1 h |
 | upgrade authority → Squads upgrade vault (deploy.md §5) | Mon 30 Nov 04:30 | 10 min |
 | gate 4: Hermes key; `run.sh factory once --dry-run`, `run.sh archivist once --dry-run` | Sun 29 Nov 22:00 | — |
-| **activation**: `airbag mainnet sigma`, then `bootstrap --yes-mainnet --sigma …` sends `activate_tables` (at once: the first version) and writes the `init_vol` proposals | **Mon 30 Nov 04:00** | 10 min |
+| **activation**: `airbag mainnet sigma`, then `bootstrap --yes-mainnet --sigma …` sends `activate_tables` (the first version, once its 1 h window has passed; a re-run before the ETA reports it and stops) and writes the `init_vol` proposals | **Mon 30 Nov 04:10** | 10 min |
 | `init_vol` proposals executed; `mainnet env`; archivist, factory (canary schedule) and indexer started; sampler fresh | Mon 30 Nov 05:00 | 1 h |
 | approval `canary`; `sales open --canary` executed at a 2-hour boundary | **Mon 30 Nov 06:00** | — |
 | canary: 2 rounds of 4 two-hour rungs, a stranger proof, settlement, expiry, collect (§7) | Mon 30 Nov 16:00 | ≈ 5.5 h + slack |
@@ -256,7 +257,7 @@ Nothing can be seeded or sold before activation: `seed_rung` and `vol_sample` re
 | `sales open` proposal approved, waiting only for execution | Mon 30 Nov 23:30 | — |
 | **public sales open**: execute it, re-run `sales open --yes-mainnet` (manifest → `deployed`), commit, publish the app | **Tue 1 Dec 00:00** | — |
 
-Every step from the deploy on can move earlier: with the funding and the source freeze closed sooner, the activation follows the tables proposals at once, so the canary can run any time before Mon 30 Nov. **If Mon 30 Nov 04:00 is missed**, the open moves by about the same amount (the canary still needs ≈ 12 h after the activation); traction only counts from Dec 1, so a later open stays inside the event.
+Every step from the deploy on can move earlier: with the funding and the source freeze closed sooner, the activation follows the tables proposals by the 1 h cancel window, so the canary can run any time before Mon 30 Nov. **If Mon 30 Nov 04:00 is missed**, the open moves by about the same amount (the canary still needs ≈ 12 h after the activation); traction only counts from Dec 1, so a later open stays inside the event.
 
 **After the open**
 
@@ -291,7 +292,7 @@ node cli/dist/main.js mainnet pins                                   # re-check:
 node cli/dist/main.js mainnet bootstrap --dry-run --simulate         # every transaction built, signed, sized and simulated; nothing sent
 node cli/dist/main.js mainnet bootstrap --yes-mainnet --deposit 500 --priority-fee 20000
 #   then in Squads: propose, approve and execute scripts/mainnet/squads/<time>/01 … 08 in order
-node cli/dist/main.js mainnet bootstrap --yes-mainnet --sigma BTC=…,SOL=…   # re-run: activate_tables (sent at once) + 2 init_vol proposals (§6.3)
+node cli/dist/main.js mainnet bootstrap --yes-mainnet --sigma BTC=…,SOL=…   # re-run ≥ 1 h after update_tables(1): activate_tables + 2 init_vol proposals (§6.3)
 ```
 
 **Checked first** (a dry run lists these as warnings; a send refuses):
@@ -315,15 +316,15 @@ node cli/dist/main.js mainnet bootstrap --yes-mainnet --sigma BTC=…,SOL=…   
    - rung cap 25 % of reserve; class split cover ≤ 30 % / ladder ≤ 70 %;
    - max seed $5,000; drawdown breaker 10 % / 24 h;
    - timelock 72 h.
-3. admin (Squads): the calibrated **`tables/launch-v2.json`** (format v2 with the hardening revision, params hash `18498b7a…`, λ 0.30, half-life 168 h, k margin 25 bps), 6 `stage_write` chunks → `update_tables(1)`.
-4. anyone (the deployer pays): `activate_tables`, at once for the first version (`activates_at` = the staging second, docs/TABLES.md V2.18; §6.3).
+3. admin (Squads): the calibrated **`tables/launch-v2.json`** (format v2 with the hardening revisions, params hash `8495e231…`, λ 0.30, half-life 168 h, k margin 27 bps since V2.19), 6 `stage_write` chunks → `update_tables(1)`.
+4. anyone (the deployer pays): `activate_tables`, 1 h after the first version's staging (`activates_at` = the staging second + min(timelock, 1 h), docs/TABLES.md V2.19 S3; the admin can `cancel_tables` in that hour; §6.3).
 5. admin: `init_vol` BTC and SOL at `--sigma`, once the tables are active.
 6. admin: `team_deposit` of `--deposit` ($500 for the canary).
 
 The bootstrap **never lifts the pause**. The manifest gets the programs, the roles and a note, and stays **`not-deployed`**, so the public app offers nothing.
 
 ### 6.3 Activation and σ̂
-At once, as soon as the `update_tables(1)` proposal has executed (the first version's ETA is its staging second):
+One hour after the `update_tables(1)` proposal has executed (the first version's ETA is its staging second + 1 h, docs/TABLES.md V2.19 S3; `airbag mainnet status` prints it as `tablesV1.effectiveActivatesAt`). Use the hour to check the staged tables (`tablesV1`, the params hash); if they are wrong, the admin proposes `cancel_tables` before the ETA. A bootstrap re-run before the ETA reports it and sends nothing for this step:
 
 ```bash
 node cli/dist/main.js mainnet sigma        # the calibration's EWMA (168 h half-life, 14-day warm-up) on Binance 5-minute closes
@@ -336,6 +337,7 @@ On 2026-11-25 `sigma` read **BTC 64.31 %, SOL 82.01 %**; the devnet defaults are
 
 ```bash
 node cli/dist/main.js mainnet rehearse     # ≈ 30 s; --keep leaves the validator up (`airbag mainnet rehearse-stop`)
+node cli/dist/main.js mainnet rehearse --wait-eta   # ≈ 1 h more: waits out the first tables version's ETA and finishes the bootstrap
 ```
 
 The validator is mainnet-shaped:
@@ -345,7 +347,11 @@ The validator is mainnet-shaped:
 - the admin an **external address** (a Squads stand-in: the CLI writes its steps as proposal files, and the rehearsal executes each file signed by the stand-in key);
 - a local guardian key.
 
-Result on the build with the tables hardening: **21 / 21 steps passing** (37 s, and 28 s on the end-of-phase re-run after `scripts/.qa/20261125T161838Z`) (`scripts/mainnet/.rehearsal/report.json`):
+**Since V2.19 S3 (2026-12-06)** the first tables version waits 1 h, and the rehearsal checks that window instead of an immediate activation: the re-run after `update_tables(1)` finds v1 staged with `activates_at = staged_at + 3,600` and reports `activate_tables` pending at that ETA; `activate_tables` is refused before it in simulation (7038, `TimelockNotElapsed`); `cancel_tables` signed by the admin stand-in is accepted in simulation (never sent). `solana-test-validator` has no clock warp (`--warp-slot` keeps the parent's unix timestamp, and the clock follows the vote timestamps, i.e. wall time), so **by default the activation stays pending**: the steps that need active tables (the activation re-run, `init_vol`, the second-version timelock, `sales open --canary`) are skipped and listed in the report, and the post-ETA activation is covered by the LiteSVM test `tables_v2.rs` (`set_time`). `--wait-eta` waits for the validator clock to pass the ETA (≈ 1 h of wall time) and runs them as below. The results below are from the run before S3 and have not been re-measured on the new build.
+
+**Phase-3b result** (2026-12-07 00:54 UTC, the deploy builds `7cf52849…` / `b01cbbbb…` / `cf04d58a…`, default run without `--wait-eta`): **19 / 19 steps passing in 27 s**: v1 staged with `activates_at = staged_at + 3,600`, `activate_tables` refused before it, `cancel_tables` by the admin stand-in accepted in simulation, the activation reported pending (the post-ETA path is the LiteSVM `tables_v2.rs` test).
+
+Result on the build with the tables hardening (before V2.19): **21 / 21 steps passing** (37 s, and 28 s on the end-of-phase re-run after `scripts/.qa/20261125T161838Z`) (`scripts/mainnet/.rehearsal/report.json`):
 - **keys**: hot keys created, cold roles recorded.
 - **pins `--write`**: passed (Hawkeye absent locally).
 - **bootstrap `--dry-run --simulate`**: 14 transactions planned (6 deployer, 8 Squads), nothing sent.
@@ -355,8 +361,8 @@ Result on the build with the tables hardening: **21 / 21 steps passing** (37 s, 
   - `initialize_config`, `initialize_vault`.
 
   8 proposal files written; all 8 executed from the files (6 tables chunks, `update_tables(1)`, `team_deposit`).
-- **Re-run with `--sigma`**: `activate_tables (v1)` **sent at once** (the first version, V2.18), and 2 `init_vol` proposals written and executed. A third run sent only an admin SOL top-up (the stand-in had paid the stage, Tables and VolState rent) and listed nothing pending.
-- **On chain**: timelock 259,200 s and re-pin 86,400 s; the mainnet pins and USDC; admin = the Squads stand-in; sales paused; **Tables v1 active with `activates_at` = `staged_at`**; vault timelock 72 h; $500 deposited.
+- **Re-run with `--sigma`**: `activate_tables (v1)` **sent at once** (the first version, V2.18; since V2.19 S3 only after its 1 h window, with `--wait-eta`), and 2 `init_vol` proposals written and executed. A third run sent only an admin SOL top-up (the stand-in had paid the stage, Tables and VolState rent) and listed nothing pending.
+- **On chain**: timelock 259,200 s and re-pin 86,400 s; the mainnet pins and USDC; admin = the Squads stand-in; sales paused; **Tables v1 active with `activates_at` = `staged_at`** (now `staged_at + 3,600`, V2.19 S3); vault timelock 72 h; $500 deposited.
 - **A second tables version waits the timelock**: v2 staged by the admin stand-in (6 chunks, `update_tables(2)`) has `activates_at − staged_at` = 72 h, and `activate_tables(2)` is refused before it, `Custom 7038` (`TimelockNotElapsed`).
 - **`sales open --canary`**: its preconditions now pass (tables active, samplers, deposit); written as one Squads proposal and not executed, so sales stay paused.
 - **`deposit --usd 100`** (proposal, executed): deposits $600.
@@ -365,7 +371,7 @@ Result on the build with the tables hardening: **21 / 21 steps passing** (37 s, 
 - **`canary checklist` / `report`**: the reserve reconciles to the cent ($600 = books); the canary has not passed (no rungs).
 - **The rehearsal manifest** stayed `not-deployed`, with the approval block untouched.
 
-The activation itself is now rehearsed on the deploy build (above). The path after it (sampler, factory, a buy, the archivist) ran on the devnet-feature build in docs/DEVNET.md §13 (16/16 on the hardening build); the mainnet canary is its first run on the deploy builds.
+The activation itself was rehearsed on the deploy build before V2.19 (above); since S3 the default rehearsal checks the 1 h window and the full activation runs with `--wait-eta`. The path after it (sampler, factory, a buy, the archivist) ran on the devnet-feature build in docs/DEVNET.md §13 (16/16 on the hardening build); the mainnet canary is its first run on the deploy builds.
 
 ## 7. Canary (team only, $50 seeds)
 
@@ -558,7 +564,7 @@ Watch `/v1/upgrades` and breaker 0. The pm-AMM has a single upgrade key and is u
 5. **Close ALTs**: the keepers deactivate and close their rung and claims tables on their own, 10 min after each rung finishes plus the slot-hashes cool-down (keepers/README.md "Lookup-table close-out"). Keep both keepers running until `airbag_alt_tables` shows only the deployment table. Rent returns to the factory and prover wallets.
 6. **Recover SOL**: `solana transfer` what the hot keys and the guardian hold to the treasury owner. SOL on the MarketAuthority and VaultAuthority PDAs cannot be moved (§4). Team claims: `close_claim` returns each claim's rent to its owner.
 7. **Close the programs (owner's decision, permanent)**:
-   - **for**: returns **15.97 SOL**;
+   - **for**: returns **16.01 SOL**;
    - **against**: the ids can never be redeployed, and every on-chain record stays readable but frozen. THREAT_MODEL T17 planned `airbag_rungs` to become immutable instead.
    - Only when every claim is terminal, `locked_total` = 0 and the reserve is withdrawn. The upgrade authority is the Squads upgrade vault, so this is a vault transaction under its 72 h time lock (scripts/mainnet/deploy.md §7).
 
@@ -569,7 +575,7 @@ Watch `/v1/upgrades` and breaker 0. The pm-AMM has a single upgrade key and is u
    - the `solana-verify build -- --arch v0 --tools-version v1.54` form must be checked against the installed version;
    - whether its image reproduces SBPF v0 with platform-tools v1.54 is unknown.
    The deploy is blocked on it (gate 10).
-2. **The first-tables-version change (variant B) is implemented** (docs/TABLES.md V2.18) and rehearsed (§6.4); it is part of the tables hardening the independent re-review covers before the source freeze (Sun 29 Nov 16:00 UTC).
+2. **The first-tables-version change (variant B) is implemented** (docs/TABLES.md V2.18) and rehearsed (§6.4); it is part of the tables hardening the independent re-review covers before the source freeze (Sun 29 Nov 16:00 UTC). V2.19 S3 added the 1 h cancel window; the default rehearsal checks the window, and the full activation after it needs `--wait-eta` (≈ 1 h).
 3. **The Squads import path is untested.** The proposal files' instructions are proven: the rehearsal executed every one. Importing the base58 transaction in the Squads app, or building the vault transactions with the Squads SDK, has not been tried.
 4. **No admin-rotation command.** If the Squads admin is not ready by the bootstrap, initializing with a hot admin and rotating to Squads needs `propose_config` + `queue_params` with the new admin (72 h). That is not in the CLI; it is an owner decision whether to wait instead.
 5. **No mainnet `tables` roll command** (devnet has `airbag devnet tables`). `airbag tables` refuses when the admin is not the given key. Not needed for launch (§9.2).
@@ -579,7 +585,7 @@ Watch `/v1/upgrades` and breaker 0. The pm-AMM has a single upgrade key and is u
 9. **Hawkeye's ELF is not dumped**: its pin is checked by slot and authority only. It is compiled out of the deploy build.
 10. **Program close** through Squads is not scripted.
 11. **External facts unconfirmed**: the judging deadline (≈ 15 Dec), Hermes and RPC pricing, the Squads multisig creation cost.
-12. **Fixed**: `scripts/devnet/build.sh` and docs/DEVNET.md §3 now check and list the current builds (`0827e446…` devnet-feature rungs, `e1191826…` vault, `14367fbc…` claims; deploy rungs `4db4a2bb…`; docs/SBF_BUILD.md §3).
+12. **Fixed**: `scripts/devnet/build.sh` and docs/DEVNET.md §3 now check and list the current builds (phase 3b, 2026-12-06: `96f627ad…` devnet-feature rungs, `b01cbbbb…` vault, `cf04d58a…` claims; deploy rungs `7cf52849…`; docs/SBF_BUILD.md §3).
 
 ## 13. Record (fill in at the deploy)
 

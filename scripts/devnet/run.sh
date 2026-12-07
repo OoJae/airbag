@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Runs one devnet service in the foreground with scripts/devnet/.env.devnet (docs/DEVNET.md §7–9):
 #   scripts/devnet/run.sh pusher    [--every 3]          the app's print accounts, from Hermes
+#                                                        (AIRBAG_PRINT_SOURCE=mirror: from mainnet's push feeds, no key)
 #   scripts/devnet/run.sh factory   [run|once --dry-run|plan|status]   rung-factory, Recoverable-first grid
 #   scripts/devnet/run.sh archivist [run|once --dry-run|status]        archivist-prover
 #   scripts/devnet/run.sh indexer   [run|status]                       indexer + API (+ the devnet faucet route)
 # HERMES_API_KEY: taken from the env file if it has one, else from your shell. The keepers and the
-# pusher refuse to start on devnet without it.
+# pusher refuse to start on devnet without it, unless AIRBAG_PRINT_SOURCE=mirror (docs/DEVNET.md §8).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"

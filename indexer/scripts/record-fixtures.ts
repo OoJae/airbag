@@ -355,7 +355,7 @@ async function main() {
       tables: s.tables.params,
       policy: s.config.params.policy,
       vol: s.vol,
-      print: { price: spot, exponent: -8, publishTime: t - 2n },
+      print: { price: spot, exponent: -8, publishTime: t - 2n, conf: (spot * 5n) / 10_000n /* the bridge's default 5 bps */ },
       cover,
       now: t,
     });

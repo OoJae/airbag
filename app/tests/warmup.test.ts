@@ -44,7 +44,8 @@ function rungWith(warmup: LiveRung["warmup"]): LiveRung {
   } as unknown as LiveRung;
 }
 
-const openQuote = { ticket: { saleWindow: "open", dstarBps: 500n }, blockers: [] } as unknown as ExactQuote;
+const D5 = (5n << 48n) / 100n; // D* 5 % (I80F48 bits), inside the 1–35 % band
+const openQuote = { ticket: { saleWindow: "open", dstarBps: 500n, dstar: D5, dstarLo: D5, dstarHi: D5, upRefused: false }, blockers: [] } as unknown as ExactQuote;
 
 describe("lookup-table warm-up", () => {
   it("is ready once last_extended_slot + 1 is rooted; an unknown root does not block", () => {

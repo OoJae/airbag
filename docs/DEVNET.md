@@ -29,6 +29,8 @@ NEXT_PUBLIC_DATA=live NEXT_PUBLIC_CLUSTER=devnet NEXT_PUBLIC_INDEXER_URL=… NEX
 | `devnet bootstrap [--deposit USD] [--dry-run] [--simulate]` | fund + the staged bootstrap; writes the manifest (`deployed`) and `scripts/devnet/.env.devnet` | 16 txs |
 | `devnet faucet <wallet> [amount ≤ 1000] [--dry-run]` | a tester's dUSDC account + amount (default 100) | 1 tx |
 | `devnet pusher [--every 3] [--rounds N] [--dry-run]` | keeps the manifest's print accounts fresh from Hermes | 2 txs / round |
+| `devnet pusher --source mirror [--serve 127.0.0.1:8789\|off]` | the same without a Hermes key: re-posts mainnet's ~5 s Pro push prints (§8.1) and serves them to the keepers | 2 txs / 5 s |
+| `devnet mirror-measure [--minutes 10]` | the mirror's latency, posting into a throwaway local validator (§8.1) | local only |
 | `devnet env` | (re)writes `scripts/devnet/.env.devnet`, keeping a `HERMES_API_KEY` already there | nothing |
 | `devnet rehearse [--keep]` | all of it on a local devnet-shaped validator (§13) | local only |
 
@@ -40,14 +42,14 @@ Shared flags: `--rpc URL` (default the public devnet RPC, or `AIRBAG_DEVNET_RPC_
 
 | program | file | bytes | rent (SOL) |
 |---|---|---:|---:|
-| airbag_rungs (`devnet` feature) | `scripts/localnet/.build/sbf/airbag_rungs.so` | 772,944 | 5.3820 |
-| airbag_vault | `target/deploy/airbag_vault.so` | 868,024 | 6.0438 |
-| airbag_claims | `target/deploy/airbag_claims.so` | 652,816 | 4.5459 |
-| **total** | | | **15.9718** |
+| airbag_rungs (`devnet` feature) | `scripts/localnet/.build/sbf/airbag_rungs.so` | 773,416 | 5.3853 |
+| airbag_vault | `target/deploy/airbag_vault.so` | 868,904 | 6.0499 |
+| airbag_claims | `target/deploy/airbag_claims.so` | 657,544 | 4.5789 |
+| **total** | | | **16.0141** |
 
-These are the builds with the tables hardening (docs/SBF_BUILD.md §3; docs/TABLES.md V2.12–V2.18): 0.225 SOL more than the first format-v2 builds (15.7466) and 0.331 SOL more than the format-v1 builds (15.6404).
+These are the phase-3b builds of 2026-12-06 (docs/SBF_BUILD.md §3; docs/TABLES.md V2.19, with D1 in the devnet-feature rungs): 0.042 SOL more than the tables-hardening builds (15.9718), 0.267 more than the first format-v2 builds (15.7466).
 
-Each deploy also pays ~1 write transaction per KB (≈ 2,250 × 5,000 lamports ≈ 0.011 SOL). The buffer's rent is returned to the deployer when the deploy completes, so the peak is one program's rent, not two. `solana program close` returns all 15.97 SOL (§14).
+Each deploy also pays ~1 write transaction per KB (≈ 2,250 × 5,000 lamports ≈ 0.011 SOL). The buffer's rent is returned to the deployer when the deploy completes, so the peak is one program's rent, not two. `solana program close` returns all 16.01 SOL (§14).
 
 **Operations: 1.94 SOL**, the targets `devnet fund` and `devnet bootstrap` top up to (`cli/src/devnet/setup.ts` `SOL_TARGETS`). The per-item costs were measured in the rehearsal (§13), on the real programs with the devnet pins:
 
@@ -64,7 +66,7 @@ Each deploy also pays ~1 write transaction per KB (≈ 2,250 × 5,000 lamports �
 
 The deployer's own set-up costs about **0.07 SOL** on top (Config, Vault and pool accounts, the dUSDC mint, its metadata and the Metaplex fee, six token accounts, fees: measured 0.067 SOL).
 
-**To fund: ~18.5 SOL** in the deployer (15.97 + 1.94 + 0.07 + deploy fees + margin). After that the steady cost is the pusher (≈ 0.29 SOL/day) and ≈ 0.07 SOL per new rung (0.0392 + 0.024 + 0.0023 + 0.0019); the Recoverable-first grid creates 8 year-end rungs once and 2 cover rungs per weekend. Re-run `devnet fund` to top up (it raises any role below its target).
+**To fund: ~18.5 SOL** in the deployer (16.01 + 1.94 + 0.07 + deploy fees + margin; `airbag devnet budget` says 17.95 before fees and margin). After that the steady cost is the pusher (≈ 0.29 SOL/day) and ≈ 0.07 SOL per new rung (0.0392 + 0.024 + 0.0023 + 0.0019); the Recoverable-first grid creates 8 year-end rungs once and 2 cover rungs per weekend. Re-run `devnet fund` to top up (it raises any role below its target).
 
 ## 2. Keys and funding
 
@@ -95,11 +97,11 @@ It builds the three deploy builds (docs/SBF_BUILD.md §2, rustup-free, platform-
 
 | deploy this | sha256 | note |
 |---|---|---|
-| `scripts/localnet/.build/sbf/airbag_rungs.so` | `0827e446…822e` | `devnet` feature: the 72 h config timelock and 24 h re-pin floors are 0. Its only difference from the deploy build |
-| `target/deploy/airbag_vault.so` | `e1191826…987f` | deploy build |
-| `target/deploy/airbag_claims.so` | `14367fbc…8124` | deploy build |
+| `scripts/localnet/.build/sbf/airbag_rungs.so` | `96f627ad…f076` (773,416 B) | `devnet` feature: the 72 h config timelock and 24 h re-pin floors are 0, and the volatility sampler takes a print up to 10 s after its grid point (D1, §8.2). Its only differences from the deploy build |
+| `target/deploy/airbag_vault.so` | `b01cbbbb…0355` (868,904 B) | deploy build |
+| `target/deploy/airbag_claims.so` | `cf04d58a…1f85` (657,544 B) | deploy build |
 
-These are the builds with the tables hardening (docs/SBF_BUILD.md §3); `scripts/devnet/build.sh` prints a note if a file differs. Never deploy `target/deploy/airbag_rungs.so` (`4db4a2bb…`) to devnet: its floors refuse the bootstrap's timelock 0. `devnet bootstrap` checks the on-chain bytes and refuses if it finds that build.
+These are the phase-3b builds of 2026-12-06 (docs/SBF_BUILD.md §3, docs/TABLES.md V2.19; a clean rebuild into an empty target directory reproduces all four); `scripts/devnet/build.sh` prints a note if a file differs. Never deploy `target/deploy/airbag_rungs.so` (`7cf52849…`) to devnet: its floors refuse the bootstrap's timelock 0. `devnet bootstrap` checks the on-chain bytes and refuses if it finds that build.
 
 ## 4. Pins
 
@@ -188,14 +190,72 @@ The keepers **need a Pyth Hermes key on devnet, exactly as on mainnet**:
 - Seeds, re-anchors and buys need a print at most 5 s old.
 - Devnet's sponsored push feeds are hours to days stale.
 
-So `rung-factory` and `archivist-prover` **refuse to start** (`run`, `once`) on devnet or mainnet without `HERMES_API_KEY` (exit 4, with a message that says why). `status`, `plan` and `archive` still work.
+So `rung-factory` and `archivist-prover` **refuse to start** (`run`, `once`) on devnet or mainnet without `HERMES_API_KEY` (exit 4, with a message that says why). `status`, `plan` and `archive` still work. On devnet only, `AIRBAG_PRINT_SOURCE=mirror` starts them without a key on the mirror of mainnet's push prints (§8.1), with one gap: the volatility sampler.
 
-The app shows the price of, and buys cite, the manifest's `printAccounts`. On mainnet those are Pyth's push accounts. On devnet **`airbag devnet pusher`** keeps two accounts fresh: every 3 s it posts the latest Hermes print of BTC and SOL Full through rec2HHDD into `print-BTC` / `print-SOL`, signed by the pusher key. It costs ≈ 0.29 SOL/day; with `--every 5` it costs ≈ 0.17, but buys then often find the print older than 5 s. It also refuses to start without a key.
+The app shows the price of, and buys cite, the manifest's `printAccounts`. On mainnet those are Pyth's push accounts. On devnet **`airbag devnet pusher`** keeps two accounts fresh: every 3 s it posts the latest Hermes print of BTC and SOL Full through rec2HHDD into `print-BTC` / `print-SOL`, signed by the pusher key. It costs ≈ 0.29 SOL/day; with `--every 5` it costs ≈ 0.17, but buys then often find the print older than 5 s. It also refuses to start without a key, unless `--source mirror` (§8.1).
 
 ```bash
 export HERMES_API_KEY=…                    # or a HERMES_API_KEY= line in scripts/devnet/.env.devnet
 scripts/devnet/run.sh pusher               # = airbag devnet pusher with the env file
 ```
+
+### 8.1 Without a Hermes key: the mirror (2026-12-06)
+
+`AIRBAG_PRINT_SOURCE=mirror` runs the pusher and both keepers on devnet **without** `HERMES_API_KEY`. It re-posts mainnet's own prints:
+
+- **Source.** On mainnet, Pyth's sponsored **Pro push feeds** for BTC and SOL (`pyt2F414…`, accounts `[shard 0, feed_id]`) are Full-verified and updated every 5 s, at publish times ≡ 4 (mod 5). The public transactions that update them carry the signed payload. The round's VAA (the Pro routers' signed Merkle root, 292 B, 3 signatures) is written into a fresh `EncodedVaa` account: byte 0 when the account is created, the rest in the transaction that verifies it and posts SOL. Each feed is then posted by `update_price_feed(MerklePriceUpdate)` citing that account. (The Core push feeds `pythWSns…` are hours stale; they are not used.)
+- **How** (`keepers/archivist-prover/src/kit/mirror.ts`). It reads the two push accounts every second (`getMultipleAccounts`), or gets their changes by `accountSubscribe` when `MAINNET_WS_URL` is set (the poll then drops to every 5 s). On each new publish time it reads `getSignaturesForAddress(push account)` at the account's `posted_slot`, then `getTransaction`. It takes the message and its Merkle proof and re-assembles the VAA from the round's writes. It checks that the message hashes to the VAA's root (keccak160) and emits the print once per (feed, publish time).
+- **Who uses it.**
+  - The pusher posts each print Full through rec2HHDD `post_update_atomic` into `print-BTC` / `print-SOL` as soon as it is postable: one post per asset per update, ≈ 0.17 SOL/day.
+  - The pusher also serves the prints on `127.0.0.1:8789` (`--serve`, `AIRBAG_MIRROR_SERVE`; `[::]:8789` for a private network between containers).
+  - The keepers subscribe with `AIRBAG_MIRROR_URL` and book every print as source `mirror`: proofs, the five-checkpoint fixings, seeds and re-anchors, and the archive. Without `AIRBAG_MIRROR_URL` each keeper reads mainnet itself.
+  - The factory sends seeds and re-anchors on prints ≤ 5 s old instead of 3 s.
+- **Verified.** Devnet holds the same router guardian set as mainnet (§4), so a mirrored print verifies Full there. It was measured into a local validator that runs the mainnet rec2HHDD / HDw2E bytecode with the dumped guardian set 1 (below).
+- **Mainnet is unchanged.** `AIRBAG_PRINT_SOURCE=mirror` is refused there. Mainnet keepers cite the push accounts directly and still need the key.
+
+```bash
+# scripts/devnet/.env.devnet (delete any empty HERMES_API_KEY= line)
+AIRBAG_PRINT_SOURCE=mirror
+AIRBAG_MIRROR_URL=http://127.0.0.1:8789              # the keepers subscribe to the pusher's relay
+MAINNET_WS_URL=wss://api.mainnet-beta.solana.com      # optional: halves the mainnet requests
+# MAINNET_RPC_URL=…                                   # default the public mainnet RPC
+
+scripts/devnet/run.sh pusher                          # mirror → print accounts + relay
+scripts/devnet/run.sh factory   &   scripts/devnet/run.sh archivist
+node cli/dist/main.js devnet mirror-measure --minutes 10    # latency into a throwaway local validator (nothing public)
+```
+
+**What it cannot do: the volatility sampler.** `vol_sample` accepts only the print that crosses each 60 s grid point (`prev_publish_time < g ≤ publish_time`, and prev = publish − 1 under the routers). The push feeds publish at ≡ 4 (mod 5), so no mirrored print ever crosses a grid point. Without a sample, the factory cannot Start σ̂; once σ̂ is 30 min old, it cannot seed or re-anchor and buys are refused (`VolStale`). So a mirror-only devnet sells nothing until the sampler has exact-second prints. The fixing has no such problem: its window is 10 s and the mirror ticks every 5 s. Two ways out:
+
+- **Use a Hermes key as well, for exact seconds only.** With both `AIRBAG_PRINT_SOURCE=mirror` and `HERMES_API_KEY` set, the keepers ask Hermes only for `at(t)`: the grid points and the fixing checkpoints. That is about 2 requests a minute, with no stream and no `latest` polling. The mirror carries every other print.
+- **A devnet-only program change**, not made here: the `devnet` feature of airbag_rungs could accept, for example, the first print in `[g, g + checkpoint_max_lag_s]`.
+
+**Measured** (`airbag devnet mirror-measure`, 2026-12-06, 12 min per run). The mirror read the public mainnet RPC from the lead's own network, and each print was posted into the local validator described above. Every one of 190 read-backs was Full, and no post failed. Reports: `scripts/devnet/.mirror/report-*.json`.
+
+| run (UTC) | mirror | prints posted | mainnet push visible (detect) p50 / p90 | **postable** p50 / p90 / max | age when posted p50 / p90 | age when landed p50 / p90 | mainnet req/min | HTTP 429 | timeouts / errors |
+|---|---|---|---|---|---|---|---|---|---|
+| 19:32 | poll 1 s (first version) | 205 | 2.6 / 5.4 s | 3.7 / 8.5 / 17.0 s | 3.7 / 8.5 s | 4.2 / 9.3 s | 66 | 0 | 25 |
+| 19:46 | websocket (10 reconnects) | 264 | 2.7 / 5.7 s | 3.9 / 9.6 / 26.7 s | 3.9 / 9.6 s | 4.6 / 10.1 s | 82 | 5 | 11 |
+| 20:01 | poll 1 s (final resolution path) | 219 | 2.6 / 4.0 s | **3.5 / 7.4 / 22.7 s** | 3.5 / 7.4 s | 4.1 / 8.2 s | 95 | 1 | 45 |
+| 20:15 | poll 1 s (final code) | 124 | 3.0 / 6.0 s | 4.6 / 17.2 / 27.1 s | 4.6 / 17.3 s | 5.0 / 17.7 s | 73 | 0 | 178 |
+| the 15 minutes (19:46 and 20:01 runs) in which ≥ 22 of 24 prints arrived | | 358 | 2.6 / 5.1 s | **3.4 / 6.5 / 15.6 s** | | 4.1 / 7.3 s | | | |
+
+- **The p90 target (≤ 7 s) was not met over whole runs from this network:** 7.4 s at best, and 17.2 s during the 20:15 run, when the link itself was failing (3 of 10 plain `getSlot` calls timed out at 10 s and the rest took up to 6.5 s). In the minutes when the link delivered at least 22 of the 24 prints, the target was met: p90 6.5 s.
+- **The floor is mainnet's own pusher.** The push account becomes visible (confirmed) 2.6 s after publish time at p50 and 4–6 s at p90. On a good link, finding and checking the payload adds a median 0.7–0.9 s; on this link its p90 was 3.8–5.2 s because of timeouts.
+- **Gaps.** A round missed while the link hangs (3–28 per asset per run) leaves the account 10 s or more old until the next post.
+- **Requests.** The public RPC held: 6 HTTP 429s in 49 min. The request rate was 66–95/min while polling (60 polls, plus ~2 signature lists and ~2 transactions per 5 s round, plus hedges), and 82/min on the websocket here. That figure should be ~50/min on a websocket that stays up; this one reconnected 10 times in 12 min on this link.
+- **What a buy meets.** A print lands every 5 s at ~4 s old, so the account ages to ~9 s before the next one: it is past 8 s for 45–54 % of the time in the first three runs (80 % at 20:15), and ~25 % without the gaps. The app therefore usually waits for the next print before sending (`preflightBuy`: when the latest would be > 8 s old at landing), and retries once on StalePrint / FuturePrint.
+- **Seeds and re-anchors.** The factory sends them on prints ≤ 5 s old. They wait for a window of ~1–2 s after each landing.
+
+### 8.2 D1: the volatility sampler on mirrored prints (devnet build only, 2026-12-06)
+Mirrored Pro push prints are published every 5 s at times ≡ 4 (mod 5) with `prev_publish_time = publish_time − 1`, so none crosses a 60 s grid point, and `vol_sample`'s exact-crossing rule (the print whose `(prev_publish_time, publish_time]` contains t_k, P6/O1) would never take a sample: σ̂ would never start, and nothing could be seeded or sold.
+
+- **The deviation.** The `devnet`-feature rungs build (the one devnet runs, §3) also accepts, as grid point t_k's sample, a Full print with `t_k ≤ publish_time ≤ t_k + 10` (`logic::DEVNET_VOL_GRID_TOLERANCE_S`, the checkpoint fixing's tolerance; a first sample or a re-base also needs it within `checkpoint_max_lag_s`, 10 s). In-order sampling, the feed check, the conf cap and the wide-conf skip are unchanged. docs/TABLES.md V2.19 "D1".
+- **The keeper side.** The rung-factory's sampler picks the exact crossing print when there is one, else (on devnet only: `AIRBAG_CLUSTER=devnet` sets `vol.gridToleranceS` 10) the earliest print published in `[t_k, t_k + 10]` (`PrintBook.crossing(asset, g, toleranceS)`).
+- **What it costs.** Two mirrored prints (t_k + 4 and t_k + 9) qualify for each grid point, so a cranker may pick one of two prints 5 s apart: a bounded form of the cherry-pick that P6 closed. Acceptable for a test network with no real money.
+- **The deploy build is unchanged:** the tolerance is 0 there, and `target/deploy/airbag_rungs.so` is byte-identical with and without D1 (`7cf52849…` both ways, checked 2026-12-06).
+- **Not covered:** the vault's σ breaker (`trip_breaker`, kind 1) pairs two exact grid crossings; the vault has no devnet feature, so on devnet that breaker cannot be tripped from mirrored prints. The conf breaker (kind 2), `sales_paused` and the guardian pause work as on mainnet.
+- **Tests:** `logic::d1_tests::devnet_sampler_accepts_a_print_up_to_10_s_after_the_grid_point` runs in both builds (`cargo test -p airbag_rungs` refuses the t_k + 4 print; `--features devnet` accepts it, and refuses t_k + 11); `logic::tests::sampler_grid_and_breaker_lag` keeps the exact rule in the deploy build.
 
 ## 9. Keepers
 
@@ -214,7 +274,7 @@ scripts/devnet/run.sh archivist                   # archivist-prover run
 - `AIRBAG_SCHEDULE`: the **Recoverable-first launch grid**:
   - weekend cover: BTC and SOL down, k 1.6, $1,000 seeds, Fri 20:00 → Mon 00:00 UTC;
   - 8 year-end Hit Board rungs: BTC/SOL × down/up × k 0.45/0.9, $250 seeds;
-- `AIRBAG_PUSH_READS=false`: mainnet push accounts cannot be cited on devnet. The mainnet ledger scrape stays on as a fallback source of signed payloads.
+- `AIRBAG_PUSH_READS=false`: mainnet push accounts cannot be cited on devnet. The mainnet ledger scrape stays on as a fallback source of signed payloads (off by default with `AIRBAG_PRINT_SOURCE=mirror`, which reads the same public RPC; §8.1).
 
 Before the first send, each keeper checks that the RPC's genesis is devnet.
 
@@ -299,6 +359,8 @@ Result on 2026-11-25 (`scripts/devnet/.rehearsal/report.json`): all steps passin
   - `Config.usdc_mint` = `Vault.usdc_mint` = dUSDC, `pm_amm_slot` 511,269,300, pins = the devnet slots, timelock 0.
 - **rung-factory:** created, seeded, escrowed and table-indexed the **8 year-end Hit Board rungs** under `PolicyParams::DEFAULT`. The pm-AMM used the dUSDC collateral and the DAO fee account from `devnet mint`.
 - **tester buy:** $10 of cover on a BTC Hit Board rung, paid in dUSDC (premium 7.39 dUSDC, D* 20.96 %), 503 B / 926K CU.
+
+**Phase-3b rehearsal** (2026-12-07 00:52 UTC, the builds of docs/SBF_BUILD.md §3 `96f627ad…` / `b01cbbbb…` / `cf04d58a…`, after `scripts/.qa/20261207T003351Z`; tables v1 = `launch-v2` at 27 bps, `8495e231…`): all **16 steps passing in 117 s**; the on-chain bytes match the local builds.
 
 **Tables-hardening rehearsal** (2026-11-25, the current builds of docs/SBF_BUILD.md §3, `0827e446…` / `e1191826…` / `14367fbc…`): all **16 steps passing in 104 s** (and 103 s on the end-of-phase re-run after `scripts/.qa/20261125T161838Z`).
 - **bootstrap:** tables v1 = `tables/launch-v2.json` with the hardening revision (params hash `18498b7a…`, 6 tables chunks), active at once; `devnet tables` rolled it as version 2 (active version 2).

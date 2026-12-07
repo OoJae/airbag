@@ -11,8 +11,10 @@
  *     `--tables`; devnet: the calibrated tables/launch-v2.json, docs/TABLES.md);
  *  4. admin: `init_vol` BTC (σ 50 %) and SOL (σ 80 %);
  *  5. admin: `team_deposit` from the team wallet;
- *  6. anyone: `activate_tables` (at once: the first version's ETA is its staging second,
- *     docs/TABLES.md V2.18; later versions take the devnet-feature build's 0 timelock);
+ *  6. anyone: `activate_tables` (at once: the first version waits min(timelock_s, 1 h),
+ *     docs/TABLES.md V2.19 S3, which is 0 with the devnet-feature build's 0 timelock the
+ *     localnet and devnet use; a deployment with a timelock stops here and is re-run after
+ *     the ETA);
  *  7. admin: `set_pause(false, false)` (open sales).
  * Every step is skipped when its account already shows it done, so a re-run is safe.
  * The collateral mint is `ctx.usdcMint` (the deployment's, never the USDC_MINT constant).
@@ -35,6 +37,7 @@ import {
   signAndEncode,
   simpleTx,
   stageWriteIxs,
+  tablesActivationEta,
   vault as vaultGen,
 } from '@airbag/sdk';
 import type { RpcChain } from '@airbag/archivist-prover/kit';
@@ -182,9 +185,17 @@ export async function bootstrap(o: BootstrapOptions): Promise<TxRecord[]> {
   }
 
   // 6. activate tables, 7. open sales
-  const [cfgInfo] = await chain.getAccounts([k.config]);
+  const [cfgInfo, tabInfo] = await chain.getAccounts([k.config, ctx.tables]);
   const cfg = cfgInfo.exists ? rungsGen.getConfigDecoder().decode(cfgInfo.data) : undefined;
+  const tab = tabInfo.exists ? rungsGen.getTablesDecoder().decode(tabInfo.data) : undefined;
   if (!cfg || cfg.activeTablesVersion !== ctx.tablesVersion) {
+    // the ETA activate_tables checks (V2.19 S3/S4): the staging second with a 0 timelock
+    const eta = cfg && tab ? tablesActivationEta(cfg.activeTablesVersion, tab.activatesAt, tab.stagedAt, cfg.params.timelockS) : 0n;
+    const now = cfg && tab ? await chain.now() : 0n;
+    if (eta > now) {
+      log(`activate_tables (v1) waits until ${new Date(Number(eta) * 1000).toISOString()} (the first version waits min(timelock ${cfg!.params.timelockS} s, 1 h)): re-run the bootstrap then; sales stay paused`);
+      return out;
+    }
     const ix = await rungsGen.getActivateTablesInstructionAsync({ config: k.config, tables: ctx.tables }, { programAddress: ctx.ids.rungs });
     await send(keys.admin, [ix], 'activate_tables (v1)');
   }

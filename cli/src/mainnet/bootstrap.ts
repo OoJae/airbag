@@ -14,9 +14,11 @@
  *  3. admin: staged `TablesParams` (6 chunks) → `update_tables(1)`: the calibrated
  *     tables/launch-v2.json (format v2);
  *  4. anyone (the deployer pays): `activate_tables`. The first version's ETA is its
- *     staging second (docs/TABLES.md V2.18: nothing can be seeded or sold before it), so
- *     this runs in the first re-run after step 3 lands; every later version waits the 72 h
- *     timelock (docs/MAINNET.md "Timeline");
+ *     staging second + min(timelock, 1 h) = 1 h on mainnet (docs/TABLES.md V2.19 S3: the
+ *     window in which the admin can withdraw a mistaken v1 with `cancel_tables`; nothing can
+ *     be seeded or sold before it), so a re-run after step 3 lands reports the ETA and stops,
+ *     and the first re-run after the ETA activates; every later version waits the 72 h
+ *     timelock from its staging (docs/MAINNET.md "Timeline");
  *  5. admin, once the tables are active: `init_vol` BTC and SOL at `--sigma` (the
  *     current realised σ̂: `airbag mainnet sigma`), so the sampler starts warm;
  *  6. admin: `team_deposit` of `--deposit` (default $500 for the canary; the rest later
@@ -38,6 +40,8 @@ import {
   ata,
   rungs as rungsGen,
   stageWriteIxs,
+  tablesActivationEta,
+  tablesEta,
   vault as vaultGen,
 } from '@airbag/sdk';
 import type { RpcChain } from '@airbag/archivist-prover/kit';
@@ -184,21 +188,31 @@ export async function mainnetBootstrap(i: BootstrapInput): Promise<BootstrapStat
   const tab = tabInfo.exists ? rungsGen.getTablesDecoder().decode(tabInfo.data) : undefined;
   let active = (cfg?.activeTablesVersion ?? 0) >= ctx.tablesVersion;
   let activationEta: bigint | undefined;
+  const activeBefore = cfg?.activeTablesVersion ?? 0;
+  const timelockS = cfg?.params.timelockS ?? MAINNET_TIMELOCK_S;
   if (!active && tab && tab.status === 0) {
-    activationEta = tab.activatesAt;
-    if (now >= tab.activatesAt) {
+    // the ETA activate_tables checks (docs/TABLES.md V2.19 S3/S4): v1 staged with none active = staged_at + 1 h
+    const eta: bigint = tablesActivationEta(activeBefore, tab.activatesAt, tab.stagedAt, timelockS);
+    activationEta = eta;
+    if (now >= eta) {
       const ix = await rungsGen.getActivateTablesInstructionAsync({ config: k.config, tables: ctx.tables }, { programAddress: ctx.ids.rungs });
       await runner.run('deployer', [ix], `activate_tables (v${ctx.tablesVersion})`, 150_000);
       active = true; // a dry run plans the next steps as if it landed
-    } else log(`tables v${ctx.tablesVersion} staged: activate_tables possible at ${new Date(Number(tab.activatesAt) * 1000).toISOString()} (in ${((Number(tab.activatesAt - now)) / 3600).toFixed(1)} h); re-run then`);
+    } else
+      log(
+        `tables v${ctx.tablesVersion} staged at ${new Date(Number(tab.stagedAt) * 1000).toISOString()}: activate_tables possible at ${new Date(Number(eta) * 1000).toISOString()} (in ${(Number(eta - now) / 3600).toFixed(2)} h)` +
+          (activeBefore === 0 ? `, the first version's cancel window (cancel_tables by the admin withdraws a mistaken v${ctx.tablesVersion} until then)` : '') +
+          '; re-run bootstrap (with --sigma) then to send activate_tables and init_vol',
+      );
   } else if (!active && tablesQueued) {
-    // V2.18: the first version's ETA is its staging second; a later one waits the timelock
-    const first = (cfg?.activeTablesVersion ?? 0) === 0;
-    activationEta = first ? now : now + (cfg?.params.timelockS ?? MAINNET_TIMELOCK_S);
+    // V2.19 S3: the first version waits min(timelock, 1 h) from its staging; a later one the full timelock
+    const first = activeBefore === 0;
+    const eta: bigint = tablesEta(activeBefore, now, timelockS);
+    activationEta = eta;
     log(
       first
-        ? `dry run / Squads: once update_tables lands${runner.external('admin') ? ' (after the proposals execute)' : ''}, the first tables version activates at once: re-run bootstrap (with --sigma) to send activate_tables and init_vol`
-        : `dry run / Squads: once update_tables lands, activate_tables is possible at the ETA = landing + timelock (≈ ${new Date(Number(activationEta) * 1000).toISOString()})`,
+        ? `dry run / Squads: once update_tables lands${runner.external('admin') ? ' (after the proposals execute)' : ''}, the first tables version can be activated ${Number(eta - now) / 3600} h later (its cancel window, docs/TABLES.md V2.19 S3; ≈ ${new Date(Number(eta) * 1000).toISOString()} if it landed now): re-run bootstrap (with --sigma) after that to send activate_tables and init_vol`
+        : `dry run / Squads: once update_tables lands, activate_tables is possible at the ETA = landing + timelock (≈ ${new Date(Number(eta) * 1000).toISOString()})`,
     );
   }
 

@@ -11,7 +11,7 @@
 import { existsSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { type Address, isAddress } from '@solana/kit';
-import { type ApprovalScope, PLACEHOLDER_IDS, PM_AMM_DAO_USDC_ATA, SYSVAR_INSTRUCTIONS, USDC_MINT, airbagContext, ata, rungs as rungsGen, vault as vaultGen } from '@airbag/sdk';
+import { type ApprovalScope, PLACEHOLDER_IDS, PM_AMM_DAO_USDC_ATA, SYSVAR_INSTRUCTIONS, USDC_MINT, airbagContext, ata, rungs as rungsGen, tablesActivationEta, vault as vaultGen } from '@airbag/sdk';
 import { type CliArgs, RealFundsRefused } from '@airbag/archivist-prover/kit';
 
 import { type ProgramBuilds, programStates } from '../devnet/programs.js';
@@ -57,7 +57,9 @@ export const MAINNET_HELP = `airbag mainnet <command> [--rpc URL] [--keys-dir DI
   sigma [--days 42]       the current realised σ̂ of BTC and SOL for init_vol (Binance 5-min closes, read-only HTTP)
   env [--schedule canary|launch]
                           (re)write scripts/mainnet/.env.mainnet for the keepers and the indexer (key paths only)
-  rehearse [--keep]       the bootstrap on a LOCAL mainnet-shaped validator (deploy builds, mainnet slots, USDC)`;
+  rehearse [--keep] [--wait-eta]
+                          the bootstrap on a LOCAL mainnet-shaped validator (deploy builds, mainnet slots, USDC);
+                          --wait-eta waits out the first tables version's 1 h ETA (real time) and finishes the bootstrap`;
 
 const usd = (b: bigint) => `$${(Number(b) / 1e6).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const sol = (l: bigint) => Number(l) / 1e9;
@@ -173,13 +175,24 @@ export async function mainnetStatus(o: MainnetOptions): Promise<number> {
   out.pins = { recordedDrift: pinDrift(m.pins), checkedAt: m.pins?.checkedAt, recheck: 'airbag mainnet pins' };
   const [cfgI, tabI, vaultI, reserveI, daoI, volB, volS] = await chain.getAccounts([ctx.keys.config, ctx.tables, ctx.keys.vault, ctx.keys.reserve, PM_AMM_DAO_USDC_ATA, ctx.vol[1], ctx.vol[0]]);
   const now = await chain.now();
+  const cfgNow = cfgI.exists ? rungsGen.getConfigDecoder().decode(cfgI.data) : undefined;
   if (cfgI.exists) {
-    const c = rungsGen.getConfigDecoder().decode(cfgI.data);
+    const c = cfgNow!;
     out.config = { admin: c.admin, guardian: c.params.guardian, rungFactory: c.params.rungFactory, usdcMint: c.usdcMint, pmAmmSlot: c.params.pmAmmSlot, pins: c.params.pins.map((p) => p.slot), timelockS: c.params.timelockS, repinDelayS: c.params.repinDelayS, activeTablesVersion: c.activeTablesVersion, salesPaused: c.salesPaused, reanchorPaused: c.reanchorPaused, oracleOutageSince: c.oracleOutageSince };
   } else out.config = 'not initialized';
   if (tabI.exists) {
     const t = rungsGen.getTablesDecoder().decode(tabI.data);
-    out.tablesV1 = { status: ['staged', 'active', 'cancelled'][t.status] ?? t.status, stagedAt: new Date(Number(t.stagedAt) * 1000).toISOString(), activatesAt: new Date(Number(t.activatesAt) * 1000).toISOString(), activatableNow: t.status === 0 && now >= t.activatesAt, hoursLeft: t.status === 0 ? Math.max(0, Number(t.activatesAt - now) / 3600) : 0 };
+    // the ETA activate_tables checks (docs/TABLES.md V2.19 S3/S4): v1 staged with none active waits min(timelock, 1 h)
+    const eta = cfgNow ? tablesActivationEta(cfgNow.activeTablesVersion, t.activatesAt, t.stagedAt, cfgNow.params.timelockS) : t.activatesAt;
+    out.tablesV1 = {
+      status: ['staged', 'active', 'cancelled'][t.status] ?? t.status,
+      stagedAt: new Date(Number(t.stagedAt) * 1000).toISOString(),
+      activatesAt: new Date(Number(t.activatesAt) * 1000).toISOString(),
+      effectiveActivatesAt: new Date(Number(eta) * 1000).toISOString(),
+      activatableNow: t.status === 0 && now >= eta,
+      hoursLeft: t.status === 0 ? Math.max(0, Number(eta - now) / 3600) : 0,
+      ...(t.status === 0 && now < eta ? { cancelWindow: 'until then the admin (Squads) can withdraw it with cancel_tables; after the ETA anyone can activate it' } : {}),
+    };
   } else out.tablesV1 = 'not staged';
   out.samplers = Object.fromEntries(
     [

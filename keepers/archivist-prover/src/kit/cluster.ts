@@ -100,20 +100,29 @@ export const HERMES_COMMANDS: readonly string[] = ['run', 'once'];
 /**
  * The keepers need Hermes on devnet and on mainnet: the volatility sampler accepts only
  * the print published at exactly each 60 s grid point, and seeds, re-anchors and buys
- * need prints ≤ 5 s old. Neither the free ledger scrape nor the push feeds deliver that
+ * need prints ≤ 8 s old. Neither the free ledger scrape nor the push feeds deliver that
  * (keepers/README.md "Findings"), and devnet's sponsored push feeds are hours to days
  * stale. Without a key the keeper would start, sample nothing and block every rung, so
  * it refuses to start instead. Localnet runs against the localnet oracle (any key).
+ *
+ * Devnet only: `AIRBAG_PRINT_SOURCE=mirror` (`printSource` 'mirror') starts without a key on
+ * the Hermes-free mirror of mainnet's ~5 s Pro push prints (kit/mirror.ts). Seeds, buys,
+ * proofs and fixings get fresh prints; the vol sampler still cannot (docs/DEVNET.md §8).
+ * Mainnet is unchanged: it always needs the key.
  */
-export function assertHermesKey(cluster: Cluster, apiKey: string | undefined, command: string): void {
+export function assertHermesKey(cluster: Cluster, apiKey: string | undefined, command: string, printSource: 'hermes' | 'mirror' = 'hermes'): void {
   if (cluster === 'localnet' || !HERMES_COMMANDS.includes(command)) return;
+  if (cluster === 'devnet' && printSource === 'mirror') return;
   const k = apiKey?.trim();
   if (!k || k === 'localnet') {
     throw new HermesKeyRequired(
       `refusing to start on ${cluster} without HERMES_API_KEY${k === 'localnet' ? ' (the value "localnet" is the localnet oracle\'s placeholder)' : ''}. ` +
-        `The keepers need Pyth Hermes on ${cluster}: the vol sampler needs the exact-second print at every 60 s grid point and seeds/buys need prints ≤ 5 s old` +
+        `The keepers need Pyth Hermes on ${cluster}: the vol sampler needs the exact-second print at every 60 s grid point and seeds/buys need prints ≤ 8 s old` +
         `${cluster === 'devnet' ? "; devnet's sponsored push feeds are hours to days stale" : ''}. ` +
-        'Set HERMES_API_KEY (a Pyth Hermes key, sent as Authorization: Bearer) in the environment; see docs/DEVNET.md "Hermes".',
+        'Set HERMES_API_KEY (a Pyth Hermes key, sent as Authorization: Bearer) in the environment; see docs/DEVNET.md "Hermes".' +
+        (cluster === 'devnet'
+          ? ' Without a key, set AIRBAG_PRINT_SOURCE=mirror to re-post mainnet\'s ~5 s Pyth Pro push prints instead (no exact-second prints: the vol sampler cannot run on them; docs/DEVNET.md §8).'
+          : ''),
     );
   }
 }

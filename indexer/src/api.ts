@@ -20,7 +20,8 @@
  *   GET /v1/volume?by=day          pm-AMM volume: fee-paying vs fee-free, outside vs team
  *   GET /v1/fees                   fee flows
  *   GET /v1/vault                  vault books, flows, reserve coverage, reconciliation
- *   GET /v1/tables                 pricing tables: the active version (Config.active_tables_version), staged ones, roll events
+ *   GET /v1/tables                 pricing tables: the active version (Config.active_tables_version), staged ones (with
+ *                                  `effectiveActivatesAt`, the ETA activate_tables checks), roll events
  *   GET /v1/flight?ours=1          Flight orders (our builder code)
  *   GET /v1/upgrades               loader instructions on the pm-AMM and our programs (upgrade watch)
  *   GET /v1/tx/:signature          one indexed transaction, decoded
@@ -45,8 +46,26 @@ export interface ApiOptions {
   cycles?: () => number;
   /** The devnet faucet (only on devnet, with a faucet key). */
   faucet?: Pick<DevnetFaucet, 'grant'> | null;
-  /** Take the client IP from X-Forwarded-For (faucet limits behind your own proxy). */
+  /** Take the client IP from the proxy's headers (faucet limits behind your own proxy): `clientIp`. */
   trustProxy?: boolean;
+}
+
+const headerValues = (v: string | string[] | undefined): string[] => (Array.isArray(v) ? v : v === undefined ? [] : [v]).flatMap((x) => x.split(','));
+
+/**
+ * The faucet's client IP. Behind a proxy we run (`trustProxy`): `X-Real-IP` (Railway sets it
+ * to the address it saw), else the LAST `X-Forwarded-For` hop (the one our proxy appended; the
+ * first entries come from the client and can be spoofed), else the socket address. Without
+ * `trustProxy` the headers are ignored: any client could send them.
+ */
+export function clientIp(headers: IncomingMessage['headers'], remoteAddress: string | undefined, trustProxy: boolean): string {
+  if (trustProxy) {
+    const real = headerValues(headers['x-real-ip']).map((x) => x.trim()).filter(Boolean).at(-1);
+    if (real) return real;
+    const hop = headerValues(headers['x-forwarded-for']).map((x) => x.trim()).filter(Boolean).at(-1);
+    if (hop) return hop;
+  }
+  return remoteAddress || 'unknown';
 }
 
 function readSmallBody(req: IncomingMessage, max = 1_024): Promise<string> {
@@ -175,7 +194,7 @@ export function createApi(o: ApiOptions): { server: Server; handle: (req: Incomi
       const u = new URL(req.url ?? '/', 'http://localhost');
       if (req.method === 'POST' && u.pathname === '/v1/devnet/faucet') {
         if (!o.faucet) throw new HttpError(404, 'not found');
-        const ip = (o.trustProxy ? String(req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() : '') || req.socket.remoteAddress || 'unknown';
+        const ip = clientIp(req.headers, req.socket.remoteAddress, o.trustProxy ?? false);
         readSmallBody(req)
           .then((b) => {
             const wallet = (JSON.parse(b || '{}') as { wallet?: unknown }).wallet;

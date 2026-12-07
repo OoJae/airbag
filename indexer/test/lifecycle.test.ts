@@ -37,7 +37,7 @@ export async function replay(o: { db?: string; pageLimit?: number; heads?: numbe
       teamWallets: f.team,
       pageLimit: o.pageLimit ?? 100,
       accountsIntervalMs: 0,
-      backfill: { enabled: true, maxPagesPerCycle: 50, minSlot: 0 },
+      backfill: { enabled: true, maxPagesPerCycle: 50, minSlot: 0, recentSlots: 216_000 },
     },
   );
   const app = await createApp(cfg, { rpc: chain, engine, now: () => f.head.time });

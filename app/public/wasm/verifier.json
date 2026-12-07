@@ -1,8 +1,8 @@
 {
   "available": true,
   "wasm": "/wasm/airbag_verify.wasm",
-  "sha256": "056e63212c9459f63c930ba37d59dc4029f4566aa6405b03505bb418fd91427d",
-  "bytes": 140720,
+  "sha256": "70cc6a482fb377fda7131baad9984a3f0dbe602a02b40935057525b2cb8125cd",
+  "bytes": 140208,
   "abi_version": 1,
   "exports": [
     "memory",

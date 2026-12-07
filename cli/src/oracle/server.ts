@@ -7,7 +7,7 @@
  * Why it exists: every Airbag gate runs on the cluster clock, and on a local
  * validator that clock is wall time. Free mainnet sources cannot drive it: the
  * volatility sampler needs the print published exactly on each 60 s grid point,
- * buys and seeds need prints ≤ 5 s old, and the fixing needs prints inside
+ * buys and seeds need prints ≤ 8 s old, and the fixing needs prints inside
  * [T + 15k, T + 15k + 10 s] (keepers/README.md "Findings"). Hermes would, but needs
  * a key. So the localnet signs its own prints with a localnet guardian set
  * (genesis.ts) and the REAL rec2HHDD bytecode verifies them, Full, exactly as it
