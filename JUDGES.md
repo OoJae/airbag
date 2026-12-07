@@ -214,7 +214,7 @@ The build window is 1–8 Dec 2026. Work stalled from 25 Nov to 6 Dec. **Most of
 | | **Devnet schedule for judging**: the launch grid plus three daily rolling demo rungs, so touches and payouts happen during judging (`keepers/rung-factory/config/devnet-live.json`) |
 | | **The live devnet deployment** (7 Dec, from slot 530,391,744: deploy, dUSDC, bootstrap, the hosted keepers and indexer, the app) |
 
-Size: the tag holds 1,056 tracked files; the in-window commits change 175 of them (33 added, 142 modified; +11,575 / −1,841 lines, including regenerated tables and fixtures). Dated detail: [BUILD_LOG.md](BUILD_LOG.md), entries of 2026-12-06 and 2026-12-07.
+Size (the public repository, 7 Dec 10:40 UTC; `git diff --shortstat pre-hackathon-2026-11-25 HEAD`): the tag holds 1,016 tracked files; the 23 in-window commits change 208 of them (40 added, 166 modified, 2 deleted; +15,405 / −2,165 lines, including regenerated tables and fixtures). Dated detail: [BUILD_LOG.md](BUILD_LOG.md), entries of 2026-12-06 and 2026-12-07.
 
 ## Third-party code and licenses
 
