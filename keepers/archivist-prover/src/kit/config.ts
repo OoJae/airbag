@@ -279,7 +279,7 @@ export function loadConfig(o: LoadOptions): { cfg: KitConfig; args: CliArgs } {
         limitPerProgram: num(scrape.limitPerProgram, 8),
         delayMs: num(scrape.delayMs, 250),
       },
-      push: { enabled: bool(env.AIRBAG_PUSH_READS ?? push.enabled, true), everyS: num(push.everyS, 3) },
+      push: { enabled: bool(env.AIRBAG_PUSH_READS ?? push.enabled, true), everyS: num(env.AIRBAG_PUSH_EVERY_S ?? push.everyS, 3) },
       chainlink: {
         enabled: bool(env.AIRBAG_CHAINLINK ?? chainlink.enabled, false),
         reportCmd: env.AIRBAG_CHAINLINK_REPORT_CMD ?? (chainlink.reportCmd as string | undefined),

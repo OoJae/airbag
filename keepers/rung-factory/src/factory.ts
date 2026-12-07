@@ -277,6 +277,15 @@ export class RungFactory {
 
   /** The freshest print of `asset` that can be cited or posted, if young enough for seed/re-anchor gates. */
   freshPrint(asset: AssetSymbol, now: bigint, policy: rungsGen.PolicyParams): Print | undefined {
+    // Citing the deployment's own print accounts (AIRBAG_CITE_PRINT_ACCOUNTS, devnet): the relay copy of a
+    // print reaches us before its on-chain copy is readable, so prefer the newest citable print when it is
+    // fresh enough; posting the newer one and waiting for its confirmation is what misses the 8 s window.
+    if (this.rt.cfg.prices.citePrintAccounts) {
+      const citable = this.rt.intake.book
+        .range(asset, now - this.o.freshPrintS, now + buyFutureSkewS(policy))
+        .filter((x) => x.onchain?.citable && x.price > 0n && x.conf * 10_000n <= policy.buyMaxConfBps * x.price);
+      if (citable.length) return citable[citable.length - 1];
+    }
     const p = this.rt.intake.book.latest(asset);
     if (!p || !(p.signed || p.onchain?.citable)) return undefined;
     // docs/TABLES.md V2.13: seed and re-anchor accept a print at most 2 s ahead of the clock
