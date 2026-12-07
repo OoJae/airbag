@@ -8,6 +8,8 @@ import { Badge, Card, InfoNote, Segmented, Skeleton, cx } from "@/components/ui"
 import { POLICY } from "@/lib/constants";
 import type { Asset, LevelQuote, PriceTick, Rung } from "@/lib/data";
 import { duration, level, pct, price as fmtPrice, usd, utc } from "@/lib/format";
+import { ASSET_INDEX } from "@/lib/chain/units";
+import { eventNote, eventsInWindow } from "@/lib/events";
 import { saleStateText } from "@/lib/quote";
 import { ClaimTicket } from "./ClaimTicket";
 import { MyClaims } from "./MyClaims";
@@ -82,17 +84,20 @@ export function HitBoard() {
           <Skeleton className="h-64" />
         </div>
       ) : (
-        <Ladder
-          asset={asset}
-          rungs={rungs.filter((r) => r.asset === asset)}
-          tick={prices[asset]!}
-          now={now}
-          cover={size}
-          dir={dir}
-          sellableOnly={sellableOnly}
-          onPick={setTicket}
-          quoter={quoter}
-        />
+        boardsOf(rungs.filter((r) => r.asset === asset), now).map((b) => (
+          <Ladder
+            key={b.endsAt}
+            asset={asset}
+            rungs={b.rungs}
+            tick={prices[asset]!}
+            now={now}
+            cover={size}
+            dir={dir}
+            sellableOnly={sellableOnly}
+            onPick={setTicket}
+            quoter={quoter}
+          />
+        ))
       )}
 
       <Legend />
@@ -100,6 +105,18 @@ export function HitBoard() {
       <ClaimTicket rung={ticket} initialCover={size} onClose={() => setTicket(null)} onBought={() => setBought((b) => b + 1)} />
     </div>
   );
+}
+
+/**
+ * One board per window end (the factory lists event-window rungs beside the year-end ladder), earliest
+ * end first. Boards whose window has ended are left out unless nothing else is listed.
+ */
+export function boardsOf(rungs: Rung[], now: number): { endsAt: number; rungs: Rung[] }[] {
+  const by = new Map<number, Rung[]>();
+  for (const r of rungs) by.set(r.endsAt, [...(by.get(r.endsAt) ?? []), r]);
+  const all = [...by.entries()].map(([endsAt, l]) => ({ endsAt, rungs: l })).sort((a, b) => a.endsAt - b.endsAt);
+  const open = all.filter((b) => b.endsAt > now);
+  return open.length ? open : all.slice(-1);
 }
 
 function Ladder({
@@ -133,6 +150,10 @@ function Ladder({
   const downs = quotes.filter((q) => q.rung.direction === "down" && keep(q)).sort((a, b) => b.rung.barrier - a.rung.barrier);
   const endsAt = rungs[0]?.endsAt ?? now;
   const live = quotes.filter((q) => q.saleState === "open").length;
+  // scheduled events (FOMC, CPI…) from the deployment's on-chain tables, as the quotes price them
+  const d = rungs[0]?.live?.deployment;
+  const events = d ? eventsInWindow(d.tables.params.events, ASSET_INDEX[asset], now, endsAt) : [];
+  const note = eventNote(events, endsAt, d ? Number(d.config.params.policy.eventLockS) : null, now);
 
   return (
     <Card className="overflow-hidden">
@@ -145,6 +166,7 @@ function Ladder({
             Window ends <span className="num">{utc(endsAt, true)}</span> · <span className="num">{duration(endsAt - now)}</span>{" "}
             left · {live} of {quotes.length} levels selling now
           </p>
+          {note ? <EventLine note={note} /> : null}
         </div>
         <div className="text-right">
           <div className="text-xs text-muted">{asset}/USD now</div>
@@ -183,6 +205,19 @@ function Ladder({
         <p className="px-5 py-8 text-center text-sm text-muted">No levels match these filters.</p>
       ) : null}
     </Card>
+  );
+}
+
+function EventLine({ note }: { note: NonNullable<ReturnType<typeof eventNote>> }) {
+  return (
+    <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-2" role="note" aria-label="Scheduled events in this window">
+      <Badge tone="accent">{note.gameDay ? "Game day" : "Event"}</Badge>
+      <span>
+        {note.title}
+        {note.detail.length ? ` · ${note.detail.join(" · ")}` : ""}
+        {note.pausedNow ? ` · sales are paused now around ${note.pausedNow.kind}` : ""}
+      </span>
+    </p>
   );
 }
 
