@@ -42,6 +42,9 @@ async function main(): Promise<number> {
   const schedPath = (args.flags.schedule as string | undefined) ?? process.env.AIRBAG_SCHEDULE;
   const sched: ScheduleFile = schedPath ? readSchedule(schedPath) : (cfg.section as ScheduleFile);
   const o = factoryOptions(sched, (args.flags.preset as string | undefined) ?? process.env.AIRBAG_PRESET);
+  // AIRBAG_TICK_MS overrides the schedule's tickMs (a slower pace on a shared public RPC, docs/DEVNET.md §9.1)
+  const tickEnv = Number(process.env.AIRBAG_TICK_MS);
+  if (tickEnv >= 500) o.tickMs = tickEnv;
   // mirrored prints are ~3–4 s old on arrival (kit/mirror.ts): send seeds and re-anchors on prints ≤ 5 s old
   // (instead of 3 s) so they still execute inside the program's 8 s window
   if (cfg.prices.source === 'mirror' && sched.freshPrintS === undefined) o.freshPrintS = 5n;

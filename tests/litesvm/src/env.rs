@@ -376,8 +376,11 @@ impl Env {
                 .unwrap();
         }
         // Our programs, at their program ids (docs/SBF_BUILD.md §4).
+        // `AIRBAG_SBF_DIR` (repo-relative) replaces `target/deploy` for the deploy build: the
+        // SBPF v3 builds of scripts/devnet/build-v3.sh run the same suite (devnet refuses v0
+        // deploys since SIMD-0500, docs/SBF_BUILD.md §8).
         let dir = match build {
-            Build::Deploy => "target/deploy".to_string(),
+            Build::Deploy => std::env::var("AIRBAG_SBF_DIR").unwrap_or_else(|_| "target/deploy".to_string()),
             Build::Features => "tests/litesvm/sbf-features".to_string(),
         };
         for (id, name) in [(RUNGS_ID, "airbag_rungs"), (VAULT_ID, "airbag_vault"), (CLAIMS_ID, "airbag_claims")] {

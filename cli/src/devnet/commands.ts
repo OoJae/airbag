@@ -81,7 +81,7 @@ export async function devnetKeys(o: DevnetOptions): Promise<number> {
     addresses: r.addresses,
     roles: Object.fromEntries(Object.entries(DEVNET_ROLES).map(([k, v]) => [k, v])),
     manifest: { path: o.manifestPath, usdcMint: m.usdcMint, printAccounts: m.printAccounts },
-    next: r.missing.includes('deployer') ? `create ${o.keysDir}/deployer.json first (docs/DEVNET.md §2)` : 'fund the deployer, then scripts/devnet/build.sh and scripts/devnet/deploy.md',
+    next: r.missing.includes('deployer') ? `create ${o.keysDir}/deployer.json first (docs/DEVNET.md §2)` : 'fund the deployer, then scripts/devnet/build-v3.sh and scripts/devnet/deploy.md',
   });
   return r.missing.length ? 1 : 0;
 }
@@ -147,7 +147,7 @@ export async function devnetBootstrap(o: DevnetOptions, depositUsd: number, tabl
   for (const p of progs) {
     if (!p.deployed) problems.push(`airbag_${p.name} (${p.id}) is not deployed on this cluster: scripts/devnet/deploy.md`);
     else if (p.authority !== k.deployer.address) problems.push(`airbag_${p.name} upgrade authority is ${p.authority}, not the deployer ${k.deployer.address}: initialize_config / initialize_vault would refuse`);
-    if (p.name === 'rungs' && p.isDeployBuild) problems.push('airbag_rungs on-chain is the mainnet deploy build (72 h timelock floor): deploy the devnet-feature build (scripts/devnet/build.sh, scripts/devnet/deploy.md)');
+    if (p.name === 'rungs' && p.isDeployBuild) problems.push('airbag_rungs on-chain is the mainnet deploy build (72 h timelock floor): deploy the devnet-feature build (scripts/devnet/build-v3.sh, scripts/devnet/deploy.md)');
     if (p.matchesLocal === false) o.log(`WARNING airbag_${p.name} on-chain bytes differ from ${p.local.path}`, { onchain: p.onchainSha256, local: p.local.sha256 });
   }
   const ms = await mintStatus(chain, ctx.usdcMint, k.admin.address, ctx);
@@ -196,7 +196,7 @@ export async function devnetBootstrap(o: DevnetOptions, depositUsd: number, tabl
     o.manifestPath,
     {
       status: 'deployed',
-      note: `Airbag on devnet${local ? ' (LOCAL REHEARSAL)' : ''}: collateral is the team's test token ${TEST_MINT.symbol} (not USDC; airbag devnet faucet / the app's faucet), config timelock 0 (devnet-feature airbag_rungs), Pyth prints from mainnet Hermes posted Full through rec2HHDD. Phoenix is mainnet-only: attached cover and Open + Airbag are off.`,
+      note: `Airbag on devnet${local ? ' (LOCAL REHEARSAL)' : ''}: collateral is the team's test token ${TEST_MINT.symbol} (not USDC; airbag devnet faucet / the app's faucet), config timelock 0 (devnet-feature airbag_rungs), Pyth prints: signed mainnet prints (the Hermes-free mirror of Pyth Pro push feeds, or Hermes with a key) posted Full through rec2HHDD. Phoenix is mainnet-only: attached cover and Open + Airbag are off.`,
       programs: ctx.ids,
       usdcMint: ctx.usdcMint,
       collateral: { symbol: TEST_MINT.symbol, decimals: TEST_MINT.decimals, test: true },

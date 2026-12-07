@@ -11,9 +11,11 @@ import {
   type Signature,
   address,
   createSolanaRpc,
+  createSolanaRpcFromTransport,
   getBase58Decoder,
 } from '@solana/kit';
 import type { Lifetime, SignedWire } from '@airbag/sdk';
+import { budgetedTransport, rpcBudgetFromEnv } from './rpcbudget.js';
 
 /** Clock sysvar (solana-clock `Clock`; @solana/sysvars 8.6 `getSysvarClockDecoder`: slot, epoch_start_timestamp, epoch, leader_schedule_epoch, unix_timestamp). */
 export const SYSVAR_CLOCK = address('SysvarC1ock11111111111111111111111111111111');
@@ -141,16 +143,50 @@ function jsonish(v: unknown): string {
   return JSON.stringify(v, (_k, x) => (typeof x === 'bigint' ? x.toString() : x));
 }
 
-/** A JSON-RPC node (Kit 8.6 `createSolanaRpc`). */
+/** True when `data` passes every filter (the RPC's own getProgramAccounts semantics). */
+export function matchesGpaFilters(data: Uint8Array, filters: GpaFilter[]): boolean {
+  for (const f of filters) {
+    if (f.memcmp) {
+      const { offset, bytes } = f.memcmp;
+      if (data.length < offset + bytes.length) return false;
+      for (let i = 0; i < bytes.length; i++) if (data[offset + i] !== bytes[i]) return false;
+    } else if (f.dataSize !== undefined && data.length !== f.dataSize) return false;
+  }
+  return true;
+}
+
+/** Positive integer from the environment, else `dflt`. */
+function envMs(name: string, dflt: number): number {
+  const v = Number(process.env[name]);
+  return Number.isFinite(v) && v > 0 ? v : dflt;
+}
+
+/**
+ * A JSON-RPC node (Kit 8.6 `createSolanaRpc`).
+ *
+ * For a shared public RPC (docs/DEVNET.md §9.1, 2026-12-07), all optional and unset by default:
+ * - `AIRBAG_RPC_LIMITS` / `AIRBAG_RPC_WINDOW_MS`: per-method call budgets (kit/rpcbudget.ts);
+ * - `AIRBAG_GPA_REFRESH_MS`: a getProgramAccounts result is re-scanned at most this often; in
+ *   between, the same accounts are re-read with getMultipleAccounts and re-filtered locally (an
+ *   account created since the last scan appears at the next one);
+ * - `AIRBAG_CONFIRM_POLL_MS` (default 400): the getSignatureStatuses poll while confirming;
+ * - `AIRBAG_TX_META=0`: no getTransaction after a successful send (logs, CU and fee then fall
+ *   back to the sender's estimates); a failed one is still read for its logs.
+ */
 export class RpcChain implements Chain {
   readonly kind = 'rpc' as const;
   readonly rpc: ReturnType<typeof createSolanaRpc>;
+  private readonly gpaRefreshMs = envMs('AIRBAG_GPA_REFRESH_MS', 0);
+  private readonly confirmPollMs = envMs('AIRBAG_CONFIRM_POLL_MS', 400);
+  private readonly txMetaOnSuccess = process.env.AIRBAG_TX_META !== '0';
+  private readonly gpaCache = new Map<string, { at: number; addresses: Address[] }>();
 
   constructor(
     readonly url: string,
     private readonly commitment: 'processed' | 'confirmed' | 'finalized' = 'confirmed',
   ) {
-    this.rpc = createSolanaRpc(url);
+    const budget = rpcBudgetFromEnv();
+    this.rpc = budget ? (createSolanaRpcFromTransport(budgetedTransport(url, budget)) as unknown as ReturnType<typeof createSolanaRpc>) : createSolanaRpc(url);
   }
 
   async getAccounts(addrs: Address[]): Promise<AccountInfo[]> {
@@ -170,6 +206,21 @@ export class RpcChain implements Chain {
   }
 
   async getProgramAccounts(program: Address, filters: GpaFilter[]): Promise<AccountInfo[]> {
+    if (this.gpaRefreshMs > 0) {
+      const key = program + JSON.stringify(filters.map((x) => (x.memcmp ? [x.memcmp.offset, Buffer.from(x.memcmp.bytes).toString('hex')] : [x.dataSize])));
+      const c = this.gpaCache.get(key);
+      if (c && Date.now() - c.at < this.gpaRefreshMs) {
+        const accs = c.addresses.length ? await this.getAccounts(c.addresses) : [];
+        return accs.filter((a) => a.exists && a.owner === program && matchesGpaFilters(a.data, filters));
+      }
+      const fresh = await this.scanProgramAccounts(program, filters);
+      this.gpaCache.set(key, { at: Date.now(), addresses: fresh.map((a) => a.address) });
+      return fresh;
+    }
+    return this.scanProgramAccounts(program, filters);
+  }
+
+  private async scanProgramAccounts(program: Address, filters: GpaFilter[]): Promise<AccountInfo[]> {
     const b58 = getBase58Decoder();
     const f = filters.map((x) =>
       x.memcmp
@@ -243,7 +294,7 @@ export class RpcChain implements Chain {
       const st = await this.rpc.getSignatureStatuses([signature as Signature]).send();
       const s = st.value[0];
       if (s && (s.confirmationStatus === 'confirmed' || s.confirmationStatus === 'finalized')) {
-        const meta = await this.txMeta(signature);
+        const meta = s.err || this.txMetaOnSuccess ? await this.txMeta(signature) : {};
         if (s.err) return { signature, ok: false, err: jsonish(s.err), slot: BigInt(s.slot), ...meta, ...parseFailure(meta.logs) };
         return { signature, ok: true, slot: BigInt(s.slot), ...meta };
       }
@@ -256,7 +307,7 @@ export class RpcChain implements Chain {
           .send()
           .catch(() => undefined);
       }
-      await sleep(400);
+      await sleep(this.confirmPollMs);
     }
   }
 

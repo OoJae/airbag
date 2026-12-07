@@ -7,8 +7,9 @@ Every command runs from the repository root. `airbag` is `node cli/dist/main.js`
 ```bash
 export PATH="$HOME/.local/share/solana/install/active_release/bin:$PATH"
 scripts/devnet/build.sh                                  # §3: deploy builds + devnet-feature rungs + JS
+scripts/devnet/build-v3.sh                               # §3: the SBPF v3 ELFs devnet takes (SIMD-0500)
 node cli/dist/main.js devnet keys                        # §2: role keys (done 2026-11-25; never overwrites)
-#   fund keys/devnet/deployer.json with ~18 SOL           # §1
+#   fund keys/devnet/deployer.json with ~8 SOL            # §1 (devnet rent of 2026-12-07)
 node cli/dist/main.js devnet pins --write                # §4: refuses on any bytecode mismatch
 #   scripts/devnet/deploy.md: three `solana --url devnet program deploy …`, by hand
 node cli/dist/main.js devnet mint --dry-run && node cli/dist/main.js devnet mint            # §6
@@ -37,6 +38,8 @@ NEXT_PUBLIC_DATA=live NEXT_PUBLIC_CLUSTER=devnet NEXT_PUBLIC_INDEXER_URL=… pnp
 Shared flags: `--rpc URL` (default the public devnet RPC, or `AIRBAG_DEVNET_RPC_URL`), `--keys-dir`, `--manifest`, `--json`. Every command checks the RPC's genesis first: mainnet and testnet are refused (exit 3), any other non-devnet genesis is refused unless `--allow-local` (the rehearsal). Keys are never printed. A provider RPC URL (which often carries an API key) is never written to the manifest: only the public devnet URL or a loopback URL is, anything else is recorded as `custom`.
 
 ## 1. Costs
+
+> **Update 2026-12-07: devnet rent is lower, and devnet takes SBPF v3 only.** Devnet now charges 2,575 lamports per byte (`solana --url devnet rent`; mainnet 5,080), not the 6,960 below, and it refuses to deploy v0 ELFs (SIMD-0500, §3, docs/SBF_BUILD.md §8). The v3 programs are 728,832 + 820,728 + 622,352 B, so the three lock **≈ 5.6 SOL** on devnet, and the deployer needs **≈ 8 SOL** in all (5.6 + 1.94 + 0.07 + fees + margin). The table below and `airbag devnet budget` still use the old rate and the v0 sizes: they overstate devnet rent about 2.7 times. The operations targets are SOL amounts and are unchanged.
 
 **Program rent** is computed from the `.so` sizes: ProgramData holds a 45-byte header plus the ELF (`max-len` defaults to the file size), the Program account is 36 bytes, and rent is `(len + 128) × 6,960` lamports.
 
@@ -91,11 +94,20 @@ Funding is the lead's step: send ~18 SOL to `7Q7SS3iK4kHntKraXRQWX9zuHDspbzHwEDe
 
 ```bash
 scripts/devnet/build.sh            # --skip-sbf (JS only), --skip-js (SBF only)
+scripts/devnet/build-v3.sh         # the SBPF v3 ELFs devnet takes (2026-12-07)
 ```
 
-It builds the three deploy builds (docs/SBF_BUILD.md §2, rustup-free, platform-tools v1.54, SBPF v0), then `airbag_rungs` with the `devnet` feature (`scripts/localnet/build-sbf.sh`), then the JS packages, and prints what to deploy:
+> **Devnet takes SBPF v3 only (2026-12-07).** Devnet activated SIMD-0500, "Disable deployment of SBPF v0, v1 and v2 programs" (epoch 1224). The v0 ELFs below are written into a buffer and then refused ("invalid account data for instruction"). `scripts/devnet/build-v3.sh` builds the same sources with `--arch v3` into `scripts/devnet/.build/` (git-ignored); `airbag devnet status` / `bootstrap` compare the chain with these files (`cli/src/devnet/programs.ts`), and the VM suite passes 39/39 on them (docs/SBF_BUILD.md §8). Mainnet has not activated SIMD-0500, so the v0 builds stay the mainnet record.
+>
+> | deploy this (devnet) | sha256 | note |
+> |---|---|---|
+> | `scripts/devnet/.build/sbf-v3/airbag_rungs.so` | `039335cf…aa75` (728,832 B) | SBPF v3, `devnet` feature (as below) |
+> | `scripts/devnet/.build/sbf-v3/airbag_vault.so` | `192a592a…1e95` (820,728 B) | SBPF v3, deploy features |
+> | `scripts/devnet/.build/sbf-v3/airbag_claims.so` | `4c4f52f6…5b2b` (622,352 B) | SBPF v3, deploy features |
 
-| deploy this | sha256 | note |
+`build.sh` builds the three deploy builds (docs/SBF_BUILD.md §2, rustup-free, platform-tools v1.54, SBPF v0), then `airbag_rungs` with the `devnet` feature (`scripts/localnet/build-sbf.sh`, for the localnet), then the JS packages. The v0 builds it lists (before SIMD-0500 reached devnet, these were the devnet set):
+
+| v0 build | sha256 | note |
 |---|---|---|
 | `scripts/localnet/.build/sbf/airbag_rungs.so` | `96f627ad…f076` (773,416 B) | `devnet` feature: the 72 h config timelock and 24 h re-pin floors are 0, and the volatility sampler takes a print up to 10 s after its grid point (D1, §8.2). Its only differences from the deploy build |
 | `target/deploy/airbag_vault.so` | `c4c5ad41…bd64` (868,904 B) | deploy build |
@@ -133,9 +145,10 @@ It refuses (exit 1) when the pm-AMM ELF is not `cd12a8a7…a457`, when a Pyth or
 **scripts/devnet/deploy.md** has the exact commands, the checks before and after, how to recover a half-finished deploy, and the teardown. In short:
 
 ```bash
-solana --url devnet program deploy scripts/localnet/.build/sbf/airbag_rungs.so --program-id keys/programs/AirRsqwKxr5Ggo48HH5YukQAQLE6EvvSQk7SbqH6toN2.json --keypair keys/devnet/deployer.json --upgrade-authority keys/devnet/deployer.json
-solana --url devnet program deploy target/deploy/airbag_vault.so --program-id keys/programs/AirVE1A5tkzCBy4RqznqPXvVQW47um1w79mMRFXhqsB6.json --keypair keys/devnet/deployer.json --upgrade-authority keys/devnet/deployer.json
-solana --url devnet program deploy target/deploy/airbag_claims.so --program-id keys/programs/AirC5y2kifutGfwgeuz9i1G7unUDG1EvNZ4NLT3dbBxe.json --keypair keys/devnet/deployer.json --upgrade-authority keys/devnet/deployer.json
+B=scripts/devnet/.build/sbf-v3        # SBPF v3 (§3): devnet refuses v0 deploys
+solana --url devnet program deploy $B/airbag_rungs.so --program-id keys/programs/AirRsqwKxr5Ggo48HH5YukQAQLE6EvvSQk7SbqH6toN2.json --keypair keys/devnet/deployer.json --upgrade-authority keys/devnet/deployer.json --with-compute-unit-price 10000
+solana --url devnet program deploy $B/airbag_vault.so --program-id keys/programs/AirVE1A5tkzCBy4RqznqPXvVQW47um1w79mMRFXhqsB6.json --keypair keys/devnet/deployer.json --upgrade-authority keys/devnet/deployer.json --with-compute-unit-price 10000 --use-rpc
+solana --url devnet program deploy $B/airbag_claims.so --program-id keys/programs/AirC5y2kifutGfwgeuz9i1G7unUDG1EvNZ4NLT3dbBxe.json --keypair keys/devnet/deployer.json --upgrade-authority keys/devnet/deployer.json --with-compute-unit-price 10000 --use-rpc
 node cli/dist/main.js devnet status     # deployed, authority = deployer, on-chain bytes = the local builds
 ```
 
@@ -382,7 +395,7 @@ Result on 2026-11-25 (`scripts/devnet/.rehearsal/report.json`): all steps passin
 
 ## 14. Tear down and recover the rent
 
-`solana --url devnet program close <id> --keypair keys/devnet/deployer.json --authority keys/devnet/deployer.json --recipient <deployer> --bypass-warning` returns each program's rent (16.02 SOL in all, §1). The exact commands are in scripts/devnet/deploy.md §5.
+`solana --url devnet program close <id> --keypair keys/devnet/deployer.json --authority keys/devnet/deployer.json --recipient <deployer> --bypass-warning` returns each program's rent (≈ 5.6 SOL in all at devnet's 2026-12-07 rent for the v3 builds, §1). The exact commands are in scripts/devnet/deploy.md §5.
 
 **Closing is permanent:** a closed program id can never be deployed again on devnet. These are Airbag's real ids; mainnet is a separate cluster and is not affected.
 

@@ -78,7 +78,18 @@ export function makeRuntime(cfg: KitConfig, o: RuntimeOptions): Runtime {
   });
   // push accounts live where Pyth posts (mainnet): a separate read-only chain unless it is the keeper's own
   const pushChain = o.pushChain === null ? undefined : (o.pushChain ?? (cfg.prices.printRpcUrl === cfg.rpcUrl ? chain : new RpcChain(cfg.prices.printRpcUrl)));
-  const intake = makeIntake(cfg, pushChain, log.child({ part: 'intake' }), reg, () => chain.now());
+  // The intake's clock only ages prints (gauges, the no-print alarm, pruning). On a shared public RPC
+  // (AIRBAG_INTAKE_CLOCK_MS, docs/DEVNET.md §9.1) it reads the Clock sysvar at most that often and
+  // extrapolates with the local clock in between, instead of one read per second per keeper.
+  const intakeClockMs = Number(process.env.AIRBAG_INTAKE_CLOCK_MS) > 0 ? Number(process.env.AIRBAG_INTAKE_CLOCK_MS) : 0;
+  let clk: { at: number; t: bigint } | undefined;
+  const intakeClock = async (): Promise<bigint> => {
+    if (intakeClockMs > 0 && chain.kind !== 'vm' && clk && Date.now() - clk.at < intakeClockMs) return clk.t + BigInt(Math.floor((Date.now() - clk.at) / 1000));
+    const t = await chain.now();
+    clk = { at: Date.now(), t };
+    return t;
+  };
+  const intake = makeIntake(cfg, pushChain, log.child({ part: 'intake' }), reg, intakeClock);
   const keysDir = join(cfg.stateDir, 'keys');
   const alts = new AltManager(chain, store, sender, log.child({ part: 'alts' }), o.payer);
   const closeout = new AltCloseout(

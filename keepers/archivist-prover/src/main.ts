@@ -47,7 +47,9 @@ async function main(): Promise<number> {
       for (const p of rt.store.posts(since)) process.stdout.write(stringify(p) + '\n');
       return 0;
     }
-    const a = new Archivist(rt, { ...DEFAULT_ARCHIVIST, ...s });
+    // AIRBAG_TICK_MS overrides the JSON section's tickMs (a slower pace on a shared public RPC, docs/DEVNET.md §9.1)
+    const tickEnv = Number(process.env.AIRBAG_TICK_MS);
+    const a = new Archivist(rt, { ...DEFAULT_ARCHIVIST, ...s, ...(tickEnv >= 500 ? { tickMs: tickEnv } : {}) });
     if (cmd === 'status') {
       await rt.intake.poll(true);
       await a.snapshot();

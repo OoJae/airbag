@@ -1,9 +1,13 @@
 {
   "schema": 1,
   "cluster": "devnet",
-  "status": "not-deployed",
-  "note": "Airbag is not deployed on devnet yet: docs/DEVNET.md is the runbook (`airbag devnet bootstrap` sets status to deployed). Collateral on devnet is the team's test token dUSDC, not USDC. Phoenix is mainnet-only (spikes/phoenix/NOTES.md), so attached cover and Open + Airbag never run on devnet.",
-  "programs": null,
+  "status": "deployed",
+  "note": "Airbag on devnet: collateral is the team's test token dUSDC (not USDC; airbag devnet faucet / the app's faucet), config timelock 0 (devnet-feature airbag_rungs), Pyth prints: signed mainnet prints (the Hermes-free mirror of Pyth Pro push feeds, or Hermes with a key) posted Full through rec2HHDD. Phoenix is mainnet-only: attached cover and Open + Airbag are off.",
+  "programs": {
+    "rungs": "AirRsqwKxr5Ggo48HH5YukQAQLE6EvvSQk7SbqH6toN2",
+    "vault": "AirVE1A5tkzCBy4RqznqPXvVQW47um1w79mMRFXhqsB6",
+    "claims": "AirC5y2kifutGfwgeuz9i1G7unUDG1EvNZ4NLT3dbBxe"
+  },
   "usdcMint": "462PL8K77RC7wYp3ehkNeDF7qxkGVp59uVfxJXCipqkj",
   "collateral": {
     "symbol": "dUSDC",
@@ -77,5 +81,5 @@
     "pusher": "EWGK67rxrWyXXXSUC52Ks21DnFGTVsDeuCNH4RDdA9VH"
   },
   "rpcUrl": "https://api.devnet.solana.com",
-  "updatedAt": "2026-11-25T07:49:55.056Z"
+  "updatedAt": "2026-12-07T08:50:35.742Z"
 }

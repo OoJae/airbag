@@ -20,6 +20,7 @@ export * from './mirror.js';
 export * from './mirror-relay.js';
 export * from './postbox.js';
 export * from './prints.js';
+export * from './rpcbudget.js';
 export * from './runtime.js';
 export * from './sender.js';
 export * from './state.js';

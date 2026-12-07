@@ -159,9 +159,10 @@ describe('the devnet manifest file', () => {
     writeFileSync(f, JSON.stringify({ ...emptyDevnetManifest(), cluster: 'mainnet' }));
     expect(() => readManifestFile(f)).toThrow(/not devnet's/);
   });
-  it('the shipped devnet manifest: test mint, devnet pins, not deployed until bootstrap', () => {
+  it('the shipped devnet manifest: test mint, devnet pins, deployed (2026-12-07) at the real program ids', () => {
     const m = parseDeploymentManifest(JSON.parse(readFileSync(repo('app/public/deployments/devnet.json'), 'utf8')), 'devnet');
-    expect(m.status).toBe('not-deployed');
+    expect(m.status).toBe('deployed');
+    expect(m.programs).toEqual({ rungs: 'AirRsqwKxr5Ggo48HH5YukQAQLE6EvvSQk7SbqH6toN2', vault: 'AirVE1A5tkzCBy4RqznqPXvVQW47um1w79mMRFXhqsB6', claims: 'AirC5y2kifutGfwgeuz9i1G7unUDG1EvNZ4NLT3dbBxe' });
     expect(m.usdcMint).not.toBe(USDC_MINT);
     expect(m.pins?.pmAmmSlot).toBe(DEVNET_SLOTS_SEEN.pmAmm);
     expect(readFileSync(repo('app/public/deployments/devnet.json'), 'utf8')).not.toMatch(/\[\s*\d+\s*,\s*\d+\s*,/); // no key bytes

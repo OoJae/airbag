@@ -186,3 +186,24 @@ Earlier builds (format v1):
 
 - **Shown (LiteSVM 0.16.0 on the mainnet-dumped dependency ELFs):** CU and transaction sizes of every instruction (`docs/CU_TABLE.md`), the CPI behaviour of every P1 and hardening fix (`tests/README.md` §3–4), and that every admin instruction fits one packet and one Squads v4 proposal (`docs/REVIEW-p1.md` §8).
 - **Not shown:** verified builds (Docker), mainnet SBPF v3 support, execution under a real validator (Surfpool or `solana-test-validator` with the dumped ELFs), and a Squads v4 proposal executed end to end (its sizes are computed from the cited layout, `tests/litesvm/src/squads.rs`).
+
+## 8. SBPF v3 builds for devnet (2026-12-07)
+
+**Why.** Devnet activated **SIMD-0500, "Disable deployment of SBPF v0, v1 and v2 programs"** (feature `B8JJXCy5amZyWG9r7EnUYLwzXSXTxG7GZ1qZ1qggo83g`, epoch 1224; `solana --url devnet feature status`). The first devnet deploy of the v0 rungs build (07:38 UTC) wrote the whole ELF into its buffer, then `DeployWithMaxDataLen` refused it with "invalid account data for instruction", the loader's answer to an ELF it will not load. The buffer was closed and its SOL returned. Programs already deployed as v0 (the pm-AMM, Pyth, Wormhole) still run on devnet. SBPF v3 is enabled on both clusters (SIMD-0178/0189/0377, `5cC3foj7…`).
+
+**Mainnet is unchanged.** On 2026-12-07 SIMD-0500 was still inactive on mainnet, so the v0 deploy builds of §3 remain the mainnet record (docs/MAINNET.md, "SBPF gates": re-check before any mainnet deploy).
+
+**Build.** `scripts/devnet/build-v3.sh`: the toolchain and rustup-free invocation of §2 plus `--arch v3`, into a private target dir (`scripts/devnet/.build/`, git-ignored), so `target/deploy` and its hashes are untouched. No source change.
+
+| ELF (`scripts/devnet/.build/…`) | features | bytes | ELF flags | sha256 |
+|---|---|---:|---|---|
+| `sbf-v3/airbag_rungs.so` (deployed) | `devnet` (zero timelock / re-pin floors, D1) | 728,832 | `0x3` | `039335cf7e41f3aa4b4a36bd1cc8cf602e7e6bcc2d8ef80297143406040daa75` |
+| `sbf-v3/airbag_vault.so` (deployed) | deploy | 820,728 | `0x3` | `192a592aa7ffecacbde7f0aa9b407e664150a7be783407dfce989908821d1e95` |
+| `sbf-v3/airbag_claims.so` (deployed) | deploy | 622,352 | `0x3` | `4c4f52f614fe8b0bc7ed9331e84d16737c363620fc3eb56d421f209bec025b2b` |
+| `sbf-v3-test/airbag_rungs.so` (VM suite only) | deploy | 728,432 | `0x3` | `2c82df0c372a23af922995bd27b23d862c823d16995960743c41c08f4c00e3ca` |
+
+A second run of the script reproduced all four hashes. The v3 ELFs are 5.8 % (rungs), 5.5 % (vault) and 5.5 % (claims) smaller than the v0 builds; no compiler diagnostic.
+
+**Tested.** The LiteSVM suite (`tests/litesvm`, the same 39 tests as `vm-default`) on the v3 set: `AIRBAG_SBF_DIR=scripts/devnet/.build/sbf-v3-test cargo test --offline` → **39 / 39 pass**. `AIRBAG_SBF_DIR` (repo-relative) replaces `target/deploy` in `tests/litesvm/src/env.rs`; a bogus directory fails the suite, so the override is live. CU is slightly lower on v3 (`tests/cu.rs`: e.g. `initialize_config` 64,416 → 64,370, a seed at 100 bps 1,195,754 → 1,195,538); the pm-AMM's share (its own v0 ELF) is identical. The devnet-feature rungs differ from the tested deploy-feature rungs only by the `devnet` feature, which the v0 suites and rehearsals already cover.
+
+**Rent.** Devnet's rent is now 2,575 lamports per byte (`solana --url devnet rent`; mainnet 5,080), not the 6,960 the CLI's local estimate and docs/DEVNET.md §1 assumed: the three v3 programs lock about 5.6 SOL on devnet, not 16.

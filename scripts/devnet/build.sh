@@ -3,7 +3,9 @@
 #   1. the deploy builds of airbag_rungs, airbag_vault and airbag_claims (docs/SBF_BUILD.md §2:
 #      rustup-free, platform-tools v1.54, SBPF v0) into target/deploy;
 #   2. airbag_rungs with the `devnet` feature (timelock / re-pin floors 0) into
-#      scripts/localnet/.build/sbf: THIS is the rungs ELF devnet runs (scripts/devnet/deploy.md);
+#      scripts/localnet/.build/sbf (the localnet's rungs);
+#   2b. the SBPF v3 set devnet runs (scripts/devnet/build-v3.sh, scripts/devnet/.build/sbf-v3):
+#      devnet refuses v0 deploys since SIMD-0500 (docs/SBF_BUILD.md §8);
 #   3. the JS packages the devnet commands run (SDK, keepers, indexer, CLI);
 #   4. prints the sha256 and size of each .so to deploy and the SOL budget (`airbag devnet budget`).
 # Flags: --skip-sbf (JS only), --skip-js (SBF only).
@@ -28,6 +30,7 @@ if [ $SKIP_SBF = 0 ]; then
   done
   # the devnet-feature rungs build (private target dir; the workspace build above is untouched)
   scripts/localnet/build-sbf.sh
+  scripts/devnet/build-v3.sh
 fi
 
 if [ $SKIP_JS = 0 ]; then
@@ -36,14 +39,18 @@ if [ $SKIP_JS = 0 ]; then
 fi
 
 echo
-echo "To deploy on devnet (scripts/devnet/deploy.md):"
-for so in scripts/localnet/.build/sbf/airbag_rungs.so target/deploy/airbag_vault.so target/deploy/airbag_claims.so; do
+echo "To deploy on devnet (SBPF v3; scripts/devnet/deploy.md):"
+for so in scripts/devnet/.build/sbf-v3/airbag_rungs.so scripts/devnet/.build/sbf-v3/airbag_vault.so scripts/devnet/.build/sbf-v3/airbag_claims.so; do
   [ -f "$so" ] || { echo "missing $so" >&2; exit 1; }
   printf '  %-46s %9s B  sha256 %s\n' "$so" "$(wc -c < "$so" | tr -d ' ')" "$(shasum -a 256 "$so" | cut -c1-64)"
 done
-echo "  (never deploy target/deploy/airbag_rungs.so to devnet: its 72 h timelock floor refuses the devnet bootstrap)"
+echo "  (never deploy a deploy-feature rungs build to devnet: its 72 h timelock floor refuses the devnet bootstrap;"
+echo "   the v0 ELFs in target/deploy are the mainnet record and devnet refuses them)"
 # hashes recorded in docs/SBF_BUILD.md §3 / docs/DEVNET.md §3 (a mismatch means the source or toolchain changed: review before deploying)
 expect() { [ "$(shasum -a 256 "$1" | cut -c1-8)" = "$2" ] || echo "  NOTE: $1 is not the recorded build ($2…)"; }
+expect scripts/devnet/.build/sbf-v3/airbag_rungs.so 039335cf
+expect scripts/devnet/.build/sbf-v3/airbag_vault.so 192a592a
+expect scripts/devnet/.build/sbf-v3/airbag_claims.so 4c4f52f6
 expect scripts/localnet/.build/sbf/airbag_rungs.so 96f627ad
 expect target/deploy/airbag_vault.so c4c5ad41
 expect target/deploy/airbag_claims.so 0a3a4ea8

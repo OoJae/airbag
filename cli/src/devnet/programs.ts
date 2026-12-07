@@ -1,8 +1,9 @@
 /**
  * Our three programs on the cluster: deployed or not, upgrade authority, and whether
- * the bytes on-chain are the local builds that `scripts/devnet/build.sh` produces:
- * airbag_rungs = the `devnet`-feature build (scripts/localnet/.build/sbf, timelock and
- * re-pin floors 0), airbag_vault and airbag_claims = the deploy builds (target/deploy).
+ * the bytes on-chain are the local builds that `scripts/devnet/build-v3.sh` produces
+ * (SBPF v3: devnet refuses v0 deploys since SIMD-0500, docs/SBF_BUILD.md §8):
+ * airbag_rungs = the `devnet`-feature build (timelock and re-pin floors 0, D1),
+ * airbag_vault and airbag_claims = the deploy-feature builds, all in scripts/devnet/.build/sbf-v3.
  * Also the rent the deploys lock, computed from the local .so sizes.
  */
 import { existsSync, readFileSync, statSync } from 'node:fs';
@@ -15,12 +16,14 @@ import { parseProgramDataHeader, sha256hex, verifyElf } from './pins.js';
 import { rentExemptLamports } from './tokens.js';
 
 export const PROGRAM_BUILDS: Record<keyof AirbagIds, { so: string; build: string }> = {
-  rungs: { so: 'scripts/localnet/.build/sbf/airbag_rungs.so', build: '`devnet` feature (timelock / re-pin floors 0): scripts/devnet/build.sh' },
-  vault: { so: 'target/deploy/airbag_vault.so', build: 'deploy build (docs/SBF_BUILD.md §2)' },
-  claims: { so: 'target/deploy/airbag_claims.so', build: 'deploy build (docs/SBF_BUILD.md §2)' },
+  rungs: { so: 'scripts/devnet/.build/sbf-v3/airbag_rungs.so', build: 'SBPF v3, `devnet` feature (timelock / re-pin floors 0, D1): scripts/devnet/build-v3.sh' },
+  vault: { so: 'scripts/devnet/.build/sbf-v3/airbag_vault.so', build: 'SBPF v3, deploy features: scripts/devnet/build-v3.sh' },
+  claims: { so: 'scripts/devnet/.build/sbf-v3/airbag_claims.so', build: 'SBPF v3, deploy features: scripts/devnet/build-v3.sh' },
 };
-/** The deploy build of airbag_rungs: NOT for devnet (its 72 h floor refuses the devnet bootstrap's timelock 0). */
+/** The deploy build of airbag_rungs (SBPF v0, the mainnet record): NOT for devnet (its 72 h floor refuses the devnet bootstrap's timelock 0). */
 export const RUNGS_DEPLOY_SO = 'target/deploy/airbag_rungs.so';
+/** The same deploy-feature airbag_rungs as SBPF v3 (scripts/devnet/build-v3.sh): what a wrong devnet deploy would put on chain. */
+export const DEVNET_RUNGS_DEPLOY_SO = 'scripts/devnet/.build/sbf-v3-test/airbag_rungs.so';
 
 /** Program account (36 B) + ProgramData (45 B header + ELF) rent of one upgradeable program, `max-len` = ELF size. */
 export function programRent(elfLen: number): { programData: bigint; program: bigint; total: bigint } {
@@ -49,7 +52,7 @@ export interface ProgramState {
 export type ProgramBuilds = Record<keyof AirbagIds, { so: string; build: string }>;
 
 /** `builds`: the local ELFs to compare with (default: devnet's; `airbag mainnet` passes the three deploy builds). */
-export async function programStates(chain: Chain, ids: AirbagIds = PLACEHOLDER_IDS, builds: ProgramBuilds = PROGRAM_BUILDS): Promise<ProgramState[]> {
+export async function programStates(chain: Chain, ids: AirbagIds = PLACEHOLDER_IDS, builds: ProgramBuilds = PROGRAM_BUILDS, rungsDeploySo: string = builds === PROGRAM_BUILDS ? DEVNET_RUNGS_DEPLOY_SO : RUNGS_DEPLOY_SO): Promise<ProgramState[]> {
   const names = Object.keys(builds) as (keyof AirbagIds)[];
   const pds = await Promise.all(names.map((n) => programDataOf(ids[n])));
   const accs = await chain.getAccounts([...names.map((n) => ids[n]), ...pds]);
@@ -73,7 +76,7 @@ export async function programStates(chain: Chain, ids: AirbagIds = PLACEHOLDER_I
       st.onchainSha256 = e.onchainPrefixSha256;
       st.matchesLocal = e.match;
     }
-    if (n === 'rungs' && existsSync(repo(RUNGS_DEPLOY_SO))) st.isDeployBuild = verifyElf(pd.data, new Uint8Array(readFileSync(repo(RUNGS_DEPLOY_SO)))).match;
+    if (n === 'rungs' && existsSync(repo(rungsDeploySo))) st.isDeployBuild = verifyElf(pd.data, new Uint8Array(readFileSync(repo(rungsDeploySo)))).match;
     return st;
   });
 }

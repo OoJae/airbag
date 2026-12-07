@@ -39,6 +39,7 @@ import { devnetBootstrap, devnetFaucet, devnetKeys, devnetMint, devnetPins, devn
 import { resolveTables, tablesBytes } from '../tables/tables.js';
 import { type DevnetOptions, readManifestFile } from './env.js';
 import { loadDevnetKeys } from './keys.js';
+import { PROGRAM_BUILDS } from './programs.js';
 import { DEVNET_SLOTS_SEEN } from './pins.js';
 import { runPusher } from './pusher.js';
 import { SOL } from './setup.js';
@@ -97,9 +98,10 @@ export async function rehearse(base: DevnetOptions, f: CliArgs['flags']): Promis
     const guardians = guardianKeysFromSeed(guardianSeed, LOCAL_GUARDIANS);
     const g = await writeGenesis({
       dir: join(st, 'genesis'),
-      rungsSo: repo('scripts/localnet/.build/sbf/airbag_rungs.so'),
-      vaultSo: repo('target/deploy/airbag_vault.so'),
-      claimsSo: repo('target/deploy/airbag_claims.so'),
+      // the ELFs devnet runs: SBPF v3 (scripts/devnet/build-v3.sh; devnet refuses v0 deploys since SIMD-0500)
+      rungsSo: repo(PROGRAM_BUILDS.rungs.so),
+      vaultSo: repo(PROGRAM_BUILDS.vault.so),
+      claimsSo: repo(PROGRAM_BUILDS.claims.so),
       deployer: deployer.address,
       usdcMint: null,
       usdcMintAuthority: deployer.address,
