@@ -334,6 +334,20 @@ export class RpcChain implements Chain {
     }
   }
 
+  /**
+   * One `sendTransaction` (no preflight, the RPC's own retries), without waiting for the outcome: for a
+   * sender that does not need it, like the devnet pusher, whose next print replaces this one ~5 s later.
+   * It spares a shared public RPC the confirmation poll (getSignatureStatuses: 10 per 10 s per IP).
+   */
+  async sendNoConfirm(wire: SignedWire): Promise<SendResult> {
+    try {
+      await this.rpc.sendTransaction(wire.base64 as Base64EncodedWireTransaction, { encoding: 'base64', skipPreflight: true, maxRetries: 2n }).send();
+      return { signature: wire.signature, ok: true };
+    } catch (e) {
+      return { signature: wire.signature, ok: false, err: e instanceof Error ? e.message : String(e) };
+    }
+  }
+
   private async txMeta(signature: string): Promise<{ logs?: string[]; cu?: number; fee?: bigint }> {
     try {
       const t = await this.rpc

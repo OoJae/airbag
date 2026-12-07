@@ -67,6 +67,35 @@ function chain(o: { hold?: Promise<void> } = {}) {
 const contains = (hay: Uint8Array, needle: Uint8Array) => Buffer.from(hay).indexOf(Buffer.from(needle)) >= 0;
 
 describe('runMirrorPusher', () => {
+  it('with noConfirm, sends each post once without the confirmation poll (AIRBAG_PUSHER_NO_CONFIRM, 2026-12-07)', async () => {
+    const { BTC, SOL } = prints();
+    const src = source();
+    const confirmed: string[] = [];
+    const fired: string[] = [];
+    const c = {
+      latestBlockhash: async () => ({ blockhash: '11111111111111111111111111111111' as never, lastValidBlockHeight: 1_000n }),
+      send: async (w: { signature: string }) => (confirmed.push(w.signature), { signature: w.signature, ok: true }),
+      sendNoConfirm: async (w: { signature: string }) => (fired.push(w.signature), { signature: w.signature, ok: true }),
+    } as never;
+    const payer = await generateKeyPairSigner();
+    const accounts = { BTC: await generateKeyPairSigner(), SOL: await generateKeyPairSigner() };
+    const run = runMirrorPusher({ chain: c, mirror: src, payer, accounts, dryRun: false, posts: 1, log: () => undefined, noConfirm: true });
+    src.emit(BTC);
+    src.emit(SOL);
+    const out = await run;
+    expect(fired).toHaveLength(2);
+    expect(confirmed).toHaveLength(0);
+    expect(out.every((r) => r.ok && r.ageAtLandMs === undefined)).toBe(true);
+    // without the flag the same chain confirms each post
+    const src2 = source();
+    const run2 = runMirrorPusher({ chain: c, mirror: src2, payer, accounts, dryRun: false, posts: 1, log: () => undefined });
+    src2.emit(BTC);
+    src2.emit(SOL);
+    await run2;
+    expect(confirmed).toHaveLength(2);
+    expect(fired).toHaveLength(2);
+  });
+
   it('posts each mirrored print once per asset as post_update_atomic carrying its signed payload, timed from the publish time', async () => {
     const { BTC, SOL } = prints();
     const src = source();

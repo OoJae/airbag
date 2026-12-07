@@ -106,7 +106,13 @@ export function mirrorEnv(env: NodeJS.ProcessEnv = process.env): { rpcUrl: strin
 }
 
 export interface MirrorPusherOptions {
-  chain: Pick<RpcChain, 'latestBlockhash' | 'send'>;
+  chain: Pick<RpcChain, 'latestBlockhash' | 'send'> & Partial<Pick<RpcChain, 'sendNoConfirm'>>;
+  /**
+   * Send each post without waiting for its confirmation (`AIRBAG_PUSHER_NO_CONFIRM=1`): on a shared public
+   * RPC the confirmation poll is the scarcest budget (docs/DEVNET.md §9.1); the next print replaces this one
+   * ~5 s later, and the account read shows whether posts land. The record's `ageAtLandMs` is then unset.
+   */
+  noConfirm?: boolean;
   mirror: MirrorSource;
   payer: KeyPairSigner;
   accounts: Partial<Record<AssetSymbol, KeyPairSigner>>;
@@ -184,6 +190,19 @@ export async function runMirrorPusher(o: MirrorPusherOptions): Promise<MirrorPus
         o.log('plan post_update_atomic', { asset: a, account: rec.account, publishTime: rec.publishTime, size: wire.size, ageAtSendMs: rec.ageAtSendMs });
         last.set(a, p.parsed.publishTime);
       } else {
+        if (o.noConfirm && o.chain.sendNoConfirm) {
+          const r = await o.chain.sendNoConfirm(wire);
+          rec.ok = r.ok;
+          rec.err = r.err;
+          rec.ms = now() - sentMs;
+          if (r.ok) last.set(a, p.parsed.publishTime);
+          else o.log('post failed', { asset: a, err: r.err });
+          posted.set(a, (posted.get(a) ?? 0) + 1);
+          out.push(rec);
+          if (out.length > 5_000) out.shift();
+          o.onRecord?.(rec);
+          return;
+        }
         let r = await o.chain.send(wire, { timeoutMs: 20_000 });
         // solana-test-validator only (the rehearsal, mirror-measure): its program cache refuses a few
         // transactions while it warms up; the same bytes go through a moment later

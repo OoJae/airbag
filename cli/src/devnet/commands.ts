@@ -340,7 +340,8 @@ async function devnetMirrorPusher(o: DevnetOptions, f: CliArgs['flags']): Promis
   }
   o.log('pusher starting (mirror)', { rpc: rpcLabel(o.rpcUrl), mainnet: rpcLabel(m.rpcUrl), websocket: Boolean(m.wsUrl), relay: server ? `http://${serve}` : 'off', assets, payer: k.pusher.address, accounts: Object.fromEntries(assets.map((a) => [a, accounts[a].address])), estSolPerDay: (assets.length * 5_000 * (86_400 / 5)) / 1e9 });
   try {
-    const recs = await runMirrorPusher({ chain, mirror, payer: k.pusher, accounts, dryRun: o.dryRun, posts: f.rounds ? Number(f.rounds) : undefined, signal: ac.signal, log: o.log });
+    const noConfirm = ['1', 'true', 'yes'].includes(String(process.env.AIRBAG_PUSHER_NO_CONFIRM ?? '').toLowerCase());
+    const recs = await runMirrorPusher({ chain, mirror, payer: k.pusher, accounts, dryRun: o.dryRun, posts: f.rounds ? Number(f.rounds) : undefined, signal: ac.signal, log: o.log, noConfirm });
     if (f.rounds) print(o, { posts: recs, mirror: mirror.stats() });
     return recs.some((r) => !r.ok) && f.rounds ? 1 : 0;
   } finally {
