@@ -1186,7 +1186,7 @@
     "label": "buy_claim attached on a flat isolated account (refused)",
     "ok": false,
     "custom_code": 7049,
-    "tx_cu": 198898,
+    "tx_cu": 198923,
     "size": 519,
     "version": "v0",
     "static_keys": 8,
@@ -1205,8 +1205,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 198748,
-        "self_cu": 167267
+        "cu": 198773,
+        "self_cu": 167292
       },
       {
         "depth": 2,
@@ -1298,7 +1298,7 @@
     "label": "Open + Airbag (Flight order 0.05 BTC + attached buy_claim), no pending accrual",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 587529,
+    "tx_cu": 604214,
     "size": 650,
     "version": "v0",
     "static_keys": 9,
@@ -1366,8 +1366,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 476226,
-        "self_cu": 189275
+        "cu": 492911,
+        "self_cu": 198600
       },
       {
         "depth": 2,
@@ -1455,6 +1455,13 @@
       },
       {
         "depth": 2,
+        "program": "Hawkeye",
+        "ix": "",
+        "cu": 7360,
+        "self_cu": 7360
+      },
+      {
+        "depth": 2,
         "program": "pm-AMM",
         "ix": "Swap",
         "cu": 192195,
@@ -1515,7 +1522,7 @@
     "label": "Open + Airbag (Flight order 0.03 BTC + attached buy_claim), pending accrual",
     "ok": true,
     "custom_code": null,
-    "tx_cu": 1063660,
+    "tx_cu": 1080269,
     "size": 650,
     "version": "v0",
     "static_keys": 9,
@@ -1583,8 +1590,8 @@
         "depth": 1,
         "program": "airbag_claims",
         "ix": "BuyClaim",
-        "cu": 957199,
-        "self_cu": 192158
+        "cu": 973808,
+        "self_cu": 201483
       },
       {
         "depth": 2,
@@ -1669,6 +1676,13 @@
         "ix": "",
         "cu": 28168,
         "self_cu": 28168
+      },
+      {
+        "depth": 2,
+        "program": "Hawkeye",
+        "ix": "",
+        "cu": 7284,
+        "self_cu": 7284
       },
       {
         "depth": 2,

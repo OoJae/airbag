@@ -301,7 +301,7 @@ fn attached<'info>(ctx: &Context<'info, BuyClaim<'info>>, args: &BuyArgs) -> Res
         let view = phoenix::cpi::view_liquidation_price(&rem[0], &rem[2..], asset.phoenix_asset_id)?;
         let dir = BarrierDirection::from_u8(a.rung.direction).ok_or(ClaimsError::InvalidMode)?;
         phoenix::check_attached(&view, dir, a.rung.barrier_e8, asset.phoenix_tick_e8)?;
-        // TODO(phoenix-cap): cap cover by verified exposure once view_margin_for_asset offsets are confirmed.
+        phoenix::cpi::cap_by_exposure(&rem[0], &rem[2..], asset.phoenix_asset_id, &view, args.cover)?;
         let liq = phoenix::ticks_to_e8(view.liquidation_price_ticks, asset.phoenix_tick_e8)?;
         Ok((trader.key(), binding.subaccount_index, liq))
     }

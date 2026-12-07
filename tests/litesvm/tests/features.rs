@@ -201,3 +201,93 @@ fn attached_cover_reads_hawkeye_on_the_trader_snapshot() {
     let _ = Account::default();
     report::write(&w.env, "features_hawkeye");
 }
+
+/// The exposure cap (`airbag_guard::phoenix::check_exposure`): attached cover may
+/// not exceed the position's notional at the mark, which `buy_claim` reads by a
+/// `view_margin_for_asset` CPI right after `view_liquidation_price`. On the
+/// snapshot's real BTC long that is 76 base lots x 62,040 = $471.504 (the
+/// harness decoded the same 471,504,000 quote lots with the Rise SDK). The vault
+/// runs at tier 2 ($500 per claim) so its own tier cap is not the one that binds.
+#[test]
+fn attached_cover_is_capped_by_the_verified_exposure() {
+    if !feature_build_present() {
+        return;
+    }
+    let mut env = Env::with_options(Build::Features, false);
+    let m = env.load_phoenix();
+    let trader: Address = m["trader"]["trader_account"].as_str().unwrap().parse().unwrap();
+    let authority: Address = m["trader"]["authority"].as_str().unwrap().parse().unwrap();
+    let acct = |n: &str| -> Address { m["accounts"][n]["pubkey"].as_str().unwrap().parse().unwrap() };
+    let snapshot_time = m["snapshot"]["block_time"].as_i64().unwrap();
+    let mut w = World::boot_custom(
+        env,
+        snapshot_time - 4 * 86_400 - 3_600,
+        |a, k| {
+            let mut p = airbag_vault::VaultParams::starter(a.admin.pubkey(), a.keeper.pubkey(), a.guardian.pubkey(), k.treasury_usdc);
+            p.tier = 2;
+            p
+        },
+        100_000 * USD,
+    );
+    let g = snapshot_time / 60 * 60 - 60;
+    w.vol_sample(BTC, FEED_BTC, 6_204_000_000_000, g, "vol_sample (start)").expect_ok();
+    w.env.set_time(g + 62);
+    let now = w.env.now();
+    let r = RungKeys::new(BTC, DOWN, 6_000_000_000_000, now + 86_400, market_id("feat/hawkeye-cap"));
+    let d = w.gate(&r, 6_204_000_000_000, now).dstar.to_num::<f64>();
+    w.create_and_seed(&r, (d * 1e4).round() as u16, 10_000 * USD, "create_rung + seed_rung").expect_ok();
+    w.init_escrow(&r).expect_ok();
+    let alt = w.env.create_alt("hawkeye-cap", &rung_alt_addresses(&w, &r));
+    w.env.fund(&authority, 10_000_000_000);
+    w.env.give_usdc(&authority, 2_000 * USD);
+    let rem = vec![
+        AccountMeta::new_readonly(HAWKEYE, false),
+        AccountMeta::new_readonly(program_data_of(&HAWKEYE), false),
+        AccountMeta::new_readonly(a(airbag_guard::ids::PHOENIX_PROGRAM_ID), false),
+        AccountMeta::new_readonly(acct("global_config"), false),
+        AccountMeta::new_readonly(acct("global_trader_index_0"), false),
+        AccountMeta::new_readonly(acct("active_trader_buffer_0"), false),
+        AccountMeta::new_readonly(acct("perp_asset_map"), false),
+        AccountMeta::new_readonly(trader, false),
+    ];
+    let exposure = 471_504_000u64;
+    let buy = |w: &mut World, label: &str, cover: u64, rem: &[AccountMeta]| {
+        let now = w.env.now();
+        let spot = w.spot_matching_pool(&r, now);
+        let pu = w.buy_print(&r, spot, label);
+        let (_, q) = w.quote(&r, spot, cover);
+        let nonce = w.next_nonce();
+        let args = airbag_claims::BuyArgs { cover, nonce, amount_in: q.amount_in, max_premium: q.premium.total, mode: 0, attached: true };
+        let mut i = w.ix().buy_claim(&r, TABLES_V, &authority, args, &pu, &REC_PRO);
+        i.accounts.extend(rem.iter().cloned());
+        (w.env.send_v0_as(label, &[i], &authority, std::slice::from_ref(&alt)), nonce)
+    };
+    // one base unit over the exposure: refused before the swap, with the cap in the log
+    let (rep, _) = buy(&mut w, "buy_claim attached, cover $471.504001 > exposure $471.504 (refused)", exposure + 1, &rem);
+    rep.expect(guard_err(GuardCode::CoverAboveTierCap));
+    assert!(rep.log_contains("CoverAboveTierCap { cover: 471504001, cap: 471504000 }"), "the exposure is the cap that binds");
+    assert!(!rep.frames.iter().any(|f| f.program == PM_AMM.to_string()), "refused before the pm-AMM swap");
+    assert_eq!(rep.frames.iter().filter(|f| f.program == HAWKEYE.to_string()).count(), 2, "both views ran");
+    // exactly at the exposure: sold
+    let (rep, nonce) = buy(&mut w, "buy_claim attached, cover = exposure $471.504 (view_liquidation_price + view_margin_for_asset CPIs)", exposure, &rem);
+    rep.expect_ok();
+    let c: airbag_claims::state::Claim = w.read(&r.claim(&authority, nonce));
+    assert_eq!((c.cover, c.phoenix_trader, c.liq_price_e8), (exposure, trader, 5_525_100_000_000));
+    let hawkeye: Vec<u64> = rep.frames.iter().filter(|f| f.program == HAWKEYE.to_string()).map(|f| f.cu).collect();
+    println!("Hawkeye CPIs at the cap: {hawkeye:?} CU; buy_claim tx {} CU", rep.tx_cu);
+    // Hawkeye accounts missing: refused, nothing read
+    let (rep, _) = buy(&mut w, "buy_claim attached without the Hawkeye accounts (refused)", 100 * USD, &[]);
+    rep.expect(claims_err(airbag_claims::errors::ClaimsError::MissingAccount));
+    let (rep, _) = buy(&mut w, "buy_claim attached without the trader account (refused)", 100 * USD, &rem[..6]);
+    rep.expect(claims_err(airbag_claims::errors::ClaimsError::MissingAccount));
+    // another account in Hawkeye's place: refused by the pin check
+    let mut wrong = rem.clone();
+    wrong[1] = AccountMeta::new_readonly(program_data_of(&PM_AMM), false);
+    let (rep, _) = buy(&mut w, "buy_claim attached with another ProgramData as Hawkeye's (refused)", 100 * USD, &wrong);
+    rep.expect_err();
+    // Hawkeye redeployed (its ProgramData slot moved): attached buys stop, at or under the cap
+    w.env.set_program_data(&HAWKEYE, SLOT0 - 3, None);
+    let (rep, _) = buy(&mut w, "buy_claim attached, cover $100, after a Hawkeye redeploy (refused)", 100 * USD, &rem);
+    rep.expect(guard_err(GuardCode::ProgramUpgraded));
+    report::write(&w.env, "features_hawkeye_cap");
+}
