@@ -235,7 +235,7 @@ The build window is 1–8 Dec 2026. Work stalled from 25 Nov to 6 Dec. **Most of
 | | **App and API** (7 Dec evening): the Saved by Airbag wall, one Hit Board per window with both rung classes, a public **touch-odds API** (`/v1/odds`, `/v1/odds/quote`) with a docs page, client-side odds alerts, a weekly metrics endpoint and post, and roll-into-the-next-window. A real-browser test on the live site found the devnet faucet failing every fresh wallet on the public RPC's 429s; it was fixed the same hour |
 | | **Phoenix layer in LiteSVM** (7 Dec evening): Open + Airbag measured in one transaction, the Hawkeye exposure cap, native Catch inside `prove_touch`, and measured reasons for not building Eject or a mark trigger ([docs/PHOENIX_P4.md](docs/PHOENIX_P4.md)) |
 
-Size (the public repository, 7 Dec 10:40 UTC; `git diff --shortstat pre-hackathon-2026-11-25 HEAD`): the tag holds 1,016 tracked files; the 23 in-window commits change 208 of them (40 added, 166 modified, 2 deleted; +15,405 / −2,165 lines, including regenerated tables and fixtures). Dated detail: [BUILD_LOG.md](BUILD_LOG.md), entries of 2026-12-06 and 2026-12-07.
+Size (the public repository, 8 Dec 17:20 UTC; `git diff --shortstat pre-hackathon-2026-11-25 HEAD`): the tag holds 1,016 tracked files; the 54 in-window commits up to then change 277 files (80 added, 195 modified, 2 deleted; +31,134 / −2,332 lines, including regenerated tables, fixtures and test results). Dated detail: [BUILD_LOG.md](BUILD_LOG.md), entries of 2026-12-06 to 2026-12-08.
 
 ## Third-party code and licenses
 
