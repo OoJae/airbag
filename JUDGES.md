@@ -9,6 +9,7 @@
 Airbag sells **touch claims** on BTC and SOL. A claim pays a fixed amount (for example $25) if any **Full-verified Pyth print** reaches its level (for example "BTC ≤ 62,000") before the rung ends.
 
 - **Anyone can trigger the payout.** Whoever holds the signed print posts it and calls `prove_touch`. There is no resolver key, and no instruction takes an outcome argument.
+- **Upstream.** Two pull requests to the PREDICT pm-AMM, opened 8 Dec: [`close_market`](https://github.com/sparkfun-labs/pm-amm/pull/18) (returns a settled market's Market and vault rent) and [Anchor events](https://github.com/sparkfun-labs/pm-amm/pull/19) for the binary-market lifecycle, each with its tests.
 - **Built on the PREDICT pm-AMM.** A buy is the user's own wallet signing a pm-AMM swap, routed through `buy_claim`, for 2× the claim size of the market "ends at or below B at T". Those tokens are escrowed and the vault locks the claim size from a reserve that always covers open claims (invariant I1, [docs/ARCHITECTURE.md §5](docs/ARCHITECTURE.md)).
 - **Settlement needs no human.** Each rung settles at T from the median of five Pyth checkpoints (T … T + 60 s). Our MarketAuthority PDA is the pm-AMM `market.authority` and resolves the market; `settle_rungs` is permissionless.
 - **Two ways in.** The *Hit Board* lets anyone call a level. *Cover* attaches a claim to a Phoenix perp; Phoenix is mainnet-only, so that layer is **not live** (exercised in LiteSVM only, [below](#known-gaps)).
@@ -19,7 +20,7 @@ Airbag sells **touch claims** on BTC and SOL. A claim pays a fixed amount (for e
 | Minute | Do this | You should see |
 |---|---|---|
 | 0–1 | Read the section above. Optional: pitch video {{PITCH_VIDEO_URL}} | One instrument; why "anyone can prove" matters |
-| 1–3 | Open [airbag-beta.vercel.app](https://airbag-beta.vercel.app): the Hit Board, `/saved/`, `/dashboard/`, `/verify/`, `/api-docs/` | Live devnet rungs priced from mirrored Pyth prints, one board per window, including the FOMC and CPI "game day" windows; the payouts so far, each with its proof; a "Devnet" banner (the geofence is advisory on devnet). To buy, connect any devnet wallet with a little devnet SOL and use "Get test dUSDC" in the wallet menu |
+| 1–3 | Open [airbag-beta.vercel.app](https://airbag-beta.vercel.app): scroll the landing once (the deployment), then the Hit Board at `/board/`, `/saved/`, `/dashboard/`, `/verify/`, `/api-docs/` | Live devnet rungs priced from mirrored Pyth prints, one board per window, including the FOMC and CPI "game day" windows; the payouts so far, each with its proof; a "Devnet" banner (the geofence is advisory on devnet). To buy, connect any devnet wallet with a little devnet SOL and use "Get test dUSDC" in the wallet menu |
 | 3–5 | Open the [transaction index](#transaction-index) on Solana Explorer (devnet) | A user-signed pm-AMM swap by CPI, a payout, a permissionless settlement, a PREDICT DAO fee receipt |
 | 5–8 | Run the [replay](#run-it-yourself) (no validator, no network after a one-time setup), or read its recorded output | A real archived BTC print, posted by your key through the real Pyth receiver bytecode, pays a claim |
 | 8–9 | Skim the [code hot spots](#code-hot-spots) | Proof validation, settlement, reserve invariant, the V2.19 pricing gate |
@@ -124,7 +125,7 @@ Latest run: `scripts/qa.sh`, 2026-12-07 01:56 UTC, `scripts/.qa/20261207T015657Z
 | Differential test | `python3 -I research/calibration/diff_v2.py --n 100000` | 110,000 points, 0 mismatches |
 | Cross-implementation check | `python3 -I tests/xcheck/xcheck.py --n 100000` | 128,444 cases; 0 Rust-vs-SDK and 0 Rust-vs-model mismatches (250 degenerate inputs refused by both sides) |
 | JS | `pnpm -r test` | SDK 46, archivist-prover 77, indexer 61, app 109 (+1 skipped, the opt-in localnet warm-up), CLI 64, rung-factory 43. Re-run per package on 7 Dec evening after the new work: indexer 75, app 135 (+1 skipped), rung-factory 48 |
-| Browser, live devnet | `AIRBAG_E2E_KEYPAIR=<devnet keypair> AIRBAG_E2E_FAUCET=1 node scripts/e2e/devnet-buy.cjs` (needs `playwright-core` and Chrome) | a fresh wallet: faucet → Hit Board → buy confirmed, no console errors (transaction index row 6) |
+| Browser, live devnet | `NODE_PATH=app/node_modules AIRBAG_E2E_KEYPAIR=<devnet keypair> AIRBAG_E2E_FAUCET=1 node scripts/e2e/devnet-buy.cjs` (Chrome; the Hit Board is at `/board/` since 8 Dec) | a fresh wallet: faucet → Hit Board → buy confirmed, no console errors (transaction index row 6) |
 | Build, typecheck, lint | `pnpm -r build`, `pnpm -r typecheck`, `pnpm --filter ./app lint` | pass |
 | Replay | `node cli/dist/main.js prove --replay --json` | `ok: true` |
 
@@ -233,9 +234,11 @@ The build window is 1–8 Dec 2026. Work stalled from 25 Nov to 6 Dec. **Most of
 | | **The live devnet deployment** (7 Dec, from slot 530,391,744: deploy, dUSDC, bootstrap, the hosted keepers and indexer, the app) |
 | | **Running it during judging** (7 Dec): two payouts verified 13/13 from chain data; the factory's residual-claim throttle and dry powder for far rungs; game-day **event windows** for FOMC (9 Dec) and CPI (10 Dec) with event-aware re-anchoring |
 | | **App and API** (7 Dec evening): the Saved by Airbag wall, one Hit Board per window with both rung classes, a public **touch-odds API** (`/v1/odds`, `/v1/odds/quote`) with a docs page, client-side odds alerts, a weekly metrics endpoint and post, and roll-into-the-next-window. A real-browser test on the live site found the devnet faucet failing every fresh wallet on the public RPC's 429s; it was fixed the same hour |
+| | **Brand and landing** (8 Dec): the brand system (crash-target mark, Anybody display face with an inflating width axis, nylon / cabin / crash yellow, `/brand/`), a landing at `/` whose scroll scene deploys a three.js airbag as the price touches the barrier, and brand motion across the app; the Hit Board moved to `/board/` |
+| | **Upstream pm-AMM pull requests** (8 Dec): `close_market` (#18) and Anchor events (#19) |
 | | **Phoenix layer in LiteSVM** (7 Dec evening): Open + Airbag measured in one transaction, the Hawkeye exposure cap, native Catch inside `prove_touch`, and measured reasons for not building Eject or a mark trigger ([docs/PHOENIX_P4.md](docs/PHOENIX_P4.md)) |
 
-Size (the public repository, 8 Dec 17:20 UTC; `git diff --shortstat pre-hackathon-2026-11-25 HEAD`): the tag holds 1,016 tracked files; the 54 in-window commits up to then change 277 files (80 added, 195 modified, 2 deleted; +31,134 / −2,332 lines, including regenerated tables, fixtures and test results). Dated detail: [BUILD_LOG.md](BUILD_LOG.md), entries of 2026-12-06 to 2026-12-08.
+Size (the public repository, 8 Dec 16:28 UTC; `git diff --shortstat pre-hackathon-2026-11-25 HEAD`): the tag holds 1,016 tracked files; the 54 in-window commits up to then change 277 files (80 added, 195 modified, 2 deleted; +31,134 / −2,332 lines, including regenerated tables, fixtures and test results). Dated detail: [BUILD_LOG.md](BUILD_LOG.md), entries of 2026-12-06 to 2026-12-08.
 
 ## Third-party code and licenses
 

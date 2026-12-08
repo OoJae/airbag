@@ -306,10 +306,38 @@ In-window. The owner asked for the rest of the plan (P3 traction loop, P4 stretc
   - **Deployed programs re-checked:** `scripts/devnet/build-v3.sh` at the merged `main` equals all three deployed devnet programs byte for byte (`c21e05c1…`, `192a592a…`, `4c4f52f6…`).
 - **A second payout, verified.** `3umhEmvA…`: SOL printed 61.2386 under the 61.25 daily line at 13:14:23 UTC and the claim was paid 18 s later. `verify` passes 13/13 (JUDGES.md row 3b).
 
-## 2026-12-07 22:00 UTC → 2026-12-08 17:30 UTC (settlement, fuzzer, Squads, submission) [in-window]
+## 2026-12-07 22:00 UTC → 2026-12-08 16:27 UTC (settlement, fuzzer, Squads, submission) [in-window]
 In-window.
 - **Permissionless settlement on devnet.** The three daily rungs ending 8 Dec 00:00 UTC settled at 00:12 UTC with no human input. The archivist recorded the five checkpoints from T to T + 60 s. One `settle_rungs` (`44tvRAhN…`, 34,950 CU) resolved both BTC rungs through two pm-AMM `ResolveMarket` CPIs signed by the MarketAuthority PDA, and the SOL rung settled 10 s later (JUDGES.md transaction index row 4).
 - **Randomized instruction-sequence fuzzer** (`tests/litesvm`). From a seed, each case boots a fresh deployment with random vault parameters and runs random steps over every user, keeper, admin and permissionless instruction: prints, proofs, checkpoints and challenges, settlement, expiries, re-anchors, breakers, timelocked changes, team withdrawals, oracle outages and clock warps. It checks invariants I1–I8 after every step against a host ledger to the base unit, shrinks failures by delta debugging, then winds every rung down. The default run is 64 × 250 steps (about 6 s). The long run so far is 42,000 sequences, 12.1M steps, 12.2M transactions, with **0 invariant failures** in Airbag's programs. It also observed a behaviour of the pm-AMM itself, which has been reported privately to the pm-AMM maintainers. The fuzzer's source and run totals are withheld from the public copy until they have responded (`tests/litesvm/FUZZ_WITHHELD.md`); no Airbag program changed.
 - **Squads v4 end to end** (`tests/squads.rs`, on the dumped mainnet Squads ELF, which is immutable, checked read-only). A 2-of-3 multisig with a 1 h time lock takes over the rungs config admin and the vault admin. It stages a config change through three proposals and a vault params change through one, both applied after 72 h, and runs a guardian pause and the multisig's un-pause. Measured sizes are in docs/CU_TABLE.md §7.
 - **The merged suite:** LiteSVM 46 passed, 0 failed in both feature modes (2 ignored on purpose), after copying the rebuilt Phoenix feature ELFs into the main checkout. The stale pre-cap feature ELF had failed the exposure-cap test.
 - **Site:** the risk page had shown a template placeholder; it now says unaudited. The license and issue tracker are filled in on the compliance pages, and the dashboard shows small fee totals in cents.
+
+## 2026-12-08 16:30–18:05 UTC (brand system, the landing, upstream pull requests) [in-window]
+In-window.
+- **Brand system.** The brand is drawn from the subject: airbag nylon, the yellow and black targets crash labs paint where they film an impact, and the dashed barrier the price touches.
+  - Tokens are nylon `#F1EFE8`, cabin `#0B0C0E` and crash yellow `#FFC21A` as the one accent. Crash yellow is a fill and never text on nylon. The existing token names were kept, so every page restyled at once.
+  - The display face is Anybody, a variable font with a width axis, alongside the existing Schibsted Grotesk and JetBrains Mono.
+  - The new mark is a crash-test quadrant target crossed by the barrier.
+  - `/brand/` documents the system, with WCAG contrast computed on the page. `public/brand/` holds the mark files, the tokens and the social card. `scripts/brand/render.cjs` renders the PNGs with Chrome.
+  - Dependencies, pinned: `@fontsource-variable/anybody` 5.3.0, `three` 0.187.0, `gsap` 3.15.1, `lenis` 1.3.28; dev: `opentype.js` 2.0.0, `playwright-core` 1.65.1, `@types/three`.
+- **Landing at `/`; the Hit Board moved to `/board/`.** Route groups keep the app chrome off the landing. The page is one crash test filmed at high speed, under a camera HUD.
+  - **The pinned scroll scene:** a BTC path runs to the $47,250 barrier and a three.js airbag deploys from a pleated pack to a stitched cushion. It is one mesh, with shape and normals computed in the vertex shader. In step, the wordmark's width axis widens from 62 % to 125 % and inverts where the bag passes behind it. The nylon then fills the frame.
+  - **The HUD clock** replays the real first payout: touch, then paid 8 s later.
+  - **Then the four real phases of a claim, with live data:** levels from the odds API, the touching print, the proof, and both payouts. They are followed by what backs a claim and the game-day windows.
+  - **Reduced motion** shows the deployed state still, with no pin and no scrub.
+  - **Checked in Chrome** at 1440 × 900 and 375 × 812: no horizontal scroll, and a visible two-tone focus ring.
+- **App-wide motion.**
+  - Page headers use the display face.
+  - Every button "deploys" on press: it compresses, springs back and a yellow ring expands.
+  - Success notes inflate once.
+  - Navigation sweeps a dashed barrier across the top.
+  - App checks: typecheck, lint and 135 tests passed; the static export includes `/`, `/board/` and `/brand/`.
+- **Deployed and re-tested live.** The browser test (now on `/board/`) bought $10 of cover for $5.65 in 4 s with no console errors.
+- **Upstream pm-AMM pull requests**, opened from a fork under the owner's account. Each has its unit and end-to-end tests (`anchor test`: 96 passing on each branch).
+  - [#18 `close_market`](https://github.com/sparkfun-labs/pm-amm/pull/18): returns a settled market's Market and vault rent, about 0.006 SOL of the 0.039 SOL locked. The mints and the Metaplex metadata cannot be closed.
+  - [#19 Anchor events](https://github.com/sparkfun-labs/pm-amm/pull/19): the binary-market lifecycle, +290–480 CU per instruction.
+- **Fixes to earlier entries.**
+  - The previous entry's heading and the JUDGES.md "Size" line had times later than the real commit times (16:27 and 16:28 UTC); both are corrected.
+  - The first weekly post was rendered at 16:32 UTC with a period end of 17:00; it is re-rendered with its end at render time (17:58 UTC).
