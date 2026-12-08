@@ -265,4 +265,4 @@ Our code is MIT ([LICENSE](LICENSE); Cargo workspace, root `package.json`, SDK, 
 
 ## Contact
 
-{{CONTACT}} · [github.com/<owner>/airbag](https://github.com/<owner>/airbag)
+Contact: through the hackathon platform (judges have it on the submission) · [github.com/<owner>/airbag](https://github.com/<owner>/airbag)
