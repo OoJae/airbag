@@ -225,7 +225,7 @@ function DevnetFaucet({ to }: { to: string }) {
       >
         Get test {symbol} (devnet)
       </button>
-      {msg ? <p className="px-2 text-xs text-muted">{msg}</p> : null}
+      {msg ? <p className={`px-2 text-xs text-muted ${msg.startsWith("Sent") ? "deployed rounded-md" : ""}`}>{msg}</p> : null}
     </div>
   );
 }

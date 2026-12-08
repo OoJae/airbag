@@ -1,0 +1,594 @@
+/*
+ * The landing: one crash test filmed at high speed. A cabin-dark stage with a camera HUD, the one
+ * loud moment (the deployment), then quiet nylon pages for the four phases of a claim.
+ * Brand tokens come from globals.css (--nylon, --cabin, --crash, --crash-ink, --seam, --ease-out).
+ */
+.root {
+  background: var(--nylon);
+  color: var(--cabin);
+}
+
+/* ------------------------------------------------------------ the camera HUD */
+.hud {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem clamp(1rem, 3vw, 2.25rem);
+  color: var(--nylon);
+  pointer-events: none;
+  transition: color 0.4s var(--ease-in-out), background-color 0.4s var(--ease-in-out);
+}
+/* once the bag has filled the frame the HUD prints ink on nylon */
+.root[data-hud="light"] .hud {
+  color: var(--cabin);
+  background: rgb(241 239 232 / 0.86);
+  backdrop-filter: blur(8px);
+}
+.hud a {
+  pointer-events: auto;
+}
+.hudBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+  color: inherit;
+}
+.hudTest {
+  justify-self: center;
+  opacity: 0.75;
+}
+.hudClock {
+  min-width: 15ch;
+  text-align: right;
+}
+.hudClock[data-phase="touch"],
+.hudClock[data-phase="paid"] {
+  font-weight: 700;
+}
+.hudCta {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+@media (max-width: 640px) {
+  .hud {
+    grid-template-columns: auto 1fr auto;
+  }
+  .hudTest,
+  .hudCta {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------ the stage (pinned) */
+.pin {
+  position: relative;
+}
+.stage {
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 80% at 50% 40%, rgb(255 255 255 / 0.07), transparent 60%),
+    var(--cabin);
+  color: var(--nylon);
+  isolation: isolate;
+}
+.corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: conic-gradient(var(--crash) 0 25%, transparent 0 50%, var(--crash) 0 75%, transparent 0);
+  box-shadow: inset 0 0 0 1.5px var(--crash);
+  opacity: 0.85;
+  z-index: 2;
+}
+.tl { top: 4.25rem; left: clamp(1rem, 3vw, 2.25rem); }
+.tr { top: 4.25rem; right: clamp(1rem, 3vw, 2.25rem); }
+.bl { bottom: 1.25rem; left: clamp(1rem, 3vw, 2.25rem); }
+.br { bottom: 1.25rem; right: clamp(1rem, 3vw, 2.25rem); }
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+.canvas[data-failed] {
+  display: none;
+}
+
+.chart {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 22%;
+  width: 100%;
+  height: 34%;
+  z-index: 2;
+  overflow: visible;
+}
+.price {
+  fill: none;
+  stroke: var(--nylon);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  opacity: 0.9;
+}
+.barrier {
+  stroke: var(--crash);
+  stroke-width: 2;
+  stroke-dasharray: 10 7;
+}
+.touch circle {
+  fill: var(--crash);
+  stroke: var(--cabin);
+  stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+  transition: transform 0.5s var(--ease-out);
+}
+.touch[data-on="1"] circle {
+  transform: scale(1);
+}
+.barrierLabel {
+  position: absolute;
+  right: clamp(1rem, 3vw, 2.25rem);
+  bottom: calc(22% + 34% * (80 / 300) + 0.6rem);
+  color: var(--crash);
+  z-index: 2;
+}
+
+.word {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 13%;
+  margin: 0;
+  text-align: center;
+  font-size: clamp(3.5rem, 13vw, 13rem);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+  font-stretch: 62%;
+  /* the name inverts where the bag passes behind it: nylon on the cabin, ink on the bag */
+  color: #ffffff;
+  mix-blend-mode: difference;
+  z-index: 3;
+  white-space: nowrap;
+  contain: layout paint;
+}
+
+.heroCopy {
+  position: absolute;
+  left: clamp(1rem, 3vw, 2.25rem);
+  right: clamp(1rem, 3vw, 2.25rem);
+  bottom: 3.25rem;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: minmax(0, 34rem) 1fr;
+  align-items: end;
+  gap: 1.25rem 2rem;
+}
+.lede {
+  margin: 0;
+  font-size: clamp(1.1rem, 1.6vw, 1.45rem);
+  line-height: 1.4;
+  color: var(--nylon);
+}
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: flex-end;
+}
+.cue {
+  grid-column: 1 / -1;
+  color: rgb(241 239 232 / 0.6);
+}
+@media (max-width: 640px) {
+  .chart {
+    bottom: 47%;
+    height: 22%;
+  }
+  .barrierLabel {
+    bottom: calc(47% + 22% * (80 / 300) + 0.5rem);
+  }
+}
+@media (max-width: 760px) {
+  .heroCopy {
+    grid-template-columns: 1fr;
+  }
+  .ctas {
+    justify-content: flex-start;
+  }
+}
+
+/* the bag's white fills the frame, then becomes the page */
+.fill {
+  position: absolute;
+  inset: 0;
+  background: var(--nylon);
+  opacity: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------ buttons (the press "deploys") */
+.primary,
+.secondary,
+.secondaryDark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0 1.4rem;
+  border-radius: 999px;
+  font-weight: 650;
+  font-size: 1rem;
+  transition:
+    transform 0.3s var(--ease-out),
+    box-shadow 0.4s var(--ease-out),
+    background-color 0.2s;
+}
+.primary {
+  background: var(--crash);
+  color: var(--cabin);
+  box-shadow: 0 0 0 0 rgb(255 194 26 / 0.45);
+}
+.primary:hover {
+  box-shadow: 0 0 0 6px rgb(255 194 26 / 0.18);
+}
+.primary:active,
+.secondary:active,
+.secondaryDark:active {
+  transform: scale(0.97);
+  transition-duration: 0.08s;
+}
+.secondary {
+  color: var(--nylon);
+  box-shadow: inset 0 0 0 1.5px rgb(241 239 232 / 0.55);
+}
+.secondary:hover {
+  box-shadow: inset 0 0 0 1.5px var(--nylon);
+}
+.phase > .primary {
+  justify-self: start;
+}
+.secondaryDark {
+  color: var(--cabin);
+  box-shadow: inset 0 0 0 1.5px var(--cabin);
+  justify-self: start;
+}
+.secondaryDark:hover {
+  background: var(--cabin);
+  color: var(--nylon);
+}
+
+/* ------------------------------------------------------------ the nylon pages */
+.paper {
+  position: relative;
+  z-index: 1;
+  background: var(--nylon);
+  padding: clamp(4rem, 10vw, 9rem) clamp(1rem, 6vw, 6rem) 3rem;
+  display: grid;
+  gap: clamp(5rem, 12vw, 10rem);
+}
+.phase {
+  display: grid;
+  gap: 2rem;
+  max-width: 76rem;
+  width: 100%;
+  margin: 0 auto;
+}
+.phaseHead {
+  display: grid;
+  gap: 1rem;
+  max-width: 46rem;
+}
+.phaseHead > .label {
+  color: var(--crash-ink);
+}
+.h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 5vw, 4.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  font-weight: 750;
+  font-stretch: 100%;
+  overflow: hidden;
+}
+.h2 > span {
+  display: block;
+}
+.body {
+  margin: 0;
+  font-size: clamp(1rem, 1.05vw, 1.2rem);
+  line-height: 1.55;
+  color: #3b3e44;
+}
+
+/* reveals: masked line, once, near the viewport */
+.reveal .h2 > span,
+.reveal .body {
+  transform: translateY(105%);
+  opacity: 0;
+  transition:
+    transform 0.9s var(--ease-out),
+    opacity 0.9s var(--ease-out);
+}
+.reveal .body {
+  transform: translateY(1.25rem);
+  transition-delay: 0.08s;
+}
+.reveal.in .h2 > span,
+.reveal.in .body {
+  transform: none;
+  opacity: 1;
+}
+
+.split {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 3rem;
+}
+@media (max-width: 860px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+}
+.diagram {
+  border-radius: 1.25rem;
+  padding: 1.25rem;
+  background: #faf9f5;
+  box-shadow: inset 0 0 0 1px var(--seam);
+}
+
+/* 01 ladder */
+.ladder {
+  width: 100%;
+  max-width: 46rem;
+  border-collapse: collapse;
+  font-size: 1rem;
+}
+.ladder th,
+.ladder td {
+  text-align: left;
+  padding: 0.9rem 0.25rem;
+  border-bottom: 1px dashed var(--seam);
+}
+.ladder thead th {
+  color: #5c5f66;
+  font-weight: 500;
+}
+.ladder tbody th {
+  font-weight: 650;
+}
+.ladder td:last-child,
+.ladder th:last-child {
+  text-align: right;
+}
+.dir[data-dir="up"] { color: #0a7468; }
+.dir[data-dir="down"] { color: #b3243c; }
+.ladderSkeleton {
+  height: 14rem;
+  max-width: 46rem;
+  border-radius: 0.75rem;
+  background: linear-gradient(90deg, #e9e6dd, #f1efe8, #e9e6dd);
+}
+.note {
+  color: #5c5f66;
+  margin: 0;
+}
+
+/* 02 filmstrip */
+.film {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background: var(--cabin);
+  color: var(--nylon);
+  /* sprocket holes, like a strip of high-speed film */
+  padding-block: 1.4rem;
+  background-image:
+    radial-gradient(circle at 50% 50%, var(--nylon) 0 3px, transparent 3.5px),
+    radial-gradient(circle at 50% 50%, var(--nylon) 0 3px, transparent 3.5px);
+  background-size: 22px 1.4rem, 22px 1.4rem;
+  background-position: 0 0, 0 100%;
+  background-repeat: repeat-x;
+}
+.frame {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.4rem 1rem;
+  border-left: 1px solid rgb(241 239 232 / 0.15);
+  min-height: 9rem;
+  align-content: space-between;
+}
+.frame:first-child {
+  border-left: 0;
+}
+.frame :global(.num) {
+  font-size: clamp(1.1rem, 2.2vw, 1.9rem);
+}
+.frame[data-touch] {
+  background: var(--crash);
+  color: var(--cabin);
+}
+@media (max-width: 640px) {
+  .film {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .frame:nth-child(3) {
+    border-left: 0;
+  }
+}
+
+/* 03 facts */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  max-width: 46rem;
+  border-top: 1px solid var(--cabin);
+}
+.facts > div {
+  padding: 1rem 0.25rem 0;
+}
+.facts dt {
+  color: #5c5f66;
+}
+.facts dd {
+  margin: 0.4rem 0 0;
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  font-weight: 600;
+}
+
+/* 04 payouts */
+.payouts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+  max-width: 52rem;
+}
+.payout {
+  display: grid;
+  grid-template-columns: 1.4fr 1.4fr auto 1fr auto;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem;
+  border-radius: 0.9rem;
+  background: #faf9f5;
+  box-shadow: inset 0 0 0 1px var(--seam);
+}
+.payoutWhat {
+  font-weight: 650;
+}
+.latency {
+  font-size: 1.6rem;
+  font-weight: 650;
+}
+.payoutLinks {
+  display: flex;
+  gap: 0.9rem;
+  font-weight: 600;
+}
+.payoutLinks a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 640px) {
+  .payout {
+    grid-template-columns: 1fr auto;
+  }
+  .payoutLinks {
+    grid-column: 1 / -1;
+  }
+}
+
+/* game day */
+.events {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  max-width: 52rem;
+}
+.event {
+  display: grid;
+  gap: 0.4rem;
+  padding: 1.25rem;
+  border-radius: 0.9rem;
+  background: var(--cabin);
+  color: var(--nylon);
+}
+.event[data-past] {
+  opacity: 0.6;
+}
+.eventName {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  font-weight: 750;
+  font-stretch: 112%;
+  line-height: 1;
+}
+@media (max-width: 640px) {
+  .events {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* footer */
+.footer {
+  max-width: 76rem;
+  width: 100%;
+  margin: 0 auto;
+  padding-top: 2rem;
+  border-top: 1px solid var(--seam);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.status {
+  margin: 0;
+  font-weight: 600;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+.links a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* toggled by the reveal trigger */
+.in {
+  --revealed: 1;
+}
+
+/* ------------------------------------------------------------ reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .reveal .h2 > span,
+  .reveal .body {
+    transform: none;
+    opacity: 1;
+    transition: none;
+  }
+  .touch circle {
+    transition: none;
+  }
+  .primary,
+  .secondary,
+  .secondaryDark {
+    transition: none;
+  }
+}

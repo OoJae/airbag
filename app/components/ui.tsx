@@ -19,7 +19,7 @@ export function Button({
     <button
       {...rest}
       className={cx(
-        "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+        "btn-deploy inline-flex items-center justify-center gap-2 rounded-xl font-semibold disabled:cursor-not-allowed disabled:opacity-50",
         size === "sm" && "h-8 px-3 text-sm",
         size === "md" && "h-10 px-4 text-sm",
         size === "lg" && "h-12 px-5 text-base",
@@ -247,7 +247,7 @@ export function InfoNote({ children, tone = "neutral" }: { children: ReactNode; 
       className={cx(
         "rounded-xl border px-3 py-2.5 text-sm leading-relaxed",
         tone === "neutral" && "border-line bg-surface-2 text-ink-2",
-        tone === "accent" && "border-accent/40 bg-accent-soft text-ink",
+        tone === "accent" && "deployed border-accent/40 bg-accent-soft text-ink",
         tone === "bad" && "border-bad/30 bg-down-soft text-ink",
       )}
     >
@@ -271,9 +271,9 @@ export function PageHeader({
     <header className="flex flex-col gap-4 pb-6 pt-6 sm:pt-10 md:flex-row md:items-end md:justify-between">
       <div className="max-w-2xl">
         {eyebrow ? (
-          <div className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-accent-ink">{eyebrow}</div>
+          <div className="label mb-3 text-accent-ink">{eyebrow}</div>
         ) : null}
-        <h1 className="text-3xl font-bold leading-[1.08] tracking-[-0.02em] text-ink sm:text-[2.6rem]">{title}</h1>
+        <h1 className="font-display stretch-standard text-[clamp(2rem,4.5vw,3.4rem)] font-[750] leading-[1.0] tracking-[-0.025em] text-ink">{title}</h1>
         {children ? <div className="mt-3 text-base leading-relaxed text-ink-2">{children}</div> : null}
       </div>
       {aside ? <div className="shrink-0">{aside}</div> : null}

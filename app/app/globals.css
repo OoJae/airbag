@@ -263,3 +263,86 @@
 .prose-doc th, .prose-doc td { border-bottom: 1px solid var(--line); padding: 0.5rem 0.6rem; text-align: left; vertical-align: top; min-width: 8rem; }
 .prose-doc th { color: var(--ink); font-weight: 650; background: var(--surface-2); }
 .prose-doc .doc-ref { border-bottom: 1px dotted var(--muted); }
+
+/*
+ * Brand motion (8 Dec 2026). One loud moment per page lives on the landing; these are the quiet ones.
+ * The press "deploys": the button compresses, springs back a touch past full size, and a crash-yellow
+ * ring expands from it. Success moments inflate once. Page changes: a dashed barrier sweeps across.
+ */
+.btn-deploy {
+  position: relative;
+  transition:
+    transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    filter 0.2s;
+}
+.btn-deploy::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: 0 0 0 9px rgb(255 194 26 / 0);
+  transition: box-shadow 0.45s var(--ease-out);
+}
+.btn-deploy:active:not(:disabled) {
+  transform: scale(0.97);
+  transition-duration: 0.08s;
+}
+.btn-deploy:active:not(:disabled)::after {
+  box-shadow: 0 0 0 0 rgb(255 194 26 / 0.7);
+  transition-duration: 0s;
+}
+
+@keyframes deploy-pop {
+  0% { transform: scale(0.96); box-shadow: 0 0 0 0 rgb(255 194 26 / 0.65); }
+  55% { transform: scale(1.015); }
+  100% { transform: scale(1); box-shadow: 0 0 0 14px rgb(255 194 26 / 0); }
+}
+.deployed {
+  animation: deploy-pop 0.6s var(--ease-out) both;
+}
+
+@keyframes barrier-sweep {
+  0% { transform: scaleX(0); opacity: 1; }
+  60% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+@keyframes page-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.route-barrier {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  z-index: 60;
+  pointer-events: none;
+  transform-origin: left center;
+  background-image: repeating-linear-gradient(90deg, var(--crash) 0 14px, transparent 14px 22px);
+  animation: barrier-sweep 0.55s var(--ease-out) both;
+}
+.route-page {
+  animation: page-rise 0.45s var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-deploy,
+  .btn-deploy::after {
+    transition: none;
+  }
+  .btn-deploy:active:not(:disabled) {
+    transform: none;
+  }
+  .deployed,
+  .route-page {
+    animation: none;
+  }
+  .route-barrier {
+    display: none;
+  }
+}
