@@ -155,7 +155,7 @@ async function main() {
 
   let ok = false;
   try {
-    await page.goto(URL_BASE + '/board/', { waitUntil: 'networkidle' });
+    await page.goto(URL_BASE + '/board/', { waitUntil: 'domcontentloaded', timeout: 60_000 });
     const levels = page.locator('button[aria-label*=" touches "][aria-label*=": pays "]');
     await levels.first().waitFor({ timeout: 60_000 });
     step('hit board loaded', { levels: await levels.count() });
