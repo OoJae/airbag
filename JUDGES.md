@@ -19,7 +19,7 @@ Airbag sells **touch claims** on BTC and SOL. A claim pays a fixed amount (for e
 
 | Minute | Do this | You should see |
 |---|---|---|
-| 0–1 | Read the section above. Optional: pitch video {{PITCH_VIDEO_URL}} | One instrument; why "anyone can prove" matters |
+| 0–1 | Read the section above. Optional: pitch video [youtu.be/wgQTi2yZldo](https://youtu.be/wgQTi2yZldo) (2 min, unlisted) | One instrument; why "anyone can prove" matters |
 | 1–3 | Open [airbag-beta.vercel.app](https://airbag-beta.vercel.app): scroll the landing once (the deployment), then the Hit Board at `/board/`, `/saved/`, `/dashboard/`, `/verify/`, `/api-docs/` | Live devnet rungs priced from mirrored Pyth prints, one board per window, including the FOMC and CPI "game day" windows; the payouts so far, each with its proof; a "Devnet" banner (the geofence is advisory on devnet). To buy, connect any devnet wallet with a little devnet SOL and use "Get test dUSDC" in the wallet menu |
 | 3–5 | Open the [transaction index](#transaction-index) on Solana Explorer (devnet) | A user-signed pm-AMM swap by CPI, a payout, a permissionless settlement, a PREDICT DAO fee receipt |
 | 5–8 | Run the [replay](#run-it-yourself) (no validator, no network after a one-time setup), or read its recorded output | A real archived BTC print, posted by your key through the real Pyth receiver bytecode, pays a claim |
