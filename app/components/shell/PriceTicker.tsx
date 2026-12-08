@@ -27,15 +27,15 @@ function Chip({ asset }: { asset: Asset }) {
   const change = tick && first ? tick.price / first - 1 : 0;
   return (
     <div className="flex items-baseline gap-2 whitespace-nowrap">
-      <span className="text-xs font-semibold text-muted">{asset}</span>
+      <span className="label text-nylon/55">{asset}</span>
       <span
         key={tick?.receivedAt}
-        className={cx("num rounded px-1 text-sm font-semibold text-ink", dir === "up" && "tick-up", dir === "down" && "tick-down")}
+        className={cx("num rounded px-1 text-sm font-semibold text-nylon", dir === "up" && "tick-up-dark", dir === "down" && "tick-down-dark")}
       >
         {tick ? fmtPrice(asset, tick.price) : "—"}
       </span>
-      <span className={cx("num text-xs", change >= 0 ? "text-up" : "text-down")}>{signedPct(change, 2)}</span>
-      <span className="num hidden text-[11px] text-muted sm:inline">{age === null ? "" : `${age}s`}</span>
+      <span className={cx("num text-xs", change >= 0 ? "text-[#45d6c3]" : "text-[#ff8095]")}>{signedPct(change, 2)}</span>
+      <span className="num hidden text-[11px] text-nylon/45 sm:inline">{age === null ? "" : `${age}s`}</span>
     </div>
   );
 }
@@ -44,7 +44,7 @@ function Chip({ asset }: { asset: Asset }) {
 export function PriceTicker() {
   const { kind } = useData();
   return (
-    <div className="border-b border-line bg-surface/70">
+    <div className="border-y border-white/10">
       <div
         className="mx-auto flex max-w-6xl items-center gap-5 overflow-x-auto px-4 py-1.5"
         aria-live="off"
@@ -52,7 +52,7 @@ export function PriceTicker() {
       >
         <Chip asset="BTC" />
         <Chip asset="SOL" />
-        <span className="ml-auto hidden whitespace-nowrap text-[11px] text-muted md:inline">
+        <span className="label ml-auto hidden whitespace-nowrap text-[10px] text-nylon/45 md:inline">
           {kind === "mock"
             ? "Mock 1 Hz feed · Pyth-style print age shown in seconds · change since this page opened"
             : "Pyth print accounts on-chain (Full) · print age in seconds · change since this page opened"}

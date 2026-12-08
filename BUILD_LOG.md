@@ -341,3 +341,10 @@ In-window.
 - **Fixes to earlier entries.**
   - The previous entry's heading and the JUDGES.md "Size" line had times later than the real commit times (16:27 and 16:28 UTC); both are corrected.
   - The first weekly post was rendered at 16:32 UTC with a period end of 17:00; it is re-rendered with its end at render time (17:58 UTC).
+- **Follow-up (18:05–18:25 UTC), at the owner's request.**
+  - The `/brand/` page and its links were removed; the brand files stay in `app/public/brand/`.
+  - The landing footer's status line was dropped. Devnet status is still shown in the HUD, the devnet banner and the app footer.
+  - The other app pages take the landing's art direction through shared components:
+    - the header, price strip and devnet banner form one cabin-dark camera HUD, with a crash-yellow underline on the active page;
+    - every `PageHeader` is a full-bleed cabin stage with crash-target corners, a yellow HUD eyebrow, and the dashed barrier with its touch point;
+    - each title inflates its width once on arrival (off for reduced motion).

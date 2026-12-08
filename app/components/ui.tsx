@@ -256,6 +256,11 @@ export function InfoNote({ children, tone = "neutral" }: { children: ReactNode; 
   );
 }
 
+/**
+ * Every app page opens on the landing's stage: a full-bleed cabin band with crash-target corners, the
+ * eyebrow as a crash-yellow HUD label, the title in the display face (it inflates its width once, on
+ * arrival: the page's one moment), and the dashed barrier with its touch point along the foot.
+ */
 export function PageHeader({
   eyebrow,
   title,
@@ -268,15 +273,24 @@ export function PageHeader({
   aside?: ReactNode;
 }) {
   return (
-    <header className="flex flex-col gap-4 pb-6 pt-6 sm:pt-10 md:flex-row md:items-end md:justify-between">
-      <div className="max-w-2xl">
-        {eyebrow ? (
-          <div className="label mb-3 text-accent-ink">{eyebrow}</div>
-        ) : null}
-        <h1 className="font-display stretch-standard text-[clamp(2rem,4.5vw,3.4rem)] font-[750] leading-[1.0] tracking-[-0.025em] text-ink">{title}</h1>
-        {children ? <div className="mt-3 text-base leading-relaxed text-ink-2">{children}</div> : null}
+    <header className="page-stage">
+      <span className="stage-corner stage-tl" aria-hidden />
+      <span className="stage-corner stage-tr" aria-hidden />
+      <div className="relative mx-auto flex max-w-6xl flex-col gap-6 px-4 pb-14 pt-10 sm:pt-14 md:flex-row md:items-end md:justify-between">
+        <div className="max-w-3xl">
+          {eyebrow ? <div className="label mb-4 text-crash">{eyebrow}</div> : null}
+          <h1 className="page-title font-display text-[clamp(2.2rem,5.2vw,4.4rem)] font-[750] leading-[0.98] tracking-[-0.028em] text-nylon">{title}</h1>
+          {children ? (
+            <div className="mt-5 max-w-2xl text-base leading-relaxed text-nylon/75 [&_a]:font-semibold [&_a]:text-crash [&_a]:underline [&_a]:underline-offset-2 [&_code]:text-nylon">
+              {children}
+            </div>
+          ) : null}
+        </div>
+        {aside ? <div className="shrink-0">{aside}</div> : null}
       </div>
-      {aside ? <div className="shrink-0">{aside}</div> : null}
+      <div className="stage-barrier" aria-hidden>
+        <span className="stage-touch" />
+      </div>
     </header>
   );
 }

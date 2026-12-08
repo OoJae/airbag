@@ -18,11 +18,11 @@ export function LogoMark({ size = 28, className, title }: { size?: number; class
 }
 
 /** Mark + name. The name is the display face (Anybody) set wide, the way the landing leaves it once inflated. */
-export function Wordmark({ size = 28 }: { size?: number }) {
+export function Wordmark({ size = 28, tone = "ink" }: { size?: number; tone?: "ink" | "nylon" }) {
   return (
     <span className="flex items-center gap-2">
       <LogoMark size={size} />
-      <span className="font-display stretch-wide text-[1.15rem] font-extrabold uppercase leading-none tracking-[-0.01em] text-ink">Airbag</span>
+      <span className={`font-display stretch-wide text-[1.15rem] font-extrabold uppercase leading-none tracking-[-0.01em] ${tone === "nylon" ? "text-nylon" : "text-ink"}`}>Airbag</span>
     </span>
   );
 }

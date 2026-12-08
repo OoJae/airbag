@@ -84,8 +84,9 @@ export function TopNav() {
             href={n.href}
             aria-current={on ? "page" : undefined}
             className={cx(
-              "rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors",
-              on ? "bg-surface-2 text-ink" : "text-muted hover:text-ink",
+              "relative rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors",
+              "after:absolute after:inset-x-3 after:-bottom-[9px] after:h-[2px] after:origin-left after:bg-crash after:transition-transform after:duration-300",
+              on ? "text-nylon after:scale-x-100" : "text-nylon/60 after:scale-x-0 hover:text-nylon",
             )}
           >
             {n.label}

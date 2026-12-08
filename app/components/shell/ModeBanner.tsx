@@ -23,8 +23,8 @@ export function PreviewBanner() {
             : `Live on ${cluster}${ids}. Transactions are real on this cluster; your wallet asks before anything is signed.`;
   }
   return (
-    <div className={`border-b ${kind === "mock" || status.phase !== "ready" ? "border-accent/40 bg-accent-soft" : "border-line bg-surface-2"}`}>
-      <p className="mx-auto max-w-6xl px-4 py-1.5 text-center text-xs font-medium text-ink">{text}</p>
+    <div className={kind === "mock" || status.phase !== "ready" ? "bg-crash text-cabin" : "bg-cabin text-nylon/70"}>
+      <p className="mx-auto max-w-6xl px-4 py-1.5 text-center text-xs font-medium">{text}</p>
     </div>
   );
 }

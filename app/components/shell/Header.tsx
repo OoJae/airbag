@@ -7,16 +7,16 @@ import { WalletButton } from "@/components/wallet/Wallet";
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-40 bg-bg/90 backdrop-blur supports-[backdrop-filter]:bg-bg/75">
+    <header className="sticky top-0 z-40 bg-cabin/95 text-nylon backdrop-blur supports-[backdrop-filter]:bg-cabin/85">
       <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-2.5">
         <Link href="/" aria-label="Airbag home" className="shrink-0">
-          <Wordmark />
+          <Wordmark tone="nylon" />
         </Link>
         <TopNav />
         <div className="ml-auto flex items-center gap-1.5">
           <Link
             href="/how-it-works/"
-            className="hidden whitespace-nowrap rounded-lg px-2 py-1.5 text-sm font-semibold text-muted hover:text-ink sm:inline md:hidden"
+            className="hidden whitespace-nowrap rounded-lg px-2 py-1.5 text-sm font-semibold text-nylon/70 hover:text-nylon sm:inline md:hidden"
           >
             How it works
           </Link>

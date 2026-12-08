@@ -333,14 +333,12 @@ export function Landing() {
           </section>
 
           <footer className={styles.footer}>
-            <p className={styles.status}>Devnet only. Test money (dUSDC). Unaudited. No real users yet.</p>
             <nav aria-label="More" className={styles.links}>
               <a href="https://github.com/<owner>/airbag">Source code</a>
               <a href="https://github.com/<owner>/airbag/blob/main/JUDGES.md">Judges’ guide</a>
               <Link href="/api-docs/">Odds API</Link>
               <Link href="/how-it-works/">How it works</Link>
               <Link href="/risk/">Risks</Link>
-              <Link href="/brand/">Brand</Link>
             </nav>
           </footer>
         </div>
