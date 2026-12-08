@@ -29,6 +29,7 @@ export function Footer() {
           <li><Link className="hover:text-ink" href="/saved/">Saved by Airbag</Link></li>
           <li><Link className="hover:text-ink" href="/dashboard/">Public dashboard</Link></li>
           <li><Link className="hover:text-ink" href="/api-docs/">Touch-odds API</Link></li>
+          <li><Link className="hover:text-ink" href="/brand/">Brand</Link></li>
           <li><UseSystemTheme /></li>
         </ul>
       </div>

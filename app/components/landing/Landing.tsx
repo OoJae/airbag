@@ -340,6 +340,7 @@ export function Landing() {
               <Link href="/api-docs/">Odds API</Link>
               <Link href="/how-it-works/">How it works</Link>
               <Link href="/risk/">Risks</Link>
+              <Link href="/brand/">Brand</Link>
             </nav>
           </footer>
         </div>

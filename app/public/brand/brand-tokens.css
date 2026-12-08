@@ -1,0 +1,14 @@
+/* Airbag brand tokens (2026-12-08). The app's full light/dark set lives in app/app/globals.css. */
+:root {
+  --nylon: #f1efe8;
+  --cabin: #0b0c0e;
+  --ink: #121315;
+  --crash: #ffc21a;
+  --crash-ink: #6e5200;
+  --seam: #cfc9ba;
+  --font-display: "Anybody Variable", "Anybody", sans-serif;
+  --font-body: "Schibsted Grotesk Variable", "Schibsted Grotesk", sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", monospace;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}

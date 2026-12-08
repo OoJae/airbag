@@ -17,7 +17,22 @@ export const metadata: Metadata = {
   applicationName: "Airbag",
   appleWebApp: { capable: true, title: "Airbag", statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
-  icons: { icon: [{ url: "/icons/icon.svg", type: "image/svg+xml" }] },
+  icons: {
+    icon: [
+      { url: "/icons/icon.svg", type: "image/svg+xml" },
+      { url: "/icons/icon-192.png", type: "image/png", sizes: "192x192" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+  },
+  metadataBase: new URL("https://airbag-beta.vercel.app"),
+  openGraph: {
+    type: "website",
+    siteName: "Airbag",
+    title: "Airbag · call a level, get paid when the price touches it",
+    description: "Touch claims on Solana: a claim pays out seconds after a verified Pyth print touches your level. Devnet, test money.",
+    images: [{ url: "/brand/og.png", width: 1200, height: 630, alt: "AIRBAG, a dashed barrier with the touch point, and the crash-target mark" }],
+  },
+  twitter: { card: "summary_large_image", images: ["/brand/og.png"] },
 };
 
 export const viewport: Viewport = {

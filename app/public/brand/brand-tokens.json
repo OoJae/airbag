@@ -1,0 +1,23 @@
+{
+  "name": "Airbag brand tokens",
+  "date": "2026-12-08",
+  "color": {
+    "nylon": { "hex": "#F1EFE8", "role": "light background; the airbag's fabric" },
+    "cabin": { "hex": "#0B0C0E", "role": "dark background; the landing's stage" },
+    "ink": { "hex": "#121315", "role": "text on nylon" },
+    "crash": { "hex": "#FFC21A", "role": "the one accent: barrier, touch, primary action; a fill, never text on nylon" },
+    "crashInk": { "hex": "#6E5200", "role": "yellow-family text on nylon" },
+    "seam": { "hex": "#CFC9BA", "role": "hairlines and stitching" }
+  },
+  "type": {
+    "display": { "family": "Anybody (variable, OFL)", "use": "the wordmark and headings; width axis: folded 62 %, standard 100 %, wide 112 %, inflated 125 %" },
+    "body": { "family": "Schibsted Grotesk (variable, OFL)" },
+    "utility": { "family": "JetBrains Mono (variable, OFL)", "use": "prices, prints, signatures, HUD labels: 0.75rem, +0.08em, uppercase" },
+    "scale": { "hero": "clamp(3.5rem, 13vw, 13rem) / 0.9 / -0.03em", "section": "clamp(2rem, 4.5vw, 4.5rem) / 1.0", "body": "clamp(1rem, 1.05vw, 1.2rem) / 1.55" }
+  },
+  "motion": {
+    "expressiveOut": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "inOut": "cubic-bezier(0.65, 0, 0.35, 1)",
+    "rule": "one deployment per page; reveals 0.6-1.0 s once; presses 0.3 s; reduced motion: instant or opacity only"
+  }
+}
