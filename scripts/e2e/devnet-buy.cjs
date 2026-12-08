@@ -8,7 +8,7 @@
  * exactly as a browser extension registers. It signs in Node: the page sends it the
  * transaction bytes and gets the signed bytes back, so the key never enters the page.
  *
- *   npm i playwright-core@1.57.0         # once, anywhere on NODE_PATH; uses the installed Chrome
+ *   (playwright-core is an app devDependency; run from the repo root: NODE_PATH=app/node_modules)
  *   AIRBAG_E2E_KEYPAIR=keys/devnet/tester.json node scripts/e2e/devnet-buy.cjs
  *
  * Options (env): AIRBAG_E2E_URL (default https://airbag-beta.vercel.app), AIRBAG_E2E_OUT
@@ -155,7 +155,7 @@ async function main() {
 
   let ok = false;
   try {
-    await page.goto(URL_BASE + '/', { waitUntil: 'networkidle' });
+    await page.goto(URL_BASE + '/board/', { waitUntil: 'networkidle' });
     const levels = page.locator('button[aria-label*=" touches "][aria-label*=": pays "]');
     await levels.first().waitFor({ timeout: 60_000 });
     step('hit board loaded', { levels: await levels.count() });

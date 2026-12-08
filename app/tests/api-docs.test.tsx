@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import ApiDocsPage from "@/app/api-docs/page";
+import ApiDocsPage from "@/app/(site)/api-docs/page";
 import { Providers } from "@/components/providers";
 
 const COMPLIANCE = { version: "test", termsSha256: "t".repeat(64), riskSha256: "r".repeat(64) };

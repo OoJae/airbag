@@ -1,12 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/schibsted-grotesk";
 import "@fontsource-variable/jetbrains-mono";
+import "@fontsource-variable/anybody/wdth.css";
 import "./globals.css";
 import { AlertWatcher } from "@/components/alerts/AlertWatcher";
 import { Providers } from "@/components/providers";
-import { Footer } from "@/components/shell/Footer";
-import { Header, PreviewBanner } from "@/components/shell/Header";
-import { BottomNav } from "@/components/shell/Nav";
 import { ServiceWorker } from "@/components/shell/ServiceWorker";
 import { THEME_SCRIPT } from "@/components/shell/ThemeToggle";
 import { ConnectDialog } from "@/components/wallet/Wallet";
@@ -27,8 +25,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f3f1ea" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0c0f" },
+    { media: "(prefers-color-scheme: light)", color: "#f1efe8" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0c0e" },
   ],
 };
 
@@ -47,13 +45,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           Skip to content
         </a>
         <Providers compliance={compliance}>
-          <Header />
-          <PreviewBanner />
-          <main id="main" className="safe-bottom mx-auto max-w-6xl px-4 md:pb-8">
-            {children}
-          </main>
-          <Footer />
-          <BottomNav />
+          {children}
           <ConnectDialog />
           <ServiceWorker />
           <AlertWatcher />

@@ -3,8 +3,8 @@
  * first, falling back to the cached copy so the app opens offline. Never caches cross-origin
  * requests (RPC, APIs) — live odds must never be served stale from a cache.
  */
-const VERSION = "airbag-shell-v1";
-const SHELL = ["/", "/how-it-works/", "/verify/", "/risk/", "/terms/", "/manifest.webmanifest", "/icons/icon.svg"];
+const VERSION = "airbag-shell-v2";
+const SHELL = ["/", "/board/", "/how-it-works/", "/verify/", "/risk/", "/terms/", "/manifest.webmanifest", "/icons/icon.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

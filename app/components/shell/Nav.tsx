@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { cx } from "@/components/ui";
 
 export const NAV = [
-  { href: "/", label: "Hit Board", short: "Board", icon: "board" },
+  { href: "/board/", label: "Hit Board", short: "Board", icon: "board" },
   { href: "/cover/", label: "Cover", short: "Cover", icon: "cover" },
   { href: "/radar/", label: "Radar", short: "Radar", icon: "radar" },
   { href: "/verify/", label: "Verify", short: "Verify", icon: "verify" },

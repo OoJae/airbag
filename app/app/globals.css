@@ -1,26 +1,35 @@
 @import "tailwindcss";
 
 /*
- * Airbag design tokens. Light = "paper", dark = "ink". One loud colour: barrier amber, used for
- * barriers, touches and the primary action. Direction colours always ship with a word or arrow.
+ * Airbag design tokens (brand system, 8 Dec 2026; public/brand/, /brand/). Light = "nylon" (airbag
+ * fabric), dark = "cabin". One loud colour: crash-test yellow, used for barriers, touches and the
+ * primary action; never as text on nylon (use --accent-ink). Direction colours always ship with a word or arrow.
  * Dark values are declared twice: for the OS setting (unless the viewer picked light) and for the
  * explicit toggle.
  */
 :root {
+  /* brand constants: the same in both themes (the landing stage uses them directly) */
+  --nylon: #f1efe8;
+  --cabin: #0b0c0e;
+  --crash: #ffc21a;
+  --crash-ink: #6e5200;
+  --seam: #cfc9ba;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   color-scheme: light;
-  --bg: #f3f1ea;
-  --surface: #fbfaf6;
-  --surface-2: #ebe8df;
-  --surface-3: #e2ded3;
-  --line: #d8d3c6;
-  --line-strong: #b9b2a2;
-  --ink: #15171b;
-  --ink-2: #3f434b;
-  --muted: #5f636b;
-  --accent: #f2a900;
-  --accent-soft: #fbe7b5;
-  --accent-ink: #855700;
-  --on-accent: #15171b;
+  --bg: #f1efe8;
+  --surface: #faf9f5;
+  --surface-2: #e9e6dd;
+  --surface-3: #dfdbd0;
+  --line: #cfc9ba;
+  --line-strong: #b3ac9b;
+  --ink: #121315;
+  --ink-2: #3b3e44;
+  --muted: #5c5f66;
+  --accent: #ffc21a;
+  --accent-soft: #fcebb0;
+  --accent-ink: #6e5200;
+  --on-accent: #121315;
   --up: #0a7468;
   --up-fill: #129c8d;
   --up-soft: #d3eeea;
@@ -35,26 +44,26 @@
   --series-2: #eb6834;
   --series-3: #1baf7a;
   --grid: #e2ded3;
-  --axis: #b9b2a2;
+  --axis: #b3ac9b;
   --shadow: 0 1px 0 rgb(21 23 27 / 0.04), 0 10px 30px -18px rgb(21 23 27 / 0.35);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #0a0c0f;
-    --surface: #111419;
-    --surface-2: #181c22;
-    --surface-3: #20252d;
-    --line: #262b33;
-    --line-strong: #39404b;
-    --ink: #edebe5;
-    --ink-2: #c1c3c8;
-    --muted: #8f949d;
-    --accent: #ffbe2e;
-    --accent-soft: #3a2c0a;
-    --accent-ink: #ffcc5c;
-    --on-accent: #111214;
+    --bg: #0b0c0e;
+    --surface: #121418;
+    --surface-2: #191b20;
+    --surface-3: #212429;
+    --line: #26292f;
+    --line-strong: #3a3e46;
+    --ink: #f1efe8;
+    --ink-2: #c4c3bd;
+    --muted: #93958f;
+    --accent: #ffc21a;
+    --accent-soft: #3a2e06;
+    --accent-ink: #ffd45c;
+    --on-accent: #0b0c0e;
     --up: #45d6c3;
     --up-fill: #22b3a2;
     --up-soft: #0f2d2a;
@@ -68,27 +77,27 @@
     --series-1: #3987e5;
     --series-2: #d95926;
     --series-3: #199e70;
-    --grid: #20252d;
-    --axis: #39404b;
+    --grid: #212429;
+    --axis: #3a3e46;
     --shadow: 0 1px 0 rgb(0 0 0 / 0.3), 0 16px 40px -20px rgb(0 0 0 / 0.8);
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0a0c0f;
-  --surface: #111419;
-  --surface-2: #181c22;
-  --surface-3: #20252d;
-  --line: #262b33;
-  --line-strong: #39404b;
-  --ink: #edebe5;
-  --ink-2: #c1c3c8;
-  --muted: #8f949d;
-  --accent: #ffbe2e;
-  --accent-soft: #3a2c0a;
-  --accent-ink: #ffcc5c;
-  --on-accent: #111214;
+  --bg: #0b0c0e;
+  --surface: #121418;
+  --surface-2: #191b20;
+  --surface-3: #212429;
+  --line: #26292f;
+  --line-strong: #3a3e46;
+  --ink: #f1efe8;
+  --ink-2: #c4c3bd;
+  --muted: #93958f;
+  --accent: #ffc21a;
+  --accent-soft: #3a2e06;
+  --accent-ink: #ffd45c;
+  --on-accent: #0b0c0e;
   --up: #45d6c3;
   --up-fill: #22b3a2;
   --up-soft: #0f2d2a;
@@ -102,8 +111,8 @@
   --series-1: #3987e5;
   --series-2: #d95926;
   --series-3: #199e70;
-  --grid: #20252d;
-  --axis: #39404b;
+  --grid: #212429;
+  --axis: #3a3e46;
   --shadow: 0 1px 0 rgb(0 0 0 / 0.3), 0 16px 40px -20px rgb(0 0 0 / 0.8);
 }
 
@@ -133,6 +142,11 @@
   --color-bad: var(--bad);
   --font-sans: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-display: "Anybody Variable", "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-nylon: var(--nylon);
+  --color-cabin: var(--cabin);
+  --color-crash: var(--crash);
+  --color-seam: var(--seam);
   --shadow-card: var(--shadow);
 }
 
@@ -142,16 +156,20 @@
     text-size-adjust: 100%;
   }
   body {
-    background: var(--bg);
+    background-color: var(--bg);
+    /* the film: a woven-nylon micro-texture at ~4 %, not generic grain */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M0 0h3v1H0zM3 3h3v1H3z' fill='%23000' fill-opacity='.045'/%3E%3Cpath d='M1 3h1v3H1zM4 0h1v3H4z' fill='%23fff' fill-opacity='.05'/%3E%3C/svg%3E");
     color: var(--ink);
     font-family: var(--font-sans);
     font-feature-settings: "ss01" 1;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
   }
+  /* Two-tone focus: an ink ring inside a crash-yellow halo reads on nylon, cabin and yellow fills. */
   :focus-visible {
-    outline: 2px solid var(--info);
+    outline: 2px solid var(--ink);
     outline-offset: 2px;
+    box-shadow: 0 0 0 5px var(--crash);
     border-radius: 6px;
   }
   ::selection {
@@ -161,6 +179,21 @@
 }
 
 @layer utilities {
+  /* Display type: Anybody, width axis by intent (folded 62 %, standard 100 %, inflated 125 %). */
+  .font-display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+  }
+  .stretch-folded { font-stretch: 62%; }
+  .stretch-standard { font-stretch: 100%; }
+  .stretch-wide { font-stretch: 112%; }
+  .stretch-inflated { font-stretch: 125%; }
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
   /* Numbers: monospace with tabular figures so columns align and digits do not jitter on ticks. */
   .num {
     font-family: var(--font-mono);
