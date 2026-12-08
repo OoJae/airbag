@@ -1,0 +1,34 @@
+{
+  "generated_utc": "2026-12-07T21:15:47.737731+00:00",
+  "rpc": "https://api.mainnet-beta.solana.com",
+  "program_id": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+  "checks": [
+    "executable, owned by BPFLoaderUpgradeable",
+    "ProgramData is the loader PDA of the id",
+    "security.txt names Squads",
+    "ProgramConfig PDA exists, owned by the id, Anchor discriminator matches"
+  ],
+  "programdata": "Fy3YMJCvwbAXUgUM5b91ucUVA3jYzwWLHL3MwBqKsh8n",
+  "last_deploy_slot": 302582236,
+  "upgrade_authority": null,
+  "context_slot": 478735302,
+  "elf_bytes": 980176,
+  "sha256": "ae9587376b1d5febf83f558b87ed876cdd4bdcc9ad877f257992287fb09d0b11",
+  "security_txt": {
+    "name": "Squads Multisig Program",
+    "project_url": "https://squads.so",
+    "contacts": "email:security@sqds.io,email:contact@osec.io",
+    "policy": "https://github.com/Squads-Protocol/v4/blob/main/SECURITY.md",
+    "preferred_languages": "en",
+    "source_code": "https://github.com/squads-protocol/v4",
+    "auditors": "OtterSec, Neodyme"
+  },
+  "program_config": {
+    "pubkey": "BSTq9w3kZwNwpBXJEvTZz2G9ZTNyKBvoSeXMvwb4cNZr",
+    "len": 144,
+    "multisig_creation_fee_lamports": 0,
+    "treasury": "5DH2e3cJmFpyi6mk65EGFediunm4ui6BiKNUNrhWtD1b",
+    "sha256": "ba8e7712f069f2e68e8583b105ac2eb22d791265440da56df32f9f3f734af3e0",
+    "context_slot": 478735310
+  }
+}

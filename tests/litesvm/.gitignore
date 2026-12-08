@@ -1,3 +1,8 @@
 target/
 target-sbf/
 sbf-features/
+results/fuzz_failure_*.json
+results/scratch*.json
+# mainnet Squads v4 ELF and ProgramConfig (scripts/dump_squads.py); squads/manifest.json is committed
+squads/*.so
+squads/accounts/

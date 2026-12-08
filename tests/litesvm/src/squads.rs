@@ -27,6 +27,13 @@
 //! - `state/seeds.rs`: vault PDA `["multisig", multisig, "vault", index u8]`.
 //!
 //! The member who creates the proposal is also the fee payer and rent payer.
+//!
+//! Since 2026-12-07 the sizes are also executed: `tests/squads.rs` runs the mainnet Squads ELF
+//! (dumped by `scripts/dump_squads.py`, deploy slot 302,582,236) and the transactions it accepts
+//! are exactly `proposal_size`. That deployed build is newer than `887627b3`: its ELF also has
+//! `TransactionBufferCreate` / `TransactionBufferExtend` / `VaultTransactionCreateFromBuffer`,
+//! so a message over one packet could go through a buffer; every Airbag admin instruction fits
+//! one packet anyway.
 
 use solana_address::Address;
 use solana_instruction::{AccountMeta, Instruction};

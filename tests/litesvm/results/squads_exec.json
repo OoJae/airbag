@@ -1,0 +1,2284 @@
+[
+  {
+    "label": "stage_write (config chunk 0, deployer)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 17662,
+    "size": 1011,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 17512,
+        "self_cu": 17512
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "stage_write (config chunk 1, deployer)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 15190,
+    "size": 1008,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 15040,
+        "self_cu": 15040
+      }
+    ]
+  },
+  {
+    "label": "initialize_config (from the stage)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 64566,
+    "size": 580,
+    "version": "legacy",
+    "static_keys": 13,
+    "alt_keys": 0,
+    "total_keys": 13,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "InitializeConfig",
+        "cu": 64416,
+        "self_cu": 50906
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 13510,
+        "self_cu": 13061
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      }
+    ]
+  },
+  {
+    "label": "initialize_vault",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 71854,
+    "size": 840,
+    "version": "legacy",
+    "static_keys": 15,
+    "alt_keys": 0,
+    "total_keys": 15,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_vault",
+        "ix": "InitializeVault",
+        "cu": 71704,
+        "self_cu": 55995
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "ATA",
+        "ix": "",
+        "cu": 15010,
+        "self_cu": 14561
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 179,
+        "self_cu": 179
+      },
+      {
+        "depth": 3,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 37,
+        "self_cu": 37
+      },
+      {
+        "depth": 3,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 233,
+        "self_cu": 233
+      }
+    ]
+  },
+  {
+    "label": "stage_write (tables chunk 0)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 18716,
+    "size": 1011,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 18566,
+        "self_cu": 18566
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "stage_write (tables chunk 1)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 16247,
+    "size": 1011,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 16097,
+        "self_cu": 16097
+      }
+    ]
+  },
+  {
+    "label": "stage_write (tables chunk 2)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 16247,
+    "size": 1011,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 16097,
+        "self_cu": 16097
+      }
+    ]
+  },
+  {
+    "label": "stage_write (tables chunk 3)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 16247,
+    "size": 1011,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 16097,
+        "self_cu": 16097
+      }
+    ]
+  },
+  {
+    "label": "stage_write (tables chunk 4)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 16247,
+    "size": 1011,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 16097,
+        "self_cu": 16097
+      }
+    ]
+  },
+  {
+    "label": "stage_write (tables chunk 5)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 16247,
+    "size": 555,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 16097,
+        "self_cu": 16097
+      }
+    ]
+  },
+  {
+    "label": "update_tables (from the stage)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 154376,
+    "size": 417,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "UpdateTables",
+        "cu": 154226,
+        "self_cu": 154226
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "init_vol (BTC)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 14763,
+    "size": 359,
+    "version": "legacy",
+    "static_keys": 7,
+    "alt_keys": 0,
+    "total_keys": 7,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "InitVol",
+        "cu": 14613,
+        "self_cu": 14613
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "init_vol (SOL)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 25262,
+    "size": 359,
+    "version": "legacy",
+    "static_keys": 7,
+    "alt_keys": 0,
+    "total_keys": 7,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "InitVol",
+        "cu": 25112,
+        "self_cu": 25112
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "team_deposit",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 13916,
+    "size": 391,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_vault",
+        "ix": "TeamDeposit",
+        "cu": 13766,
+        "self_cu": 13690
+      },
+      {
+        "depth": 2,
+        "program": "SPL Token",
+        "ix": "",
+        "cu": 76,
+        "self_cu": 76
+      }
+    ]
+  },
+  {
+    "label": "activate_tables",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 99866,
+    "size": 283,
+    "version": "legacy",
+    "static_keys": 5,
+    "alt_keys": 0,
+    "total_keys": 5,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "ActivateTables",
+        "cu": 99716,
+        "self_cu": 99716
+      }
+    ]
+  },
+  {
+    "label": "set_pause (open sales)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 11507,
+    "size": 286,
+    "version": "legacy",
+    "static_keys": 5,
+    "alt_keys": 0,
+    "total_keys": 5,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "SetPause",
+        "cu": 11357,
+        "self_cu": 11357
+      }
+    ]
+  },
+  {
+    "label": "multisig_create_v2 (2 of 3, every permission, 1 h time lock)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 16710,
+    "size": 559,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 2,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "MultisigCreateV2",
+        "cu": 16560,
+        "self_cu": 16560
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "stage_write (config chunk 0)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 15145,
+    "size": 1011,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 14995,
+        "self_cu": 14995
+      }
+    ]
+  },
+  {
+    "label": "stage_write (config chunk 1)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 15221,
+    "size": 1008,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 15071,
+        "self_cu": 15071
+      }
+    ]
+  },
+  {
+    "label": "propose_config (from the stage)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 39971,
+    "size": 415,
+    "version": "legacy",
+    "static_keys": 8,
+    "alt_keys": 0,
+    "total_keys": 8,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "ProposeConfig",
+        "cu": 39821,
+        "self_cu": 39821
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "vault queue_params (hand-over to the Squads vault)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 10054,
+    "size": 510,
+    "version": "legacy",
+    "static_keys": 5,
+    "alt_keys": 0,
+    "total_keys": 5,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_vault",
+        "ix": "QueueParams",
+        "cu": 9904,
+        "self_cu": 9904
+      }
+    ]
+  },
+  {
+    "label": "apply_config (hand-over to the Squads vault)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 21946,
+    "size": 415,
+    "version": "legacy",
+    "static_keys": 9,
+    "alt_keys": 0,
+    "total_keys": 9,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "ApplyConfig",
+        "cu": 21796,
+        "self_cu": 21796
+      }
+    ]
+  },
+  {
+    "label": "vault apply_params (hand-over to the Squads vault)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 13667,
+    "size": 316,
+    "version": "legacy",
+    "static_keys": 6,
+    "alt_keys": 0,
+    "total_keys": 6,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_vault",
+        "ix": "ApplyParams",
+        "cu": 13517,
+        "self_cu": 13517
+      }
+    ]
+  },
+  {
+    "label": "set_pause by the old admin key (refused)",
+    "ok": false,
+    "custom_code": 6001,
+    "tx_cu": 7640,
+    "size": 286,
+    "version": "legacy",
+    "static_keys": 5,
+    "alt_keys": 0,
+    "total_keys": 5,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "SetPause",
+        "cu": 7490,
+        "self_cu": 7490
+      }
+    ]
+  },
+  {
+    "label": "vault_transaction_create: stage_write config chunk 0 (620 B)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 28525,
+    "size": 1161,
+    "version": "legacy",
+    "static_keys": 5,
+    "alt_keys": 0,
+    "total_keys": 5,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "VaultTransactionCreate",
+        "cu": 28525,
+        "self_cu": 28525
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "vault_transaction_create: stage_write config chunk 0 (620 B) (+fee)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 28825,
+    "size": 1213,
+    "version": "legacy",
+    "static_keys": 6,
+    "alt_keys": 0,
+    "total_keys": 6,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "VaultTransactionCreate",
+        "cu": 28525,
+        "self_cu": 28525
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "proposal_create: stage_write config chunk 0 (620 B)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 13269,
+    "size": 327,
+    "version": "legacy",
+    "static_keys": 6,
+    "alt_keys": 0,
+    "total_keys": 6,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "ProposalCreate",
+        "cu": 13119,
+        "self_cu": 13119
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "proposal_approve (1 of 2): stage_write config chunk 0 (620 B)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 8712,
+    "size": 285,
+    "version": "legacy",
+    "static_keys": 5,
+    "alt_keys": 0,
+    "total_keys": 5,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "ProposalApprove",
+        "cu": 8562,
+        "self_cu": 8562
+      }
+    ]
+  },
+  {
+    "label": "vault_transaction_execute with 1 of 2 approvals: stage_write config chunk 0 (620 B)",
+    "ok": false,
+    "custom_code": 6008,
+    "tx_cu": 18690,
+    "size": 548,
+    "version": "legacy",
+    "static_keys": 13,
+    "alt_keys": 0,
+    "total_keys": 13,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "VaultTransactionExecute",
+        "cu": 18540,
+        "self_cu": 18540
+      }
+    ]
+  },
+  {
+    "label": "proposal_approve (2 of 2): stage_write config chunk 0 (620 B)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 9643,
+    "size": 285,
+    "version": "legacy",
+    "static_keys": 5,
+    "alt_keys": 0,
+    "total_keys": 5,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "ProposalApprove",
+        "cu": 9493,
+        "self_cu": 9493
+      }
+    ]
+  },
+  {
+    "label": "vault_transaction_execute inside the Squads time lock: stage_write config chunk 0 (620 B)",
+    "ok": false,
+    "custom_code": 6021,
+    "tx_cu": 19267,
+    "size": 548,
+    "version": "legacy",
+    "static_keys": 13,
+    "alt_keys": 0,
+    "total_keys": 13,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "VaultTransactionExecute",
+        "cu": 19117,
+        "self_cu": 19117
+      }
+    ]
+  },
+  {
+    "label": "vault_transaction_execute: stage_write config chunk 0 (620 B)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 43828,
+    "size": 548,
+    "version": "legacy",
+    "static_keys": 13,
+    "alt_keys": 0,
+    "total_keys": 13,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "VaultTransactionExecute",
+        "cu": 43678,
+        "self_cu": 28683
+      },
+      {
+        "depth": 2,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 14995,
+        "self_cu": 14995
+      }
+    ]
+  },
+  {
+    "label": "proposal_approve by a non-member (refused)",
+    "ok": false,
+    "custom_code": 6005,
+    "tx_cu": 10669,
+    "size": 285,
+    "version": "legacy",
+    "static_keys": 5,
+    "alt_keys": 0,
+    "total_keys": 5,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "ProposalApprove",
+        "cu": 10519,
+        "self_cu": 10519
+      }
+    ]
+  },
+  {
+    "label": "vault_transaction_create: stage_write config chunk 1 (617 B)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 30025,
+    "size": 1158,
+    "version": "legacy",
+    "static_keys": 5,
+    "alt_keys": 0,
+    "total_keys": 5,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "VaultTransactionCreate",
+        "cu": 30025,
+        "self_cu": 30025
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "vault_transaction_create: stage_write config chunk 1 (617 B) (+fee)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 30325,
+    "size": 1210,
+    "version": "legacy",
+    "static_keys": 6,
+    "alt_keys": 0,
+    "total_keys": 6,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "VaultTransactionCreate",
+        "cu": 30025,
+        "self_cu": 30025
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "proposal_create: stage_write config chunk 1 (617 B)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 17769,
+    "size": 327,
+    "version": "legacy",
+    "static_keys": 6,
+    "alt_keys": 0,
+    "total_keys": 6,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "ProposalCreate",
+        "cu": 17619,
+        "self_cu": 17619
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "proposal_approve (1 of 2): stage_write config chunk 1 (617 B)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 8712,
+    "size": 285,
+    "version": "legacy",
+    "static_keys": 5,
+    "alt_keys": 0,
+    "total_keys": 5,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "ProposalApprove",
+        "cu": 8562,
+        "self_cu": 8562
+      }
+    ]
+  },
+  {
+    "label": "vault_transaction_execute with 1 of 2 approvals: stage_write config chunk 1 (617 B)",
+    "ok": false,
+    "custom_code": 6008,
+    "tx_cu": 18690,
+    "size": 548,
+    "version": "legacy",
+    "static_keys": 13,
+    "alt_keys": 0,
+    "total_keys": 13,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "VaultTransactionExecute",
+        "cu": 18540,
+        "self_cu": 18540
+      }
+    ]
+  },
+  {
+    "label": "proposal_approve (2 of 2): stage_write config chunk 1 (617 B)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 9643,
+    "size": 285,
+    "version": "legacy",
+    "static_keys": 5,
+    "alt_keys": 0,
+    "total_keys": 5,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "ProposalApprove",
+        "cu": 9493,
+        "self_cu": 9493
+      }
+    ]
+  },
+  {
+    "label": "vault_transaction_execute inside the Squads time lock: stage_write config chunk 1 (617 B)",
+    "ok": false,
+    "custom_code": 6021,
+    "tx_cu": 19267,
+    "size": 548,
+    "version": "legacy",
+    "static_keys": 13,
+    "alt_keys": 0,
+    "total_keys": 13,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "VaultTransactionExecute",
+        "cu": 19117,
+        "self_cu": 19117
+      }
+    ]
+  },
+  {
+    "label": "vault_transaction_execute: stage_write config chunk 1 (617 B)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 43904,
+    "size": 548,
+    "version": "legacy",
+    "static_keys": 13,
+    "alt_keys": 0,
+    "total_keys": 13,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "VaultTransactionExecute",
+        "cu": 43754,
+        "self_cu": 28683
+      },
+      {
+        "depth": 2,
+        "program": "airbag_rungs",
+        "ix": "StageWrite",
+        "cu": 15071,
+        "self_cu": 15071
+      }
+    ]
+  },
+  {
+    "label": "vault_transaction_create: propose_config",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 27153,
+    "size": 566,
+    "version": "legacy",
+    "static_keys": 5,
+    "alt_keys": 0,
+    "total_keys": 5,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "VaultTransactionCreate",
+        "cu": 27153,
+        "self_cu": 27153
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "vault_transaction_create: propose_config (+fee)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 27453,
+    "size": 618,
+    "version": "legacy",
+    "static_keys": 6,
+    "alt_keys": 0,
+    "total_keys": 6,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "VaultTransactionCreate",
+        "cu": 27153,
+        "self_cu": 27153
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "proposal_create: propose_config",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 13269,
+    "size": 327,
+    "version": "legacy",
+    "static_keys": 6,
+    "alt_keys": 0,
+    "total_keys": 6,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "ProposalCreate",
+        "cu": 13119,
+        "self_cu": 13119
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "proposal_approve (1 of 2): propose_config",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 8712,
+    "size": 285,
+    "version": "legacy",
+    "static_keys": 5,
+    "alt_keys": 0,
+    "total_keys": 5,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "ProposalApprove",
+        "cu": 8562,
+        "self_cu": 8562
+      }
+    ]
+  },
+  {
+    "label": "vault_transaction_execute with 1 of 2 approvals: propose_config",
+    "ok": false,
+    "custom_code": 6008,
+    "tx_cu": 18752,
+    "size": 548,
+    "version": "legacy",
+    "static_keys": 13,
+    "alt_keys": 0,
+    "total_keys": 13,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "VaultTransactionExecute",
+        "cu": 18602,
+        "self_cu": 18602
+      }
+    ]
+  },
+  {
+    "label": "proposal_approve (2 of 2): propose_config",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 9643,
+    "size": 285,
+    "version": "legacy",
+    "static_keys": 5,
+    "alt_keys": 0,
+    "total_keys": 5,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "ProposalApprove",
+        "cu": 9493,
+        "self_cu": 9493
+      }
+    ]
+  },
+  {
+    "label": "vault_transaction_execute inside the Squads time lock: propose_config",
+    "ok": false,
+    "custom_code": 6021,
+    "tx_cu": 19329,
+    "size": 548,
+    "version": "legacy",
+    "static_keys": 13,
+    "alt_keys": 0,
+    "total_keys": 13,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "VaultTransactionExecute",
+        "cu": 19179,
+        "self_cu": 19179
+      }
+    ]
+  },
+  {
+    "label": "vault_transaction_execute: propose_config",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 63138,
+    "size": 548,
+    "version": "legacy",
+    "static_keys": 13,
+    "alt_keys": 0,
+    "total_keys": 13,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "VaultTransactionExecute",
+        "cu": 62988,
+        "self_cu": 25708
+      },
+      {
+        "depth": 2,
+        "program": "airbag_rungs",
+        "ix": "ProposeConfig",
+        "cu": 37280,
+        "self_cu": 37280
+      }
+    ]
+  },
+  {
+    "label": "vault_transaction_create: vault queue_params",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 27550,
+    "size": 660,
+    "version": "legacy",
+    "static_keys": 5,
+    "alt_keys": 0,
+    "total_keys": 5,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "VaultTransactionCreate",
+        "cu": 27550,
+        "self_cu": 27550
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "vault_transaction_create: vault queue_params (+fee)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 27850,
+    "size": 712,
+    "version": "legacy",
+    "static_keys": 6,
+    "alt_keys": 0,
+    "total_keys": 6,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "VaultTransactionCreate",
+        "cu": 27550,
+        "self_cu": 27550
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "proposal_create: vault queue_params",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 14769,
+    "size": 327,
+    "version": "legacy",
+    "static_keys": 6,
+    "alt_keys": 0,
+    "total_keys": 6,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "ProposalCreate",
+        "cu": 14619,
+        "self_cu": 14619
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "proposal_approve (1 of 2): vault queue_params",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 8712,
+    "size": 285,
+    "version": "legacy",
+    "static_keys": 5,
+    "alt_keys": 0,
+    "total_keys": 5,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "ProposalApprove",
+        "cu": 8562,
+        "self_cu": 8562
+      }
+    ]
+  },
+  {
+    "label": "vault_transaction_execute with 1 of 2 approvals: vault queue_params",
+    "ok": false,
+    "custom_code": 6008,
+    "tx_cu": 16776,
+    "size": 449,
+    "version": "legacy",
+    "static_keys": 10,
+    "alt_keys": 0,
+    "total_keys": 10,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "VaultTransactionExecute",
+        "cu": 16626,
+        "self_cu": 16626
+      }
+    ]
+  },
+  {
+    "label": "proposal_approve (2 of 2): vault queue_params",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 9643,
+    "size": 285,
+    "version": "legacy",
+    "static_keys": 5,
+    "alt_keys": 0,
+    "total_keys": 5,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "ProposalApprove",
+        "cu": 9493,
+        "self_cu": 9493
+      }
+    ]
+  },
+  {
+    "label": "vault_transaction_execute inside the Squads time lock: vault queue_params",
+    "ok": false,
+    "custom_code": 6021,
+    "tx_cu": 17353,
+    "size": 449,
+    "version": "legacy",
+    "static_keys": 10,
+    "alt_keys": 0,
+    "total_keys": 10,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "VaultTransactionExecute",
+        "cu": 17203,
+        "self_cu": 17203
+      }
+    ]
+  },
+  {
+    "label": "vault_transaction_execute: vault queue_params",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 31935,
+    "size": 449,
+    "version": "legacy",
+    "static_keys": 10,
+    "alt_keys": 0,
+    "total_keys": 10,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "VaultTransactionExecute",
+        "cu": 31785,
+        "self_cu": 21880
+      },
+      {
+        "depth": 2,
+        "program": "airbag_vault",
+        "ix": "QueueParams",
+        "cu": 9905,
+        "self_cu": 9905
+      }
+    ]
+  },
+  {
+    "label": "apply_config before the 72 h timelock (refused)",
+    "ok": false,
+    "custom_code": 7038,
+    "tx_cu": 14478,
+    "size": 415,
+    "version": "legacy",
+    "static_keys": 9,
+    "alt_keys": 0,
+    "total_keys": 9,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "ApplyConfig",
+        "cu": 14328,
+        "self_cu": 14328
+      }
+    ]
+  },
+  {
+    "label": "apply_config (anyone, after 72 h)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 21946,
+    "size": 415,
+    "version": "legacy",
+    "static_keys": 9,
+    "alt_keys": 0,
+    "total_keys": 9,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "ApplyConfig",
+        "cu": 21796,
+        "self_cu": 21796
+      }
+    ]
+  },
+  {
+    "label": "vault apply_params (anyone, after 72 h)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 13667,
+    "size": 316,
+    "version": "legacy",
+    "static_keys": 6,
+    "alt_keys": 0,
+    "total_keys": 6,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_vault",
+        "ix": "ApplyParams",
+        "cu": 13517,
+        "self_cu": 13517
+      }
+    ]
+  },
+  {
+    "label": "set_pause by the guardian (one key, no proposal)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 11090,
+    "size": 286,
+    "version": "legacy",
+    "static_keys": 5,
+    "alt_keys": 0,
+    "total_keys": 5,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "SetPause",
+        "cu": 10940,
+        "self_cu": 10940
+      }
+    ]
+  },
+  {
+    "label": "set_pause(false) by the guardian (refused)",
+    "ok": false,
+    "custom_code": 6001,
+    "tx_cu": 7990,
+    "size": 286,
+    "version": "legacy",
+    "static_keys": 5,
+    "alt_keys": 0,
+    "total_keys": 5,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "airbag_rungs",
+        "ix": "SetPause",
+        "cu": 7840,
+        "self_cu": 7840
+      }
+    ]
+  },
+  {
+    "label": "vault_transaction_create: set_pause(false) (admin)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 24612,
+    "size": 437,
+    "version": "legacy",
+    "static_keys": 5,
+    "alt_keys": 0,
+    "total_keys": 5,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "VaultTransactionCreate",
+        "cu": 24612,
+        "self_cu": 24612
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "vault_transaction_create: set_pause(false) (admin) (+fee)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 24912,
+    "size": 489,
+    "version": "legacy",
+    "static_keys": 6,
+    "alt_keys": 0,
+    "total_keys": 6,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "VaultTransactionCreate",
+        "cu": 24612,
+        "self_cu": 24612
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "proposal_create: set_pause(false) (admin)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 14769,
+    "size": 327,
+    "version": "legacy",
+    "static_keys": 6,
+    "alt_keys": 0,
+    "total_keys": 6,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "ProposalCreate",
+        "cu": 14619,
+        "self_cu": 14619
+      },
+      {
+        "depth": 2,
+        "program": "System",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      }
+    ]
+  },
+  {
+    "label": "proposal_approve (1 of 2): set_pause(false) (admin)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 8712,
+    "size": 285,
+    "version": "legacy",
+    "static_keys": 5,
+    "alt_keys": 0,
+    "total_keys": 5,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "ProposalApprove",
+        "cu": 8562,
+        "self_cu": 8562
+      }
+    ]
+  },
+  {
+    "label": "vault_transaction_execute with 1 of 2 approvals: set_pause(false) (admin)",
+    "ok": false,
+    "custom_code": 6008,
+    "tx_cu": 16807,
+    "size": 449,
+    "version": "legacy",
+    "static_keys": 10,
+    "alt_keys": 0,
+    "total_keys": 10,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "VaultTransactionExecute",
+        "cu": 16657,
+        "self_cu": 16657
+      }
+    ]
+  },
+  {
+    "label": "proposal_approve (2 of 2): set_pause(false) (admin)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 9643,
+    "size": 285,
+    "version": "legacy",
+    "static_keys": 5,
+    "alt_keys": 0,
+    "total_keys": 5,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "ProposalApprove",
+        "cu": 9493,
+        "self_cu": 9493
+      }
+    ]
+  },
+  {
+    "label": "vault_transaction_execute inside the Squads time lock: set_pause(false) (admin)",
+    "ok": false,
+    "custom_code": 6021,
+    "tx_cu": 17384,
+    "size": 449,
+    "version": "legacy",
+    "static_keys": 10,
+    "alt_keys": 0,
+    "total_keys": 10,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "VaultTransactionExecute",
+        "cu": 17234,
+        "self_cu": 17234
+      }
+    ]
+  },
+  {
+    "label": "vault_transaction_execute: set_pause(false) (admin)",
+    "ok": true,
+    "custom_code": null,
+    "tx_cu": 33440,
+    "size": 449,
+    "version": "legacy",
+    "static_keys": 10,
+    "alt_keys": 0,
+    "total_keys": 10,
+    "signatures": 1,
+    "frames": [
+      {
+        "depth": 1,
+        "program": "ComputeBudget",
+        "ix": "",
+        "cu": 0,
+        "self_cu": 0
+      },
+      {
+        "depth": 1,
+        "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+        "ix": "VaultTransactionExecute",
+        "cu": 33290,
+        "self_cu": 21930
+      },
+      {
+        "depth": 2,
+        "program": "airbag_rungs",
+        "ix": "SetPause",
+        "cu": 11360,
+        "self_cu": 11360
+      }
+    ]
+  }
+]

@@ -1,0 +1,7 @@
+# The instruction-sequence fuzzer: withheld for now
+
+`tests/fuzz.rs` and its run totals (`results/fuzz.json`, `results/fuzz_long.json`) are withheld from this public copy until the pm-AMM maintainers have responded to a private report about a pm-AMM behaviour the fuzzer observed. They will be published afterwards. Nothing in Airbag's own programs was changed because of it.
+
+What it does (the full description is in [tests/README.md](../README.md), §4 "Fuzzing"): from a seed, each case boots a fresh deployment of the three SBF programs next to the mainnet-dumped pm-AMM and Pyth receiver ELFs, with random vault parameters, and runs a random list of steps over every user, keeper, admin and permissionless instruction: buys, sell-backs, prints in and out of window, proofs valid and invalid, checkpoints and challenges, settlement, expiries, closes, re-anchors, breakers and pauses, timelocked config and vault changes, team withdrawals, oracle outages and clock warps. Then it winds every rung down. After every step it checks invariants I1–I8 (tests/README.md §2) against account state and a host-side ledger to the base unit. A failure is shrunk by delta debugging and written out with its seed.
+
+Runs (8 Dec 2026): the default run is 64 sequences of 250 steps, about 6 s on 10 cores. The long run so far: 42,000 sequences, 12.1M steps, 12.2M transactions, **0 invariant failures** in Airbag's programs.
